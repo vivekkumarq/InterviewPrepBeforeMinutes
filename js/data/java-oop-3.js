@@ -1,6 +1,6 @@
 appendTopic("java-oop", [
 {
-  q: "Design a class hierarchy for a payment system — walk through your reasoning",
+  q: "Design a class hierarchy for a payment system. Walk through your reasoning",
   level: "advanced", hot: true, tags: ["design", "solid"],
   companies: ["Amazon", "PayPal", "Paytm", "Razorpay", "Flipkart", "Walmart"],
   a: `<p>The interviewer is testing whether you reach for inheritance or composition, and whether adding a provider means editing existing code.</p>
@@ -51,10 +51,10 @@ class MeteredProcessor  implements PaymentProcessor { private final PaymentProce
   <defs><marker id="pm1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>What to say out loud:</strong> "I deliberately avoided an <code>AbstractPaymentProcessor</code> base class. Card, UPI and wallet payments share an <em>interface</em>, not an implementation — forcing shared code into a parent creates the fragile base class problem the first time one provider needs different retry semantics. Cross-cutting concerns go in decorators, which compose."</p>`
+<p><strong>What to say out loud:</strong> "I deliberately avoided an <code>AbstractPaymentProcessor</code> base class. Card, UPI and wallet payments share an <em>interface</em>, not an implementation: forcing shared code into a parent creates the fragile base class problem the first time one provider needs different retry semantics. Cross-cutting concerns go in decorators, which compose."</p>`
 },
 {
-  q: "What is the difference between tight coupling and loose coupling — show a refactor",
+  q: "What is the difference between tight coupling and loose coupling. Show a refactor",
   level: "beginner", hot: true, tags: ["design", "di"],
   companies: ["TCS", "Infosys", "Capgemini", "Cognizant", "Accenture"],
   a: `<pre><code>// TIGHTLY COUPLED — OrderService knows the concrete class, creates it, and
@@ -93,7 +93,7 @@ var service = new OrderService(new InMemoryOrderRepository(), new FakeNotifier()
 <tr><td>Reuse</td><td>Locked to one stack</td><td>Reusable</td></tr>
 </table>
 <p><strong>How to spot tight coupling in review:</strong> the <code>new</code> keyword for a collaborator inside business logic, a concrete class name in a field type, <code>static</code> calls to another module, and a class that cannot be unit tested without infrastructure.</p>
-<p><strong>The balancing point worth adding:</strong> loose coupling is not free — every interface is a layer of indirection to navigate. An interface with one implementation and no realistic second one is speculative generality. Decouple at boundaries you expect to change: persistence, external services, and anything crossing a team.</p>`
+<p><strong>The balancing point worth adding:</strong> loose coupling is not free. Every interface is a layer of indirection to navigate. An interface with one implementation and no realistic second one is speculative generality. Decouple at boundaries you expect to change: persistence, external services, and anything crossing a team.</p>`
 },
 {
   q: "Explain the Liskov Substitution Principle with the Rectangle-Square problem",
@@ -118,11 +118,11 @@ void resize(Rectangle r) {
     assert r.area() == 20;                // holds for Rectangle
 }
 resize(new Square());                     // area() == 16 — the ASSERTION FAILS</code></pre>
-<p><strong>Why this violates LSP:</strong> <code>Rectangle</code> has an implicit invariant — setting width does not change height. <code>Square</code> breaks it. The subtype is not substitutable, so correct code written against the parent becomes incorrect. The inheritance is valid in geometry and invalid in code, because <em>mutability</em> changes the contract.</p>
+<p><strong>Why this violates LSP:</strong> <code>Rectangle</code> has an implicit invariant: setting width does not change height. <code>Square</code> breaks it. The subtype is not substitutable, so correct code written against the parent becomes incorrect. The inheritance is valid in geometry and invalid in code, because <em>mutability</em> changes the contract.</p>
 <p><strong>The fixes:</strong></p>
 <ul>
-<li><strong>Make them immutable</strong> — an immutable <code>Square</code> <em>is</em> substitutable for an immutable <code>Rectangle</code>, because there are no setters to break the invariant. This is the cleanest resolution and a good argument for immutable value objects generally.</li>
-<li><strong>Drop the inheritance</strong> — both implement a <code>Shape</code> interface with <code>area()</code>, and neither extends the other.</li>
+<li><strong>Make them immutable</strong>: an immutable <code>Square</code> <em>is</em> substitutable for an immutable <code>Rectangle</code>, because there are no setters to break the invariant. This is the cleanest resolution and a good argument for immutable value objects generally.</li>
+<li><strong>Drop the inheritance</strong>: both implement a <code>Shape</code> interface with <code>area()</code>, and neither extends the other.</li>
 </ul>
 <pre><code>public sealed interface Shape permits Rectangle, Square {
     double area();
@@ -133,7 +133,7 @@ public record Rectangle(double width, double height) implements Shape {
 public record Square(double side) implements Shape {
     public double area() { return side * side; }
 }</code></pre>
-<p><strong>The lesson to state:</strong> "is-a" in English is not the test. The test is whether every caller of the parent still works with the child. Look for the smell: a subclass that overrides a method to throw <code>UnsupportedOperationException</code>, or a caller doing <code>instanceof</code> to special-case a subtype.</p>`
+<p><strong>A good way to put it:</strong> "is-a" in English is not the test. The test is whether every caller of the parent still works with the child. Look for the smell: a subclass that overrides a method to throw <code>UnsupportedOperationException</code>, or a caller doing <code>instanceof</code> to special-case a subtype.</p>`
 },
 {
   q: "How do you make a class immutable, and why does the interviewer ask this?",
@@ -165,7 +165,7 @@ public record Square(double side) implements Shape {
         return new Invoice(id, copy, issuedAt);
     }
 }</code></pre>
-<p><strong>Why interviewers ask it:</strong> immutability is the cheapest thread-safety strategy there is — no mutable state means no races, no locks and no visibility problems. It also makes objects safe as <code>HashMap</code> keys, safe to cache and share, and impossible to leave in a half-valid state. In finance and payments (where this question is most common) that matters directly.</p>
+<p><strong>Why interviewers ask it:</strong> immutability is the cheapest thread-safety strategy there is. No mutable state means no races, no locks and no visibility problems. It also makes objects safe as <code>HashMap</code> keys, safe to cache and share, and impossible to leave in a half-valid state. In finance and payments (where this question is most common) that matters directly.</p>
 <p><strong>The record caveat to volunteer:</strong> a <code>record</code> gives you rules 1–3 automatically, but <strong>not</strong> 4 and 5. A record holding a <code>List</code> is only <em>shallowly</em> immutable unless you copy in the compact constructor:</p>
 <pre><code>public record Invoice(String id, List&lt;LineItem&gt; items) {
     public Invoice { items = List.copyOf(items); }        // now genuinely immutable
@@ -205,7 +205,7 @@ class Order {
 <p><strong>The reason this question is worth asking</strong> is that it maps directly onto real decisions:</p>
 <ul>
 <li><strong>JPA:</strong> composition is <code>cascade = ALL, orphanRemoval = true</code>; aggregation is no cascade at all. Getting this wrong means deleting an order deletes the customer.</li>
-<li><strong>DDD:</strong> a composition boundary is an <em>aggregate</em> — the transactional consistency boundary. Order and OrderLine are saved together; Order and Customer are not.</li>
+<li><strong>DDD:</strong> a composition boundary is an <em>aggregate</em>. The transactional consistency boundary. Order and OrderLine are saved together; Order and Customer are not.</li>
 <li><strong>Database:</strong> composition usually means <code>ON DELETE CASCADE</code>; aggregation means <code>ON DELETE RESTRICT</code>.</li>
 </ul>`
 },
@@ -213,7 +213,7 @@ class Order {
   q: "Can a constructor be private? Give three real use cases",
   level: "beginner", hot: true, tags: ["oop", "patterns"],
   companies: ["Infosys", "Cognizant", "Accenture", "Zoho", "Persistent"],
-  a: `<p>Yes — a private constructor prevents instantiation from outside the class. Three legitimate reasons:</p>
+  a: `<p>Yes. A private constructor prevents instantiation from outside the class. Three legitimate reasons:</p>
 <pre><code>// 1. UTILITY CLASS — only static members, must never be instantiated
 public final class StringUtils {
     private StringUtils() {
@@ -242,12 +242,12 @@ public final class Money {
     }
     public static Money zero(Currency c) { return CACHE.computeIfAbsent(c, ...); }
 }</code></pre>
-<p><strong>Why static factories beat public constructors</strong> (Effective Java, Item 1) — a strong follow-up answer:</p>
+<p><strong>Why static factories beat public constructors</strong> (Effective Java, Item 1). A strong follow-up answer:</p>
 <ul>
 <li><strong>They have names</strong> — <code>Money.of()</code> and <code>Money.zero()</code> are clearer than two constructors with different signatures.</li>
-<li><strong>They need not create a new object</strong> — they can return a cached or interned instance, which is exactly what <code>Integer.valueOf</code> and <code>Boolean.valueOf</code> do.</li>
+<li><strong>They need not create a new object</strong>: they can return a cached or interned instance, which is exactly what <code>Integer.valueOf</code> and <code>Boolean.valueOf</code> do.</li>
 <li><strong>They can return a subtype</strong> — <code>List.of()</code> returns a different implementation depending on the number of elements.</li>
-<li><strong>They can be constrained</strong> — validation happens before any object exists, so an invalid instance is impossible.</li>
+<li><strong>They can be constrained</strong>: validation happens before any object exists, so an invalid instance is impossible.</li>
 </ul>
 <p>The builder pattern also relies on a private constructor, so that <code>build()</code> is the only construction path and can validate cross-field invariants.</p>`
 },
@@ -273,12 +273,12 @@ public record HttpConfig(String baseUrl, Duration timeout, int retries) {
 var config = base.withTimeout(ofSeconds(5)).withRetries(3);   // thread-safe, shareable</code></pre>
 <p><strong>Design rules for a fluent API that people actually enjoy using:</strong></p>
 <ul>
-<li><strong>Make the required steps unavoidable</strong> — use a staged builder where <code>select()</code> returns a type that only exposes <code>from()</code>, so the compiler enforces the order. That turns a runtime error into a compile error.</li>
+<li><strong>Make the required steps unavoidable</strong>: use a staged builder where <code>select()</code> returns a type that only exposes <code>from()</code>, so the compiler enforces the order. That turns a runtime error into a compile error.</li>
 <li><strong>Validate in the terminal method</strong> (<code>build()</code>), so an invalid object can never be constructed.</li>
 <li><strong>Prefer immutable</strong> unless you are building a large object once, in which case a mutable builder avoids allocating an object per step.</li>
-<li><strong>Keep the chain honest</strong> — every method should return something meaningful; a chain that quietly returns <code>this</code> from a method that failed is worse than throwing.</li>
+<li><strong>Keep the chain honest</strong>: every method should return something meaningful; a chain that quietly returns <code>this</code> from a method that failed is worse than throwing.</li>
 </ul>
-<p><strong>The trade-off to acknowledge:</strong> debugging a twelve-call chain is painful — the whole expression is one line, so a stack trace and a breakpoint cannot tell you which step failed. Break long chains into named intermediate variables when clarity matters more than elegance. JDK examples worth citing: <code>Stream</code>, <code>Optional</code>, <code>HttpRequest.newBuilder()</code>, <code>Comparator.comparing().thenComparing()</code>.</p>`
+<p>Debugging a twelve-call chain is painful. The whole expression is one line, so a stack trace and a breakpoint cannot tell you which step failed. Break long chains into named intermediate variables when clarity matters more than elegance. JDK examples worth citing: <code>Stream</code>, <code>Optional</code>, <code>HttpRequest.newBuilder()</code>, <code>Comparator.comparing().thenComparing()</code>.</p>`
 },
 {
   q: "How would you prevent a class from being subclassed, and what are the alternatives?",
@@ -300,15 +300,15 @@ public non-sealed class Square extends Shape { }   // reopens it for further ext
 <table>
 <tr><th></th><th><code>final</code></th><th>Private constructor</th><th><code>sealed</code></th></tr>
 <tr><td>Extension</td><td>Impossible</td><td>Impossible outside the file</td><td>Only the permitted list</td></tr>
-<tr><td>Exhaustive switch</td><td>N/A</td><td>N/A</td><td><strong>Yes</strong> — compiler-checked</td></tr>
+<tr><td>Exhaustive switch</td><td>N/A</td><td>N/A</td><td><strong>Yes</strong>: compiler-checked</td></tr>
 <tr><td>Best for</td><td>Value objects, utilities</td><td>Factory-controlled types</td><td>Closed domain hierarchies</td></tr>
 </table>
-<p><strong>Why closing a class is a reasonable default</strong> (Effective Java, Item 19): "design for inheritance or prohibit it". A class open to extension has an <em>additional</em> contract — which methods call which other overridable methods — that must be documented and preserved forever. Most classes were never designed with that in mind, so leaving them open is an accidental promise.</p>
+<p><strong>Why closing a class is a reasonable default</strong> (Effective Java, Item 19): "design for inheritance or prohibit it". A class open to extension has an <em>additional</em> contract (which methods call which other overridable methods) that must be documented and preserved forever. Most classes were never designed with that in mind, so leaving them open is an accidental promise.</p>
 <p><strong>What to offer instead of inheritance:</strong> composition and delegation, a strategy interface injected into the constructor, callbacks or events, and configuration. Those give callers the extensibility they actually wanted without exposing your internals.</p>
-<p><strong>Why <code>sealed</code> is the interesting answer:</strong> it gives you a closed set the compiler knows about, which enables exhaustive pattern-matching switches with no <code>default</code> branch — so adding a new subtype breaks the build everywhere it must be handled. That converts a whole class of "someone forgot a case" bugs into compile errors.</p>`
+<p><strong>Why <code>sealed</code> is the interesting answer:</strong> it gives you a closed set the compiler knows about, which enables exhaustive pattern-matching switches with no <code>default</code> branch, so adding a new subtype breaks the build everywhere it must be handled. That converts a whole class of "someone forgot a case" bugs into compile errors.</p>`
 },
 {
-  q: "Explain the Open/Closed principle failing in real code — how do you detect it?",
+  q: "Explain the Open/Closed principle failing in real code. How do you detect it?",
   level: "advanced", tags: ["solid", "review"],
   companies: ["Infosys", "Accenture", "Deloitte", "Capgemini", "LTIMindtree"],
   a: `<p><strong>The detection signals in code review:</strong></p>
@@ -342,14 +342,14 @@ public class NotificationService {
     public void notifyUser(User u, String msg, Channel c) { channels.get(c).send(u, msg); }
 }
 // Adding WhatsApp = one new @Component. NotificationService is never touched again.</code></pre>
-<p><strong>The measurable benefit to state:</strong> in the first version, adding a channel means editing a method that four other channels depend on — so the regression surface is every channel. In the second, the change is purely additive, so code review is trivial and existing tests cannot break.</p>
-<p><strong>The honest caveat:</strong> do not build the abstraction for two stable branches. The signal to refactor is the <em>third</em> time you edit the same conditional — that is evidence the axis of change is real, not speculation.</p>`
+<p>In the first version, adding a channel means editing a method that four other channels depend on, so the regression surface is every channel. In the second, the change is purely additive, so code review is trivial and existing tests cannot break.</p>
+<p>Do not build the abstraction for two stable branches. The signal to refactor is the <em>third</em> time you edit the same conditional: that is evidence the axis of change is real, not speculation.</p>`
 },
 {
   q: "What is an interface with a single abstract method used for, and how has it changed?",
   level: "beginner", tags: ["oop", "lambda"],
   companies: ["TCS", "Wipro", "IBM", "Cognizant", "Optum"],
-  a: `<p>A <strong>functional interface</strong> — exactly one abstract method — is the target type for a lambda or method reference. Before Java 8 it needed an anonymous class; now it is one expression.</p>
+  a: `<p>A <strong>functional interface</strong>, exactly one abstract method, is the target type for a lambda or method reference. Before Java 8 it needed an anonymous class; now it is one expression.</p>
 <pre><code>// Before Java 8 — five lines of ceremony for one line of logic
 Collections.sort(list, new Comparator&lt;Employee&gt;() {
     @Override public int compare(Employee a, Employee b) {
@@ -376,7 +376,7 @@ public interface RetryPolicy {
 RetryPolicy policy = RetryPolicy.exponential(ofMillis(100)).cappedAt(ofSeconds(30));</code></pre>
 <p><strong>Details worth knowing:</strong></p>
 <ul>
-<li><code>@FunctionalInterface</code> is optional but makes the compiler <em>enforce</em> exactly one abstract method — so nobody breaks every lambda by adding a second.</li>
+<li><code>@FunctionalInterface</code> is optional but makes the compiler <em>enforce</em> exactly one abstract method, so nobody breaks every lambda by adding a second.</li>
 <li><code>default</code>, <code>static</code> and <code>private</code> methods do not count toward the SAM rule, nor do public overrides of <code>Object</code> methods like <code>equals</code> — which is how <code>Comparator</code> stays functional despite declaring <code>equals</code>.</li>
 <li><strong>A lambda is not an anonymous class.</strong> It compiles to <code>invokedynamic</code> with no extra class file, and <code>this</code> inside it refers to the <em>enclosing</em> instance rather than the lambda.</li>
 </ul>

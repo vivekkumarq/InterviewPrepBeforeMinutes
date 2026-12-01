@@ -8,7 +8,7 @@ appendTopic("microservices", [
 <tr><td><strong>Kubernetes DNS</strong></td><td><code>http://orders.prod.svc.cluster.local</code></td><td>Free, no library, no registry. Usually enough.</td></tr>
 <tr><td>Client-side (Eureka, Consul)</td><td>Client fetches the registry, picks an instance</td><td>Smart clients; a library in every language you use</td></tr>
 <tr><td>Server-side (load balancer)</td><td>Client calls one address; the LB routes</td><td>Simple clients; the LB is a hop and a dependency</td></tr>
-<tr><td><strong>Service mesh</strong> (Istio, Linkerd)</td><td>A sidecar proxy intercepts all traffic</td><td>Retries, mTLS, tracing with <em>no application code</em> — at real operational cost</td></tr>
+<tr><td><strong>Service mesh</strong> (Istio, Linkerd)</td><td>A sidecar proxy intercepts all traffic</td><td>Retries, mTLS, tracing with <em>no application code</em>: at real operational cost</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Sidecar proxies handling traffic between two services">
@@ -30,13 +30,13 @@ appendTopic("microservices", [
 </figure>
 <table>
 <tr><th>A mesh gives you</th><th>A mesh costs you</th></tr>
-<tr><td>mTLS between every service, with rotation</td><td>A proxy per pod — CPU, memory, and a latency hop</td></tr>
+<tr><td>mTLS between every service, with rotation</td><td>A proxy per pod: CPU, memory, and a latency hop</td></tr>
 <tr><td>Retries, timeouts, circuit breaking by policy</td><td>A whole control plane to run and upgrade</td></tr>
 <tr><td>Traffic splitting for canaries</td><td>Debugging now spans app <em>and</em> proxy</td></tr>
 <tr><td>Golden metrics for free</td><td>A steep learning curve for the whole team</td></tr>
 </table>
-<p><strong>The honest recommendation:</strong> "Start with Kubernetes DNS and library-level resilience — Resilience4j gives you timeouts, retries and circuit breakers in the one language you actually use. A mesh earns its cost when you need mTLS everywhere for compliance, or you are polyglot enough that reimplementing resilience per language is worse than running a control plane. Adopting one because it is modern is how teams acquire an operational burden they cannot staff."</p>
-<p><strong>Ambient mode is worth naming:</strong> newer Istio deployments can run without a per-pod sidecar, using a per-node proxy instead — which removes most of the resource overhead and is the main thing that has changed about this trade-off recently.</p>`
+<p><strong>Something like:</strong> "Start with Kubernetes DNS and library-level resilience, Resilience4j gives you timeouts, retries and circuit breakers in the one language you actually use. A mesh earns its cost when you need mTLS everywhere for compliance, or you are polyglot enough that reimplementing resilience per language is worse than running a control plane. Adopting one because it is modern is how teams acquire an operational burden they cannot staff."</p>
+<p><strong>Ambient mode is worth naming:</strong> newer Istio deployments can run without a per-pod sidecar, using a per-node proxy instead, which removes most of the resource overhead and is the main thing that has changed about this trade-off recently.</p>`
 },
 {
   q: "How do you handle distributed tracing and debug a request across ten services?",
@@ -62,7 +62,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 <tr><th>Concept</th><th>Is</th></tr>
 <tr><td><strong>Trace</strong></td><td>The whole request across every service</td></tr>
 <tr><td><strong>Span</strong></td><td>One unit of work, with a start, a duration and a parent</td></tr>
-<tr><td>Baggage</td><td>Key/values that travel with the trace — tenant id, feature flags</td></tr>
+<tr><td>Baggage</td><td>Key/values that travel with the trace: tenant id, feature flags</td></tr>
 <tr><td>Sampling</td><td>Which traces to keep. Head-based decides up front; <strong>tail-based</strong> decides after, so you can keep all the slow and failed ones.</td></tr>
 </table>
 <pre><code># Spring Boot: the trace id lands in the MDC automatically
@@ -80,6 +80,6 @@ logging.pattern.level: "%5p [%X{traceId:-},%X{spanId:-}]"
 <tr><td>Sampling too low to find the rare failure</td><td>Tail-based sampling: keep every error and slow trace</td></tr>
 <tr><td>Cardinality explosion in span attributes</td><td>High cardinality is fine on <em>traces</em>, not on metrics</td></tr>
 </table>
-<p><strong>The debugging method to describe:</strong> "Start from the alert, find an exemplar trace from the metric, open the waterfall, and look for the widest span that is not waiting on a child. That tells you which service and which operation — then the logs filtered by that trace id tell you why. Without tracing, a ten-service request is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
+<p><strong>The debugging method to describe:</strong> "Start from the alert, find an exemplar trace from the metric, open the waterfall, and look for the widest span that is not waiting on a child. That tells you which service and which operation, then the logs filtered by that trace id tell you why. Without tracing, a ten-service request is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
 }
 ]);

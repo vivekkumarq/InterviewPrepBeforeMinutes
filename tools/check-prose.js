@@ -37,6 +37,7 @@ const simple = {};
 const topicBox = {
   registerPrimer(id, html) { primers[id] = html; },
   registerSimple(id, map) { simple[id] = Object.assign(simple[id] || {}, map); },
+  registerFlows() {},
   registerTopic(id, qs) { topicData[id] = (topicData[id] || []).concat(qs); },
   appendTopic(id, qs) { topicData[id] = (topicData[id] || []).concat(qs); },
   registerSheet() {}, window: {},

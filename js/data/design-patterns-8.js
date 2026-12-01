@@ -50,19 +50,19 @@ registerSimple("design-patterns", {
 "Design a logging framework (LLD round)":
 `Main parts: a Logger that checks the log level first (so disabled messages cost nothing), appenders that send output to the console, a file or the network (Strategy), formatters for the layout, and asynchronous writing so logging does not slow the application down.`,
 
-"Design a parking lot — the classic low-level design round":
+"Design a parking lot: the classic low-level design round":
 `Start by clarifying requirements: floors, vehicle types, pricing, entry and exit gates. Then model ParkingLot, Floor, Spot (with sizes), Vehicle, Ticket and Payment. Use strategies for spot allocation and pricing, and make spot assignment safe when two cars arrive at the same time.`,
 
 "Explain the Builder pattern and when it beats a constructor":
 `A Builder creates an object step by step: <code>new Pizza.Builder().size(12).cheese(true).build()</code>. It beats a constructor when there are many parameters, especially optional ones or several of the same type, because each value is named and the object can be checked once at the end. For two or three required parameters, a constructor is clearer.`,
 
-"Design a rate-limited notification service — combining patterns":
+"Design a rate-limited notification service by combining patterns":
 `Combine several patterns: Strategy for each channel (email, SMS, push), a Decorator to add rate limiting and retries around any channel, a Factory or registry to pick channels, and a queue so sending happens in the background. The point is choosing the right pattern for each separate concern.`,
 
 "Design an elevator system":
 `Model Elevator, Floor and Request, plus a controller that assigns requests to elevators. The interesting part is the scheduling strategy: an elevator keeps moving in its current direction, serving requests along the way, before reversing, like a lift actually behaves. Put that strategy behind an interface so it can be changed.`,
 
-"What are the anti-patterns — and when does a pattern make things worse?":
+"What are the anti-patterns, and when does a pattern make things worse?":
 `Anti-patterns are common bad designs: a "god class" that does everything, entities with no logic, copy-pasted code, and deep inheritance trees. A pattern makes things worse when it adds layers and classes for flexibility nobody needs. Simple, direct code is better than an unnecessary pattern.`,
 
 "Design an expense-sharing app like Splitwise (LLD round)":
@@ -86,7 +86,7 @@ registerSimple("design-patterns", {
 "What is the Observer pattern and where is it used in Java/Spring?":
 `One object (the subject) keeps a list of others (observers) and notifies them all when something happens, without knowing who they are. Spring's application events work this way: publish "order placed" and every <code>@EventListener</code> for it runs. UI button click listeners are another example.`,
 
-"Explain Decorator vs Proxy vs Adapter — they all wrap an object":
+"Explain Decorator vs Proxy vs Adapter: they all wrap an object":
 `All three wrap another object; the purpose differs. A <b>Decorator</b> adds behaviour while keeping the same interface (logging, retries). A <b>Proxy</b> controls access with the same interface (lazy loading, security, remote calls). An <b>Adapter</b> changes one interface into a different one, so mismatched pieces fit together.`,
 
 "What is the Builder pattern and when do you need it?":

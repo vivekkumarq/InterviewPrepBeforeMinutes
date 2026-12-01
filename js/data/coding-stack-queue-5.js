@@ -8,7 +8,7 @@ registerSimple("coding-stack-queue", {
 "What is a monotonic stack, and which problems collapse to it?":
 `A monotonic stack is kept in increasing or decreasing order: before pushing a new item, pop every item that would break the order. When an item is popped, the new item is the first one bigger (or smaller) than it. This solves "next greater element", daily temperatures, stock span and largest rectangle in a histogram, each in O(n).`,
 
-"Sliding window maximum — why a deque and not a heap?":
+"Sliding window maximum. Why a deque and not a heap?":
 `A heap works but takes O(n log k). A deque does it in O(n): store indexes in decreasing order of value. Before adding a new element, remove smaller ones from the back, because they can never be the maximum again. Remove the front when it leaves the window. The front is always the current maximum.`,
 
 "How do you implement a stack, a queue and a min-stack from scratch?":

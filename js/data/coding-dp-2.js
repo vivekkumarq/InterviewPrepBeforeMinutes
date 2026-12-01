@@ -1,6 +1,6 @@
 appendTopic("coding-dp", [
 {
-  q: "Memoisation vs tabulation — how do you convert between them?",
+  q: "Memoisation vs tabulation. How do you convert between them?",
   level: "beginner", hot: true, tags: ["dp", "memoisation", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Walmart"],
   a: `<table>
@@ -9,7 +9,7 @@ appendTopic("coding-dp", [
 <tr><td>Computes</td><td><strong>Only the states you need</strong></td><td>Every state</td></tr>
 <tr><td>Order</td><td>Works itself out</td><td><strong>You must get it right</strong></td></tr>
 <tr><td>Stack</td><td>Can overflow on deep recursion</td><td>No recursion</td></tr>
-<tr><td>Space optimisation</td><td>Hard</td><td><strong>Easy</strong> — roll to one or two rows</td></tr>
+<tr><td>Space optimisation</td><td>Hard</td><td><strong>Easy</strong>: roll to one or two rows</td></tr>
 <tr><td>Write it first when</td><td>Deriving the recurrence</td><td>You already know it</td></tr>
 </table>
 <pre><code>// STEP 1 — plain recursion. Correct, exponential.
@@ -61,7 +61,7 @@ Map&lt;String, Integer&gt; memo = new HashMap&lt;&gt;();
 String key = i + "," + j + "," + remaining;     // miss one and you return a
                                                  // cached answer for a different
                                                  // subproblem — silently wrong</code></pre>
-<p><strong>Why present it this way:</strong> starting from brute-force recursion means you always have a correct answer to fall back on, and the recurrence is easier to derive top-down than to guess bottom-up. Most interviewers are happy to stop at step 2 — but knowing steps 3 and 4 exist, and saying so, is what makes it look deliberate rather than lucky.</p>`
+<p><strong>Why present it this way:</strong> starting from brute-force recursion means you always have a correct answer to fall back on, and the recurrence is easier to derive top-down than to guess bottom-up. Most interviewers are happy to stop at step 2, but knowing steps 3 and 4 exist, and saying so, is what makes it look deliberate rather than lucky.</p>`
 },
 {
   q: "Partition, subset sum and the DP problems that hide behind them",
@@ -89,7 +89,7 @@ public boolean canPartition(int[] nums) {
 <tr><th>Problem</th><th>Reduces to</th></tr>
 <tr><td>Partition into two equal subsets</td><td>Subset sum for <code>total / 2</code></td></tr>
 <tr><td><strong>Target sum</strong> (assign + or −)</td><td>Subset sum for <code>(total + target) / 2</code></td></tr>
-<tr><td>Last stone weight II</td><td>Split as evenly as possible — subset sum again</td></tr>
+<tr><td>Last stone weight II</td><td>Split as evenly as possible: subset sum again</td></tr>
 <tr><td>Partition to K equal subsets</td><td>Backtracking; subset sum is not enough</td></tr>
 <tr><td>Count of subsets with a given sum</td><td>Same loop, counting instead of OR-ing</td></tr>
 <tr><td>Minimum subset sum difference</td><td>Find the largest reachable <code>s &lt;= total/2</code></td></tr>
@@ -111,8 +111,8 @@ public int findTargetSumWays(int[] nums, int target) {
         for (int j = s; j &gt;= num; j--) dp[j] += dp[j - num];
     return dp[s];
 }</code></pre>
-<div class="cx"><b>O(n · target)</b><span>pseudo-polynomial — target is a value, not an input size</span></div>
-<p><strong>The complexity caveat to state:</strong> subset sum is NP-complete. The DP is efficient only because <code>target</code> is small; with values up to 10⁹ the table is unbuildable. Saying that unprompted shows you understand <em>why</em> the DP works rather than just that it does.</p>
-<p><strong>The parity shortcut is worth saying first:</strong> if the total is odd, no equal partition can exist — return immediately. Interviewers notice when you check the cheap impossible case before building a table.</p>`
+<div class="cx"><b>O(n · target)</b><span>pseudo-polynomial: target is a value, not an input size</span></div>
+<p>Subset sum is NP-complete. The DP is efficient only because <code>target</code> is small; with values up to 10⁹ the table is unbuildable. Saying that unprompted shows you understand <em>why</em> the DP works rather than just that it does.</p>
+<p><strong>The parity shortcut is worth saying first:</strong> if the total is odd, no equal partition can exist, return immediately. Interviewers notice when you check the cheap impossible case before building a table.</p>`
 }
 ]);

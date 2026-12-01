@@ -278,6 +278,6 @@ minAvailable: 1          # same deadlock. One replica cannot be highly available
 <tr><td>A correct readiness probe</td><td>The budget counts <em>ready</em> pods; a pod that reports ready too early lets drains go too fast</td></tr>
 <tr><td>Graceful shutdown</td><td>Evicted pods get SIGTERM; in-flight requests need time to finish</td></tr>
 </table>
-<p><strong>The answer in one breath:</strong> "A PodDisruptionBudget limits how many of my pods voluntary disruptions like drains and upgrades may take down at once. I use <code>maxUnavailable: 1</code> so it never deadlocks, with enough replicas spread across nodes, because it does nothing for a node that simply dies."</p>`
+<p><strong>Something like:</strong> "A PodDisruptionBudget limits how many of my pods voluntary disruptions like drains and upgrades may take down at once. I use <code>maxUnavailable: 1</code> so it never deadlocks, with enough replicas spread across nodes, because it does nothing for a node that simply dies."</p>`
 }
 ]);

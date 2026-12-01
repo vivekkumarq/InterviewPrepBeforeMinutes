@@ -3,13 +3,13 @@ appendTopic("system-design", [
   q: "Design a news feed like Twitter or Instagram",
   level: "advanced", hot: true, tags: ["design-question", "scaling", "must-know"],
   companies: ["Amazon", "Meta", "Google", "Flipkart", "Swiggy", "Uber", "Walmart", "Adobe"],
-  a: `<p><strong>Clarify first:</strong> chronological or ranked? How many follows per user? Read/write ratio? Assume heavily read-dominated — the interesting decision is <em>when</em> you do the work.</p>
+  a: `<p><strong>Clarify first:</strong> chronological or ranked? How many follows per user? Read/write ratio? Assume heavily read-dominated. The interesting decision is <em>when</em> you do the work.</p>
 <table>
 <tr><th></th><th>Fan-out on WRITE (push)</th><th>Fan-out on READ (pull)</th></tr>
 <tr><td>On post</td><td>Write into every follower's feed</td><td>Nothing</td></tr>
-<tr><td>On read</td><td><strong>One lookup</strong> — precomputed</td><td>Query everyone you follow, merge, sort</td></tr>
+<tr><td>On read</td><td><strong>One lookup</strong>: precomputed</td><td>Query everyone you follow, merge, sort</td></tr>
 <tr><td>Read latency</td><td><strong>Excellent</strong></td><td>Poor</td></tr>
-<tr><td>Write cost</td><td>O(followers) — brutal for celebrities</td><td><strong>O(1)</strong></td></tr>
+<tr><td>Write cost</td><td>O(followers): brutal for celebrities</td><td><strong>O(1)</strong></td></tr>
 <tr><td>Storage</td><td>Duplicated per follower</td><td>Stored once</td></tr>
 </table>
 <figure class="fig">
@@ -47,10 +47,10 @@ Redis: feed:{userId} -> a capped sorted set (ZADD, then ZREMRANGEBYRANK to
 <tr><td>Post storage</td><td>Wide-column (Cassandra) or sharded SQL by post id</td></tr>
 <tr><td>Media</td><td>Object store + CDN; never through the app servers</td></tr>
 <tr><td>Fan-out</td><td>Kafka consumers; idempotent, retryable</td></tr>
-<tr><td>Ranking</td><td>Fetch a candidate set, then score — keep ranking out of the storage layer</td></tr>
-<tr><td>Pagination</td><td><strong>Cursor</strong>, never offset — the feed changes under the reader</td></tr>
+<tr><td>Ranking</td><td>Fetch a candidate set, then score: keep ranking out of the storage layer</td></tr>
+<tr><td>Pagination</td><td><strong>Cursor</strong>, never offset. The feed changes under the reader</td></tr>
 </table>
-<p><strong>The follow-ups to expect:</strong> a deleted post must disappear from feeds already fanned out (filter at read, or tombstone); a new follow needs a backfill; and the feed must be <em>eventually</em> consistent — a user seeing their own post immediately usually means reading their own timeline from the write path.</p>
+<p><strong>The follow-ups to expect:</strong> a deleted post must disappear from feeds already fanned out (filter at read, or tombstone); a new follow needs a backfill; and the feed must be <em>eventually</em> consistent. A user seeing their own post immediately usually means reading their own timeline from the write path.</p>
 <p><strong>What scores:</strong> naming the celebrity problem unprompted, and saying that fan-out is asynchronous. Those two show you have thought about the write amplification rather than just drawing boxes.</p>`
 },
 {
@@ -60,7 +60,7 @@ Redis: feed:{userId} -> a capped sorted set (ZADD, then ZREMRANGEBYRANK to
   a: `<table>
 <tr><th>Approach</th><th>Pros</th><th>Cons</th></tr>
 <tr><td>DB auto-increment</td><td>Simple, sortable</td><td><strong>Single point of failure</strong>; does not shard</td></tr>
-<tr><td>UUID v4</td><td>No coordination at all</td><td>128-bit, <strong>random</strong> — terrible as a clustered index key</td></tr>
+<tr><td>UUID v4</td><td>No coordination at all</td><td>128-bit, <strong>random</strong>: terrible as a clustered index key</td></tr>
 <tr><td><strong>UUID v7</strong></td><td>Time-ordered, no coordination, standard</td><td>Still 128-bit</td></tr>
 <tr><td><strong>Snowflake</strong></td><td>64-bit, sortable, no coordination per id</td><td>Needs unique machine ids and sane clocks</td></tr>
 <tr><td>Ticket server / range allocation</td><td>Compact, gap-free-ish</td><td>A service to run</td></tr>
@@ -91,7 +91,7 @@ Redis: feed:{userId} -> a capped sorted set (ZADD, then ZREMRANGEBYRANK to
     lastTimestamp = now;
     return ((now - EPOCH) &lt;&lt; 22) | (machineId &lt;&lt; 12) | sequence;
 }</code></pre>
-<p><strong>Why sortable ids matter more than they sound:</strong> a random UUID v4 as a primary key means every insert lands in a random spot in the B-tree, so the index is constantly split and rewritten and the working set never fits in cache. A time-ordered id appends to the right-hand edge. On a large table that difference is dramatic — it is the single most common accidental performance mistake in schema design.</p>
+<p><strong>Why sortable ids matter more than they sound:</strong> a random UUID v4 as a primary key means every insert lands in a random spot in the B-tree, so the index is constantly split and rewritten and the working set never fits in cache. A time-ordered id appends to the right-hand edge. On a large table that difference is dramatic. It is the single most common accidental performance mistake in schema design.</p>
 <table>
 <tr><th>Problem</th><th>Handling</th></tr>
 <tr><td>Clock skew backwards</td><td>Refuse to issue, or wait; never emit a duplicate</td></tr>
@@ -99,6 +99,6 @@ Redis: feed:{userId} -> a capped sorted set (ZADD, then ZREMRANGEBYRANK to
 <tr><td>Ids leak volume and timing</td><td>Use a separate opaque public id if that matters</td></tr>
 <tr><td>Sequence exhausted within a millisecond</td><td>Spin to the next millisecond</td></tr>
 </table>
-<p><strong>The pragmatic answer:</strong> "Unless I need 64 bits specifically, I would reach for <strong>UUID v7</strong> — it is time-ordered like Snowflake, needs no machine id allocation and no clock coordination, and it is now a standard. Snowflake is the right answer when the id must be compact, or must be an integer for an existing schema."</p>`
+<p><strong>The pragmatic answer:</strong> "Unless I need 64 bits specifically, I would reach for <strong>UUID v7</strong>. It is time-ordered like Snowflake, needs no machine id allocation and no clock coordination, and it is now a standard. Snowflake is the right answer when the id must be compact, or must be an integer for an existing schema."</p>`
 }
 ]);

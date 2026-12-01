@@ -1,6 +1,6 @@
 registerTopic("algorithms", [
 {
-  q: "Compare the sorting algorithms — which does Java actually use, and why two?",
+  q: "Compare the sorting algorithms. Which does Java actually use, and why two?",
   level: "beginner", hot: true, tags: ["sorting", "complexity", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Oracle", "Goldman Sachs", "TCS", "Infosys"],
   a: `<table>
@@ -43,20 +43,20 @@ private void merge(int[] a, int lo, int mid, int hi, int[] buf) {
         else                         a[k] = buf[i++];   // &lt;= keeps LEFT first = STABLE
     }
 }</code></pre>
-<p><strong>Why Java ships two different sorts</strong> — this is the question behind the question:</p>
+<p><strong>Why Java ships two different sorts</strong>: this is the question behind the question:</p>
 <table>
 <tr><th></th><th><code>Arrays.sort(int[])</code></th><th><code>Arrays.sort(Object[])</code> / <code>Collections.sort</code></th></tr>
 <tr><td>Algorithm</td><td>Dual-pivot quicksort</td><td><strong>TimSort</strong> (merge sort on natural runs + insertion sort)</td></tr>
-<tr><td>Stable</td><td>No — and it does not matter</td><td><strong>Yes</strong> — and it is a documented guarantee</td></tr>
+<tr><td>Stable</td><td>No, and it does not matter</td><td><strong>Yes</strong>: and it is a documented guarantee</td></tr>
 <tr><td>Extra space</td><td>O(log n)</td><td>O(n)</td></tr>
-<tr><td>Reason</td><td>Two equal <code>int</code>s are indistinguishable, so instability is unobservable. Take the speed and the O(1) space.</td><td>Two equal objects can differ in other fields. Sorting by department then by name must preserve the first sort — that requires stability.</td></tr>
+<tr><td>Reason</td><td>Two equal <code>int</code>s are indistinguishable, so instability is unobservable. Take the speed and the O(1) space.</td><td>Two equal objects can differ in other fields. Sorting by department then by name must preserve the first sort: that requires stability.</td></tr>
 </table>
 <div class="cx"><b>Comparison lower bound: Ω(n log n)</b><span>any comparison sort must distinguish n! orderings, and log₂(n!) ≈ n log n</span></div>
-<p><strong>How to beat n log n:</strong> stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> as indices, so the lower bound does not apply — at the cost of assuming a bounded range. That is why radix sort is O(d·n) and not a contradiction.</p>
+<p><strong>How to beat n log n:</strong> stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> as indices, so the lower bound does not apply, at the cost of assuming a bounded range. That is why radix sort is O(d·n) and not a contradiction.</p>
 <p><strong>The practical answer to "which would you use":</strong> the library's. It has been tuned for years, handles small-array cutoffs, presorted runs and cache behaviour, and is almost certainly faster than a hand-rolled version. Write your own only to answer an interview question or to sort by an unusual key that a comparator cannot express.</p>`
 },
 {
-  q: "Binary search and its variants — first, last and rotated",
+  q: "Binary search and its variants: first, last and rotated",
   level: "advanced", hot: true, tags: ["binary-search", "searching", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs", "Oracle"],
   a: `<div class="cx"><b>O(log n) time</b><span>halve the range every step</span><b>O(1) space</b><span>iterative form</span></div>
@@ -123,14 +123,14 @@ public int minEatingSpeed(int[] piles, int h) {
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>First / last occurrence</td><td>Record the match, then keep shrinking in that direction</td></tr>
 <tr><td>Insert position</td><td>Return <code>lo</code> after the loop</td></tr>
-<tr><td>Rotated sorted array</td><td>One half is always sorted — decide which, then whether the target is inside it</td></tr>
+<tr><td>Rotated sorted array</td><td>One half is always sorted: decide which, then whether the target is inside it</td></tr>
 <tr><td>Peak element</td><td>Compare <code>a[mid]</code> with <code>a[mid+1]</code> and walk uphill</td></tr>
 <tr><td>Search a sorted 2D matrix</td><td>Treat it as flat: <code>row = mid / cols</code>, <code>col = mid % cols</code></td></tr>
 <tr><td>Square root of x</td><td>Binary search on the answer, guard the multiplication with <code>long</code></td></tr>
 <tr><td>Split array / ship packages / Koko</td><td><strong>Binary search on the answer</strong> with a feasibility check</td></tr>
 </table>
 <p><strong>The overflow point is not academic:</strong> <code>(lo + hi) / 2</code> overflows once the sum exceeds <code>Integer.MAX_VALUE</code>. That exact bug lived in Java's own <code>Arrays.binarySearch</code> for nine years before it was found in 2006. Writing <code>lo + (hi - lo) / 2</code> costs nothing and signals that you know the history.</p>
-<p><strong>How to spot "binary search on the answer":</strong> the problem asks for a minimum or maximum, the answer lies in a numeric range, and there is a cheap way to test whether a candidate value works. If feasibility is monotonic in that value, you can binary search it — turning an O(n·range) scan into O(n log range).</p>`
+<p><strong>How to spot "binary search on the answer":</strong> the problem asks for a minimum or maximum, the answer lies in a numeric range, and there is a cheap way to test whether a candidate value works. If feasibility is monotonic in that value, you can binary search it: turning an O(n·range) scan into O(n log range).</p>`
 },
 {
   q: "KMP string matching and the prefix function",
@@ -194,11 +194,11 @@ public int kmpSearch(String text, String pattern) {
 <tr><td>Naive</td><td>O(n·m)</td><td>Short patterns; it is what <code>String.indexOf</code> actually does</td></tr>
 <tr><td><strong>KMP</strong></td><td>O(n+m)</td><td>Guaranteed linear; streaming text you cannot rewind</td></tr>
 <tr><td>Rabin-Karp</td><td>O(n+m) average</td><td><strong>Multiple</strong> patterns at once; plagiarism detection via rolling hash</td></tr>
-<tr><td>Boyer-Moore</td><td>Sublinear in practice</td><td>Long patterns and large alphabets — what <code>grep</code> uses</td></tr>
-<tr><td>Aho-Corasick</td><td>O(n + total pattern length)</td><td>Thousands of patterns simultaneously — spam and virus scanners</td></tr>
+<tr><td>Boyer-Moore</td><td>Sublinear in practice</td><td>Long patterns and large alphabets: what <code>grep</code> uses</td></tr>
+<tr><td>Aho-Corasick</td><td>O(n + total pattern length)</td><td>Thousands of patterns simultaneously: spam and virus scanners</td></tr>
 <tr><td>Z-algorithm</td><td>O(n+m)</td><td>Same guarantees as KMP, often easier to derive under pressure</td></tr>
 </table>
-<p><strong>Where the LPS table is worth more than the search:</strong> it solves several other problems directly — the shortest palindrome you can make by prepending characters, the smallest repeating unit of a string (<code>n − lps[n−1]</code> divides n), and counting how many times a pattern occurs. Those show up more often in interviews than KMP itself.</p>
+<p><strong>Where the LPS table is worth more than the search:</strong> it solves several other problems directly. The shortest palindrome you can make by prepending characters, the smallest repeating unit of a string (<code>n − lps[n−1]</code> divides n), and counting how many times a pattern occurs. Those show up more often in interviews than KMP itself.</p>
 <p><strong>Be honest about when to use it:</strong> "Java's <code>indexOf</code> is naive but heavily optimised, and for typical short patterns it wins on constant factors. I would reach for KMP when the pattern is long, the text is a stream I cannot re-read, or I need a worst-case guarantee against adversarial input."</p>`
 },
 {
@@ -276,7 +276,7 @@ for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
 <tr><td>Sum of two integers without <code>+</code></td><td><code>carry = (a &amp; b) &lt;&lt; 1</code>, <code>a = a ^ b</code>, repeat</td></tr>
 <tr><td>Subsets / travelling salesman</td><td>Bitmask DP for n ≤ ~20</td></tr>
 </table>
-<p><strong>The Java-specific pitfalls to name:</strong> <code>&gt;&gt;</code> is arithmetic and preserves the sign, so <code>-8 &gt;&gt; 1</code> is <code>-4</code> while <code>-8 &gt;&gt;&gt; 1</code> is a huge positive number — use <code>&gt;&gt;&gt;</code> in hash functions. Shift counts are taken mod 32 for <code>int</code>, so <code>1 &lt;&lt; 32</code> is <code>1</code>, not <code>0</code>. And <code>1 &lt;&lt; 31</code> is <code>Integer.MIN_VALUE</code>, which is why bitmask work over 32 items needs <code>1L &lt;&lt; i</code>.</p>`
+<p><strong>The Java-specific pitfalls to name:</strong> <code>&gt;&gt;</code> is arithmetic and preserves the sign, so <code>-8 &gt;&gt; 1</code> is <code>-4</code> while <code>-8 &gt;&gt;&gt; 1</code> is a huge positive number: use <code>&gt;&gt;&gt;</code> in hash functions. Shift counts are taken mod 32 for <code>int</code>, so <code>1 &lt;&lt; 32</code> is <code>1</code>, not <code>0</code>. And <code>1 &lt;&lt; 31</code> is <code>Integer.MIN_VALUE</code>, which is why bitmask work over 32 items needs <code>1L &lt;&lt; i</code>.</p>`
 },
 {
   q: "Quickselect, Floyd's cycle detection and other must-know algorithms",
@@ -365,7 +365,7 @@ long power(long base, long exp, long mod) {
     }
     return result;
 }</code></pre>
-<p><strong>The Fisher-Yates detail is a real interview filter:</strong> the random index must be drawn from the <em>unshuffled</em> remainder, <code>0..i</code>. Drawing from the whole array produces n<sup>n</sup> equally likely execution paths mapped onto n! permutations — and since n<sup>n</sup> is not divisible by n!, the distribution cannot be uniform. That argument is the answer, not the code.</p>`
+<p><strong>The Fisher-Yates detail is a real interview filter:</strong> the random index must be drawn from the <em>unshuffled</em> remainder, <code>0..i</code>. Drawing from the whole array produces n<sup>n</sup> equally likely execution paths mapped onto n! permutations, and since n<sup>n</sup> is not divisible by n!, the distribution cannot be uniform. That argument is the answer, not the code.</p>`
 },
 {
   q: "How do you analyse time and space complexity, including amortised cost?",
@@ -388,8 +388,8 @@ long power(long base, long exp, long mod) {
 <tr><td>10⁶</td><td>O(n) or O(n log n)</td></tr>
 <tr><td>10⁴</td><td>O(n²) is fine</td></tr>
 <tr><td>500</td><td>O(n³)</td></tr>
-<tr><td>20</td><td>O(2ⁿ) — bitmask DP or backtracking</td></tr>
-<tr><td>11</td><td>O(n!) — permutations</td></tr>
+<tr><td>20</td><td>O(2ⁿ): bitmask DP or backtracking</td></tr>
+<tr><td>11</td><td>O(n!): permutations</td></tr>
 </table>
 <pre><code>// AMORTISED analysis — the concept most candidates get wrong.
 // ArrayList.add() is O(1) AMORTISED, not O(1) worst case.
@@ -406,7 +406,7 @@ long power(long base, long exp, long mod) {
 <tr><th>Operation</th><th>Worst case</th><th>Amortised / average</th></tr>
 <tr><td><code>ArrayList.add</code></td><td>O(n) on resize</td><td><strong>Amortised O(1)</strong></td></tr>
 <tr><td><code>HashMap.get</code></td><td>O(log n) since Java 8 (treeified bucket)</td><td><strong>Average O(1)</strong></td></tr>
-<tr><td><code>ArrayList.remove(0)</code></td><td>O(n) — shifts everything</td><td>O(n)</td></tr>
+<tr><td><code>ArrayList.remove(0)</code></td><td>O(n): shifts everything</td><td>O(n)</td></tr>
 <tr><td><code>ArrayDeque</code> both ends</td><td>O(n) on resize</td><td>Amortised O(1)</td></tr>
 <tr><td>Union-Find <code>find</code></td><td>O(log n) once</td><td>Amortised O(α(n)) ≈ O(1)</td></tr>
 <tr><td>Sliding window / two pointers</td><td>—</td><td>O(n) total, despite a nested loop</td></tr>
@@ -419,6 +419,6 @@ for (int right = 0; right &lt; n; right++) {
 }
 // Each pointer advances at most n times across the entire run, so total work
 // is 2n. The nested loop is a red herring; count total pointer movement.</code></pre>
-<p><strong>What to say in an interview:</strong> state the complexity of your first solution before you optimise, name what dominates ("the sort is O(n log n), the scan is O(n), so it is O(n log n)"), and drop constants and lower-order terms without being asked. If a bound is amortised or average rather than worst case, say so — an interviewer who has to correct you on that has learned something they did not want to.</p>`
+<p><strong>What to say in an interview:</strong> state the complexity of your first solution before you optimise, name what dominates ("the sort is O(n log n), the scan is O(n), so it is O(n log n)"), and drop constants and lower-order terms without being asked. If a bound is amortised or average rather than worst case, say so. An interviewer who has to correct you on that has learned something they did not want to.</p>`
 }
 ]);

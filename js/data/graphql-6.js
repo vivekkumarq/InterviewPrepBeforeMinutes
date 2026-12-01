@@ -47,23 +47,23 @@ type User @key(fields: "id") {
 <table>
 <tr><th>Alternative</th><th>Trade-off</th></tr>
 <tr><td><strong>Federation</strong></td><td>True team autonomy; needs schema-composition checks in CI or the gateway breaks</td></tr>
-<tr><td>Schema stitching</td><td>Older, gateway-side glue — the gateway team owns the joins, so the bottleneck returns</td></tr>
-<tr><td>BFF per client</td><td>Simpler and often enough — one backend per frontend, no federation machinery</td></tr>
+<tr><td>Schema stitching</td><td>Older, gateway-side glue. The gateway team owns the joins, so the bottleneck returns</td></tr>
+<tr><td>BFF per client</td><td>Simpler and often enough: one backend per frontend, no federation machinery</td></tr>
 <tr><td>One monolithic graph</td><td>Simplest to operate; fine until several teams contend for it</td></tr>
 </table>
-<p><strong>What goes wrong in practice:</strong> a subgraph deploy that removes a field breaks the composed schema — so composition checks must run in CI, not at deploy. Tracing gets harder because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call — which is exactly what <code>@provides</code> and entity batching exist to reduce.</p>
-<p><strong>The judgement to show:</strong> "Federation solves an organisational problem — several teams contributing to one graph. With two or three services I would use a BFF instead; the gateway, the composition pipeline and the extra operational surface are not free."</p>`
+<p><strong>What goes wrong in practice:</strong> a subgraph deploy that removes a field breaks the composed schema, so composition checks must run in CI, not at deploy. Tracing gets harder because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call, which is exactly what <code>@provides</code> and entity batching exist to reduce.</p>
+<p><strong>A good way to put it:</strong> "Federation solves an organisational problem, several teams contributing to one graph. With two or three services I would use a BFF instead; the gateway, the composition pipeline and the extra operational surface are not free."</p>`
 },
 {
   q: "How do you cache and paginate a GraphQL API?",
   level: "advanced", tags: ["caching", "pagination", "performance", "graphql"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Walmart", "Persistent", "Publicis Sapient"],
-  a: `<p><strong>Why HTTP caching does not work:</strong> every GraphQL request is a <code>POST</code> to one URL with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to key on — you lose the caching REST gets for free.</p>
+  a: `<p><strong>Why HTTP caching does not work:</strong> every GraphQL request is a <code>POST</code> to one URL with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to key on. You lose the caching REST gets for free.</p>
 <table>
 <tr><th>Layer</th><th>Approach</th></tr>
-<tr><td>CDN / HTTP</td><td><strong>Persisted queries over GET</strong> — the query hash becomes the URL, so it is cacheable again</td></tr>
+<tr><td>CDN / HTTP</td><td><strong>Persisted queries over GET</strong>: the query hash becomes the URL, so it is cacheable again</td></tr>
 <tr><td>Client</td><td>Normalised cache (Apollo, Relay, urql) keyed by <code>__typename</code> + <code>id</code></td></tr>
-<tr><td>Server, per request</td><td><strong>DataLoader</strong> — batch and dedupe within one query</td></tr>
+<tr><td>Server, per request</td><td><strong>DataLoader</strong>: batch and dedupe within one query</td></tr>
 <tr><td>Server, cross request</td><td>Redis or Caffeine at the <em>resolver</em> or repository level</td></tr>
 <tr><td>Field level</td><td><code>@cacheControl(maxAge:)</code> — the response's cache hint is the minimum across all fields</td></tr>
 </table>
@@ -91,7 +91,7 @@ type PageInfo {
 query { orders(first: 20, after: "eyJpZCI6NDIxfQ==") { edges { node { id } } } }</code></pre>
 <table>
 <tr><th>Why connections rather than <code>limit/offset</code></th></tr>
-<tr><td>Stable under concurrent inserts — offset pagination repeats and skips rows</td></tr>
+<tr><td>Stable under concurrent inserts: offset pagination repeats and skips rows</td></tr>
 <tr><td>Constant cost at any depth; <code>OFFSET 100000</code> is not</td></tr>
 <tr><td>The <code>edges</code> wrapper gives somewhere to put per-edge metadata later</td></tr>
 <tr><td>Cursors are opaque, so the sort key can change without breaking clients</td></tr>
@@ -104,6 +104,6 @@ query { orders(first: 20, after: "eyJpZCI6NDIxfQ==") { edges { node { id } } } }
 }
 // And cap 'first': reject first > 100 in the resolver. A nested connection
 // with first:1000 at three levels is a billion rows.</code></pre>
-<p><strong>The point to make:</strong> "GraphQL moves work from the server to the client, and caching is the bill for that. Persisted queries are the single highest-value fix — they restore CDN caching, shrink requests, and as a side effect stop arbitrary queries entirely, which is also the strongest security control available."</p>`
+<p><strong>Something like:</strong> "GraphQL moves work from the server to the client, and caching is the bill for that. Persisted queries are the single highest-value fix. They restore CDN caching, shrink requests, and as a side effect stop arbitrary queries entirely, which is also the strongest security control available."</p>`
 }
 ]);

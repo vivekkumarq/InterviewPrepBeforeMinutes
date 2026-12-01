@@ -30,9 +30,9 @@ for (int i = 0; i &lt; n; i++) {
 <tr><th>Problem</th><th>Window is invalid when</th></tr>
 <tr><td>Longest substring without repeating characters</td><td>A character appears twice</td></tr>
 <tr><td>Longest substring with at most K distinct</td><td><code>map.size() &gt; k</code></td></tr>
-<tr><td>Minimum window substring</td><td>Not all of t is covered — here you shrink <em>while valid</em> to minimise</td></tr>
+<tr><td>Minimum window substring</td><td>Not all of t is covered: here you shrink <em>while valid</em> to minimise</td></tr>
 <tr><td>Maximum consecutive ones III (flip k zeros)</td><td>Zeros in the window exceed k</td></tr>
-<tr><td>Permutation in string / find all anagrams</td><td>Fixed size — compare frequency maps</td></tr>
+<tr><td>Permutation in string / find all anagrams</td><td>Fixed size: compare frequency maps</td></tr>
 <tr><td>Fruit into baskets</td><td>More than 2 distinct types</td></tr>
 <tr><td>Longest repeating character replacement</td><td><code>length − maxFreq &gt; k</code></td></tr>
 </table>
@@ -60,10 +60,10 @@ for (int i = 0; i &lt; n; i++) {
 //
 // Always ask: "can the values be negative?" It is one sentence and it changes
 // the entire solution.</code></pre>
-<p><strong>Complexity to state:</strong> O(n) time — each pointer traverses the array at most once, so total work is bounded by 2n even though there is a loop inside a loop. O(k) space for the frequency map, or O(1) if the alphabet is fixed.</p>`
+<p><strong>Complexity to state:</strong> O(n) time, each pointer traverses the array at most once, so total work is bounded by 2n even though there is a loop inside a loop. O(k) space for the frequency map, or O(1) if the alphabet is fixed.</p>`
 },
 {
-  q: "Binary search beyond sorted arrays — search on the answer",
+  q: "Binary search beyond sorted arrays: search on the answer",
   level: "advanced", hot: true, tags: ["binary-search", "arrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Goldman Sachs", "Oracle"],
   a: `<p>Binary search does not need a sorted array. It needs a <strong>monotone predicate</strong>: a boolean that is false, false, false, then true forever. Once you can phrase the problem that way, you can binary-search the <em>answer</em> itself.</p>
@@ -100,9 +100,9 @@ return lo;                                // first index where predicate is true
 <tr><th>Variant</th><th>The change</th></tr>
 <tr><td>First / last occurrence</td><td>On a match, keep searching that side instead of returning</td></tr>
 <tr><td><code>lowerBound</code> / <code>upperBound</code></td><td>Predicate <code>a[i] &gt;= target</code> versus <code>a[i] &gt; target</code></td></tr>
-<tr><td>Rotated sorted array</td><td>One half is always sorted — test which, then decide</td></tr>
+<tr><td>Rotated sorted array</td><td>One half is always sorted: test which, then decide</td></tr>
 <tr><td>Find the minimum in a rotated array</td><td>Compare <code>a[mid]</code> with <code>a[hi]</code>, never with <code>a[lo]</code></td></tr>
-<tr><td>Peak element</td><td>Move toward the higher neighbour — works on unsorted input</td></tr>
+<tr><td>Peak element</td><td>Move toward the higher neighbour: works on unsorted input</td></tr>
 <tr><td>Search a 2D matrix</td><td>Treat it as one array: <code>a[mid / cols][mid % cols]</code></td></tr>
 <tr><td>Median of two sorted arrays</td><td>Binary search the <em>partition point</em>, O(log min(m,n))</td></tr>
 <tr><td>Duplicates present</td><td>Worst case degrades to O(n) — <code>a[lo]==a[mid]==a[hi]</code> is undecidable</td></tr>
@@ -114,13 +114,13 @@ return lo;                                // first index where predicate is true
 
 // Before writing a single line, say the predicate aloud and check it is
 // monotone. If it flips true->false->true, binary search cannot be used.</code></pre>
-<p><strong>Java shortcuts worth knowing:</strong> <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code> when absent — that negative encoding is the answer to "how do I find where it would go". <code>TreeMap.floorKey</code>/<code>ceilingKey</code> give the same semantics on a map, and <code>Collections.binarySearch</code> needs the list to be sorted by the same comparator or the result is undefined rather than merely wrong.</p>`
+<p><strong>Java shortcuts worth knowing:</strong> <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code> when absent: that negative encoding is the answer to "how do I find where it would go". <code>TreeMap.floorKey</code>/<code>ceilingKey</code> give the same semantics on a map, and <code>Collections.binarySearch</code> needs the list to be sorted by the same comparator or the result is undefined rather than merely wrong.</p>`
 },
 {
   q: "In-place array manipulation: cyclic sort, index marking, and Dutch national flag",
   level: "advanced", tags: ["arrays", "in-place", "space"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Zoho", "Oracle"],
-  a: `<p>The follow-up is always "now do it in O(1) space." When the values are in a bounded range, the <strong>array itself can be the hash map</strong> — its indices store the information you would otherwise allocate.</p>
+  a: `<p>The follow-up is always "now do it in O(1) space." When the values are in a bounded range, the <strong>array itself can be the hash map</strong>. Its indices store the information you would otherwise allocate.</p>
 <pre><code>// CYCLIC SORT — for values in the range 1..n. Put each value at its index.
 int i = 0;
 while (i &lt; n) {
@@ -172,6 +172,6 @@ reverse(a, 0, n - 1);
 reverse(a, 0, k - 1);
 reverse(a, k, n - 1);
 // And k %= n first, or a k larger than the array walks off the end.</code></pre>
-<p><strong>Find the duplicate without mutating</strong> is the elegant one: treat <code>a[i]</code> as a pointer to index <code>a[i]</code>, and the duplicate becomes the entry point of a cycle — so Floyd's tortoise and hare finds it in O(n) time and O(1) space, with the input untouched. Recognising a linked-list algorithm inside an array problem is exactly the transfer interviewers are testing for.</p>`
+<p><strong>Find the duplicate without mutating</strong> is the elegant one: treat <code>a[i]</code> as a pointer to index <code>a[i]</code>, and the duplicate becomes the entry point of a cycle, so Floyd's tortoise and hare finds it in O(n) time and O(1) space, with the input untouched. Recognising a linked-list algorithm inside an array problem is exactly the transfer interviewers are testing for.</p>`
 }
 ]);

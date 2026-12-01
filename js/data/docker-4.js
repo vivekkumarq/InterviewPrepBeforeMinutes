@@ -1,6 +1,6 @@
 appendTopic("docker", [
 {
-  q: "Your Docker image is 1.2 GB — how do you shrink it?",
+  q: "Your Docker image is 1.2 GB. How do you shrink it?",
   level: "advanced", hot: true, tags: ["dockerfile", "performance"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "EPAM", "Nagarro"],
   a: `<pre><code># BEFORE — 1.2 GB, rebuilds everything on every code change
@@ -30,7 +30,7 @@ EXPOSE 8080
 ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]</code></pre>
 <table>
 <tr><th>Change</th><th>Saving</th></tr>
-<tr><td>Multi-stage — drop JDK, Maven, ~/.m2, source</td><td>~700 MB</td></tr>
+<tr><td>Multi-stage: drop JDK, Maven, ~/.m2, source</td><td>~700 MB</td></tr>
 <tr><td><code>jre</code> instead of <code>jdk</code></td><td>~180 MB</td></tr>
 <tr><td>Alpine (or <code>-jammy</code> slim) base</td><td>~100 MB</td></tr>
 <tr><td><code>.dockerignore</code> — target/, .git, node_modules</td><td>Build context, so faster uploads too</td></tr>
@@ -41,10 +41,10 @@ ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]</code></pre>
 RUN wget huge.tar.gz &amp;&amp; tar xf huge.tar.gz &amp;&amp; rm huge.tar.gz   # ONE RUN = one layer ✔
 RUN wget huge.tar.gz
 RUN rm huge.tar.gz                                              # still 500 MB ✘</code></pre>
-<p><strong>Say this about Alpine:</strong> it uses musl rather than glibc, which occasionally breaks native libraries and has historically caused DNS quirks. For Java, <code>eclipse-temurin:17-jre-jammy</code> or a distroless image is the safer default; Alpine is fine when you have tested it.</p>`
+<p>It uses musl rather than glibc, which occasionally breaks native libraries and has historically caused DNS quirks. For Java, <code>eclipse-temurin:17-jre-jammy</code> or a distroless image is the safer default; Alpine is fine when you have tested it.</p>`
 },
 {
-  q: "Explain Docker networking — how do containers talk to each other and to the host?",
+  q: "Explain Docker networking. How do containers talk to each other and to the host?",
   level: "advanced", hot: true, tags: ["networking", "docker-compose"],
   companies: ["Amazon", "TCS", "Infosys", "Wipro", "Capgemini", "Maersk"],
   a: `<figure class="fig">
@@ -70,7 +70,7 @@ RUN rm huge.tar.gz                                              # still 500 MB �
 <table>
 <tr><th>Driver</th><th>Behaviour</th><th>Use for</th></tr>
 <tr><td><strong>bridge</strong> (default)</td><td>Private subnet + NAT; ports must be published</td><td>Single-host apps</td></tr>
-<tr><td><strong>user-defined bridge</strong></td><td>Same, <em>plus automatic DNS by container name</em></td><td>What Compose creates — always prefer this</td></tr>
+<tr><td><strong>user-defined bridge</strong></td><td>Same, <em>plus automatic DNS by container name</em></td><td>What Compose creates, always prefer this</td></tr>
 <tr><td><strong>host</strong></td><td>No isolation, container shares the host stack</td><td>Latency-sensitive, Linux only</td></tr>
 <tr><td><strong>none</strong></td><td>Loopback only</td><td>Batch jobs with no network need</td></tr>
 <tr><td><strong>overlay</strong></td><td>Spans multiple hosts via VXLAN</td><td>Swarm / multi-host</td></tr>
@@ -96,20 +96,20 @@ volumes: { pgdata: }</code></pre>
 <li><code>localhost</code> inside a container means <em>that container</em>. To reach another service use its service name; to reach the host machine use <code>host.docker.internal</code> (Docker Desktop) or the gateway IP on Linux.</li>
 <li>Containers on the same user-defined network talk on the <strong>container port</strong> — <code>-p</code> is irrelevant between them. Publishing a database port is usually an unnecessary exposure.</li>
 <li>The default <code>bridge</code> network has <strong>no DNS</strong>; name resolution only works on user-defined networks. That is the difference people trip over.</li>
-<li><code>depends_on</code> alone waits for <em>start</em>, not readiness — you need a healthcheck condition, or retry logic in the app.</li>
+<li><code>depends_on</code> alone waits for <em>start</em>, not readiness. You need a healthcheck condition, or retry logic in the app.</li>
 </ul>`
 },
 {
-  q: "What is the difference between a volume, a bind mount and tmpfs — and how do you not lose data?",
+  q: "What is the difference between a volume, a bind mount and tmpfs, and how do you not lose data?",
   level: "beginner", hot: true, tags: ["storage", "basics"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "HCL"],
   a: `<table>
 <tr><th></th><th>Named volume</th><th>Bind mount</th><th>tmpfs</th></tr>
 <tr><td>Stored</td><td>Docker-managed area</td><td>Any host path you choose</td><td>Host RAM</td></tr>
 <tr><td>Survives container removal</td><td>Yes</td><td>Yes</td><td>No</td></tr>
-<tr><td>Portable across hosts/OS</td><td>Yes</td><td>No — path must exist</td><td>n/a</td></tr>
+<tr><td>Portable across hosts/OS</td><td>Yes</td><td>No: path must exist</td><td>n/a</td></tr>
 <tr><td>Performance on Mac/Windows</td><td>Fast</td><td>Slow (filesystem translation)</td><td>Fastest</td></tr>
-<tr><td>Use for</td><td>Databases, uploads — <strong>production</strong></td><td>Source code in dev, config files</td><td>Secrets, scratch files</td></tr>
+<tr><td>Use for</td><td>Databases, uploads: <strong>production</strong></td><td>Source code in dev, config files</td><td>Secrets, scratch files</td></tr>
 </table>
 <pre><code>docker volume create pgdata
 docker run -v pgdata:/var/lib/postgresql/data postgres:16   # named volume
@@ -127,7 +127,7 @@ docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
 # Restore
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar xzf /backup/pgdata-2026-09-08.tar.gz -C /data</code></pre>
-<p><strong>Worth adding:</strong> in Kubernetes the same distinction appears as <code>emptyDir</code> (tmpfs/node disk, dies with the pod) versus a <code>PersistentVolumeClaim</code> (survives rescheduling). And the honest production answer is that databases usually live outside the container platform entirely — a managed RDS or Cloud SQL — because container storage orchestration is a problem you rarely want to own.</p>`
+<p><strong>Worth adding:</strong> in Kubernetes the same distinction appears as <code>emptyDir</code> (tmpfs/node disk, dies with the pod) versus a <code>PersistentVolumeClaim</code> (survives rescheduling). And the honest production answer is that databases usually live outside the container platform entirely (a managed RDS or Cloud SQL) because container storage orchestration is a problem you rarely want to own.</p>`
 },
 {
   q: "How do you debug a container that keeps crashing or exits immediately?",
@@ -158,16 +158,16 @@ docker stats &lt;c&gt;                       # CPU, memory vs limit
 docker top &lt;c&gt;</code></pre>
 <table>
 <tr><th>Exit code</th><th>Meaning</th><th>Usual cause</th></tr>
-<tr><td>0</td><td>Clean exit</td><td>Main process finished — the container has no long-running foreground process</td></tr>
+<tr><td>0</td><td>Clean exit</td><td>Main process finished: the container has no long-running foreground process</td></tr>
 <tr><td>1</td><td>Application error</td><td>Read the logs; usually config or a failed connection</td></tr>
 <tr><td>125</td><td>Docker itself failed</td><td>Bad <code>run</code> flags</td></tr>
 <tr><td>126</td><td>Command not executable</td><td>Missing <code>chmod +x</code>, or CRLF line endings in an entrypoint script</td></tr>
 <tr><td>127</td><td>Command not found</td><td>Wrong path, or the binary needs glibc on an Alpine image</td></tr>
-<tr><td><strong>137</strong></td><td>SIGKILL (128+9)</td><td><strong>OOM-killed</strong> — check <code>.State.OOMKilled</code> and raise the memory limit</td></tr>
+<tr><td><strong>137</strong></td><td>SIGKILL (128+9)</td><td><strong>OOM-killed</strong>: check <code>.State.OOMKilled</code> and raise the memory limit</td></tr>
 <tr><td>143</td><td>SIGTERM (128+15)</td><td>Normal stop, or a healthcheck/orchestrator killed it</td></tr>
 </table>
-<p><strong>The two Java-specific ones worth naming:</strong> exit 137 on a JVM almost always means the heap was sized against the <em>host's</em> memory rather than the container limit — fix with <code>-XX:MaxRAMPercentage=75</code> rather than a fixed <code>-Xmx</code>. And a container that exits 0 immediately usually runs the process in the background; Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
-<p><strong>Signal handling:</strong> use the exec form <code>ENTRYPOINT ["java","-jar","app.jar"]</code>. The shell form makes <code>/bin/sh</code> PID 1, it does not forward SIGTERM, and your application never gets the chance to shut down gracefully — it is killed after the 10 second grace period instead.</p>`
+<p><strong>The two Java-specific ones worth naming:</strong> exit 137 on a JVM almost always means the heap was sized against the <em>host's</em> memory rather than the container limit, fix with <code>-XX:MaxRAMPercentage=75</code> rather than a fixed <code>-Xmx</code>. And a container that exits 0 immediately usually runs the process in the background; Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
+<p><strong>Signal handling:</strong> use the exec form <code>ENTRYPOINT ["java","-jar","app.jar"]</code>. The shell form makes <code>/bin/sh</code> PID 1, it does not forward SIGTERM, and your application never gets the chance to shut down gracefully. It is killed after the 10 second grace period instead.</p>`
 },
 {
   q: "How do you secure a Docker image and container in production?",
@@ -190,18 +190,18 @@ docker run \\
   myimage:1.4.2</code></pre>
 <table>
 <tr><th>Risk</th><th>Control</th></tr>
-<tr><td>Running as root</td><td><code>USER</code> in the Dockerfile — a container escape then lands as an unprivileged user</td></tr>
+<tr><td>Running as root</td><td><code>USER</code> in the Dockerfile. A container escape then lands as an unprivileged user</td></tr>
 <tr><td>Vulnerable base image</td><td><code>trivy image myapp:tag</code> in CI; fail the build on HIGH/CRITICAL; rebuild weekly</td></tr>
 <tr><td>Secrets baked into layers</td><td>Never <code>ENV PASSWORD=</code> or <code>COPY .env</code> — layers are readable by anyone with the image. Inject at runtime.</td></tr>
 <tr><td>Build-time secrets</td><td><code>RUN --mount=type=secret,id=npmrc ...</code> — not persisted in a layer</td></tr>
 <tr><td>Mutable tags</td><td>Deploy by digest; <code>:latest</code> means you cannot say what is running</td></tr>
-<tr><td>Oversized attack surface</td><td>Distroless or scratch — no shell, no package manager, nothing for an attacker to use</td></tr>
-<tr><td>Docker socket mounted</td><td><strong>Never</strong> mount <code>/var/run/docker.sock</code> into a container — it is root on the host, full stop</td></tr>
+<tr><td>Oversized attack surface</td><td>Distroless or scratch: no shell, no package manager, nothing for an attacker to use</td></tr>
+<tr><td>Docker socket mounted</td><td><strong>Never</strong> mount <code>/var/run/docker.sock</code> into a container. It is root on the host, full stop</td></tr>
 <tr><td>Unverified provenance</td><td>Sign with <code>cosign</code>; enforce the signature at admission</td></tr>
 </table>
 <pre><code># A leaked secret stays in history even if a later layer deletes it
 docker history --no-trunc myimage:tag
 docker save myimage:tag | tar -x   # anyone can unpack every layer</code></pre>
-<p><strong>The point to close on:</strong> "Containers are a process isolation boundary, not a security boundary — they share the host kernel. So I defend in depth: a minimal non-root image, dropped capabilities, a read-only filesystem, scanning in CI, and secrets injected at runtime from a vault rather than built in. For genuinely untrusted workloads you need gVisor, Kata or a separate node pool, because namespaces alone are not enough."</p>`
+<p><strong>You could say:</strong> "Containers are a process isolation boundary, not a security boundary. They share the host kernel. So I defend in depth: a minimal non-root image, dropped capabilities, a read-only filesystem, scanning in CI, and secrets injected at runtime from a vault rather than built in. For genuinely untrusted workloads you need gVisor, Kata or a separate node pool, because namespaces alone are not enough."</p>`
 }
 ]);

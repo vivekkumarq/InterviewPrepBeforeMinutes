@@ -6,10 +6,10 @@ appendTopic("coding-graphs", [
   a: `<table>
 <tr><th>Representation</th><th>Space</th><th>Has edge (u,v)?</th><th>Iterate neighbours</th></tr>
 <tr><td><strong>Adjacency list</strong></td><td>O(V + E)</td><td>O(degree)</td><td><strong>O(degree)</strong></td></tr>
-<tr><td><strong>Adjacency matrix</strong></td><td>O(V²)</td><td><strong>O(1)</strong></td><td>O(V) — even for an isolated node</td></tr>
+<tr><td><strong>Adjacency matrix</strong></td><td>O(V²)</td><td><strong>O(1)</strong></td><td>O(V), even for an isolated node</td></tr>
 <tr><td>Edge list</td><td>O(E)</td><td>O(E)</td><td>O(E)</td></tr>
 </table>
-<p><strong>The rule:</strong> adjacency list unless the graph is dense (E approaching V²) or you need constant-time edge lookup. Real-world graphs — roads, social networks, dependencies — are sparse, so the list wins almost always. An edge list is what Kruskal's and Bellman-Ford consume directly.</p>
+<p>Adjacency list unless the graph is dense (E approaching V²) or you need constant-time edge lookup. Real-world graphs (roads, social networks, dependencies) are sparse, so the list wins almost always. An edge list is what Kruskal's and Bellman-Ford consume directly.</p>
 <pre><code>// BUILDING AN ADJACENCY LIST from an edge array — write this fluently
 List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
 for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
@@ -32,8 +32,8 @@ for (int[] e : edges) {
 <tr><td>Cycle, undirected</td><td>A visited neighbour that is not the parent</td></tr>
 <tr><td>Cycle, directed</td><td>A back edge to a node still on the recursion stack (the grey state)</td></tr>
 <tr><td><strong>Tree</strong></td><td>Connected, and exactly <code>V − 1</code> edges, and no cycle</td></tr>
-<tr><td>DAG</td><td>A topological order exists — equivalently, no cycle</td></tr>
-<tr><td>Strongly connected (directed)</td><td>Kosaraju or Tarjan — worth naming, rarely required to code</td></tr>
+<tr><td>DAG</td><td>A topological order exists: equivalently, no cycle</td></tr>
+<tr><td>Strongly connected (directed)</td><td>Kosaraju or Tarjan: worth naming, rarely required to code</td></tr>
 </table>
 <pre><code>// BIPARTITE CHECK — a real interview favourite ("possible bipartition",
 // "is graph bipartite", "divide people into two groups")
@@ -65,6 +65,6 @@ return true;
 // The tell: "shortest number of steps", "can you reach", "in how many moves".
 // Recognising a graph inside a problem that never says "graph" is most of
 // what these questions test.</code></pre>
-<p><strong>Complexity to quote:</strong> BFS and DFS are O(V + E) with an adjacency list — not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS, which is the detail that decides whether DFS overflows the stack on a large graph.</p>`
+<p><strong>Complexity to quote:</strong> BFS and DFS are O(V + E) with an adjacency list, not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS, which is the detail that decides whether DFS overflows the stack on a large graph.</p>`
 }
 ]);

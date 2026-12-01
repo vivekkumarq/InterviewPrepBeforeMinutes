@@ -12,7 +12,7 @@ intro: `<p>These are the puzzles interviewers reach for when they want to see wh
 <tr><td>Web crawler</td><td>Knowing when concurrent work is finished</td></tr>
 <tr><td>Rate limiter</td><td>Time plus shared state</td></tr>
 </table>
-<p><strong>The rule that solves most of them:</strong> always wait in a <code>while</code> loop testing a predicate, never an <code>if</code>. A thread can wake without being signalled, and even a genuine signal does not guarantee the condition still holds once the lock is reacquired — another thread may have consumed it first.</p>`,
+<p><strong>The rule that solves most of them:</strong> always wait in a <code>while</code> loop testing a predicate, never an <code>if</code>. A thread can wake without being signalled, and even a genuine signal does not guarantee the condition still holds once the lock is reacquired: another thread may have consumed it first.</p>`,
 questions: [
 {
   slug: "print-in-order", n: 190, title: "Print in Order", difficulty: "easy",
@@ -60,7 +60,7 @@ class Foo:
         self._gate_third.acquire()
         print_third()` },
     { name: "Latches", time: "—", space: "O(1)",
-      note: "Same shape with CountDownLatch. Slightly clearer intent — a latch is explicitly one-shot, where a semaphore could be released more than once.",
+      note: "Same shape with CountDownLatch. Slightly clearer intent. A latch is explicitly one-shot, where a semaphore could be released more than once.",
       java: `public class Foo {
     private final CountDownLatch firstDone = new CountDownLatch(1);
     private final CountDownLatch secondDone = new CountDownLatch(1);
@@ -251,7 +251,7 @@ class FizzBuzz:
     def number(self, p) -> None:
         self._run(lambda i: i % 3 != 0 and i % 5 != 0, p)` }
   ],
-  note: `<p>Check the multiple of 15 <em>first</em>, or exclude it from the others as done here — otherwise fizz and buzz both claim it and the ordering breaks. The same precedence bug as single-threaded FizzBuzz, now with a race on top.</p>
+  note: `<p>Check the multiple of 15 <em>first</em>, or exclude it from the others as done here: otherwise fizz and buzz both claim it and the ordering breaks. The same precedence bug as single-threaded FizzBuzz, now with a race on top.</p>
 <p>Every thread must <code>notifyAll</code> before returning at the end, or the other three wait forever on a counter that will never advance.</p>`
 },
 {
@@ -333,7 +333,7 @@ with forks[i]:
     with forks[(i + 1) % 5]:
         eat()` },
     { name: "Break the symmetry", time: "—", space: "O(1)", best: true,
-      note: "Make one philosopher pick up right first. That single asymmetry breaks the cycle — with no circular wait, deadlock is impossible.",
+      note: "Make one philosopher pick up right first. That single asymmetry breaks the cycle, with no circular wait, deadlock is impossible.",
       java: `public void dine(int id) throws InterruptedException {
     Lock left = forks[id];
     Lock right = forks[(id + 1) % 5];
@@ -360,7 +360,7 @@ def dine(philosopher_id: int, forks: list[threading.Lock]) -> None:
         with second:
             eat()` },
     { name: "Limit how many sit down", time: "—", space: "O(1)",
-      note: "Allow only four philosophers at the table at once. With five forks and four diners, at least one can always get both — a pigeonhole argument rather than an ordering one.",
+      note: "Allow only four philosophers at the table at once. With five forks and four diners, at least one can always get both. A pigeonhole argument rather than an ordering one.",
       java: `private final Semaphore seats = new Semaphore(4);    // one fewer than forks
 
 public void dine(int id) throws InterruptedException {
@@ -459,7 +459,7 @@ class BoundedQueue:
         with self._lock:
             return len(self._items)` }
   ],
-  note: `<p>Two conditions on <strong>one</strong> lock — not two locks. They guard the same state, so they must share a monitor or the waits and signals race.</p>
+  note: `<p>Two conditions on <strong>one</strong> lock, not two locks. They guard the same state, so they must share a monitor or the waits and signals race.</p>
 <p><code>signal</code> rather than <code>signalAll</code> is safe here because each wake-up makes exactly one slot or item available, so waking one waiter is precisely right. With a single shared condition you would need <code>signalAll</code>, and most wakes would be wasted.</p>`
 },
 {
@@ -486,7 +486,7 @@ def get_instance():
         _instance = Singleton()      # two threads can both get here
     return _instance` },
     { name: "Double-checked locking with volatile", time: "—", space: "O(1)",
-      note: "No lock on the fast path. The volatile is MANDATORY: object construction is allocate, initialise, assign, and the last two can be reordered — so another thread could see a non-null reference to a half-built object.",
+      note: "No lock on the fast path. The volatile is MANDATORY: object construction is allocate, initialise, assign, and the last two can be reordered, so another thread could see a non-null reference to a half-built object.",
       java: `public class Singleton {
     private static volatile Singleton instance;      // volatile REQUIRED
 
@@ -514,7 +514,7 @@ class Singleton:
                     cls._instance = cls()
         return cls._instance` },
     { name: "Let the class loader do it", time: "—", space: "O(1)", best: true,
-      note: "The JVM already guarantees a class is initialised exactly once, safely. The holder class loads on first access, so it is still lazy — with no lock, no volatile and nothing to get wrong.",
+      note: "The JVM already guarantees a class is initialised exactly once, safely. The holder class loads on first access, so it is still lazy, with no lock, no volatile and nothing to get wrong.",
       java: `public class Singleton {
     private Singleton() {}
 
@@ -543,15 +543,15 @@ instance = _Config()      # created once, on first import
 
 # elsewhere:  from config import instance` }
   ],
-  note: `<p><strong>Why double-checked locking needs volatile:</strong> <code>new Singleton()</code> is three steps — allocate, run the constructor, assign the reference. Steps 2 and 3 may be reordered, so another thread can see a non-null reference to an object whose fields are still zero. <code>volatile</code> forbids that reordering.</p>
-<p>The holder idiom is the better answer precisely because it has none of that subtlety — it delegates the hard part to a guarantee the JVM already makes.</p>`
+  note: `<p><strong>Why double-checked locking needs volatile:</strong> <code>new Singleton()</code> is three steps: allocate, run the constructor, assign the reference. Steps 2 and 3 may be reordered, so another thread can see a non-null reference to an object whose fields are still zero. <code>volatile</code> forbids that reordering.</p>
+<p>The holder idiom is the better answer precisely because it has none of that subtlety. It delegates the hard part to a guarantee the JVM already makes.</p>`
 },
 {
   slug: "concurrent-crawler", n: 197, title: "Concurrent Web Crawler", difficulty: "hard",
   statement: `<p>Crawl pages in parallel, visit each URL once, and terminate when everything reachable has been fetched.</p>`,
   approaches: [
     { name: "Shared visited set plus a task counter", time: "—", space: "O(urls)", best: true,
-      note: "The hard part is not the crawling, it is knowing when to STOP — the queue being empty does not mean the work is done, because a running task may still add more.",
+      note: "The hard part is not the crawling, it is knowing when to STOP. The queue being empty does not mean the work is done, because a running task may still add more.",
       java: `public class Crawler {
     private final Set<String> seen = ConcurrentHashMap.newKeySet();
     private final AtomicInteger pending = new AtomicInteger();
@@ -614,7 +614,7 @@ async def crawl(start: str, workers: int = 16) -> set[str]:
   statement: `<p>Allow at most N operations per time window, safely under concurrent access.</p>`,
   approaches: [
     { name: "Fixed window counter", time: "O(1)", space: "O(1)",
-      note: "Simplest, and it allows a burst of 2N across a window boundary — N at the end of one window and N at the start of the next.",
+      note: "Simplest, and it allows a burst of 2N across a window boundary, N at the end of one window and N at the start of the next.",
       java: `public class FixedWindowLimiter {
     private final int limit;
     private final long windowMillis;
@@ -657,7 +657,7 @@ class FixedWindowLimiter:
                 return True
             return False` },
     { name: "Token bucket", time: "O(1)", space: "O(1)", best: true,
-      note: "Tokens refill at a steady rate up to a cap. Allows a controlled burst up to the bucket size while holding the long-run average at the refill rate — which is what real APIs use.",
+      note: "Tokens refill at a steady rate up to a cap. Allows a controlled burst up to the bucket size while holding the long-run average at the refill rate, which is what real APIs use.",
       java: `public class TokenBucket {
     private final double capacity, refillPerSecond;
     private double tokens;

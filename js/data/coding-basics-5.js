@@ -5,7 +5,7 @@ registerSimple("coding-basics", {
 "Print the common star and number patterns":
 `Patterns are just nested loops. The outer loop goes row by row; the inner loops print first the spaces, then the stars or numbers for that row. The trick is to write down, for row <code>i</code>, how many spaces and how many symbols it needs (for a pyramid: <code>n - i</code> spaces and <code>2i - 1</code> stars), and then loop exactly that many times.`,
 
-"The string questions every first round asks — and the Java details behind them":
+"The string questions every first round asks, and the Java details behind them":
 `Common ones: reverse a string, check a palindrome, count characters, find duplicates and check anagrams. Java details they test: strings cannot be changed after creation (they are immutable), so use <code>StringBuilder</code> to build text in loops; compare strings with <code>equals()</code>, not <code>==</code>; and <code>charAt(i)</code> reads one character.`,
 
 "Number problems: primes, factorials, Fibonacci, GCD and integer overflow":
@@ -23,7 +23,7 @@ registerSimple("coding-basics", {
 "Check whether a string or number is a palindrome":
 `A palindrome reads the same forwards and backwards, like "madam" or 121. For a string, compare the first and last characters, then move inwards; if any pair differs, it is not a palindrome. For a number, reverse only its second half and compare it with the first half, which avoids overflow and needs no string conversion.`,
 
-"Find the factorial and the nth Fibonacci number — iteratively and recursively":
+"Find the factorial and the nth Fibonacci number, iteratively and recursively":
 `<b>Factorial</b>: n! = n × (n-1)!, which you can write with a loop or recursion. <b>Fibonacci</b>: each number is the sum of the two before it. Simple recursion for Fibonacci is extremely slow because it recalculates the same values again and again, so use a loop with two variables (O(n)) or save results you have already calculated (memoisation).`,
 
 "Check if a number is prime and print all primes up to N":
@@ -35,7 +35,7 @@ registerSimple("coding-basics", {
 "Swap two numbers without a third variable, and swap two objects in Java":
 `With arithmetic: <code>a = a + b; b = a - b; a = a - b;</code> (which can overflow), or with XOR: <code>a ^= b; b ^= a; a ^= b;</code> (which breaks if both are the same variable). For objects, Java passes copies of references to methods, so a swap method cannot swap the caller's variables; you can only swap things inside an array or object you pass in.`,
 
-"Print the common star patterns — pyramid, Pascal's triangle and a diamond":
+"Print the common star patterns: pyramid, Pascal's triangle and a diamond":
 `Each is nested loops: one loop per row, inner loops for spaces then symbols. For a pyramid, row i has <code>n - i</code> spaces and <code>2i - 1</code> stars. A diamond is a pyramid followed by an upside-down pyramid. In Pascal's triangle, each number is the sum of the two numbers above it, which can be calculated as you move along the row.`,
 
 "Find the second largest element in an array, and the missing number from 1..n":
@@ -44,7 +44,7 @@ registerSimple("coding-basics", {
 "Remove duplicates from an array and from a list, preserving order":
 `For an unsorted list where order matters, go through it and add each item to a <code>LinkedHashSet</code>, which ignores repeats and keeps the original order. For a sorted array you can do it in place with two pointers: one reads every element, the other marks where to write the next new, different value.`,
 
-"Sort an array without a built-in sort — write bubble, selection and insertion sort":
+"Sort an array without a built-in sort: write bubble, selection and insertion sort":
 `<b>Bubble sort</b> repeatedly swaps neighbouring items that are in the wrong order. <b>Selection sort</b> finds the smallest remaining item and puts it next in line. <b>Insertion sort</b> takes each item and slides it back into its correct place among the already-sorted items, like sorting playing cards in your hand. All are O(n²); insertion sort is fast on nearly sorted data.`,
 
 "Count vowels, consonants, words and characters in a sentence":

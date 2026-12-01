@@ -210,6 +210,6 @@ CREATE UNIQUE INDEX ON users (email) NULLS NOT DISTINCT;
 
 -- GROUP BY and DISTINCT, by contrast, treat all NULLs as ONE group.</code></pre>
 <p><strong>The design-level fix:</strong> make columns <code>NOT NULL</code> wherever a missing value makes no sense, and use a real default (0, an empty string, a status like <code>'UNKNOWN'</code>) where that is meaningful. Every nullable column is a place where these traps can fire.</p>
-<p><strong>The summary:</strong> "NULL means unknown, so any comparison with it is unknown, and WHERE drops unknowns. That is why NOT IN with a NULL returns nothing. I use NOT EXISTS for anti-joins, IS NULL or IS DISTINCT FROM for comparisons, and NOT NULL constraints wherever I can."</p>`
+<p><strong>Something like:</strong> "NULL means unknown, so any comparison with it is unknown, and WHERE drops unknowns. That is why NOT IN with a NULL returns nothing. I use NOT EXISTS for anti-joins, IS NULL or IS DISTINCT FROM for comparisons, and NOT NULL constraints wherever I can."</p>`
 }
 ]);

@@ -6,7 +6,7 @@ appendTopic("docker", [
   a: `<table>
 <tr><th>Driver</th><th>Behaviour</th><th>Use for</th></tr>
 <tr><td><strong>bridge</strong> (default)</td><td>Private network; containers reach each other <strong>by name</strong></td><td>Almost everything on one host</td></tr>
-<tr><td>host</td><td>Shares the host's stack — no isolation, no port mapping</td><td>Maximum network performance; Linux only</td></tr>
+<tr><td>host</td><td>Shares the host's stack: no isolation, no port mapping</td><td>Maximum network performance; Linux only</td></tr>
 <tr><td>none</td><td>No networking at all</td><td>Batch jobs that only touch the filesystem</td></tr>
 <tr><td>overlay</td><td>Spans multiple hosts</td><td>Swarm; Kubernetes uses its own CNI</td></tr>
 <tr><td>macvlan</td><td>The container gets its own MAC and IP on the LAN</td><td>Legacy systems that need a real address</td></tr>
@@ -43,11 +43,11 @@ volumes: { pgdata: }</code></pre>
 <tr><th>Confusion</th><th>Answer</th></tr>
 <tr><td><code>localhost</code> inside a container</td><td>Means <em>that container</em>, not the host and not another service</td></tr>
 <tr><td>Reaching the host from a container</td><td><code>host.docker.internal</code> (Docker Desktop); on Linux add <code>--add-host=host.docker.internal:host-gateway</code></td></tr>
-<tr><td><code>depends_on</code> without a healthcheck</td><td>Waits for <em>started</em>, not <em>ready</em> — your app still races the database</td></tr>
+<tr><td><code>depends_on</code> without a healthcheck</td><td>Waits for <em>started</em>, not <em>ready</em>: your app still races the database</td></tr>
 <tr><td>Which port to use</td><td>Between containers use the <strong>container</strong> port; the host mapping is irrelevant inside the network</td></tr>
-<tr><td>Container cannot reach the internet</td><td>Usually DNS or a corporate proxy — check <code>/etc/resolv.conf</code></td></tr>
+<tr><td>Container cannot reach the internet</td><td>Usually DNS or a corporate proxy: check <code>/etc/resolv.conf</code></td></tr>
 </table>
-<p><strong>Volumes, briefly, since they pair with this:</strong> a <strong>named volume</strong> is managed by Docker and is what you want for databases — it bypasses the union filesystem, so writes are fast. A <strong>bind mount</strong> maps a host directory, which is right for source code in development. Anything written to the container's own filesystem dies with the container.</p>`
+<p><strong>Volumes, briefly, since they pair with this:</strong> a <strong>named volume</strong> is managed by Docker and is what you want for databases. It bypasses the union filesystem, so writes are fast. A <strong>bind mount</strong> maps a host directory, which is right for source code in development. Anything written to the container's own filesystem dies with the container.</p>`
 },
 {
   q: "How do you harden a container image for production?",
@@ -72,7 +72,7 @@ ENTRYPOINT ["java","-jar","/app/app.jar"]</code></pre>
 <table>
 <tr><th>Control</th><th>Stops</th></tr>
 <tr><td><strong>Non-root user</strong></td><td>The single highest-value change. Root in a container is root on the host if anything escapes.</td></tr>
-<tr><td>Distroless or JRE-only base</td><td>No shell, no package manager — far less to exploit, far fewer CVEs</td></tr>
+<tr><td>Distroless or JRE-only base</td><td>No shell, no package manager: far less to exploit, far fewer CVEs</td></tr>
 <tr><td>Pin base images <strong>by digest</strong></td><td>A mutable tag changing under you</td></tr>
 <tr><td>Multi-stage build</td><td>Build tools, source and credentials never reach the runtime image</td></tr>
 <tr><td><code>--mount=type=secret</code></td><td>A token ending up permanently in <code>docker history</code></td></tr>
@@ -100,6 +100,6 @@ cosign sign --key cosign.key myapp:1.0       # and verify it at admission
 
 # The SBOM is what lets you answer "are we affected?" in minutes rather than
 # days the next time something like Log4Shell happens.</code></pre>
-<p><strong>The distinction worth making:</strong> "A container is an isolation boundary, not a security boundary — it shares the host kernel, so a kernel vulnerability is shared by everything on the node. That is why I layer: non-root, minimal base, dropped capabilities, read-only filesystem. If stronger isolation is genuinely required, that is a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
+<p><strong>A good way to put it:</strong> "A container is an isolation boundary, not a security boundary. It shares the host kernel, so a kernel vulnerability is shared by everything on the node. That is why I layer: non-root, minimal base, dropped capabilities, read-only filesystem. If stronger isolation is genuinely required, that is a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
 }
 ]);

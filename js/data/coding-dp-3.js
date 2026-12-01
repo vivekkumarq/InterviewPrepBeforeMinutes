@@ -10,7 +10,7 @@ appendTopic("coding-dp", [
 <tr><td>"Is it possible to…"</td><td>Boolean DP (subset sum)</td></tr>
 <tr><td>"Longest / shortest … subsequence"</td><td>LIS or LCS family</td></tr>
 <tr><td>Choices at each step that affect later steps</td><td>DP, not greedy</td></tr>
-<tr><td>Brute force is exponential and <b>recomputes</b> the same subproblem</td><td><strong>DP — this is the actual test</strong></td></tr>
+<tr><td>Brute force is exponential and <b>recomputes</b> the same subproblem</td><td><strong>DP: this is the actual test</strong></td></tr>
 </table>
 <p><strong>The distinguishing question:</strong> does a locally optimal choice stay optimal? If yes, greedy. If a choice now can make a later choice worse, you need DP. Coins [1,3,4] for amount 6 is the standard proof: greedy takes 4+1+1, optimal is 3+3.</p>
 <table>
@@ -20,7 +20,7 @@ appendTopic("coding-dp", [
 <tr><td><code>dp[i][w]</code> item + budget</td><td>First i items within capacity w</td><td>Knapsack, subset sum, target sum</td></tr>
 <tr><td><code>dp[i][j]</code> interval</td><td>Answer for the range i..j</td><td>Matrix chain, burst balloons, palindrome partitioning</td></tr>
 <tr><td><code>dp[i][state]</code></td><td>Position plus a small state</td><td>Stocks (holding/sold/rest), cooldown</td></tr>
-<tr><td><code>dp[mask]</code></td><td>A subset as a bitmask</td><td>TSP, assignment — only for n ≤ ~20</td></tr>
+<tr><td><code>dp[mask]</code></td><td>A subset as a bitmask</td><td>TSP, assignment, only for n ≤ ~20</td></tr>
 <tr><td><code>dp[r][c]</code> grid</td><td>Cell in a grid</td><td>Unique paths, min path sum, maximal square</td></tr>
 </table>
 <pre><code>// The three questions that define any DP, in order:
@@ -41,7 +41,7 @@ for (int len = 2; len <= n; len++)
     }
 // O(n^3). Getting the loop order wrong here reads a cell that is not
 // computed yet, and the bug is silent — you get a wrong number, not a crash.</code></pre>
-<p><strong>Say this when you spot one:</strong> "The brute force branches into overlapping subproblems — I'm computing <code>f(3)</code> from several paths. That's the signal for DP. Let me define the state first: <code>dp[i]</code> is …"</p>`
+<p><strong>Something like:</strong> "The brute force branches into overlapping subproblems, I'm computing <code>f(3)</code> from several paths. That's the signal for DP. Let me define the state first: <code>dp[i]</code> is …"</p>`
 },
 {
   q: "Longest palindromic substring and the interval DP family",
@@ -96,16 +96,16 @@ for (int i = n - 1; i >= 0; i--) {
 <tr><td>Longest palindromic <em>subsequence</em></td><td><strong>LCS of s and reverse(s)</strong></td></tr>
 <tr><td>Minimum insertions to make a palindrome</td><td><code>n − longest palindromic subsequence</code></td></tr>
 <tr><td>Palindrome partitioning II (min cuts)</td><td>Precompute the palindrome table, then a 1D cut DP</td></tr>
-<tr><td>Burst balloons</td><td>Interval DP — think about the <strong>last</strong> balloon burst, not the first</td></tr>
+<tr><td>Burst balloons</td><td>Interval DP: think about the <strong>last</strong> balloon burst, not the first</td></tr>
 <tr><td>Matrix chain multiplication</td><td>Interval DP over split points</td></tr>
 </table>
-<p><strong>Worth naming:</strong> Manacher's algorithm solves longest palindromic substring in <strong>O(n)</strong> by reusing mirror information around a centre. Nobody expects you to write it under pressure — but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the constraints force it" is the right level of awareness.</p>`
+<p><strong>Worth naming:</strong> Manacher's algorithm solves longest palindromic substring in <strong>O(n)</strong> by reusing mirror information around a centre. Nobody expects you to write it under pressure, but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the constraints force it" is the right level of awareness.</p>`
 },
 {
   q: "Bitmask DP and when exponential is the intended answer",
   level: "advanced", tags: ["dp", "bitmask", "complexity"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Uber", "Oracle"],
-  a: `<p><strong>The constraint is the hint.</strong> When n ≤ 20, O(2ⁿ) is not a failure — it is the intended solution. 2²⁰ ≈ 1 million, which is instant.</p>
+  a: `<p><strong>The constraint is the hint.</strong> When n ≤ 20, O(2ⁿ) is not a failure. It is the intended solution. 2²⁰ ≈ 1 million, which is instant.</p>
 <pre><code>// A subset of n items IS an integer. Bit i set = item i included.
 //   mask = 0b01011  ->  items 0, 1 and 3 are in the set
 //
@@ -145,13 +145,13 @@ for (int mask = 1; mask < (1 << n); mask++)
 <tr><td>Travelling salesman</td><td>Cities visited</td></tr>
 <tr><td>Assignment (n tasks to n workers)</td><td>Tasks already assigned</td></tr>
 <tr><td>Partition to K equal subsets</td><td>Elements used</td></tr>
-<tr><td>Shortest path visiting all nodes</td><td>Nodes seen — BFS over (node, mask)</td></tr>
+<tr><td>Shortest path visiting all nodes</td><td>Nodes seen: BFS over (node, mask)</td></tr>
 <tr><td>Count valid seatings / colourings</td><td>The previous row's configuration</td></tr>
 </table>
 <pre><code>// MEET IN THE MIDDLE — when n is ~24-40 and 2^n is too much.
 // Split into two halves, enumerate 2^(n/2) subsets of each (~65k for n=32),
 // sort one half, binary search for the complement.
 // Turns O(2^n) into O(2^(n/2) · n). Subset-sum on n=40 becomes feasible.</code></pre>
-<p><strong>The judgement to show:</strong> "2ⁿ looks alarming, but n ≤ 20 in the constraints is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n! — and that the memory is 2ⁿ·n ints, which at n=20 is about 80 MB and is usually the real ceiling."</p>`
+<p><strong>You could say:</strong> "2ⁿ looks alarming, but n ≤ 20 in the constraints is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n!, and that the memory is 2ⁿ·n ints, which at n=20 is about 80 MB and is usually the real ceiling."</p>`
 }
 ]);

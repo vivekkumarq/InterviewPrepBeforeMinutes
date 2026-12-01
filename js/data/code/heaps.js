@@ -1,5 +1,5 @@
 registerCode("heaps", {
-intro: `<p>A heap is a binary tree kept in an array, with one rule: every parent is at least as small as its children (min-heap) or at least as large (max-heap). That is a <strong>partial</strong> order — parents beat children, but siblings are unordered — and the weakness is exactly what makes it cheap to maintain.</p>
+intro: `<p>A heap is a binary tree kept in an array, with one rule: every parent is at least as small as its children (min-heap) or at least as large (max-heap). That is a <strong>partial</strong> order (parents beat children, but siblings are unordered) and the weakness is exactly what makes it cheap to maintain.</p>
 <table>
 <tr><th>Operation</th><th>Heap</th><th>Sorted array</th><th>Balanced BST</th></tr>
 <tr><td>Find min / max</td><td><strong>O(1)</strong></td><td>O(1)</td><td>O(log n)</td></tr>
@@ -9,15 +9,15 @@ intro: `<p>A heap is a binary tree kept in an array, with one rule: every parent
 <tr><td>Build from n items</td><td><strong>O(n)</strong></td><td>O(n log n)</td><td>O(n log n)</td></tr>
 </table>
 <p>Because it lives in an array there are no pointers: for index <code>i</code>, the children are <code>2i+1</code> and <code>2i+2</code> and the parent is <code>(i-1)/2</code>.</p>
-<p><strong>The counter-intuitive rule for top-K:</strong> to keep the k <em>largest</em> values, use a <strong>min</strong>-heap. You need cheap access to the weakest member you are holding, so you know who to evict. Getting this backwards still compiles and still returns numbers — just the wrong ones.</p>
-<p>In Java <code>PriorityQueue</code> is a min-heap by default; pass <code>Comparator.reverseOrder()</code> for a max-heap. Python's <code>heapq</code> is min-only — push negated values for a max-heap.</p>`,
+<p><strong>The counter-intuitive rule for top-K:</strong> to keep the k <em>largest</em> values, use a <strong>min</strong>-heap. You need cheap access to the weakest member you are holding, so you know who to evict. Getting this backwards still compiles and still returns numbers, just the wrong ones.</p>
+<p>In Java <code>PriorityQueue</code> is a min-heap by default; pass <code>Comparator.reverseOrder()</code> for a max-heap. Python's <code>heapq</code> is min-only: push negated values for a max-heap.</p>`,
 questions: [
 {
   slug: "build-a-min-heap", n: 92, title: "Build Your Own Min-Heap", difficulty: "medium",
   statement: `<p>Implement a min-heap with insert, extractMin and peek.</p>`,
   approaches: [
     { name: "Array with sift up and sift down", time: "O(log n)", space: "O(n)", best: true,
-      note: "Insert at the end and bubble up; extract by moving the last element to the root and sinking it. Heapifying an existing array bottom-up is O(n), not O(n log n) — most nodes are near the leaves and barely move.",
+      note: "Insert at the end and bubble up; extract by moving the last element to the root and sinking it. Heapifying an existing array bottom-up is O(n), not O(n log n). Most nodes are near the leaves and barely move.",
       java: `public class MinHeap {
     private int[] data = new int[16];
     private int size = 0;
@@ -222,7 +222,7 @@ def _partition(a: list[int], lo: int, hi: int, pivot_index: int) -> int:
 def top_k(a: list[int], k: int) -> list[int]:
     return [v for v, _ in Counter(a).most_common(k)]` },
     { name: "Count, then a min-heap of k", time: "O(n log k)", space: "O(n)",
-      note: "Better when k is much smaller than the number of distinct values — you never order the whole map.",
+      note: "Better when k is much smaller than the number of distinct values. You never order the whole map.",
       java: `public static int[] topK(int[] a, int k) {
     Map<Integer, Integer> count = new HashMap<>();
     for (int x : a) count.merge(x, 1, Integer::sum);
@@ -331,7 +331,7 @@ def merge_k(lists: list) -> object:
             heapq.heappush(heap, (node.next.val, i, node.next))
     return dummy.next` },
     { name: "Pairwise merging", time: "O(N log k)", space: "O(1)",
-      note: "Merge lists in pairs, halving the count each round — the merge step of merge sort applied across lists. Same bound, no heap, O(1) extra space.",
+      note: "Merge lists in pairs, halving the count each round. The merge step of merge sort applied across lists. Same bound, no heap, O(1) extra space.",
       java: `public static ListNode mergeK(ListNode[] lists) {
     if (lists.length == 0) return null;
     int n = lists.length;
@@ -362,7 +362,7 @@ def merge_k(lists: list) -> object:
   statement: `<p>Numbers arrive one at a time. After each, report the median so far.</p>`,
   approaches: [
     { name: "Keep a sorted list", time: "O(n) per insert", space: "O(n)",
-      note: "Binary search for the position, then insert — but the insert itself shifts elements, so it is linear.",
+      note: "Binary search for the position, then insert, but the insert itself shifts elements, so it is linear.",
       java: `// Collections.binarySearch to find the slot, then list.add(i, v).
 // The shift makes each insert O(n).`,
       python: `import bisect
@@ -413,7 +413,7 @@ class MedianFinder:
             return -self._low[0]
         return (-self._low[0] + self._high[0]) / 2` }
   ],
-  note: `<p>The funnel — push into <code>low</code>, immediately move its top to <code>high</code>, then rebalance — is what guarantees every value in <code>low</code> is at most every value in <code>high</code> without any comparison logic of your own.</p>
+  note: `<p>The funnel: push into <code>low</code>, immediately move its top to <code>high</code>, then rebalance: is what guarantees every value in <code>low</code> is at most every value in <code>high</code> without any comparison logic of your own.</p>
 <p>If the window is bounded rather than unbounded, this becomes "median of a sliding window", which needs lazy deletion or an indexed multiset.</p>`
 }
 ]});

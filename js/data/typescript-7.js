@@ -115,7 +115,7 @@ appendTopic("typescript", [
 <tr><td>2</td><td><code>fn.call(x)</code> / <code>.apply(x)</code> / <code>.bind(x)</code></td><td><code>x</code></td></tr>
 <tr><td>3</td><td><code>obj.fn()</code></td><td><code>obj</code> — whatever is left of the dot</td></tr>
 <tr><td>4</td><td><code>fn()</code> standalone</td><td><code>undefined</code> in strict mode / modules, else <code>globalThis</code></td></tr>
-<tr><td>5</td><td><strong>Arrow function</strong></td><td><strong>Whatever it was where the arrow was written</strong> — it has no <code>this</code></td></tr>
+<tr><td>5</td><td><strong>Arrow function</strong></td><td><strong>Whatever it was where the arrow was written</strong>: it has no <code>this</code></td></tr>
 <tr><td>6</td><td>Class field arrow</td><td>The instance, permanently</td></tr>
 </table>
 <pre><code>const user = {
@@ -154,8 +154,8 @@ class Timer {
 }
 // React class components needed bind-in-the-constructor for exactly this
 // reason. Hooks removed the problem by removing 'this' from the picture.</code></pre>
-<p><strong>The sentence that answers it:</strong> "In JavaScript <code>this</code> is decided by <em>how a function is called</em>, not where it is defined — except for arrow functions, which have no <code>this</code> of their own and simply read the enclosing scope's. That one exception is why arrows fixed the callback problem."</p>
-<p><strong>The follow-up to be ready for:</strong> why does <code>obj.method()</code> work but <code>const m = obj.method; m()</code> throw? Because the dot is not part of the function — it is part of the <em>call</em>. Extracting the reference discards the receiver, and the function is then invoked with nothing on its left.</p>`
+<p><strong>You could say:</strong> "In JavaScript <code>this</code> is decided by <em>how a function is called</em>, not where it is defined: except for arrow functions, which have no <code>this</code> of their own and simply read the enclosing scope's. That one exception is why arrows fixed the callback problem."</p>
+<p><strong>The follow-up to be ready for:</strong> why does <code>obj.method()</code> work but <code>const m = obj.method; m()</code> throw? Because the dot is not part of the function. It is part of the <em>call</em>. Extracting the reference discards the receiver, and the function is then invoked with nothing on its left.</p>`
 },
 {
   q: "Predict the output of this event loop puzzle, and explain the ordering",
@@ -192,9 +192,9 @@ console.log("8 script end");</code></pre>
 <tr><td><strong>Call stack</strong></td><td>Synchronous code</td><td>Now</td></tr>
 <tr><td><strong>Microtasks</strong></td><td>Promise callbacks, <code>await</code> continuations, <code>queueMicrotask</code></td><td><strong>Drained completely</strong> after the stack empties</td></tr>
 <tr><td><strong>Macrotasks</strong></td><td><code>setTimeout</code>, <code>setInterval</code>, I/O, UI events</td><td>One per loop turn, only after microtasks are empty</td></tr>
-<tr><td><strong>Render</strong></td><td>Style, layout, paint</td><td>Between turns — never mid-microtask</td></tr>
+<tr><td><strong>Render</strong></td><td>Style, layout, paint</td><td>Between turns, never mid-microtask</td></tr>
 </table>
-<p><strong>The two facts that decide every puzzle of this kind:</strong> the entire microtask queue drains before <em>one</em> macrotask runs, and <code>await</code> is just "the rest of this function becomes a microtask" — the part before the first <code>await</code> is ordinary synchronous code.</p>
+<p><strong>The two facts that decide every puzzle of this kind:</strong> the entire microtask queue drains before <em>one</em> macrotask runs, and <code>await</code> is just "the rest of this function becomes a microtask". The part before the first <code>await</code> is ordinary synchronous code.</p>
 <pre><code>// Why this matters beyond quizzes: an infinite microtask chain FREEZES
 // the page. Microtasks drain fully before rendering, so the browser never
 // gets to paint.
@@ -282,10 +282,10 @@ raw.name;                                      // narrowed to User, and CHECKED<
 <table>
 <tr><th>Use</th><th>Not</th><th>Because</th></tr>
 <tr><td><code>unknown</code></td><td><code>any</code></td><td><code>unknown</code> forces you to narrow before use; <code>any</code> disables checking entirely</td></tr>
-<tr><td>A type predicate</td><td><code>as</code></td><td><code>as</code> is an assertion, not a check — it compiles away to nothing</td></tr>
+<tr><td>A type predicate</td><td><code>as</code></td><td><code>as</code> is an assertion, not a check. It compiles away to nothing</td></tr>
 <tr><td>Discriminated union</td><td>All-optional fields</td><td>Makes illegal states unrepresentable</td></tr>
 <tr><td><code>never</code> in <code>default</code></td><td>Silent fallthrough</td><td>A new case becomes a compile error</td></tr>
 </table>
-<p><strong>The framing:</strong> "TypeScript only helps where the types are honest. Every <code>as</code> and every <code>any</code> at an API boundary is a place where the compiler has been told to stop checking — so I validate once at the edge with a predicate, and everything inside can then be trusted."</p>`
+<p><strong>A good way to put it:</strong> "TypeScript only helps where the types are honest. Every <code>as</code> and every <code>any</code> at an API boundary is a place where the compiler has been told to stop checking, so I validate once at the edge with a predicate, and everything inside can then be trusted."</p>`
 }
 ]);

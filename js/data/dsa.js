@@ -9,21 +9,21 @@ registerTopic("dsa", [
 <tr><td>O(log n)</td><td>Logarithmic</td><td>Binary search, balanced tree</td><td>~20</td></tr>
 <tr><td>O(n)</td><td>Linear</td><td>Single loop, linear scan</td><td>10⁶</td></tr>
 <tr><td>O(n log n)</td><td>Linearithmic</td><td>Merge sort, heap sort</td><td>2×10⁷</td></tr>
-<tr><td>O(n²)</td><td>Quadratic</td><td>Nested loops, bubble sort</td><td>10¹² — too slow</td></tr>
+<tr><td>O(n²)</td><td>Quadratic</td><td>Nested loops, bubble sort</td><td>10¹²: too slow</td></tr>
 <tr><td>O(2ⁿ)</td><td>Exponential</td><td>Naive recursive subsets</td><td>Impossible</td></tr>
 </table>
 <p><strong>Rules for analysing:</strong> drop constants (O(2n) → O(n)), keep the dominant term (O(n² + n) → O(n²)), sequential loops add, nested loops multiply, and a recursive call tree multiplies branching factor by depth.</p>
 <p><strong>Nuances worth stating:</strong></p>
 <ul>
 <li><strong>Amortised</strong> complexity — <code>ArrayList.add</code> is O(1) amortised even though a resize is O(n), because resizes are rare and doubling spreads the cost.</li>
-<li><strong>Space complexity counts too</strong> — including the recursion stack, which is O(n) for a linear recursion.</li>
-<li><strong>Constants matter in practice.</strong> An O(n) algorithm with terrible cache locality can lose to an O(n log n) one at realistic sizes — which is why <code>ArrayList</code> beats <code>LinkedList</code> almost everywhere.</li>
+<li><strong>Space complexity counts too</strong>: including the recursion stack, which is O(n) for a linear recursion.</li>
+<li><strong>Constants matter in practice.</strong> An O(n) algorithm with terrible cache locality can lose to an O(n log n) one at realistic sizes, which is why <code>ArrayList</code> beats <code>LinkedList</code> almost everywhere.</li>
 </ul>`
 },
 {
   q: "What are the essential array and string techniques?",
   level: "beginner", hot: true, tags: ["patterns", "arrays"],
-  a: `<p><strong>Two pointers</strong> — for sorted arrays, palindromes, pair sums. O(n) instead of O(n²):</p>
+  a: `<p><strong>Two pointers</strong>: for sorted arrays, palindromes, pair sums. O(n) instead of O(n²):</p>
 <pre><code>// Two sum in a SORTED array
 int[] twoSum(int[] a, int target) {
     int lo = 0, hi = a.length - 1;
@@ -34,7 +34,7 @@ int[] twoSum(int[] a, int target) {
     }
     return new int[]{-1, -1};
 }</code></pre>
-<p><strong>Sliding window</strong> — for contiguous subarray/substring problems:</p>
+<p><strong>Sliding window</strong>: for contiguous subarray/substring problems:</p>
 <pre><code>// Longest substring without repeating characters — O(n)
 int lengthOfLongestSubstring(String s) {
     Map&lt;Character, Integer&gt; lastSeen = new HashMap&lt;&gt;();
@@ -49,7 +49,7 @@ int lengthOfLongestSubstring(String s) {
     }
     return best;
 }</code></pre>
-<p><strong>Hashing for O(1) lookup</strong> — the single most useful trick:</p>
+<p><strong>Hashing for O(1) lookup</strong>: the single most useful trick:</p>
 <pre><code>// Two sum, UNSORTED — one pass
 int[] twoSum(int[] a, int target) {
     Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
@@ -100,7 +100,7 @@ int shipWithinDays(int[] weights, int days) {
     }
     return lo;
 }</code></pre>
-<p><strong>Three things that get you marks:</strong> using <code>lo + (hi - lo) / 2</code> to avoid overflow (the bug that existed in the JDK's own binary search for nine years); being precise about whether the invariant is <code>lo &lt;= hi</code> with <code>hi = length-1</code> or <code>lo &lt; hi</code> with <code>hi = length</code>; and recognising "binary search on the answer" — whenever the problem asks for a minimum or maximum value with a monotonic feasibility check, binary search applies even though there is no sorted array in sight.</p>`
+<p><strong>Three things that get you marks:</strong> using <code>lo + (hi - lo) / 2</code> to avoid overflow (the bug that existed in the JDK's own binary search for nine years); being precise about whether the invariant is <code>lo &lt;= hi</code> with <code>hi = length-1</code> or <code>lo &lt; hi</code> with <code>hi = length</code>; and recognising "binary search on the answer": whenever the problem asks for a minimum or maximum value with a monotonic feasibility check, binary search applies even though there is no sorted array in sight.</p>`
 },
 {
   q: "Compare the common sorting algorithms",
@@ -114,13 +114,13 @@ int shipWithinDays(int[] weights, int days) {
 <tr><td>Heap sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
 <tr><td>Counting / Radix</td><td>O(n + k)</td><td>O(n + k)</td><td>O(k)</td><td>Yes</td></tr>
 </table>
-<p><strong>What Java actually uses</strong> — a great thing to know:</p>
+<p><strong>What Java actually uses</strong>: a great thing to know:</p>
 <ul>
 <li><code>Arrays.sort(int[])</code> → <strong>dual-pivot quicksort</strong>. Fast, in place, and stability is irrelevant for primitives.</li>
 <li><code>Arrays.sort(Object[])</code> and <code>Collections.sort</code> → <strong>TimSort</strong>, a hybrid of merge sort and insertion sort. It is <em>stable</em> (required, because objects have identity) and exploits already-sorted runs, so nearly-sorted data sorts in close to O(n).</li>
 </ul>
 <p><strong>Stability matters</strong> when you sort by two keys in sequence: sort by name, then by department, and a stable sort preserves the name order within each department. An unstable sort silently loses it.</p>
-<p><strong>Quicksort's O(n²) worst case</strong> comes from consistently bad pivots (already-sorted input with a naive first-element pivot). Randomised or median-of-three pivots make it vanishingly unlikely — which is why it is still the default despite the worse bound.</p>`
+<p><strong>Quicksort's O(n²) worst case</strong> comes from consistently bad pivots (already-sorted input with a naive first-element pivot). Randomised or median-of-three pivots make it vanishingly unlikely, which is why it is still the default despite the worse bound.</p>`
 },
 {
   q: "Implement the common linked list problems",
@@ -168,7 +168,7 @@ Node merge(Node a, Node b) {
     tail.next = (a != null) ? a : b;
     return dummy.next;
 }</code></pre>
-<p><strong>The two techniques that solve most linked-list problems:</strong> the <strong>dummy head node</strong> (removes special-casing the first element) and <strong>fast/slow pointers</strong> (middle, cycle detection, nth from end, palindrome check). Mention that finding the cycle's <em>start</em> is the follow-up: reset one pointer to the head and advance both one step at a time — they meet at the cycle entrance.</p>`
+<p><strong>The two techniques that solve most linked-list problems:</strong> the <strong>dummy head node</strong> (removes special-casing the first element) and <strong>fast/slow pointers</strong> (middle, cycle detection, nth from end, palindrome check). Mention that finding the cycle's <em>start</em> is the follow-up: reset one pointer to the head and advance both one step at a time. They meet at the cycle entrance.</p>`
 },
 {
   q: "Explain tree traversals and implement them",
@@ -204,12 +204,12 @@ List&lt;List&lt;Integer&gt;&gt; levelOrder(Node root) {
 }</code></pre>
 <p><strong>When to use which:</strong></p>
 <ul>
-<li><strong>Inorder</strong> on a BST gives <em>sorted</em> output — that is how you validate a BST or find the kth smallest.</li>
+<li><strong>Inorder</strong> on a BST gives <em>sorted</em> output: that is how you validate a BST or find the kth smallest.</li>
 <li><strong>Preorder</strong> for copying/serialising a tree (the root comes first, so you can rebuild top-down).</li>
 <li><strong>Postorder</strong> for deleting a tree, or any computation where children must be processed first (subtree sums, heights).</li>
 <li><strong>BFS</strong> for shortest path in an unweighted graph, level-by-level output, or finding the minimum depth.</li>
 </ul>
-<p>Iterative DFS uses an explicit <code>Deque</code> as a stack — worth knowing when recursion depth could overflow, since Java has no tail-call optimisation.</p>`
+<p>Iterative DFS uses an explicit <code>Deque</code> as a stack: worth knowing when recursion depth could overflow, since Java has no tail-call optimisation.</p>`
 },
 {
   q: "What are BFS and DFS on graphs, and when do you use each?",
@@ -246,11 +246,11 @@ void dfs(int node, Set&lt;Integer&gt; visited) {
 <tr><th></th><th>BFS</th><th>DFS</th></tr>
 <tr><td>Structure</td><td>Queue</td><td>Stack (or recursion)</td></tr>
 <tr><td>Finds</td><td><strong>Shortest path</strong> (unweighted)</td><td>Any path</td></tr>
-<tr><td>Space</td><td>O(width) — can be huge</td><td>O(depth)</td></tr>
+<tr><td>Space</td><td>O(width): can be huge</td><td>O(depth)</td></tr>
 <tr><td>Use for</td><td>Shortest path, level order, nearest neighbour</td><td>Cycle detection, topological sort, connected components, backtracking</td></tr>
 </table>
-<p><strong>Both are O(V + E)</strong> with an adjacency list. For <em>weighted</em> graphs, BFS no longer gives the shortest path — you need <strong>Dijkstra</strong> (non-negative weights, a priority queue) or <strong>Bellman-Ford</strong> (handles negative weights and detects negative cycles). Mentioning that distinction unprompted is a strong signal.</p>
-<p><strong>The critical implementation detail:</strong> mark nodes visited <em>when you enqueue</em>, not when you dequeue — otherwise the same node is added many times and BFS degrades badly.</p>`
+<p><strong>Both are O(V + E)</strong> with an adjacency list. For <em>weighted</em> graphs, BFS no longer gives the shortest path. You need <strong>Dijkstra</strong> (non-negative weights, a priority queue) or <strong>Bellman-Ford</strong> (handles negative weights and detects negative cycles). Mentioning that distinction unprompted is a strong signal.</p>
+<p><strong>The critical implementation detail:</strong> mark nodes visited <em>when you enqueue</em>, not when you dequeue, otherwise the same node is added many times and BFS degrades badly.</p>`
 },
 {
   q: "What is dynamic programming and how do you recognise it?",
@@ -281,13 +281,13 @@ int fib(int n) {
     return n == 0 ? 0 : b;
 }</code></pre>
 <p><strong>How to recognise a DP problem:</strong> it asks for a maximum, minimum, or a count of ways; you can define the answer in terms of smaller versions of the same problem; and a greedy choice provably fails.</p>
-<p><strong>The method to state:</strong> (1) define the state — what does <code>dp[i]</code> <em>mean</em>? (2) write the recurrence; (3) identify base cases; (4) determine the iteration order; (5) optimise space if only recent states are needed. Getting the state definition right is 80% of the work, and saying that shows you have solved these rather than memorised solutions.</p>
+<p>(1) define the state: what does <code>dp[i]</code> <em>mean</em>? (2) write the recurrence; (3) identify base cases; (4) determine the iteration order; (5) optimise space if only recent states are needed. Getting the state definition right is 80% of the work, and saying that shows you have solved these rather than memorised solutions.</p>
 <p><strong>Classic patterns:</strong> 0/1 knapsack, unbounded knapsack (coin change), longest common subsequence, longest increasing subsequence, edit distance, house robber, matrix path counting, and partition problems.</p>`
 },
 {
   q: "Solve: find the longest substring without repeating characters",
   level: "advanced", hot: true, tags: ["practice", "sliding-window"],
-  a: `<p><strong>Think aloud in this order</strong> — brute force, why it is slow, then the optimisation.</p>
+  a: `<p><strong>Think aloud in this order</strong>: brute force, why it is slow, then the optimisation.</p>
 <pre><code>// Brute force: check every substring — O(n^3) or O(n^2) with a set. Too slow.
 
 // Optimal: sliding window with last-seen index. O(n) time, O(min(n, alphabet)) space.
@@ -309,7 +309,7 @@ public int lengthOfLongestSubstring(String s) {
     return longest;
 }</code></pre>
 <p><strong>Walk through <code>"abcabcbb"</code>:</strong> the window grows to <code>abc</code> (length 3); at index 3 we see <code>a</code> again at index 0, which is inside the window, so start jumps to 1 giving <code>bca</code>; it continues at length 3; by the end the answer is 3.</p>
-<p><strong>Edge cases to mention before coding:</strong> empty string → 0; all identical characters → 1; all distinct → length. <strong>The subtle bug</strong> is the <code>seen &gt;= windowStart</code> check — without it, a character seen <em>before</em> the current window incorrectly moves the start backwards, which is the mistake most candidates make.</p>
+<p><strong>Edge cases to mention before coding:</strong> empty string → 0; all identical characters → 1; all distinct → length. <strong>The subtle bug</strong> is the <code>seen &gt;= windowStart</code> check, without it, a character seen <em>before</em> the current window incorrectly moves the start backwards, which is the mistake most candidates make.</p>
 <p>A follow-up they often ask: replace the map with an <code>int[128]</code> array for ASCII, which is faster and removes hashing entirely.</p>`
 },
 {
@@ -336,16 +336,16 @@ public int lengthOfLongestSubstring(String s) {
     return merged.toArray(new int[0][]);
 }
 // Time O(n log n) for the sort; space O(n) for the output.</code></pre>
-<p><strong>The key insight to say out loud:</strong> once sorted by start time, any interval can only overlap the one immediately before it — so a single pass suffices. Without sorting you would need to compare every pair, O(n²).</p>
-<p><strong>Edge cases:</strong> touching intervals (<code>[1,3]</code> and <code>[3,5]</code>) — decide with the interviewer whether those merge; fully contained intervals (<code>[1,10]</code> then <code>[2,3]</code>) — handled by the <code>Math.max</code>; empty input; a single interval.</p>
-<p><strong>Related problems from the same family</strong>, worth naming: insert interval, non-overlapping intervals (minimum removals), meeting rooms (can one person attend all?), and meeting rooms II (minimum rooms needed — solved with a min-heap of end times, or a sweep line of +1/−1 events).</p>`
+<p>Once sorted by start time, any interval can only overlap the one immediately before it, so a single pass suffices. Without sorting you would need to compare every pair, O(n²).</p>
+<p><strong>Edge cases:</strong> touching intervals (<code>[1,3]</code> and <code>[3,5]</code>): decide with the interviewer whether those merge; fully contained intervals (<code>[1,10]</code> then <code>[2,3]</code>): handled by the <code>Math.max</code>; empty input; a single interval.</p>
+<p><strong>Related problems from the same family</strong>, worth naming: insert interval, non-overlapping intervals (minimum removals), meeting rooms (can one person attend all?), and meeting rooms II (minimum rooms needed, solved with a min-heap of end times, or a sweep line of +1/−1 events).</p>`
 },
 {
   q: "Explain HashMap, HashSet and when to use a heap or a trie",
   level: "advanced", tags: ["data-structures"],
   a: `<table>
 <tr><th>Structure</th><th>Use when you need</th><th>Key operations</th></tr>
-<tr><td><strong>HashMap / HashSet</strong></td><td>O(1) lookup by key; frequency counting; deduplication</td><td>get, put, contains — O(1) average</td></tr>
+<tr><td><strong>HashMap / HashSet</strong></td><td>O(1) lookup by key; frequency counting; deduplication</td><td>get, put, contains: O(1) average</td></tr>
 <tr><td><strong>TreeMap / TreeSet</strong></td><td>Sorted order, range queries, floor/ceiling</td><td>O(log n), plus <code>floorKey</code>, <code>subMap</code></td></tr>
 <tr><td><strong>PriorityQueue (heap)</strong></td><td>Repeatedly get the min or max; top-K; scheduling</td><td>peek O(1), offer/poll O(log n)</td></tr>
 <tr><td><strong>Deque</strong></td><td>Stack, queue, or sliding-window maximum</td><td>O(1) at both ends</td></tr>
@@ -375,10 +375,10 @@ public int[] topKFrequent(int[] nums, int k) {
 <li><strong>Restate and clarify (2 min).</strong> Repeat the problem in your own words. Ask about input size, types, duplicates, negatives, empty input, and whether the input is sorted. <em>Interviewers deliberately leave problems underspecified to see if you ask.</em></li>
 <li><strong>Work through an example by hand.</strong> Small input, on the whiteboard. This often reveals the pattern and always reveals misunderstandings.</li>
 <li><strong>State the brute force first.</strong> "The naive approach checks every pair, which is O(n²)." This gives you a working baseline and shows you can reason about complexity.</li>
-<li><strong>Optimise out loud.</strong> "The repeated work is looking up whether we have seen a value — a hash set makes that O(1), bringing it to O(n)." <em>Explaining why you are optimising matters more than arriving at the answer.</em></li>
-<li><strong>Agree on the approach before coding.</strong> "I will use a sliding window with a map of last-seen indices — does that sound right?" This prevents twenty minutes down the wrong path.</li>
+<li><strong>Optimise out loud.</strong> "The repeated work is looking up whether we have seen a value. A hash set makes that O(1), bringing it to O(n)." <em>Explaining why you are optimising matters more than arriving at the answer.</em></li>
+<li><strong>Agree on the approach before coding.</strong> "I will use a sliding window with a map of last-seen indices: does that sound right?" This prevents twenty minutes down the wrong path.</li>
 <li><strong>Write clean code.</strong> Meaningful names, small helpers, no clever one-liners. Say what each part does as you write it.</li>
-<li><strong>Trace through your code</strong> with the example. Do not say "it works" — demonstrate it.</li>
+<li><strong>Trace through your code</strong> with the example. Do not say "it works": demonstrate it.</li>
 <li><strong>Discuss complexity and edge cases</strong> unprompted: time, space, empty input, single element, overflow, all duplicates.</li>
 <li><strong>Mention improvements</strong> you would make with more time.</li>
 </ol>
@@ -398,7 +398,7 @@ private boolean validate(TreeNode node, Integer min, Integer max) {
     return validate(node.left,  min, node.val)      // tighten the upper bound
         &amp;&amp; validate(node.right, node.val, max);     // tighten the lower bound
 }</code></pre>
-<p><strong>Why the naive version fails:</strong> checking only <code>left &lt; node &lt; right</code> at each node accepts this invalid tree — 6 is in the left subtree of 10, so it must be less than 10, but a local check never notices:</p>
+<p><strong>Why the naive version fails:</strong> checking only <code>left &lt; node &lt; right</code> at each node accepts this invalid tree, 6 is in the left subtree of 10, so it must be less than 10, but a local check never notices:</p>
 <pre><code>        10
        /  \\
       5    15
@@ -416,7 +416,7 @@ public int kthSmallest(TreeNode root, int k) {
     }
     throw new IllegalArgumentException("k larger than tree size");
 }</code></pre>
-<p><strong>Follow-up they often ask:</strong> "What if kthSmallest is called frequently on a changing tree?" Answer: augment each node with the size of its left subtree, which makes each query O(log n) — a good opportunity to show you think about the access pattern, not just the single call.</p>`
+<p><strong>Follow-up they often ask:</strong> "What if kthSmallest is called frequently on a changing tree?" Answer: augment each node with the size of its left subtree, which makes each query O(log n). A good opportunity to show you think about the access pattern, not just the single call.</p>`
 },
 {
   q: "What are the most-asked coding problems you should be able to write from memory?",
@@ -433,11 +433,11 @@ public int kthSmallest(TreeNode root, int k) {
 <li>Rotate Array / Rotate Matrix in place</li>
 <li>Move Zeroes, Container With Most Water</li>
 </ul>
-<p><strong>Linked lists</strong> — reverse, detect cycle, merge two sorted, remove nth from end, find the middle.</p>
-<p><strong>Trees</strong> — all four traversals, maximum depth, validate BST, lowest common ancestor, level order, invert, diameter, serialise/deserialise.</p>
-<p><strong>Graphs</strong> — number of islands, clone graph, course schedule (topological sort/cycle detection), word ladder (BFS).</p>
-<p><strong>Dynamic programming</strong> — climbing stairs, coin change, longest increasing subsequence, house robber, edit distance, 0/1 knapsack, longest common subsequence.</p>
-<p><strong>Stack/heap/design</strong> — valid parentheses, min stack, top K frequent, merge K sorted lists, LRU cache (<code>LinkedHashMap</code> or map + doubly linked list), implement a trie.</p>
+<p><strong>Linked lists</strong>: reverse, detect cycle, merge two sorted, remove nth from end, find the middle.</p>
+<p><strong>Trees</strong>: all four traversals, maximum depth, validate BST, lowest common ancestor, level order, invert, diameter, serialise/deserialise.</p>
+<p><strong>Graphs</strong>: number of islands, clone graph, course schedule (topological sort/cycle detection), word ladder (BFS).</p>
+<p><strong>Dynamic programming</strong>: climbing stairs, coin change, longest increasing subsequence, house robber, edit distance, 0/1 knapsack, longest common subsequence.</p>
+<p><strong>Stack/heap/design</strong>: valid parentheses, min stack, top K frequent, merge K sorted lists, LRU cache (<code>LinkedHashMap</code> or map + doubly linked list), implement a trie.</p>
 <blockquote><p><strong>Advice:</strong> aim for <em>patterns</em>, not problem counts. Two pointers, sliding window, hashing, BFS/DFS, binary search on the answer, heap for top-K, and DP state design cover the overwhelming majority of interview questions. Fifty problems solved deeply beats three hundred skimmed.</p></blockquote>`
 }
 ]);

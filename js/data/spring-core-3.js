@@ -30,7 +30,7 @@ public class OrderService {
 <li><strong>Mandatory dependencies are enforced by the compiler.</strong> You cannot construct a half-wired object. With field injection, a missing bean surfaces as a <code>NullPointerException</code> at first use.</li>
 <li><strong>It exposes design smells.</strong> A constructor with twelve parameters is visibly wrong and prompts a refactor. Twelve <code>@Autowired</code> fields look tidy and hide the problem.</li>
 </ol>
-<p><strong>The fifth reason worth adding:</strong> circular dependencies fail <strong>fast at startup</strong> with constructor injection, whereas field injection lets Spring resolve the cycle by handing out a half-initialised bean — which works until it does not. Spring Boot 2.6+ rejects circular references by default precisely because of this.</p>
+<p><strong>The fifth reason worth adding:</strong> circular dependencies fail <strong>fast at startup</strong> with constructor injection, whereas field injection lets Spring resolve the cycle by handing out a half-initialised bean, which works until it does not. Spring Boot 2.6+ rejects circular references by default precisely because of this.</p>
 <p><strong>When setter injection is legitimate:</strong> a genuinely optional dependency with a sensible default. Even then, <code>Optional&lt;T&gt;</code> or <code>ObjectProvider&lt;T&gt;</code> in the constructor is usually clearer.</p>`
 },
 {
@@ -76,7 +76,7 @@ new SpringApplicationBuilder(App.class)
 
 // 7. XML — legacy, still found in older enterprise codebases
 // &lt;bean id="orderService" class="com.acme.OrderService"/&gt;</code></pre>
-<p><strong>The rule of thumb:</strong> stereotypes for classes you own, <code>@Bean</code> for classes you do not (or that need construction logic), and programmatic registration only when the <em>set</em> of beans is genuinely dynamic — multi-tenant datasources, plugins.</p>
+<p>Stereotypes for classes you own, <code>@Bean</code> for classes you do not (or that need construction logic), and programmatic registration only when the <em>set</em> of beans is genuinely dynamic: multi-tenant datasources, plugins.</p>
 <p><strong>The follow-up to expect:</strong> "what is the difference between <code>@Component</code> and <code>@Bean</code>?" — <code>@Component</code> is on the class and found by scanning, so you cannot use it for a third-party type you cannot annotate. <code>@Bean</code> is a factory method you control, which also lets you register several beans of the same type with different configuration.</p>`
 },
 {
@@ -90,9 +90,9 @@ new SpringApplicationBuilder(App.class)
 @Component("payuGateway")  class PayuGateway     implements PaymentGateway { }</code></pre>
 <p><strong>Resolution order, highest priority first:</strong></p>
 <ol>
-<li><strong><code>@Qualifier</code> at the injection point</strong> — explicit, beats everything.</li>
-<li><strong><code>@Primary</code> on a bean</strong> — the default winner when nothing else specifies.</li>
-<li><strong>Parameter name matching</strong> — a parameter named <code>payuGateway</code> matches the bean of that name.</li>
+<li><strong><code>@Qualifier</code> at the injection point</strong>: explicit, beats everything.</li>
+<li><strong><code>@Primary</code> on a bean</strong>: the default winner when nothing else specifies.</li>
+<li><strong>Parameter name matching</strong>: a parameter named <code>payuGateway</code> matches the bean of that name.</li>
 <li>Otherwise → <code>NoUniqueBeanDefinitionException</code> at startup.</li>
 </ol>
 <pre><code>// Explicit selection
@@ -111,7 +111,7 @@ public class PaymentRouter {
 
     public PaymentRouter(Map&lt;String, PaymentGateway&gt; byName, List&lt;PaymentGateway&gt; all) { }
 }</code></pre>
-<p><strong>The pattern worth showing off:</strong> injecting <code>List&lt;T&gt;</code> or <code>Map&lt;String,T&gt;</code> of every implementation is how you build an extensible strategy registry — adding a gateway means adding a class, with no existing file edited. That is the Open/Closed Principle expressed through the container.</p>
+<p><strong>The pattern worth showing off:</strong> injecting <code>List&lt;T&gt;</code> or <code>Map&lt;String,T&gt;</code> of every implementation is how you build an extensible strategy registry: adding a gateway means adding a class, with no existing file edited. That is the Open/Closed Principle expressed through the container.</p>
 <p><strong>Why prefer a custom qualifier annotation to <code>@Qualifier("string")</code>:</strong> a typo in a string is a runtime startup failure, and renaming the bean silently breaks the injection point. A custom annotation is checked by the compiler and follows a rename.</p>`
 },
 {
@@ -121,7 +121,7 @@ public class PaymentRouter {
   a: `<p>A factory <em>creates</em> objects on demand. An IoC container additionally <strong>owns their entire lifecycle and wiring</strong>.</p>
 <table>
 <tr><th></th><th>Factory</th><th>IoC container</th></tr>
-<tr><td>Creation</td><td>You call it</td><td>It calls you — dependencies are pushed in</td></tr>
+<tr><td>Creation</td><td>You call it</td><td>It calls you: dependencies are pushed in</td></tr>
 <tr><td>Wiring</td><td>You pass collaborators</td><td>Resolved automatically from the graph</td></tr>
 <tr><td>Lifecycle</td><td>None</td><td><code>@PostConstruct</code>, <code>@PreDestroy</code>, scopes</td></tr>
 <tr><td>Cross-cutting concerns</td><td>None</td><td>AOP proxies for transactions, security, caching</td></tr>
@@ -138,8 +138,8 @@ public class PaymentRouter {
 8. BeanPostProcessor.postProcessAfterInitialization   -&gt; AOP PROXY created here
 9. Bean is ready and cached in the singleton registry
 10. On shutdown: @PreDestroy, destroy(), destroyMethod</code></pre>
-<p><strong>The key insight to state:</strong> step 8 is why Spring is more than a factory. The object your code receives is often <em>not</em> the object the constructor produced — it is a proxy wrapping it, which is how <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code> and <code>@PreAuthorize</code> work without any of that logic appearing in your class.</p>
-<p><strong>The practical consequence</strong> that follows directly: because the behaviour lives in the proxy, calling an annotated method from <em>within the same class</em> (<code>this.method()</code>) bypasses it entirely — the single most common Spring gotcha, and it falls straight out of understanding the container.</p>
+<p>Step 8 is why Spring is more than a factory. The object your code receives is often <em>not</em> the object the constructor produced. It is a proxy wrapping it, which is how <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code> and <code>@PreAuthorize</code> work without any of that logic appearing in your class.</p>
+<p><strong>The practical consequence</strong> that follows directly: because the behaviour lives in the proxy, calling an annotated method from <em>within the same class</em> (<code>this.method()</code>) bypasses it entirely. The single most common Spring gotcha, and it falls straight out of understanding the container.</p>
 <p><strong>Interviewers also ask "BeanFactory vs ApplicationContext":</strong> <code>BeanFactory</code> is the bare DI container with lazy instantiation; <code>ApplicationContext</code> adds eager singleton creation (so misconfiguration fails at startup, not at 2am), events, i18n, resource loading and automatic post-processor registration.</p>`
 },
 {
@@ -189,9 +189,9 @@ public class AuditService {
 <tr><td><code>NOT_SUPPORTED</code></td><td>Suspend it</td><td>Run without one</td></tr>
 <tr><td><code>MANDATORY</code></td><td>Join it</td><td><strong>Throw</strong></td></tr>
 <tr><td><code>NEVER</code></td><td><strong>Throw</strong></td><td>Run without one</td></tr>
-<tr><td><code>NESTED</code></td><td>Savepoint — partial rollback</td><td>Start one</td></tr>
+<tr><td><code>NESTED</code></td><td>Savepoint: partial rollback</td><td>Start one</td></tr>
 </table>
-<p><strong>The trap to raise unprompted:</strong> <code>REQUIRES_NEW</code> uses a <em>second database connection</em> while the first is suspended. With a pool of 10 and 10 concurrent outer transactions each calling a <code>REQUIRES_NEW</code> method, all 10 connections are held by outer transactions and all 10 inner ones wait for a connection that will never be released — a self-inflicted deadlock. Size the pool with this in mind, or avoid nesting.</p>
+<p><strong>The trap to raise unprompted:</strong> <code>REQUIRES_NEW</code> uses a <em>second database connection</em> while the first is suspended. With a pool of 10 and 10 concurrent outer transactions each calling a <code>REQUIRES_NEW</code> method, all 10 connections are held by outer transactions and all 10 inner ones wait for a connection that will never be released. A self-inflicted deadlock. Size the pool with this in mind, or avoid nesting.</p>
 <p><strong>And the classic:</strong> because this is proxy-based, calling <code>this.record(...)</code> from within <code>OrderService</code> would bypass the proxy entirely and run in T1 regardless of the annotation.</p>`
 },
 {
@@ -227,7 +227,7 @@ public class FastConfig {
     }
 }</code></pre>
 <p><strong>Why <code>proxyBeanMethods = false</code> matters:</strong> it skips CGLIB subclass generation at startup, which measurably reduces boot time and is friendlier to GraalVM native image. Every Spring Boot auto-configuration class uses it. It is safe whenever your <code>@Bean</code> methods never call each other.</p>
-<p><strong>The rule to state:</strong> pass dependencies as <strong>method parameters</strong> rather than calling sibling <code>@Bean</code> methods. That works identically in full and lite mode, makes the dependency explicit, and removes any reliance on proxying — so the configuration is correct regardless of the mode.</p>`
+<p>Pass dependencies as <strong>method parameters</strong> rather than calling sibling <code>@Bean</code> methods. That works identically in full and lite mode, makes the dependency explicit, and removes any reliance on proxying, so the configuration is correct regardless of the mode.</p>`
 },
 {
   q: "How would you implement a custom BeanPostProcessor and what would you use it for?",
@@ -260,15 +260,15 @@ public class TimingBeanPostProcessor implements BeanPostProcessor, Ordered {
 
     @Override public int getOrder() { return Ordered.LOWEST_PRECEDENCE; }
 }</code></pre>
-<p><strong>What Spring itself uses this mechanism for</strong> — which is the real answer to "what would you use it for":</p>
+<p><strong>What Spring itself uses this mechanism for</strong>: which is the real answer to "what would you use it for":</p>
 <ul>
 <li><code>AutowiredAnnotationBeanPostProcessor</code> — processes <code>@Autowired</code> and <code>@Value</code>.</li>
 <li><code>CommonAnnotationBeanPostProcessor</code> — <code>@PostConstruct</code>, <code>@PreDestroy</code>, <code>@Resource</code>.</li>
 <li><code>AnnotationAwareAspectJAutoProxyCreator</code> — creates every AOP proxy, so <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Async</code> all flow through here.</li>
 <li><code>ConfigurationPropertiesBindingPostProcessor</code> — binds <code>@ConfigurationProperties</code>.</li>
 </ul>
-<p><strong>The gotcha you must mention:</strong> a <code>BeanPostProcessor</code> is itself a bean, and it must exist <em>before</em> the beans it processes. So anything it depends on is instantiated very early — before other post-processors are registered — and therefore does <strong>not</strong> get post-processed itself. Spring logs a warning: <em>"is not eligible for getting processed by all BeanPostProcessors"</em>. In practice that means such a bean will not be proxied, so <code>@Transactional</code> on it silently does nothing.</p>
-<p><strong>The rule:</strong> keep <code>BeanPostProcessor</code>s dependency-free, or inject lazily via <code>ObjectProvider</code>. And prefer plain AOP (<code>@Aspect</code>) when it can express what you need — a post-processor is a much lower-level tool.</p>`
+<p><strong>The gotcha you must mention:</strong> a <code>BeanPostProcessor</code> is itself a bean, and it must exist <em>before</em> the beans it processes. So anything it depends on is instantiated very early (before other post-processors are registered) and therefore does <strong>not</strong> get post-processed itself. Spring logs a warning: <em>"is not eligible for getting processed by all BeanPostProcessors"</em>. In practice that means such a bean will not be proxied, so <code>@Transactional</code> on it silently does nothing.</p>
+<p>Keep <code>BeanPostProcessor</code>s dependency-free, or inject lazily via <code>ObjectProvider</code>. And prefer plain AOP (<code>@Aspect</code>) when it can express what you need. A post-processor is a much lower-level tool.</p>`
 },
 {
   q: "How do Spring profiles work with configuration properties in a multi-environment setup?",
@@ -309,8 +309,8 @@ spring.profiles.active: dev           # in application.yml
 SPRING_PROFILES_ACTIVE=prod           # environment variable  (what containers use)
 java -Dspring.profiles.active=prod -jar app.jar
 java -jar app.jar --spring.profiles.active=prod   # command line wins</code></pre>
-<p><strong>Property precedence (highest first)</strong> — this is the part interviewers probe: command-line args → <code>SPRING_APPLICATION_JSON</code> → OS environment variables → profile-specific YAML → <code>application.yml</code> → defaults. Environment variables beating files is exactly what makes twelve-factor container configuration work.</p>
-<p><strong>Relaxed binding</strong> means <code>app.retry-max</code>, <code>app.retryMax</code> and <code>APP_RETRYMAX</code> all bind to the same property — which is why a Kubernetes env var can override a YAML key without any translation.</p>
-<p><strong>Advice worth giving:</strong> keep profiles few and environment-shaped (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature toggles produces combinatorial configurations nobody can reason about — use real feature flags for that. And never put secrets in any profile file; inject them from the environment.</p>`
+<p><strong>Property precedence (highest first)</strong>: this is the part interviewers probe: command-line args → <code>SPRING_APPLICATION_JSON</code> → OS environment variables → profile-specific YAML → <code>application.yml</code> → defaults. Environment variables beating files is exactly what makes twelve-factor container configuration work.</p>
+<p><strong>Relaxed binding</strong> means <code>app.retry-max</code>, <code>app.retryMax</code> and <code>APP_RETRYMAX</code> all bind to the same property, which is why a Kubernetes env var can override a YAML key without any translation.</p>
+<p><strong>Advice worth giving:</strong> keep profiles few and environment-shaped (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature toggles produces combinatorial configurations nobody can reason about: use real feature flags for that. And never put secrets in any profile file; inject them from the environment.</p>`
 }
 ]);

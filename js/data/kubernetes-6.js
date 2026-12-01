@@ -1,6 +1,6 @@
 appendTopic("kubernetes", [
 {
-  q: "A pod is not starting — how do you debug it?",
+  q: "A pod is not starting. How do you debug it?",
   level: "beginner", hot: true, tags: ["debugging", "production", "kubernetes", "must-know"],
   companies: ["Amazon", "Optum", "Maersk", "TCS", "Infosys", "Walmart", "Nagarro", "SAP"],
   a: `<pre><code>kubectl get pods                      # what STATE is it in?
@@ -48,14 +48,14 @@ kubectl describe svc orders</code></pre>
 <p><strong>The OOMKilled nuance worth knowing:</strong> exit 137 means the <em>kernel</em> killed it, not the JVM. If you set <code>-Xmx</code> equal to the pod's memory limit you will be OOMKilled long before you ever see a Java <code>OutOfMemoryError</code> — because metaspace, thread stacks, code cache and direct buffers all live outside the heap but inside the limit. That is exactly what <code>MaxRAMPercentage=75</code> leaves room for.</p>`
 },
 {
-  q: "How do you manage Kubernetes manifests across environments — Helm, Kustomize or GitOps?",
+  q: "How do you manage Kubernetes manifests across environments: Helm, Kustomize or GitOps?",
   level: "advanced", tags: ["helm", "gitops", "deployment", "kubernetes"],
   companies: ["Amazon", "Optum", "Maersk", "SAP", "Walmart", "Nagarro", "Societe Generale", "EPAM"],
   a: `<table>
 <tr><th></th><th>Helm</th><th>Kustomize</th></tr>
-<tr><td>Model</td><td>Go templates + values</td><td><strong>Overlays that patch a base</strong> — no templating</td></tr>
-<tr><td>Manifests stay valid YAML</td><td>No — they are templates</td><td><strong>Yes</strong></td></tr>
-<tr><td>Packaging and versioning</td><td><strong>Yes</strong> — charts, repos, dependencies</td><td>No</td></tr>
+<tr><td>Model</td><td>Go templates + values</td><td><strong>Overlays that patch a base</strong>: no templating</td></tr>
+<tr><td>Manifests stay valid YAML</td><td>No: they are templates</td><td><strong>Yes</strong></td></tr>
+<tr><td>Packaging and versioning</td><td><strong>Yes</strong>: charts, repos, dependencies</td><td>No</td></tr>
 <tr><td>Rollback</td><td><code>helm rollback</code>, built in</td><td>Via git</td></tr>
 <tr><td>Best for</td><td><strong>Distributing</strong> software to others</td><td><strong>Your own</strong> app across environments</td></tr>
 </table>
@@ -100,13 +100,13 @@ helm rollback api 3
 </figure>
 <table>
 <tr><th>GitOps gives you</th></tr>
-<tr><td>The cluster state is auditable — it is a git history, with reviews</td></tr>
+<tr><td>The cluster state is auditable: it is a git history, with reviews</td></tr>
 <tr><td>Rollback is <code>git revert</code></td></tr>
 <tr><td>Drift is detected and corrected, so nobody's manual <code>kubectl edit</code> survives</td></tr>
-<tr><td>CI needs no cluster credentials — the agent pulls, CI does not push</td></tr>
+<tr><td>CI needs no cluster credentials: the agent pulls, CI does not push</td></tr>
 <tr><td>A new environment is a new directory</td></tr>
 </table>
-<p><strong>The secrets question it raises:</strong> you cannot commit plaintext secrets to the repo GitOps reads. The answers are Sealed Secrets or SOPS (encrypted in git, decrypted in-cluster), or the External Secrets Operator pulling from Vault — which is better still, because the secret never enters git at all.</p>
+<p><strong>The secrets question it raises:</strong> you cannot commit plaintext secrets to the repo GitOps reads. The answers are Sealed Secrets or SOPS (encrypted in git, decrypted in-cluster), or the External Secrets Operator pulling from Vault, which is better still, because the secret never enters git at all.</p>
 <p><strong>What to recommend:</strong> "Kustomize for our own application, because the manifests stay valid YAML anyone can read; Helm for third-party components we install. Then Argo CD on top, so deploying is merging a pull request and the cluster converges on its own."</p>`
 }
 ]);

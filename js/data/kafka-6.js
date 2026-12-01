@@ -3,12 +3,12 @@ appendTopic("kafka", [
   q: "How do you evolve a Kafka message schema without breaking consumers?",
   level: "advanced", hot: true, tags: ["schema", "avro", "compatibility", "production"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "SAP", "Goldman Sachs", "Swiggy"],
-  a: `<p>A topic is a long-lived contract. Producers and consumers deploy independently and old messages stay on disk for the retention period — so the schema has to change without a coordinated release.</p>
+  a: `<p>A topic is a long-lived contract. Producers and consumers deploy independently and old messages stay on disk for the retention period, so the schema has to change without a coordinated release.</p>
 <table>
 <tr><th>Compatibility mode</th><th>Allows</th><th>Upgrade first</th></tr>
 <tr><td><strong>BACKWARD</strong> (default)</td><td>Delete a field; add an <strong>optional</strong> field</td><td><strong>Consumers</strong></td></tr>
 <tr><td>FORWARD</td><td>Add a field; delete an optional one</td><td>Producers</td></tr>
-<tr><td><strong>FULL</strong></td><td>Only add/remove optional fields with defaults</td><td>Either — safest</td></tr>
+<tr><td><strong>FULL</strong></td><td>Only add/remove optional fields with defaults</td><td>Either: safest</td></tr>
 <tr><td>NONE</td><td>Anything</td><td>Good luck</td></tr>
 </table>
 <pre><code>// Avro — every new field needs a DEFAULT, or old messages cannot be read
@@ -38,8 +38,8 @@ mvn io.confluent:kafka-schema-registry-maven-plugin:test-compatibility</code></p
 <tr><td>JSON Schema</td><td>Readable and debuggable; much larger on the wire</td></tr>
 <tr><td>Plain JSON, no registry</td><td>Easy on day one, and the source of the outage on day 400</td></tr>
 </table>
-<p><strong>The rule for a breaking change:</strong> you cannot make one in place. Publish to a <strong>new topic</strong> (<code>orders.v2</code>), run both for a retention period, migrate consumers, then retire v1. The same expand/contract discipline as a database migration.</p>
-<p><strong>The consumer-side habit that saves you:</strong> tolerate unknown fields and unknown enum values. A consumer that throws on an enum value it has not seen turns an additive, "safe" producer change into an outage — and that is the most common way schema evolution still bites teams that did everything else right.</p>`
+<p>You cannot make one in place. Publish to a <strong>new topic</strong> (<code>orders.v2</code>), run both for a retention period, migrate consumers, then retire v1. The same expand/contract discipline as a database migration.</p>
+<p><strong>The consumer-side habit that saves you:</strong> tolerate unknown fields and unknown enum values. A consumer that throws on an enum value it has not seen turns an additive, "safe" producer change into an outage, and that is the most common way schema evolution still bites teams that did everything else right.</p>`
 },
 {
   q: "How do Kafka Streams and event-driven patterns differ from a plain consumer?",
@@ -47,11 +47,11 @@ mvn io.confluent:kafka-schema-registry-maven-plugin:test-compatibility</code></p
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Goldman Sachs", "Uber"],
   a: `<table>
 <tr><th></th><th>Plain consumer</th><th>Kafka Streams</th></tr>
-<tr><td>State</td><td>You manage it — usually a database</td><td><strong>Local state stores</strong>, backed by a changelog topic</td></tr>
+<tr><td>State</td><td>You manage it, usually a database</td><td><strong>Local state stores</strong>, backed by a changelog topic</td></tr>
 <tr><td>Joins, windows, aggregation</td><td>By hand</td><td>Built in</td></tr>
 <tr><td>Exactly-once</td><td>Hard to get right</td><td><code>processing.guarantee=exactly_once_v2</code></td></tr>
 <tr><td>Scaling</td><td>Add consumers up to the partition count</td><td>Same, and state is repartitioned with them</td></tr>
-<tr><td>Deployment</td><td>A normal service</td><td>A normal service — it is a library, not a cluster</td></tr>
+<tr><td>Deployment</td><td>A normal service</td><td>A normal service: it is a library, not a cluster</td></tr>
 </table>
 <pre><code>// Aggregation with local state — no database round trip per message
 StreamsBuilder b = new StreamsBuilder();
@@ -79,7 +79,7 @@ b.stream("orders", Consumed.with(Serdes.String(), orderSerde))
 <table>
 <tr><th>Abstraction</th><th>Is</th></tr>
 <tr><td><code>KStream</code></td><td>An unbounded sequence of independent events (facts)</td></tr>
-<tr><td><code>KTable</code></td><td>A changelog — the latest value per key, compacted</td></tr>
+<tr><td><code>KTable</code></td><td>A changelog: the latest value per key, compacted</td></tr>
 <tr><td><code>GlobalKTable</code></td><td>Fully replicated to every instance; joins need no co-partitioning</td></tr>
 <tr><td>State store</td><td>Local RocksDB, backed by a Kafka changelog topic so it survives a restart</td></tr>
 </table>
@@ -88,7 +88,7 @@ b.stream("orders", Consumed.with(Serdes.String(), orderSerde))
 // same key, or records for one key land on different instances and never meet.
 // If they do not match, repartition first — Streams inserts a topic to do it,
 // which is a real cost worth knowing about.</code></pre>
-<p><strong>When to reach for it:</strong> stateful stream processing — windowed aggregation, joining two streams, deduplication, building a materialised view. For "consume a message and write to the database", a plain <code>@KafkaListener</code> is simpler and easier to debug, and it is what most services actually need.</p>
-<p><strong>The alternative to name:</strong> <strong>change data capture</strong> with Debezium reads the database WAL and publishes row changes as events — no application code at all. It is often the better answer to "get our data into Kafka", and it composes with the transactional outbox pattern.</p>`
+<p><strong>When to reach for it:</strong> stateful stream processing, windowed aggregation, joining two streams, deduplication, building a materialised view. For "consume a message and write to the database", a plain <code>@KafkaListener</code> is simpler and easier to debug, and it is what most services actually need.</p>
+<p><strong>The alternative to name:</strong> <strong>change data capture</strong> with Debezium reads the database WAL and publishes row changes as events. No application code at all. It is often the better answer to "get our data into Kafka", and it composes with the transactional outbox pattern.</p>`
 }
 ]);

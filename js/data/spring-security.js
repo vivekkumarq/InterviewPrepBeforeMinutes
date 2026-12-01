@@ -3,8 +3,8 @@ registerTopic("spring-security", [
   q: "What is the difference between authentication and authorization?",
   level: "beginner", hot: true, tags: ["basics"],
   a: `<ul>
-<li><strong>Authentication (AuthN)</strong> — <em>who are you?</em> Verifying identity with credentials: password, token, certificate, biometric. Failure → <strong>401 Unauthorized</strong> (a misnomer; it really means unauthenticated).</li>
-<li><strong>Authorization (AuthZ)</strong> — <em>what are you allowed to do?</em> Checking permissions for an authenticated principal. Failure → <strong>403 Forbidden</strong>.</li>
+<li><strong>Authentication (AuthN)</strong>: <em>who are you?</em> Verifying identity with credentials: password, token, certificate, biometric. Failure → <strong>401 Unauthorized</strong> (a misnomer; it really means unauthenticated).</li>
+<li><strong>Authorization (AuthZ)</strong>: <em>what are you allowed to do?</em> Checking permissions for an authenticated principal. Failure → <strong>403 Forbidden</strong>.</li>
 </ul>
 <p>In Spring Security, authentication produces an <code>Authentication</code> object stored in the <code>SecurityContext</code>; authorization is then enforced by <code>AuthorizationManager</code>s at the filter level (URL rules) and by method security annotations.</p>`
 },
@@ -79,7 +79,7 @@ public class SecurityConfig {
         return c.getAuthenticationManager();
     }
 }</code></pre>
-<p><strong>Modern-API points to make:</strong> <code>WebSecurityConfigurerAdapter</code> is removed — you now declare a <code>SecurityFilterChain</code> bean. Rules are evaluated <strong>top to bottom, first match wins</strong>, so <code>anyRequest()</code> must be last. And <code>hasRole("ADMIN")</code> automatically expects the authority <code>ROLE_ADMIN</code> — the prefix mismatch is the single most common configuration bug.</p>`
+<p><strong>Modern-API points to make:</strong> <code>WebSecurityConfigurerAdapter</code> is removed. You now declare a <code>SecurityFilterChain</code> bean. Rules are evaluated <strong>top to bottom, first match wins</strong>, so <code>anyRequest()</code> must be last. And <code>hasRole("ADMIN")</code> automatically expects the authority <code>ROLE_ADMIN</code> — the prefix mismatch is the single most common configuration bug.</p>`
 },
 {
   q: "How does JWT authentication work? Walk through the flow.",
@@ -117,20 +117,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         chain.doFilter(req, res);
     }
 }</code></pre>
-<p><strong>Critical:</strong> the payload is only <em>encoded</em>, not encrypted — anyone can read it, so never put secrets in claims. Extend <code>OncePerRequestFilter</code> so the filter does not run twice on forwards.</p>`
+<p><strong>Critical:</strong> the payload is only <em>encoded</em>, not encrypted, anyone can read it, so never put secrets in claims. Extend <code>OncePerRequestFilter</code> so the filter does not run twice on forwards.</p>`
 },
 {
   q: "What are the security considerations and pitfalls with JWT?",
   level: "advanced", hot: true, tags: ["jwt", "security"],
   a: `<ul>
-<li><strong>The <code>alg: none</code> attack.</strong> An attacker sets the algorithm to none and strips the signature. Never trust the header's algorithm — pin the expected one server-side. Modern libraries block this; old ones did not.</li>
+<li><strong>The <code>alg: none</code> attack.</strong> An attacker sets the algorithm to none and strips the signature. Never trust the header's algorithm: pin the expected one server-side. Modern libraries block this; old ones did not.</li>
 <li><strong>HS256 vs RS256 confusion.</strong> If the server accepts either, an attacker can sign a token with the <em>public</em> RSA key treated as an HMAC secret. Pin the algorithm.</li>
-<li><strong>Revocation is the fundamental weakness.</strong> A stateless token stays valid until it expires — you cannot log someone out. Mitigations: short access-token lifetimes (5–15 min), a refresh token that <em>is</em> stored and revocable, and a denylist of <code>jti</code> values in Redis for emergency revocation.</li>
-<li><strong>Storage in the browser.</strong> <code>localStorage</code> is readable by any XSS. Prefer an <code>HttpOnly; Secure; SameSite=Strict</code> cookie — but then you need CSRF protection again. There is no free option; state the trade-off.</li>
+<li><strong>Revocation is the fundamental weakness.</strong> A stateless token stays valid until it expires. You cannot log someone out. Mitigations: short access-token lifetimes (5–15 min), a refresh token that <em>is</em> stored and revocable, and a denylist of <code>jti</code> values in Redis for emergency revocation.</li>
+<li><strong>Storage in the browser.</strong> <code>localStorage</code> is readable by any XSS. Prefer an <code>HttpOnly; Secure; SameSite=Strict</code> cookie, but then you need CSRF protection again. There is no free option; state the trade-off.</li>
 <li><strong>Weak secrets.</strong> HMAC keys must be at least 256 bits of real entropy, from a secret manager, and rotatable (use a <code>kid</code> header so old tokens still verify during rotation).</li>
-<li><strong>Always validate <code>exp</code>, <code>iss</code>, and <code>aud</code></strong> — not just the signature.</li>
-<li><strong>Refresh token rotation</strong> — issue a new refresh token on each use and invalidate the old one; if an already-used token reappears, that is theft, so revoke the whole family.</li>
-<li><strong>Do not put large or sensitive claims in the token</strong> — it travels on every request, and it is readable.</li>
+<li><strong>Always validate <code>exp</code>, <code>iss</code>, and <code>aud</code></strong>: not just the signature.</li>
+<li><strong>Refresh token rotation</strong>: issue a new refresh token on each use and invalidate the old one; if an already-used token reappears, that is theft, so revoke the whole family.</li>
+<li><strong>Do not put large or sensitive claims in the token</strong>: it travels on every request, and it is readable.</li>
 </ul>`
 },
 {
@@ -138,11 +138,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
   level: "beginner", hot: true, tags: ["sessions", "jwt"],
   a: `<table>
 <tr><th></th><th>Session (cookie)</th><th>Token (JWT)</th></tr>
-<tr><td>State</td><td>Server stores the session</td><td>Stateless — self-contained</td></tr>
+<tr><td>State</td><td>Server stores the session</td><td>Stateless: self-contained</td></tr>
 <tr><td>Scaling</td><td>Needs sticky sessions or a shared store (Redis)</td><td>Any instance can verify</td></tr>
-<tr><td>Revocation</td><td>Immediate — delete the session</td><td>Hard — needs a denylist</td></tr>
+<tr><td>Revocation</td><td>Immediate: delete the session</td><td>Hard: needs a denylist</td></tr>
 <tr><td>Transport</td><td>Cookie, sent automatically</td><td>Authorization header, sent explicitly</td></tr>
-<tr><td>CSRF</td><td>Vulnerable — needs CSRF tokens</td><td>Not vulnerable if using headers</td></tr>
+<tr><td>CSRF</td><td>Vulnerable: needs CSRF tokens</td><td>Not vulnerable if using headers</td></tr>
 <tr><td>XSS</td><td>Mitigated by <code>HttpOnly</code></td><td>Exposed if in <code>localStorage</code></td></tr>
 <tr><td>Mobile/third-party clients</td><td>Awkward</td><td>Natural</td></tr>
 </table>
@@ -151,15 +151,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 {
   q: "How does OAuth2 work and what are the grant types?",
   level: "advanced", hot: true, tags: ["oauth2"],
-  a: `<p>OAuth 2.0 is an <strong>authorization delegation</strong> protocol: it lets an application act on a user's behalf without ever seeing their password. (OpenID Connect adds an identity layer — the <code>id_token</code> — on top; OAuth2 alone is not authentication.)</p>
+  a: `<p>OAuth 2.0 is an <strong>authorization delegation</strong> protocol: it lets an application act on a user's behalf without ever seeing their password. (OpenID Connect adds an identity layer. The <code>id_token</code> — on top; OAuth2 alone is not authentication.)</p>
 <p><strong>Roles:</strong> Resource Owner (the user), Client (your app), Authorization Server (Keycloak, Auth0, Google), Resource Server (the API).</p>
 <table>
 <tr><th>Grant</th><th>Use for</th><th>Status</th></tr>
 <tr><td><strong>Authorization Code + PKCE</strong></td><td>Web and mobile apps with a user</td><td><strong>The recommended default</strong></td></tr>
 <tr><td>Client Credentials</td><td>Machine-to-machine, no user</td><td>Recommended</td></tr>
 <tr><td>Refresh Token</td><td>Getting a new access token</td><td>Recommended, with rotation</td></tr>
-<tr><td>Implicit</td><td>—</td><td><strong>Deprecated</strong> — token in the URL fragment</td></tr>
-<tr><td>Resource Owner Password</td><td>—</td><td><strong>Deprecated</strong> — the client sees the password</td></tr>
+<tr><td>Implicit</td><td>—</td><td><strong>Deprecated</strong>: token in the URL fragment</td></tr>
+<tr><td>Resource Owner Password</td><td>—</td><td><strong>Deprecated</strong>: the client sees the password</td></tr>
 </table>
 <p><strong>Authorization Code + PKCE flow:</strong> the client redirects the user to the auth server with a hashed <code>code_challenge</code> → the user authenticates → the auth server redirects back with a short-lived <code>code</code> → the client exchanges the code plus the original <code>code_verifier</code> for tokens on the back channel. PKCE prevents an attacker who intercepts the redirect from redeeming the code.</p>
 <pre><code>// Resource server — Spring validates the JWT against the issuer's JWK set
@@ -175,7 +175,7 @@ spring.security.oauth2.resourceserver.jwt.issuer-uri: https://keycloak/realms/ac
   q: "How do you integrate Keycloak with Spring Boot?",
   level: "advanced", tags: ["keycloak", "oauth2"],
   a: `<p>Keycloak is an open-source identity and access management server providing OAuth2/OIDC, SSO, user federation (LDAP/AD), social login, and fine-grained roles.</p>
-<p>The modern approach uses <strong>Spring Security's standard OAuth2 resource server</strong> — the old Keycloak Spring adapter is deprecated.</p>
+<p>The modern approach uses <strong>Spring Security's standard OAuth2 resource server</strong>. The old Keycloak Spring adapter is deprecated.</p>
 <pre><code>spring:
   security.oauth2.resourceserver.jwt:
     issuer-uri: https://keycloak.acme.com/realms/production
@@ -206,21 +206,21 @@ JwtAuthenticationConverter jwtAuthConverter() {
   &lt;input type="hidden" name="amount" value="10000"/&gt;
 &lt;/form&gt;
 &lt;script&gt;document.forms[0].submit();&lt;/script&gt;</code></pre>
-<p><strong>The defence:</strong> a synchroniser token — a random value the server issues and requires in a header or form field. An attacker's site cannot read it (the same-origin policy blocks that), so it cannot forge the request.</p>
+<p><strong>The defence:</strong> a synchroniser token. A random value the server issues and requires in a header or form field. An attacker's site cannot read it (the same-origin policy blocks that), so it cannot forge the request.</p>
 <p><strong>When you need it:</strong></p>
 <ul>
-<li><strong>Yes</strong> — if you authenticate with <strong>cookies</strong> and serve browsers. Any session-based web app.</li>
-<li><strong>No</strong> — if authentication is a <code>Authorization: Bearer</code> header, because browsers never attach it automatically. This is why <code>csrf().disable()</code> is legitimate for a stateless JWT API — but only for that reason, and it should be stated in the interview rather than presented as a default.</li>
+<li><strong>Yes</strong>: if you authenticate with <strong>cookies</strong> and serve browsers. Any session-based web app.</li>
+<li><strong>No</strong>: if authentication is a <code>Authorization: Bearer</code> header, because browsers never attach it automatically. This is why <code>csrf().disable()</code> is legitimate for a stateless JWT API, but only for that reason, and it should be stated in the interview rather than presented as a default.</li>
 </ul>
 <pre><code>// SPA + cookie session: expose the token to JavaScript via a readable cookie
 http.csrf(c -&gt; c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));</code></pre>
-<p>Also mention <code>SameSite=Lax</code> cookies (now the browser default) as strong defence in depth — but not a complete replacement, since it does not cover all cases or older clients.</p>`
+<p>Also mention <code>SameSite=Lax</code> cookies (now the browser default) as strong defence in depth, but not a complete replacement, since it does not cover all cases or older clients.</p>`
 },
 {
   q: "How do you secure passwords? Explain hashing vs encryption.",
   level: "beginner", hot: true, tags: ["passwords", "security"],
-  a: `<p><strong>Never encrypt passwords — hash them.</strong> Encryption is reversible by design; if the key leaks, every password leaks. Hashing is one-way: you verify by hashing the input and comparing.</p>
-<p>And never use a fast general-purpose hash (MD5, SHA-256) — modern GPUs compute billions per second. Use a <strong>deliberately slow, salted, adaptive</strong> algorithm:</p>
+  a: `<p><strong>Never encrypt passwords: hash them.</strong> Encryption is reversible by design; if the key leaks, every password leaks. Hashing is one-way: you verify by hashing the input and comparing.</p>
+<p>And never use a fast general-purpose hash (MD5, SHA-256): modern GPUs compute billions per second. Use a <strong>deliberately slow, salted, adaptive</strong> algorithm:</p>
 <table>
 <tr><th>Algorithm</th><th>Resistance</th><th>Notes</th></tr>
 <tr><td><strong>Argon2id</strong></td><td>Memory-hard + GPU</td><td>Current OWASP first choice</td></tr>
@@ -237,11 +237,11 @@ PasswordEncoder passwordEncoder() {
 
 // verification is constant-time inside matches()
 if (encoder.matches(rawPassword, user.getPasswordHash())) { ... }</code></pre>
-<p><strong>The salt</strong> — a unique random value per password — is what defeats rainbow tables and makes two identical passwords hash differently. bcrypt and Argon2 generate and embed it automatically; you never manage it yourself.</p>
+<p><strong>The salt</strong> (a unique random value per password) is what defeats rainbow tables and makes two identical passwords hash differently. bcrypt and Argon2 generate and embed it automatically; you never manage it yourself.</p>
 <p>Round out the answer: enforce length over complexity rules, check against the Have I Been Pwned breach list, rate-limit and lock after failed attempts, and never log or echo a password.</p>`
 },
 {
-  q: "What is method-level security — @PreAuthorize vs @Secured?",
+  q: "What is method-level security: @PreAuthorize vs @Secured?",
   level: "advanced", tags: ["authorization"],
   a: `<pre><code>@EnableMethodSecurity                   // Spring Security 6; was @EnableGlobalMethodSecurity
 
@@ -265,11 +265,11 @@ public Document load(Long id) { }                           // AFTER — sees th
 public List&lt;Order&gt; findAll() { }                            // filters the output</code></pre>
 <table>
 <tr><th></th><th><code>@PreAuthorize</code></th><th><code>@Secured</code></th><th><code>@RolesAllowed</code></th></tr>
-<tr><td>Expressions (SpEL)</td><td>Yes — full power</td><td>No — role names only</td><td>No</td></tr>
+<tr><td>Expressions (SpEL)</td><td>Yes: full power</td><td>No: role names only</td><td>No</td></tr>
 <tr><td>Access to arguments</td><td>Yes (<code>#param</code>)</td><td>No</td><td>No</td></tr>
 <tr><td>Origin</td><td>Spring</td><td>Spring (legacy)</td><td>JSR-250 standard</td></tr>
 </table>
-<p><strong>Use <code>@PreAuthorize</code></strong> — it is strictly more capable. Two cautions: <code>@PostAuthorize</code> runs <em>after</em> the method, so any side effects have already happened; and because this is proxy-based AOP, self-invocation bypasses it exactly as with <code>@Transactional</code>. For data-level rules at scale, prefer filtering in the query (or PostgreSQL row-level security) over <code>@PostFilter</code>, which loads everything then discards it.</p>`
+<p><strong>Use <code>@PreAuthorize</code></strong>: it is strictly more capable. Two cautions: <code>@PostAuthorize</code> runs <em>after</em> the method, so any side effects have already happened; and because this is proxy-based AOP, self-invocation bypasses it exactly as with <code>@Transactional</code>. For data-level rules at scale, prefer filtering in the query (or PostgreSQL row-level security) over <code>@PostFilter</code>, which loads everything then discards it.</p>`
 },
 {
   q: "How do you implement role-based access control (RBAC)?",
@@ -296,7 +296,7 @@ class JpaUserDetailsService implements UserDetailsService {
 
 @PreAuthorize("hasAuthority('orders:refund')")   // permission, not role
 public void refund(Long orderId) { }</code></pre>
-<p>Mention the alternatives when scale demands them: <strong>ABAC</strong> (attribute-based — decisions from user, resource and context attributes), <strong>ReBAC</strong> (relationship-based, as in Google Zanzibar / OpenFGA), and externalised policy engines like OPA when authorization logic must be shared across many services.</p>`
+<p>Mention the alternatives when scale demands them: <strong>ABAC</strong> (attribute-based, decisions from user, resource and context attributes), <strong>ReBAC</strong> (relationship-based, as in Google Zanzibar / OpenFGA), and externalised policy engines like OPA when authorization logic must be shared across many services.</p>`
 },
 {
   q: "What is CORS and how do you configure it correctly?",
@@ -317,35 +317,35 @@ CorsConfigurationSource corsConfigurationSource() {
     return source;
 }
 // then: http.cors(Customizer.withDefaults())</code></pre>
-<p><strong>Points that matter:</strong> CORS is enforced <em>by the browser</em>, not the server — it is not a security control against scripts, curl or servers. <code>allowedOrigins("*")</code> with <code>allowCredentials(true)</code> is rejected by the spec (use <code>allowedOriginPatterns</code> if you truly need wildcards). And in Spring Security, CORS must be enabled on the filter chain, otherwise the preflight <code>OPTIONS</code> is rejected as unauthenticated before <code>@CrossOrigin</code> ever runs — the classic "it works in Postman but not in the browser".</p>`
+<p><strong>Points that matter:</strong> CORS is enforced <em>by the browser</em>, not the server. It is not a security control against scripts, curl or servers. <code>allowedOrigins("*")</code> with <code>allowCredentials(true)</code> is rejected by the spec (use <code>allowedOriginPatterns</code> if you truly need wildcards). And in Spring Security, CORS must be enabled on the filter chain, otherwise the preflight <code>OPTIONS</code> is rejected as unauthenticated before <code>@CrossOrigin</code> ever runs. The classic "it works in Postman but not in the browser".</p>`
 },
 {
   q: "What are the OWASP Top 10 risks and how do you defend against them in Spring?",
   level: "advanced", hot: true, tags: ["owasp", "security"],
   a: `<ol>
-<li><strong>Broken Access Control</strong> — deny by default (<code>anyRequest().authenticated()</code>), check ownership not just roles, never trust an ID from the client without verifying the caller owns it (IDOR).</li>
-<li><strong>Cryptographic Failures</strong> — TLS everywhere, BCrypt/Argon2 for passwords, encrypt sensitive columns at rest, no secrets in code or logs.</li>
-<li><strong>Injection</strong> — parameterised queries only. JPA/JDBC binding by default; never string-concatenate SQL, JPQL, LDAP or OS commands. Validate and encode output against XSS.</li>
-<li><strong>Insecure Design</strong> — threat model, rate limit, enforce business rules server-side (never trust a price sent by the client).</li>
-<li><strong>Security Misconfiguration</strong> — disable stack traces in responses, secure Actuator endpoints, remove default credentials, set security headers.</li>
-<li><strong>Vulnerable Components</strong> — OWASP Dependency-Check or Snyk in CI, keep Spring Boot current (remember Log4Shell and Spring4Shell).</li>
-<li><strong>Identification and Authentication Failures</strong> — MFA, account lockout, no session fixation (Spring rotates the session ID on login by default), short token lifetimes.</li>
-<li><strong>Software and Data Integrity Failures</strong> — verify artefact signatures, never deserialize untrusted Java objects, pin dependencies.</li>
-<li><strong>Logging and Monitoring Failures</strong> — log authentication events and access-denied decisions, alert on anomalies, and never log tokens, passwords or PII.</li>
-<li><strong>SSRF</strong> — validate and allowlist outbound URLs, block internal ranges and cloud metadata endpoints (<code>169.254.169.254</code>), disable redirects on server-side fetches.</li>
+<li><strong>Broken Access Control</strong>: deny by default (<code>anyRequest().authenticated()</code>), check ownership not just roles, never trust an ID from the client without verifying the caller owns it (IDOR).</li>
+<li><strong>Cryptographic Failures</strong>: TLS everywhere, BCrypt/Argon2 for passwords, encrypt sensitive columns at rest, no secrets in code or logs.</li>
+<li><strong>Injection</strong>: parameterised queries only. JPA/JDBC binding by default; never string-concatenate SQL, JPQL, LDAP or OS commands. Validate and encode output against XSS.</li>
+<li><strong>Insecure Design</strong>: threat model, rate limit, enforce business rules server-side (never trust a price sent by the client).</li>
+<li><strong>Security Misconfiguration</strong>: disable stack traces in responses, secure Actuator endpoints, remove default credentials, set security headers.</li>
+<li><strong>Vulnerable Components</strong>: OWASP Dependency-Check or Snyk in CI, keep Spring Boot current (remember Log4Shell and Spring4Shell).</li>
+<li><strong>Identification and Authentication Failures</strong>: MFA, account lockout, no session fixation (Spring rotates the session ID on login by default), short token lifetimes.</li>
+<li><strong>Software and Data Integrity Failures</strong>: verify artefact signatures, never deserialize untrusted Java objects, pin dependencies.</li>
+<li><strong>Logging and Monitoring Failures</strong>: log authentication events and access-denied decisions, alert on anomalies, and never log tokens, passwords or PII.</li>
+<li><strong>SSRF</strong>: validate and allowlist outbound URLs, block internal ranges and cloud metadata endpoints (<code>169.254.169.254</code>), disable redirects on server-side fetches.</li>
 </ol>
-<blockquote><p>If you have built anything with an SSRF-safe outbound policy, a rate limiter, or tenant isolation, describe it here — a concrete example beats reciting the list.</p></blockquote>`
+<blockquote><p>If you have built anything with an SSRF-safe outbound policy, a rate limiter, or tenant isolation, describe it here. A concrete example beats reciting the list.</p></blockquote>`
 },
 {
   q: "How do you handle authentication in a microservices architecture?",
   level: "advanced", hot: true, tags: ["microservices", "architecture"],
-  a: `<p><strong>The standard pattern — token at the edge, verification everywhere:</strong></p>
+  a: `<p><strong>The standard pattern, token at the edge, verification everywhere:</strong></p>
 <ol>
 <li>A dedicated <strong>identity provider</strong> (Keycloak, Auth0, Cognito) authenticates the user and issues a signed JWT. No individual service handles passwords.</li>
 <li>The <strong>API gateway</strong> validates the token once, rejects bad requests early, and can enforce coarse rate limits and routing.</li>
-<li>Each <strong>downstream service independently verifies</strong> the signature using the IdP's public JWK set (cached). Never trust "the gateway already checked" — that is a single point of compromise and does not protect against lateral movement inside the cluster.</li>
+<li>Each <strong>downstream service independently verifies</strong> the signature using the IdP's public JWK set (cached). Never trust "the gateway already checked": that is a single point of compromise and does not protect against lateral movement inside the cluster.</li>
 <li><strong>Service-to-service</strong> calls use the <code>client_credentials</code> grant for their own identity, or propagate the user token when acting on the user's behalf. Mutual TLS (via a service mesh like Istio) adds transport-level identity.</li>
-<li><strong>Propagate context</strong> — user ID, tenant ID and trace ID — through headers so authorization and auditing work end to end.</li>
+<li><strong>Propagate context</strong> (user ID, tenant ID and trace ID) through headers so authorization and auditing work end to end.</li>
 </ol>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Microservices authentication topology">
@@ -363,7 +363,7 @@ CorsConfigurationSource corsConfigurationSource() {
   <text class="dg-s" x="540" y="86" text-anchor="middle">signature via JWKS</text>
   <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
-<figcaption>Centralised issuance, decentralised verification — zero trust inside the mesh.</figcaption>
+<figcaption>Centralised issuance, decentralised verification: zero trust inside the mesh.</figcaption>
 </figure>
 <p><strong>Trade-off to acknowledge:</strong> stateless verification scales beautifully but makes instant revocation hard. Short token lifetimes plus a shared denylist in Redis is the usual compromise.</p>`
 },
@@ -383,14 +383,14 @@ UserDto me(@AuthenticationPrincipal UserDetails principal) { ... }</code></pre>
 <ul>
 <li>The context is <strong>not visible in another thread</strong> — <code>@Async</code> methods, executor tasks and reactive chains see an empty context, and your <code>@PreAuthorize</code> silently fails or worse, sees an anonymous user.</li>
 <li>Fixes: <code>DelegatingSecurityContextAsyncTaskExecutor</code>, <code>DelegatingSecurityContextRunnable</code>, or the strategy <code>MODE_INHERITABLETHREADLOCAL</code> (which propagates to child threads but is dangerous with pooled threads).</li>
-<li>In WebFlux the whole mechanism is different — the context lives in the Reactor <code>Context</code>, accessed via <code>ReactiveSecurityContextHolder</code>, because there is no thread affinity at all.</li>
-<li>Because pooled threads are reused, the filter chain <strong>clears the context in a finally block</strong> at the end of every request. If you set it manually somewhere, you must clear it too, or the next request on that thread inherits someone else's identity — a genuine and serious security bug.</li>
+<li>In WebFlux the whole mechanism is different. The context lives in the Reactor <code>Context</code>, accessed via <code>ReactiveSecurityContextHolder</code>, because there is no thread affinity at all.</li>
+<li>Because pooled threads are reused, the filter chain <strong>clears the context in a finally block</strong> at the end of every request. If you set it manually somewhere, you must clear it too, or the next request on that thread inherits someone else's identity. A genuine and serious security bug.</li>
 </ul>`
 },
 {
   q: "How do you prevent SQL injection and XSS in a Spring application?",
   level: "beginner", hot: true, tags: ["injection", "security"],
-  a: `<p><strong>SQL injection</strong> — never build queries by concatenation. Use bound parameters, which the driver sends separately from the SQL text so input can never be parsed as code.</p>
+  a: `<p><strong>SQL injection</strong>: never build queries by concatenation. Use bound parameters, which the driver sends separately from the SQL text so input can never be parsed as code.</p>
 <pre><code>// VULNERABLE
 String sql = "SELECT * FROM users WHERE email = '" + email + "'";
 // input: ' OR '1'='1  -&gt; returns every user
@@ -403,12 +403,12 @@ Optional&lt;User&gt; findByEmail(@Param("email") String email);
 jdbc.query("SELECT * FROM users WHERE email = ?", mapper, email);
 
 // SAFE — jOOQ / Criteria API build parameterised SQL by construction</code></pre>
-<p><strong>The parts binding does not cover:</strong> table and column names and <code>ORDER BY</code> direction cannot be bound. If they come from user input, validate against an explicit allowlist — never interpolate.</p>
-<p><strong>XSS</strong> — the defence is contextual output encoding, not input filtering:</p>
+<p><strong>The parts binding does not cover:</strong> table and column names and <code>ORDER BY</code> direction cannot be bound. If they come from user input, validate against an explicit allowlist, never interpolate.</p>
+<p><strong>XSS</strong>: the defence is contextual output encoding, not input filtering:</p>
 <ul>
-<li>Thymeleaf escapes by default with <code>th:text</code>; <code>th:utext</code> disables it — treat every use as a review item.</li>
+<li>Thymeleaf escapes by default with <code>th:text</code>; <code>th:utext</code> disables it: treat every use as a review item.</li>
 <li>For a REST API returning JSON, Jackson escapes correctly; the risk moves to the frontend. React escapes by default; <code>dangerouslySetInnerHTML</code> and Angular's <code>bypassSecurityTrustHtml</code> are the danger points.</li>
-<li>If you must accept HTML (a rich-text editor), sanitise with a library such as OWASP Java HTML Sanitizer — allowlist tags, never denylist.</li>
+<li>If you must accept HTML (a rich-text editor), sanitise with a library such as OWASP Java HTML Sanitizer: allowlist tags, never denylist.</li>
 <li>Add a <strong>Content-Security-Policy</strong> header as defence in depth, and <code>HttpOnly</code> cookies so a successful XSS cannot steal the session.</li>
 </ul>
 <pre><code>http.headers(h -&gt; h

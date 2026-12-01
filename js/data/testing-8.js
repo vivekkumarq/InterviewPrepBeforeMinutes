@@ -35,7 +35,7 @@ registerSimple("testing", {
 "What is snapshot testing and approval testing?":
 `Instead of writing many individual checks, you save the output once (a big JSON response or a generated report), review it, and approve it. Later test runs compare the new output against the approved copy and fail if anything differs. This works well for large outputs, but you must review changes carefully rather than approving them blindly.`,
 
-"How do you test observability — logs, metrics and traces?":
+"How do you test observability: logs, metrics and traces?":
 `Logs, metrics and traces are code too, and they fail silently. In tests, capture log output and check that important messages and correlation ids are present, check that metrics are recorded with the right names and tags, and check that trace ids are passed on to outgoing calls.`,
 
 "What is the testing pyramid and where do most teams get it wrong?":
@@ -104,6 +104,6 @@ registerSimple("testing", {
 "What is the difference between a mock, a stub, a spy, a fake and a dummy?":
 `A <b>dummy</b> just fills a parameter and is never used. A <b>stub</b> returns ready-made answers. A <b>mock</b> also records calls so you can verify them. A <b>spy</b> wraps a real object and records calls to it. A <b>fake</b> is a simple working version, such as an in-memory repository instead of a database.`,
 
-"How do you test security — authentication and authorization?":
+"How do you test security: authentication and authorization?":
 `Use Spring Security's test support, such as <code>@WithMockUser</code> or JWT helpers, with MockMvc. Check that requests without login get 401, users with the wrong role get 403, and the right users get through. Most importantly, check ownership: a logged-in user must not be able to read or change someone else's data.`
 });

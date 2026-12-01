@@ -10,8 +10,8 @@ intro: `<p>Searching and sorting are where complexity stops being theory. The ga
 <tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
 <tr><td>Counting</td><td>O(n + k)</td><td>O(n + k)</td><td>O(k)</td><td>Yes</td></tr>
 </table>
-<p><strong>Stable</strong> means equal elements keep their original order — it matters when you sort by one field having already sorted by another.</p>
-<p><strong>Why Java ships two sorts:</strong> <code>Arrays.sort(int[])</code> uses dual-pivot quicksort — fast, in place, and primitives have no identity so stability is meaningless. <code>Arrays.sort(Object[])</code> uses TimSort, which is stable and guarantees O(n log n), because objects <em>do</em> have identity and a quadratic worst case on user data is unacceptable. That answer alone is worth knowing.</p>
+<p><strong>Stable</strong> means equal elements keep their original order. It matters when you sort by one field having already sorted by another.</p>
+<p><strong>Why Java ships two sorts:</strong> <code>Arrays.sort(int[])</code> uses dual-pivot quicksort: fast, in place, and primitives have no identity so stability is meaningless. <code>Arrays.sort(Object[])</code> uses TimSort, which is stable and guarantees O(n log n), because objects <em>do</em> have identity and a quadratic worst case on user data is unacceptable. That answer alone is worth knowing.</p>
 <p>Comparison sorting cannot beat <strong>Ω(n log n)</strong>: distinguishing n! orderings needs log₂(n!) ≈ n log n comparisons. Counting sort beats it only by not comparing at all.</p>`,
 questions: [
 {
@@ -31,7 +31,7 @@ questions: [
             return i
     return -1` },
     { name: "Binary search", time: "O(log n)", space: "O(1)", best: true,
-      note: "Halve the range each step. Compute mid as lo + (hi - lo) / 2, never (lo + hi) / 2 — the latter overflows past two billion.",
+      note: "Halve the range each step. Compute mid as lo + (hi - lo) / 2, never (lo + hi) / 2. The latter overflows past two billion.",
       java: `public static int search(int[] a, int target) {
     int lo = 0, hi = a.length - 1;
     while (lo <= hi) {
@@ -171,7 +171,7 @@ private static int bound(int[] a, int target, boolean wantFirst) {
             return i
     return -1` },
     { name: "Binary search uphill", time: "O(log n)", space: "O(1)", best: true,
-      note: "Walk towards the higher neighbour. Climbing uphill on a finite array must end at a peak, so half the range can always be discarded — even though the array is unsorted.",
+      note: "Walk towards the higher neighbour. Climbing uphill on a finite array must end at a peak, so half the range can always be discarded, even though the array is unsorted.",
       java: `public static int findPeak(int[] a) {
     int lo = 0, hi = a.length - 1;
     while (lo < hi) {
@@ -267,7 +267,7 @@ private static int bound(int[] a, int target, boolean wantFirst) {
   statement: `<p>Repeatedly select the smallest remaining element and put it in place.</p>`,
   approaches: [
     { name: "Find the minimum, swap", time: "O(n²)", space: "O(1)", best: true,
-      note: "Always exactly n−1 swaps — the fewest writes of any simple sort. That matters when writing is far more expensive than reading, as on flash memory.",
+      note: "Always exactly n−1 swaps. The fewest writes of any simple sort. That matters when writing is far more expensive than reading, as on flash memory.",
       java: `public static void selectionSort(int[] a) {
     for (int i = 0; i < a.length - 1; i++) {
         int min = i;
@@ -317,7 +317,7 @@ private static int bound(int[] a, int target, boolean wantFirst) {
   statement: `<p>Divide the array in half, sort each half, then merge them.</p>`,
   approaches: [
     { name: "Divide and conquer", time: "O(n log n)", space: "O(n)", best: true,
-      note: "Guaranteed O(n log n) in every case, and stable. The cost is the O(n) buffer — which is exactly why quicksort is often preferred in memory-tight code.",
+      note: "Guaranteed O(n log n) in every case, and stable. The cost is the O(n) buffer, which is exactly why quicksort is often preferred in memory-tight code.",
       java: `public static void mergeSort(int[] a) {
     if (a.length < 2) return;
     sort(a, new int[a.length], 0, a.length - 1);
@@ -366,7 +366,7 @@ private static void merge(int[] a, int[] buf, int lo, int mid, int hi) {
   statement: `<p>Partition around a pivot so smaller values go left and larger right, then recurse.</p>`,
   approaches: [
     { name: "Lomuto partition", time: "O(n log n) avg", space: "O(log n)", best: true,
-      note: "In place and cache-friendly. The worst case is O(n²) on already-sorted input with a fixed pivot — which is why the pivot is chosen randomly here.",
+      note: "In place and cache-friendly. The worst case is O(n²) on already-sorted input with a fixed pivot, which is why the pivot is chosen randomly here.",
       java: `public static void quickSort(int[] a, int lo, int hi) {
     while (lo < hi) {
         int p = partition(a, lo, hi);
@@ -467,7 +467,7 @@ private static void siftDown(int[] a, int i, int size) {
   statement: `<p>Sort integers in a known small range without comparing them.</p>`,
   approaches: [
     { name: "Tally and rebuild", time: "O(n + k)", space: "O(k)", best: true,
-      note: "Counts occurrences and rewrites the array. Beats the Ω(n log n) comparison bound by never comparing — but only works when k, the value range, is small.",
+      note: "Counts occurrences and rewrites the array. Beats the Ω(n log n) comparison bound by never comparing, but only works when k, the value range, is small.",
       java: `public static void countingSort(int[] a, int min, int max) {
     int[] count = new int[max - min + 1];
     for (int x : a) count[x - min]++;

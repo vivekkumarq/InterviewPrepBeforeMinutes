@@ -21,8 +21,8 @@ public class TimingAspect {
 <tr><td><code>@Before</code></td><td>Before the method</td></tr>
 <tr><td><code>@AfterReturning</code></td><td>Only on normal return</td></tr>
 <tr><td><code>@AfterThrowing</code></td><td>Only on an exception</td></tr>
-<tr><td><code>@After</code></td><td>Always — a <code>finally</code></td></tr>
-<tr><td><strong><code>@Around</code></strong></td><td>Wraps it — the only one that can skip, retry or change the result</td></tr>
+<tr><td><code>@After</code></td><td>Always: a <code>finally</code></td></tr>
+<tr><td><strong><code>@Around</code></strong></td><td>Wraps it: the only one that can skip, retry or change the result</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 140" role="img" aria-label="Caller passing through a proxy into the target bean">
@@ -56,7 +56,7 @@ public class TimingAspect {
 // The full-strength option, which removes every limitation above:
 // AspectJ load-time or compile-time weaving — it rewrites the BYTECODE, so
 // self-invocation, private and final methods are all advised. Heavier setup.</code></pre>
-<p><strong>Why this matters beyond AOP trivia:</strong> <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, <code>@Retryable</code> and <code>@PreAuthorize</code> are <em>all</em> implemented this way. So the self-invocation rule is not an AOP curiosity — it is the reason a transaction silently does nothing, with no error and no log line, which is one of the most common Spring bugs there is.</p>`
+<p><strong>Why this matters beyond AOP trivia:</strong> <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, <code>@Retryable</code> and <code>@PreAuthorize</code> are <em>all</em> implemented this way. So the self-invocation rule is not an AOP curiosity. It is the reason a transaction silently does nothing, with no error and no log line, which is one of the most common Spring bugs there is.</p>`
 },
 {
   q: "How does Spring Boot auto-configuration work under the hood?",
@@ -82,13 +82,13 @@ public class DataSourceAutoConfiguration {
 <table>
 <tr><th>Condition</th><th>Applies when</th></tr>
 <tr><td><code>@ConditionalOnClass</code> / <code>OnMissingClass</code></td><td>A class is (not) on the classpath</td></tr>
-<tr><td><strong><code>@ConditionalOnMissingBean</code></strong></td><td>You have <em>not</em> defined one — this is what makes your bean win</td></tr>
+<tr><td><strong><code>@ConditionalOnMissingBean</code></strong></td><td>You have <em>not</em> defined one: this is what makes your bean win</td></tr>
 <tr><td><code>@ConditionalOnProperty</code></td><td>A property has a given value</td></tr>
 <tr><td><code>@ConditionalOnWebApplication</code></td><td>Servlet or reactive context</td></tr>
 <tr><td><code>@ConditionalOnResource</code></td><td>A file exists on the classpath</td></tr>
 <tr><td><code>@AutoConfigureAfter/Before</code></td><td>Ordering between auto-configurations</td></tr>
 </table>
-<p><strong>The key ordering rule:</strong> user configuration is processed <em>first</em>, auto-configuration last. That is why <code>@ConditionalOnMissingBean</code> works — by the time it is evaluated, your own <code>@Bean</code> is already registered, so Boot backs off. "Convention over configuration" is really "back off the moment the developer says otherwise".</p>
+<p><strong>The key ordering rule:</strong> user configuration is processed <em>first</em>, auto-configuration last. That is why <code>@ConditionalOnMissingBean</code> works, by the time it is evaluated, your own <code>@Bean</code> is already registered, so Boot backs off. "Convention over configuration" is really "back off the moment the developer says otherwise".</p>
 <pre><code># See exactly what was applied and why
 java -jar app.jar --debug
 # Positive matches:  DataSourceAutoConfiguration matched:
@@ -102,6 +102,6 @@ java -jar app.jar --debug
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
 spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</code></pre>
 <p><strong>Writing your own starter, briefly:</strong> an <code>@AutoConfiguration</code> class with the right conditions, a <code>@ConfigurationProperties</code> type for its settings, and an entry in <code>AutoConfiguration.imports</code>. The convention is two artefacts — <code>x-spring-boot-starter</code> (dependencies only) and <code>x-spring-boot-autoconfigure</code> (the code).</p>
-<p><strong>The modern wrinkle:</strong> Boot 3's AOT processing evaluates these conditions at <em>build</em> time for native images, which is why a native binary starts in milliseconds — the whole condition-evaluation phase has already happened.</p>`
+<p><strong>The modern wrinkle:</strong> Boot 3's AOT processing evaluates these conditions at <em>build</em> time for native images, which is why a native binary starts in milliseconds. The whole condition-evaluation phase has already happened.</p>`
 }
 ]);

@@ -4,8 +4,8 @@ appendTopic("sql", [
   level: "beginner", tags: ["queries"],
   a: `<table>
 <tr><th>Operator</th><th>Returns</th><th>Removes duplicates</th></tr>
-<tr><td><code>UNION</code></td><td>Rows in either set</td><td><strong>Yes</strong> — requires a sort/hash</td></tr>
-<tr><td><code>UNION ALL</code></td><td>Rows in either set</td><td>No — <strong>much faster</strong></td></tr>
+<tr><td><code>UNION</code></td><td>Rows in either set</td><td><strong>Yes</strong>: requires a sort/hash</td></tr>
+<tr><td><code>UNION ALL</code></td><td>Rows in either set</td><td>No: <strong>much faster</strong></td></tr>
 <tr><td><code>INTERSECT</code></td><td>Rows in both sets</td><td>Yes</td></tr>
 <tr><td><code>EXCEPT</code> (<code>MINUS</code> in Oracle)</td><td>Rows in the first but not the second</td><td>Yes</td></tr>
 </table>
@@ -19,7 +19,7 @@ ORDER BY name;                              -- ORDER BY applies to the WHOLE res
 SELECT id FROM customer
 EXCEPT
 SELECT DISTINCT customer_id FROM orders;</code></pre>
-<p><strong>The performance point:</strong> <code>UNION</code> must deduplicate the entire combined result, which means a sort or hash over everything — often the most expensive part of the query. If the sets are already disjoint (different tables, different date ranges), <code>UNION ALL</code> is both correct and dramatically faster. Defaulting to <code>UNION</code> "just in case" is a very common and costly habit.</p>
+<p><strong>The performance point:</strong> <code>UNION</code> must deduplicate the entire combined result, which means a sort or hash over everything, often the most expensive part of the query. If the sets are already disjoint (different tables, different date ranges), <code>UNION ALL</code> is both correct and dramatically faster. Defaulting to <code>UNION</code> "just in case" is a very common and costly habit.</p>
 <p><strong>A practical use worth mentioning:</strong> <code>UNION ALL</code> can beat an <code>OR</code> across different columns, because each branch can use its own index:</p>
 <pre><code>-- Often a poor plan: the optimiser may not use either index
 SELECT * FROM orders WHERE customer_id = 5 OR reference = 'ORD-9';
@@ -49,7 +49,7 @@ JOIN orders o ON o.customer_id = c.id AND o.total &gt; 1000;</code></pre>
 <li><strong><code>JOIN</code></strong> when you need <em>columns</em> from the other table. Watch for row multiplication.</li>
 <li><strong><code>IN</code></strong> for a small, static list of values. Modern optimisers often rewrite <code>IN</code> as a semi-join, so performance is comparable to <code>EXISTS</code> — but there is one important exception.</li>
 </ul>
-<p><strong>The <code>NOT IN</code> null trap</strong> — a genuine production bug that silently returns zero rows:</p>
+<p><strong>The <code>NOT IN</code> null trap</strong>: a genuine production bug that silently returns zero rows:</p>
 <pre><code>-- If ANY customer_id in orders is NULL, this returns NOTHING at all
 SELECT * FROM customer WHERE id NOT IN (SELECT customer_id FROM orders);
 -- because  id NOT IN (1, 2, NULL)  evaluates to UNKNOWN, never TRUE
@@ -64,7 +64,7 @@ WHERE o.id IS NULL;                         -- the anti-join</code></pre>
 <p><strong>Always prefer <code>NOT EXISTS</code> over <code>NOT IN</code></strong> when the subquery column is nullable. This is one of the most commonly asked SQL gotchas because it produces wrong results rather than an error.</p>`
 },
 {
-  q: "How do transactions and locking work in SQL — what is SELECT FOR UPDATE?",
+  q: "How do transactions and locking work in SQL. What is SELECT FOR UPDATE?",
   level: "advanced", hot: true, tags: ["transactions", "locking"],
   a: `<pre><code>BEGIN;
 
@@ -77,10 +77,10 @@ UPDATE account SET balance = balance + 100 WHERE id = 2;
 COMMIT;</code></pre>
 <table>
 <tr><th>Clause</th><th>Behaviour</th></tr>
-<tr><td><code>FOR UPDATE</code></td><td>Exclusive lock — blocks other <code>FOR UPDATE</code> and writes</td></tr>
-<tr><td><code>FOR SHARE</code></td><td>Shared lock — allows other readers, blocks writers</td></tr>
+<tr><td><code>FOR UPDATE</code></td><td>Exclusive lock: blocks other <code>FOR UPDATE</code> and writes</td></tr>
+<tr><td><code>FOR SHARE</code></td><td>Shared lock: allows other readers, blocks writers</td></tr>
 <tr><td><code>FOR UPDATE NOWAIT</code></td><td>Fails immediately instead of waiting</td></tr>
-<tr><td><code>FOR UPDATE SKIP LOCKED</code></td><td><strong>Skips</strong> locked rows — the queue-worker pattern</td></tr>
+<tr><td><code>FOR UPDATE SKIP LOCKED</code></td><td><strong>Skips</strong> locked rows: the queue-worker pattern</td></tr>
 </table>
 <pre><code>-- SKIP LOCKED: N workers each claim different jobs with no contention
 UPDATE job SET status = 'RUNNING', worker = :id
@@ -88,18 +88,18 @@ WHERE id = (SELECT id FROM job WHERE status = 'PENDING'
             ORDER BY created_at LIMIT 1
             FOR UPDATE SKIP LOCKED)
 RETURNING *;</code></pre>
-<p><strong><code>SKIP LOCKED</code> is worth knowing well</strong> — it turns a relational table into a usable work queue without any external broker. Each worker atomically claims a different row, so ten workers get ten different jobs rather than nine of them blocking.</p>
+<p><strong><code>SKIP LOCKED</code> is worth knowing well</strong>: it turns a relational table into a usable work queue without any external broker. Each worker atomically claims a different row, so ten workers get ten different jobs rather than nine of them blocking.</p>
 <p><strong>Rules for using locks safely:</strong> keep the transaction short (never do HTTP calls or user interaction while holding locks); acquire locks in a <strong>consistent order</strong> across the codebase to avoid deadlocks; set a <code>lock_timeout</code> so a pathological case fails fast rather than exhausting the connection pool; and prefer <strong>optimistic locking</strong> (a version column) when contention is low, since it takes no locks at all.</p>
 <p>Also worth stating: an atomic single statement — <code>UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance &gt;= 100</code> — needs no explicit lock at all and is usually the best option for simple counters and balances.</p>`
 },
 {
-  q: "What are database views, materialised views and CTEs — when do you use each?",
+  q: "What are database views, materialised views and CTEs. When do you use each?",
   level: "advanced", tags: ["queries", "design"],
   a: `<table>
 <tr><th></th><th>View</th><th>Materialised view</th><th>CTE</th></tr>
-<tr><td>Storage</td><td>None — a stored query</td><td>Stores the result</td><td>None — scoped to one statement</td></tr>
+<tr><td>Storage</td><td>None: a stored query</td><td>Stores the result</td><td>None: scoped to one statement</td></tr>
 <tr><td>Freshness</td><td>Always current</td><td>As of the last refresh</td><td>Current</td></tr>
-<tr><td>Read cost</td><td>Runs the underlying query every time</td><td>Cheap — reads a table</td><td>Runs each time</td></tr>
+<tr><td>Read cost</td><td>Runs the underlying query every time</td><td>Cheap: reads a table</td><td>Runs each time</td></tr>
 <tr><td>Indexable</td><td>No</td><td><strong>Yes</strong></td><td>No</td></tr>
 <tr><td>Scope</td><td>Database-wide, reusable</td><td>Database-wide</td><td>One query</td></tr>
 </table>
@@ -119,11 +119,11 @@ CREATE UNIQUE INDEX ON daily_revenue (day, region);        -- required for CONCU
 REFRESH MATERIALIZED VIEW CONCURRENTLY daily_revenue;      -- no read lock during refresh</code></pre>
 <p><strong>When each earns its place:</strong></p>
 <ul>
-<li><strong>View</strong> — to hide complexity behind a stable name, or as a <em>security boundary</em>: grant access to a view exposing three columns rather than the whole table. Note it does not make the underlying query faster.</li>
-<li><strong>Materialised view</strong> — dashboards and reports over expensive aggregates, where data that is an hour old is perfectly acceptable. The <code>CONCURRENTLY</code> refresh is essential in production; a plain refresh takes an exclusive lock and blocks readers.</li>
-<li><strong>CTE</strong> — readability within a single query, and recursion for hierarchies.</li>
+<li><strong>View</strong>: to hide complexity behind a stable name, or as a <em>security boundary</em>: grant access to a view exposing three columns rather than the whole table. Note it does not make the underlying query faster.</li>
+<li><strong>Materialised view</strong>: dashboards and reports over expensive aggregates, where data that is an hour old is perfectly acceptable. The <code>CONCURRENTLY</code> refresh is essential in production; a plain refresh takes an exclusive lock and blocks readers.</li>
+<li><strong>CTE</strong>: readability within a single query, and recursion for hierarchies.</li>
 </ul>
-<p><strong>Caveats:</strong> nested views (a view over a view over a view) produce plans the optimiser handles badly and nobody can debug. And a materialised view must be refreshed by something — a scheduled job or <code>pg_cron</code> — with monitoring, or it silently serves month-old data.</p>`
+<p><strong>Caveats:</strong> nested views (a view over a view over a view) produce plans the optimiser handles badly and nobody can debug. And a materialised view must be refreshed by something. A scheduled job or <code>pg_cron</code> — with monitoring, or it silently serves month-old data.</p>`
 },
 {
   q: "How do you write an efficient pagination query for a large table?",
@@ -141,11 +141,11 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20;
 
 CREATE INDEX idx_orders_keyset ON orders (created_at DESC, id DESC);</code></pre>
-<p><strong>Why the tuple comparison matters:</strong> <code>(created_at, id) &lt; (:ts, :id)</code> is a single row-value comparison the index can seek on directly. Writing it as <code>created_at &lt; :ts OR (created_at = :ts AND id &lt; :id)</code> is logically equivalent but often produces a worse plan, and it is much easier to get wrong. The <code>id</code> tiebreaker is required — without it, rows sharing a timestamp are skipped or duplicated.</p>
+<p><strong>Why the tuple comparison matters:</strong> <code>(created_at, id) &lt; (:ts, :id)</code> is a single row-value comparison the index can seek on directly. Writing it as <code>created_at &lt; :ts OR (created_at = :ts AND id &lt; :id)</code> is logically equivalent but often produces a worse plan, and it is much easier to get wrong. The <code>id</code> tiebreaker is required, without it, rows sharing a timestamp are skipped or duplicated.</p>
 <pre><code>-- Encode the cursor as an opaque token so you can change the implementation later
 { "content": [...], "nextCursor": "eyJ0cyI6IjIwMjYtMDktMDYiLCJpZCI6OTF9" }</code></pre>
 <p><strong>The other cost of offset pagination:</strong> returning <code>totalElements</code> requires a separate <code>COUNT(*)</code> over the whole filtered set, which on a large table can be slower than the page query itself. Options: return a <code>Slice</code> with only "has next" (fetch <code>limit + 1</code> rows), use an approximate count from statistics, or cache the count.</p>
-<p><strong>The honest trade-off:</strong> keyset pagination cannot jump to "page 500" — it only moves forward and backward. For an infinite-scroll feed or an API, that is exactly right. For an admin screen with numbered pages over a modest table, offset is fine. Choose from the access pattern, and always cap the page size server-side.</p>`
+<p>Keyset pagination cannot jump to "page 500". It only moves forward and backward. For an infinite-scroll feed or an API, that is exactly right. For an admin screen with numbered pages over a modest table, offset is fine. Choose from the access pattern, and always cap the page size server-side.</p>`
 },
 {
   q: "What are common SQL query anti-patterns?",
@@ -189,13 +189,13 @@ CREATE INDEX idx_orders_keyset ON orders (created_at DESC, id DESC);</code></pre
 
 -- 10. NOT IN with a nullable column — silently returns zero rows
 ✔ NOT EXISTS</code></pre>
-<p><strong>The unifying idea to state:</strong> most of these prevent the optimiser from using an index — the term is <em>sargable</em> (Search ARGument ABLE). Any expression that wraps the indexed column in a function, or forces a type conversion, moves the work from an index seek to a full scan. Keep the column bare on one side of the comparison.</p>
+<p>Most of these prevent the optimiser from using an index. The term is <em>sargable</em> (Search ARGument ABLE). Any expression that wraps the indexed column in a function, or forces a type conversion, moves the work from an index seek to a full scan. Keep the column bare on one side of the comparison.</p>
 <p>And the meta-point: <strong>verify with <code>EXPLAIN ANALYZE</code>, do not assume.</strong> Optimisers differ and improve; something that was slow on an older version may be rewritten automatically now.</p>`
 },
 {
   q: "Write a query to find gaps and islands in a sequence",
   level: "advanced", tags: ["practice", "window-functions"],
-  a: `<p>A classic window-function problem — finding consecutive runs ("islands") and the missing ranges between them ("gaps"). It comes up for attendance streaks, uptime periods, booking availability and invoice number auditing.</p>
+  a: `<p>A classic window-function problem: finding consecutive runs ("islands") and the missing ranges between them ("gaps"). It comes up for attendance streaks, uptime periods, booking availability and invoice number auditing.</p>
 <pre><code>-- ISLANDS: group consecutive dates a user was active
 WITH numbered AS (
     SELECT user_id, activity_date,
@@ -210,7 +210,7 @@ SELECT user_id,
 FROM numbered
 GROUP BY user_id, grp
 ORDER BY streak_length DESC;</code></pre>
-<p><strong>The trick, which is the whole answer:</strong> for consecutive dates, <code>date − row_number</code> is <em>constant</em>. Day 1 minus row 1, day 2 minus row 2, day 3 minus row 3 all give the same value. A gap breaks the pattern and produces a new constant — so grouping by that difference groups the consecutive runs.</p>
+<p><strong>The trick, which is the whole answer:</strong> for consecutive dates, <code>date − row_number</code> is <em>constant</em>. Day 1 minus row 1, day 2 minus row 2, day 3 minus row 3 all give the same value. A gap breaks the pattern and produces a new constant, so grouping by that difference groups the consecutive runs.</p>
 <pre><code>-- GAPS: find missing ranges using LAG
 SELECT prev_end + 1 AS gap_start,
        activity_date - 1 AS gap_end

@@ -1,12 +1,12 @@
 appendTopic("microservices", [
 {
-  q: "The dual-write problem and the outbox pattern — how do you publish an event and commit atomically?",
+  q: "The dual-write problem and the outbox pattern. How do you publish an event and commit atomically?",
   level: "advanced", hot: true, tags: ["saga", "outbox", "consistency", "must-know"],
   companies: ["Amazon", "Uber", "Netflix", "Microsoft", "Goldman Sachs", "Flipkart", "Walmart", "SAP"],
   a: `<p>Two-phase commit across services is the answer nobody wants: it needs a coordinator, holds locks across network calls, and blocks everything when a participant dies. The real answer is to accept <strong>eventual consistency</strong> and design the compensation explicitly.</p>
 <table>
 <tr><th>Pattern</th><th>What it does</th><th>Cost</th></tr>
-<tr><td><strong>Saga</strong></td><td>A sequence of local transactions, each with a compensating action</td><td>No isolation — intermediate states are visible</td></tr>
+<tr><td><strong>Saga</strong></td><td>A sequence of local transactions, each with a compensating action</td><td>No isolation: intermediate states are visible</td></tr>
 <tr><td><strong>Outbox</strong></td><td>Write the event to the same DB transaction as the data, publish later</td><td>Needs a relay process or CDC</td></tr>
 <tr><td><strong>Idempotency key</strong></td><td>Makes retries safe</td><td>A dedupe store with a TTL</td></tr>
 <tr><td><strong>Event sourcing</strong></td><td>The event log is the source of truth</td><td>Big conceptual shift; replay and versioning complexity</td></tr>
@@ -53,7 +53,7 @@ public void placeOrder(Order o) {
 <table>
 <tr><th>Saga style</th><th>How it works</th><th>Choose it when</th></tr>
 <tr><td><strong>Choreography</strong></td><td>Each service listens for events and reacts</td><td>Few steps; no central owner. Debugging gets hard fast</td></tr>
-<tr><td><strong>Orchestration</strong></td><td>A coordinator drives each step explicitly</td><td>Many steps or complex rules — the flow is in one readable place</td></tr>
+<tr><td><strong>Orchestration</strong></td><td>A coordinator drives each step explicitly</td><td>Many steps or complex rules: the flow is in one readable place</td></tr>
 </table>
 <pre><code>// COMPENSATION IS NOT ROLLBACK — the distinction to make explicit
 // You cannot un-send an email. You send an apology.
@@ -73,20 +73,20 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 }
 // Store the RESPONSE, not just a "seen" flag — a retry must get the original
 // answer, not a fresh charge and not an error.</code></pre>
-<p><strong>The sentence that frames it well:</strong> "I would avoid the distributed transaction entirely. First by drawing service boundaries so that one business operation is one service's local transaction wherever possible — and where it genuinely spans services, a saga with an outbox, idempotent consumers, and compensations designed as real business actions rather than pretend rollbacks."</p>`
+<p><strong>You could say:</strong> "I would avoid the distributed transaction entirely. First by drawing service boundaries so that one business operation is one service's local transaction wherever possible, and where it genuinely spans services, a saga with an outbox, idempotent consumers, and compensations designed as real business actions rather than pretend rollbacks."</p>`
 },
 {
   q: "What is a distributed monolith, and how do you tell you have built one?",
   level: "advanced", hot: true, tags: ["ddd", "boundaries", "architecture", "must-know"],
   companies: ["Amazon", "Microsoft", "Uber", "SAP", "Goldman Sachs", "Flipkart", "Walmart", "Infosys"],
-  a: `<p>Boundaries are the one decision that is expensive to reverse. Everything else — language, database, deployment — can be changed later. Get the split wrong and you have a distributed monolith: all the operational cost, none of the independence.</p>
+  a: `<p>Boundaries are the one decision that is expensive to reverse. Everything else (language, database, deployment) can be changed later. Get the split wrong and you have a distributed monolith: all the operational cost, none of the independence.</p>
 <table>
 <tr><th>Split by</th><th>Verdict</th></tr>
-<tr><td><strong>Business capability / bounded context</strong></td><td><strong>Correct.</strong> Ordering, Payments, Inventory — each owns its data and its rules</td></tr>
+<tr><td><strong>Business capability / bounded context</strong></td><td><strong>Correct.</strong> Ordering, Payments, Inventory, each owns its data and its rules</td></tr>
 <tr><td>Technical layer (a "database service", a "DAO service")</td><td>Wrong. Every feature then touches every service</td></tr>
-<tr><td>Entity (a "User service", an "Address service")</td><td>Usually wrong — too fine, and chatty</td></tr>
-<tr><td>Team structure</td><td>Partly right — Conway's law is real, so align teams to the boundaries you want</td></tr>
-<tr><td>Rate of change / scaling profile</td><td>Good secondary signal — split what deploys or scales differently</td></tr>
+<tr><td>Entity (a "User service", an "Address service")</td><td>Usually wrong: too fine, and chatty</td></tr>
+<tr><td>Team structure</td><td>Partly right: Conway's law is real, so align teams to the boundaries you want</td></tr>
+<tr><td>Rate of change / scaling profile</td><td>Good secondary signal: split what deploys or scales differently</td></tr>
 </table>
 <pre><code>// THE TESTS FOR A GOOD BOUNDARY — apply them honestly
 1. Can it be deployed WITHOUT coordinating with another team? If a feature
@@ -101,10 +101,10 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 <tr><th>Symptom of a bad split</th><th>What it means</th></tr>
 <tr><td>A feature always changes 3+ services</td><td>The boundary cuts through a single concept</td></tr>
 <tr><td>Shared database tables</td><td>Not independent services at all</td></tr>
-<tr><td>Chatty synchronous calls per request</td><td>Boundaries are too fine — latency and failure multiply</td></tr>
+<tr><td>Chatty synchronous calls per request</td><td>Boundaries are too fine: latency and failure multiply</td></tr>
 <tr><td>Distributed transactions everywhere</td><td>One transaction boundary was split across services</td></tr>
 <tr><td>A shared library every service must upgrade together</td><td>Coupling moved from code to release process</td></tr>
-<tr><td>Cannot deploy independently</td><td>The defining failure — this is a distributed monolith</td></tr>
+<tr><td>Cannot deploy independently</td><td>The defining failure: this is a distributed monolith</td></tr>
 </table>
 <pre><code>// THE SAME WORD MEANS DIFFERENT THINGS — the core DDD insight
 // "Customer" in three contexts:
@@ -125,6 +125,6 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 //
 // Never a big-bang rewrite. The routing layer is what makes each step
 // reversible — that reversibility is the whole reason the pattern works.</code></pre>
-<p><strong>The answer that shows judgement:</strong> "I would start with a well-modularised monolith and extract services when a specific pressure justifies it — a component that needs to scale separately, or a team that is being blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
+<p><strong>A good way to put it:</strong> "I would start with a well-modularised monolith and extract services when a specific pressure justifies it. A component that needs to scale separately, or a team that is being blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
 }
 ]);

@@ -31,7 +31,7 @@ int[] counts = new int[128];
 for (char c : s.toCharArray()) counts[c]++;</code></pre>
 <table>
 <tr><th>Edge case</th><th>Expected</th></tr>
-<tr><td><code>null</code></td><td>Ask. Usually 0 or an exception — decide and say so.</td></tr>
+<tr><td><code>null</code></td><td>Ask. Usually 0 or an exception: decide and say so.</td></tr>
 <tr><td><code>""</code> and <code>"   "</code></td><td>0 words</td></tr>
 <tr><td>Leading/trailing/multiple spaces</td><td>Must not create empty words</td></tr>
 <tr><td>Tabs and newlines</td><td><code>\\s+</code>, not a literal space</td></tr>
@@ -102,6 +102,6 @@ for (int i = 1; i &lt;= n; i++) {
 StringBuilder sb = new StringBuilder();
 for (int i = 1; i &lt;= n; i++) sb.append("*".repeat(i)).append('\\n');
 System.out.print(sb);</code></pre>
-<p><strong>Why these are still asked:</strong> they are not testing algorithms — they are testing whether you can translate a shape into two nested loops and derive the index arithmetic without trial and error. Say the formula out loud before writing the loop, and the whole question takes thirty seconds.</p>`
+<p><strong>Why these are still asked:</strong> they are not testing algorithms. They are testing whether you can translate a shape into two nested loops and derive the index arithmetic without trial and error. Say the formula out loud before writing the loop, and the whole question takes thirty seconds.</p>`
 }
 ]);

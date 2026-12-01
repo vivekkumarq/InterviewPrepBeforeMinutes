@@ -198,7 +198,7 @@ void remindsOnlyOverdueInvoices() {
 <tr><td>Switching SMTP to an email API means editing this class</td><td>Register a different <code>EmailSender</code> bean; this class does not change</td></tr>
 </table>
 <p><strong>Notice that the "after" class does not depend on Spring at all</strong> apart from the <code>@Service</code> label. Dependency injection is a design technique first. Spring is just the tool that does the wiring in production, so you do not have to write the <code>new</code> calls in a big main method yourself.</p>
-<p><strong>The one-liner:</strong> "DI means a class declares what it needs instead of building it. That separates what the class does from which implementations it uses, so I can test it with fakes and swap implementations without editing it."</p>`
+<p><strong>Something like:</strong> "DI means a class declares what it needs instead of building it. That separates what the class does from which implementations it uses, so I can test it with fakes and swap implementations without editing it."</p>`
 },
 {
   q: "Build a pluggable notification sender by injecting every implementation as a List or Map",

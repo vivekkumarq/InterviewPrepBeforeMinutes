@@ -101,7 +101,7 @@ registerSimple("java-basics", {
 "Difference between JDK, JRE and JVM":
 `The <b>JVM</b> is the engine that runs Java programs. The <b>JRE</b> is the JVM plus the standard libraries a program needs, so it is everything required to <em>run</em> Java. The <b>JDK</b> is the JRE plus the developer tools such as the compiler, so it is everything required to <em>write and build</em> Java. Developers install the JDK.`,
 
-"Explain the main() method signature — why is every keyword there?":
+"Explain the main() method signature: why is every keyword there?":
 `<code>public static void main(String[] args)</code> is the door the JVM uses to start your program. It is <b>public</b> so the JVM can reach it, <b>static</b> so it can be called before any object exists, <b>void</b> because it returns nothing to the JVM, and <b>String[] args</b> receives any words typed after the program name on the command line.`,
 
 "Why are Java Strings immutable?":
@@ -110,13 +110,13 @@ registerSimple("java-basics", {
 "String vs StringBuilder vs StringBuffer":
 `A <code>String</code> cannot change, so joining Strings creates new objects each time. <code>StringBuilder</code> is a changeable text buffer, ideal for building text step by step, for example in a loop. <code>StringBuffer</code> is the older version of StringBuilder that is safe for multiple threads but slower. In everyday code, use StringBuilder.`,
 
-"== vs equals() — and the contract with hashCode()":
+"== vs equals(), and the contract with hashCode()":
 `<code>==</code> checks whether two variables point to the very same object; <code>equals()</code> checks whether two objects mean the same thing. The rule that ties them to <code>hashCode()</code>: if two objects are equal, they must have the same hash code. Otherwise HashMap and HashSet cannot find them correctly.`,
 
 "What is autoboxing, and what is the Integer cache gotcha?":
 `Autoboxing is Java automatically wrapping a primitive <code>int</code> into an <code>Integer</code> object, and unboxing is the reverse. The gotcha: Java reuses Integer objects for -128 to 127, so <code>==</code> between two Integers looks correct for small numbers and then becomes false for larger ones. Compare Integers with <code>equals()</code>.`,
 
-"Checked vs unchecked exceptions — when do you use each?":
+"Checked vs unchecked exceptions. When do you use each?":
 `Use a <b>checked</b> exception when the caller can reasonably recover, for example "file not found, ask the user for another file"; the compiler then makes callers handle it. Use an <b>unchecked</b> exception for programming mistakes, such as an invalid argument, where the fix is to correct the code rather than to catch the error.`,
 
 "try-catch-finally: does finally always run? What does try-with-resources add?":
@@ -125,10 +125,10 @@ registerSimple("java-basics", {
 "What is the difference between final, finally and finalize()?":
 `They just sound alike. <code>final</code> means "cannot change": a final variable cannot be reassigned, a final method cannot be overridden, a final class cannot be extended. <code>finally</code> is the block after try/catch that always runs. <code>finalize()</code> was an old clean-up hook called before garbage collection; it is deprecated and should not be used.`,
 
-"Pass by value or pass by reference — which is Java?":
+"Pass by value or pass by reference. Which is Java?":
 `Java is always <b>pass by value</b>: a method receives a copy. For objects, that copy is a copy of the address. So the method can change the object's contents, but it cannot make the caller's variable point to a different object.`,
 
-"Explain static keyword — variables, methods, blocks and nested classes":
+"Explain static keyword: variables, methods, blocks and nested classes":
 `<code>static</code> means "belongs to the class, not to any one object". A static variable has one shared copy for the whole program. A static method can be called without creating an object. A static block runs once when the class is first loaded. A static nested class is a class inside another class that does not need an outer object.`,
 
 "What are access modifiers and their visibility?":
@@ -161,13 +161,13 @@ registerSimple("java-basics", {
 "How does the String pool work, and what does intern() do?":
 `The String pool is a shared store of unique Strings. Every literal written in your code goes into it automatically, so identical text is stored once. Strings built while the program runs are not added unless you call <code>intern()</code>, which returns the pooled copy (adding it first if needed). intern() is rarely needed in normal code.`,
 
-"What is the object creation flow — what happens on 'new'?":
+"What is the object creation flow? What happens on 'new'?":
 `When you write <code>new Person()</code>, Java first makes sure the Person class is loaded. Then it reserves memory for the object, fills every field with a default value (0, false, null), runs your field initialisers and constructor (parent first, then child), and finally gives you back a reference to the finished object.`,
 
 "What is serialization? What role does serialVersionUID play?":
 `Serialization turns an object into bytes so it can be saved to a file or sent over a network, and deserialization rebuilds it. <code>serialVersionUID</code> is a version number for the class. If the class that saved the bytes and the class that reads them have different version numbers, Java refuses to read them, so it should be set deliberately.`,
 
-"Explain shallow immutability vs true immutability — how do you write a truly immutable class?":
+"Explain shallow immutability vs true immutability. How do you write a truly immutable class?":
 `A class can look immutable (all fields final, no setters) but still be changeable if one of its fields is a mutable object, such as a list someone else can modify. To be truly immutable: make the class final, make all fields private and final, have no setters, and copy any mutable objects both when they come in and when they go out.`,
 
 "What is the difference between throw and throws, and how do you design exceptions well?":

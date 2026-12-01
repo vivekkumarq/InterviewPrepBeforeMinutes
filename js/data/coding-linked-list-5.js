@@ -5,13 +5,13 @@ registerSimple("coding-linked-list", {
 "Sort a linked list, and flatten a multilevel list":
 `<b>Sort</b> a linked list with merge sort: split it in half with fast and slow pointers, sort each half, then merge the two sorted halves. It suits lists because it never needs to jump to a position. <b>Flatten</b> a multilevel list by walking it and, whenever a node has a child list, splicing that child list in right after the node.`,
 
-"The fast and slow pointer family — cycles, middles, and the k-th from the end":
+"The fast and slow pointer family: cycles, middles, and the k-th from the end":
 `Two pointers moving at different speeds solve many list problems in one pass with no extra memory. Slow moves one step and fast moves two: when fast reaches the end, slow is at the <b>middle</b>; if they ever meet, there is a <b>cycle</b>. For the <b>kth from the end</b>, move one pointer k steps ahead, then move both together.`,
 
 "Reversal patterns: whole list, in groups of k, and between two positions":
 `All are built on the same reversal loop: save next, point the current node backwards, move forward. To reverse a section, first walk to the node just before it, reverse that section, then reconnect both ends. For groups of k, repeat this on each block of k nodes. A dummy head node makes the first group no different from the others.`,
 
-"Designing an LRU cache — and why the doubly linked list is mandatory":
+"Designing an LRU cache, and why the doubly linked list is mandatory":
 `An LRU cache needs instant lookup and instant "move to most recent". A hash map finds an entry instantly; a doubly linked list keeps the usage order, with the most recent at the front. A doubly linked list is needed because removing a node from the middle requires a link to its previous node, which a singly linked list does not have.`,
 
 "Reorder a list as first, last, second, second-last, and so on":
@@ -20,7 +20,7 @@ registerSimple("coding-linked-list", {
 "Partition a list around a value, and group odd and even positions together":
 `Build two separate lists as you walk the original, one for each group (smaller than the value and the rest, or odd and even positions), each starting from its own dummy node. At the end, join the first list's tail to the second list's head and set the final tail's <code>next</code> to null.`,
 
-"Reverse a linked list — iteratively, recursively, and in groups of k":
+"Reverse a linked list: iteratively, recursively, and in groups of k":
 `<b>Iteratively</b>: walk the list with prev and curr, turning each node's arrow backwards; O(n) time and no extra memory. <b>Recursively</b>: reverse the rest of the list first, then make the next node point back to the current one; this uses stack space for each node. <b>In groups of k</b>: reverse each block of k nodes and connect the blocks.`,
 
 "Detect a cycle in a linked list and find where it begins":
@@ -44,7 +44,7 @@ registerSimple("coding-linked-list", {
 "Flatten a multilevel doubly linked list and copy a list with random pointers":
 `<b>Flatten</b>: when a node has a child list, insert the whole child list between that node and its next node, fixing both forward and backward links. <b>Copy with random pointers</b>: insert each copy right after its original, set each copy's random link to the copy of the original's random node, then separate the two lists again.`,
 
-"Sort a linked list in O(n log n) — why merge sort and not quicksort?":
+"Sort a linked list in O(n log n). Why merge sort and not quicksort?":
 `Merge sort suits linked lists: finding the middle and merging only need to follow arrows forward, and merging needs no extra arrays. Quicksort relies on jumping to positions and swapping, which linked lists cannot do cheaply, and its worst case is O(n²). Merge sort is always O(n log n).`,
 
 "Detect and remove a loop, and check whether a list is a palindrome":

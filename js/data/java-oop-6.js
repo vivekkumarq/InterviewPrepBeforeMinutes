@@ -227,6 +227,6 @@ record ColorPoint(Point point, String color) {
 }
 // Records generate a correct equals and hashCode over all their components,
 // and records are final, so no subclass can ever break them.</code></pre>
-<p><strong>The answer in one breath:</strong> "You cannot extend an instantiable class, add a value field, and keep the equals contract. Either make the value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
+<p><strong>A good way to put it:</strong> "You cannot extend an instantiable class, add a value field, and keep the equals contract. Either make the value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
 }
 ]);

@@ -119,7 +119,7 @@ private static int height(TreeNode node) {
   statement: `<p>Level-order traversal, but alternate direction each level: left to right, then right to left.</p>`,
   approaches: [
     { name: "BFS with a direction flag", time: "O(n)", space: "O(w)", best: true,
-      note: "Traverse normally and reverse alternate levels — or insert at the front, which avoids the reverse entirely.",
+      note: "Traverse normally and reverse alternate levels, or insert at the front, which avoids the reverse entirely.",
       java: `public static List<List<Integer>> zigzag(TreeNode root) {
     List<List<Integer>> out = new ArrayList<>();
     if (root == null) return out;
@@ -240,7 +240,7 @@ private static void dfs(TreeNode node, int depth, List<Integer> out) {
   statement: `<p>Return the nodes visible from directly above, left to right.</p>`,
   approaches: [
     { name: "BFS with horizontal distance", time: "O(n log n)", space: "O(n)", best: true,
-      note: "Give the root column 0, left children column−1, right children column+1. The first node seen in each column is the visible one — and it must be BFS, because DFS could reach a deeper node in a column first.",
+      note: "Give the root column 0, left children column−1, right children column+1. The first node seen in each column is the visible one, and it must be BFS, because DFS could reach a deeper node in a column first.",
       java: `public static List<Integer> topView(TreeNode root) {
     if (root == null) return List.of();
     Map<Integer, Integer> firstAtColumn = new TreeMap<>();   // sorted by column
@@ -282,7 +282,7 @@ def top_view(root) -> list[int]:
   statement: `<p>Group nodes by column, top to bottom. Within the same row and column, order by value.</p>`,
   approaches: [
     { name: "Collect (column, row, value), then sort", time: "O(n log n)", space: "O(n)", best: true,
-      note: "Record all three coordinates, then sort by column, then row, then value. That exact tie-break order is the difficulty — getting it wrong passes the simple cases and fails the rest.",
+      note: "Record all three coordinates, then sort by column, then row, then value. That exact tie-break order is the difficulty: getting it wrong passes the simple cases and fails the rest.",
       java: `public static List<List<Integer>> verticalOrder(TreeNode root) {
     List<int[]> nodes = new ArrayList<>();        // {column, row, value}
     collect(root, 0, 0, nodes);
@@ -377,7 +377,7 @@ private static void dfs(TreeNode node, int remain,
     dfs(root, target, [])
     return out` }
   ],
-  note: `<p>A node with one child is <strong>not</strong> a leaf. Checking only <code>node.left == null</code> would accept a path ending mid-tree — and with negative values allowed, that produces genuinely wrong answers rather than merely extra ones.</p>
+  note: `<p>A node with one child is <strong>not</strong> a leaf. Checking only <code>node.left == null</code> would accept a path ending mid-tree, and with negative values allowed, that produces genuinely wrong answers rather than merely extra ones.</p>
 <p>The O(n²) is the path copying, not the traversal: there can be O(n) paths, each O(n) long.</p>`
 },
 {
@@ -401,7 +401,7 @@ private static void dfs(TreeNode node, int remain,
         return root
     return left or right` }
   ],
-  note: `<p><strong>The unstated assumption:</strong> both nodes exist in the tree. If one might be absent, this returns the other one — which is wrong. Guard it with a second pass confirming both were found. Interviewers ask this follow-up almost every time.</p>
+  note: `<p><strong>The unstated assumption:</strong> both nodes exist in the tree. If one might be absent, this returns the other one, which is wrong. Guard it with a second pass confirming both were found. Interviewers ask this follow-up almost every time.</p>
 <p>The base case <code>root == p || root == q</code> also encodes that a node is its own ancestor, so <code>LCA(5, 6)</code> is 5 when 6 sits below it.</p>`
 },
 {
@@ -439,7 +439,7 @@ private int gain(TreeNode node) {
     gain(root)
     return best` }
   ],
-  note: `<p>The two lines <strong>must</strong> differ. Returning <code>node.val + left + right</code> would let an ancestor extend a path that already forks — which is not a path. Candidates who return the bent value get plausible but wrong answers.</p>
+  note: `<p>The two lines <strong>must</strong> differ. Returning <code>node.val + left + right</code> would let an ancestor extend a path that already forks, which is not a path. Candidates who return the bent value get plausible but wrong answers.</p>
 <p>Seed <code>best</code> with negative infinity, not 0: a tree of all-negative values has a genuine maximum, and 0 would wrongly win.</p>`
 },
 {
@@ -488,9 +488,9 @@ private TreeNode build(int[] preorder, int inLeft, int inRight) {
   note: `<table>
 <tr><th>Given</th><th>Rebuildable?</th></tr>
 <tr><td>Preorder + inorder</td><td><strong>Yes</strong></td></tr>
-<tr><td>Postorder + inorder</td><td><strong>Yes</strong> — consume postorder from the END, right subtree first</td></tr>
+<tr><td>Postorder + inorder</td><td><strong>Yes</strong>: consume postorder from the END, right subtree first</td></tr>
 <tr><td>Preorder + postorder</td><td>Only for a <em>full</em> binary tree; otherwise ambiguous</td></tr>
-<tr><td>Inorder alone</td><td><strong>No</strong> — every BST with those keys shares it</td></tr>
+<tr><td>Inorder alone</td><td><strong>No</strong>: every BST with those keys shares it</td></tr>
 </table>`
 },
 {
@@ -498,7 +498,7 @@ private TreeNode build(int[] preorder, int inLeft, int inRight) {
   statement: `<p>Encode a binary tree as a string and rebuild it exactly.</p>`,
   approaches: [
     { name: "Preorder with null markers", time: "O(n)", space: "O(n)", best: true,
-      note: "Preorder ALONE does not determine a tree — several trees share one. Explicit null markers make the encoding unique, and that is the entire insight.",
+      note: "Preorder ALONE does not determine a tree, several trees share one. Explicit null markers make the encoding unique, and that is the entire insight.",
       java: `public String serialize(TreeNode root) {
     StringBuilder sb = new StringBuilder();
     write(root, sb);
@@ -554,14 +554,14 @@ def deserialize(data: str):
     return read()` }
   ],
   note: `<p>The reader must consume in exactly the writer's order. Swap the two lines and you silently build a mirrored tree.</p>
-<p>For a <strong>BST</strong> the markers are unnecessary — value ranges disambiguate, so preorder alone suffices and the encoding is shorter. That is a good follow-up answer.</p>`
+<p>For a <strong>BST</strong> the markers are unnecessary: value ranges disambiguate, so preorder alone suffices and the encoding is shorter. That is a good follow-up answer.</p>`
 },
 {
   slug: "flatten-tree", n: 145, title: "Flatten a Tree Into a Linked List", difficulty: "medium",
   statement: `<p>Flatten the tree in place into a right-leaning list following preorder, with every left pointer null.</p>`,
   approaches: [
     { name: "Reverse post-order with a pointer", time: "O(n)", space: "O(h)",
-      note: "Process right, then left, then the node — the reverse of preorder — so each node can simply point at what was built after it.",
+      note: "Process right, then left, then the node, the reverse of preorder, so each node can simply point at what was built after it.",
       java: `private TreeNode previous = null;
 
 public void flatten(TreeNode node) {

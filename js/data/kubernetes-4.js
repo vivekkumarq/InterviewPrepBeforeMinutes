@@ -1,6 +1,6 @@
 appendTopic("kubernetes", [
 {
-  q: "A pod is stuck in CrashLoopBackOff — how do you diagnose it?",
+  q: "A pod is stuck in CrashLoopBackOff. How do you diagnose it?",
   level: "advanced", hot: true, tags: ["debugging", "production"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Nagarro"],
   a: `<pre><code># 1. What does Kubernetes itself say? Events are at the BOTTOM.
@@ -25,15 +25,15 @@ kubectl run tmp --rm -it --image=myapp:tag --command -- sh</code></pre>
 <tr><td><strong>CrashLoopBackOff</strong></td><td>Container starts then exits, repeatedly</td><td><code>logs --previous</code> — an app failure until proven otherwise</td></tr>
 <tr><td><strong>ImagePullBackOff</strong></td><td>Cannot fetch the image</td><td>Wrong tag, private registry without <code>imagePullSecrets</code>, wrong architecture</td></tr>
 <tr><td><strong>Pending</strong></td><td>Never scheduled</td><td><code>describe</code> events: insufficient CPU/memory, taints, unbound PVC</td></tr>
-<tr><td><strong>OOMKilled (137)</strong></td><td>Exceeded its memory limit</td><td>Raise the limit or fix the leak — for the JVM, <code>MaxRAMPercentage</code></td></tr>
+<tr><td><strong>OOMKilled (137)</strong></td><td>Exceeded its memory limit</td><td>Raise the limit or fix the leak, for the JVM, <code>MaxRAMPercentage</code></td></tr>
 <tr><td><strong>Init:Error</strong></td><td>An init container failed</td><td><code>logs &lt;pod&gt; -c &lt;init-container&gt;</code></td></tr>
 <tr><td><strong>Terminating</strong> forever</td><td>A finalizer, or SIGTERM ignored</td><td>Check finalizers; check the app handles SIGTERM</td></tr>
 <tr><td><strong>Running but 0/1 Ready</strong></td><td>Readiness probe failing</td><td>Probe path, port, or the app is genuinely not ready</td></tr>
 </table>
 <p><strong>The two causes that account for most real cases:</strong></p>
 <ol>
-<li><strong>A misconfigured liveness probe</strong> — the app is fine but slow to start, the probe fails, Kubernetes kills it, it restarts, repeat forever. The fix is a <code>startupProbe</code>, which suspends liveness until the app is up, instead of inflating <code>initialDelaySeconds</code>.</li>
-<li><strong>Missing configuration</strong> — a ConfigMap key or Secret that does not exist. The pod will not even start; <code>describe</code> shows it plainly in the events.</li>
+<li><strong>A misconfigured liveness probe</strong>: the app is fine but slow to start, the probe fails, Kubernetes kills it, it restarts, repeat forever. The fix is a <code>startupProbe</code>, which suspends liveness until the app is up, instead of inflating <code>initialDelaySeconds</code>.</li>
+<li><strong>Missing configuration</strong>: a ConfigMap key or Secret that does not exist. The pod will not even start; <code>describe</code> shows it plainly in the events.</li>
 </ol>
 <pre><code>startupProbe:                       # allows up to 5 minutes to boot
   httpGet: { path: /actuator/health/liveness, port: 8080 }
@@ -47,7 +47,7 @@ readinessProbe:                     # "can it serve traffic" — may check depen
   periodSeconds: 5</code></pre>`
 },
 {
-  q: "Explain requests, limits and QoS classes — how does Kubernetes decide what to evict?",
+  q: "Explain requests, limits and QoS classes. How does Kubernetes decide what to evict?",
   level: "advanced", hot: true, tags: ["resources", "scheduling"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "SAP", "Optum"],
   a: `<pre><code>resources:
@@ -77,13 +77,13 @@ readinessProbe:                     # "can it serve traffic" — may check depen
 </figure>
 <table>
 <tr><th></th><th>CPU (compressible)</th><th>Memory (incompressible)</th></tr>
-<tr><td>Over the limit</td><td><strong>Throttled</strong> — slow, but alive</td><td><strong>OOMKilled</strong> — killed immediately</td></tr>
+<tr><td>Over the limit</td><td><strong>Throttled</strong>: slow, but alive</td><td><strong>OOMKilled</strong>: killed immediately</td></tr>
 <tr><td>Node under pressure</td><td>Shared proportionally to requests</td><td>kubelet <strong>evicts pods</strong> by QoS class</td></tr>
 </table>
 <p><strong>The asymmetry is the whole answer:</strong> CPU is compressible so exceeding a limit only slows you down; memory is not, so exceeding it is fatal. That leads to a specific recommendation many teams get wrong:</p>
 <ul>
 <li><strong>Always set a memory limit, and set requests == limits for memory.</strong> This makes eviction predictable.</li>
-<li><strong>Consider omitting the CPU limit</strong> for latency-sensitive services. CFS throttling is enforced in 100 ms slices, so a service well under its average limit can still be throttled hard during bursts — which shows up as inexplicable p99 latency. Set a request (which guarantees a share) and let it burst.</li>
+<li><strong>Consider omitting the CPU limit</strong> for latency-sensitive services. CFS throttling is enforced in 100 ms slices, so a service well under its average limit can still be throttled hard during bursts, which shows up as inexplicable p99 latency. Set a request (which guarantees a share) and let it burst.</li>
 </ul>
 <pre><code># Is anything being throttled? This metric explains a lot of "random" latency.
 container_cpu_cfs_throttled_seconds_total
@@ -91,7 +91,7 @@ container_cpu_cfs_throttled_seconds_total
 # Are requests set anywhere near reality?
 kubectl top pods --sort-by=memory
 kubectl describe node &lt;node&gt; | grep -A8 "Allocated resources"</code></pre>
-<p><strong>The JVM footnote that interviewers like:</strong> before Java 10 the JVM read the host's memory, not the cgroup limit, and sized a huge heap that instantly got OOMKilled. Modern JVMs are container-aware — but you still want <code>-XX:MaxRAMPercentage=75</code> rather than a fixed <code>-Xmx</code>, leaving headroom for metaspace, thread stacks and native buffers, which live outside the heap and still count against the limit.</p>`
+<p><strong>The JVM footnote that interviewers like:</strong> before Java 10 the JVM read the host's memory, not the cgroup limit, and sized a huge heap that instantly got OOMKilled. Modern JVMs are container-aware, but you still want <code>-XX:MaxRAMPercentage=75</code> rather than a fixed <code>-Xmx</code>, leaving headroom for metaspace, thread stacks and native buffers, which live outside the heap and still count against the limit.</p>`
 },
 {
   q: "How does a Service route traffic, and what is the difference between ClusterIP, NodePort, LoadBalancer and Ingress?",
@@ -122,8 +122,8 @@ kubectl describe node &lt;node&gt; | grep -A8 "Allocated resources"</code></pre>
 <table>
 <tr><th>Type</th><th>Reachable from</th><th>Cost / notes</th></tr>
 <tr><td><strong>ClusterIP</strong> (default)</td><td>Inside the cluster only</td><td>The normal choice for service-to-service</td></tr>
-<tr><td><strong>NodePort</strong></td><td>anyNodeIP:30000-32767</td><td>Ugly ports, no TLS — dev, or behind an external LB</td></tr>
-<tr><td><strong>LoadBalancer</strong></td><td>Public IP from the cloud</td><td><strong>One cloud load balancer per Service</strong> — expensive at scale</td></tr>
+<tr><td><strong>NodePort</strong></td><td>anyNodeIP:30000-32767</td><td>Ugly ports, no TLS: dev, or behind an external LB</td></tr>
+<tr><td><strong>LoadBalancer</strong></td><td>Public IP from the cloud</td><td><strong>One cloud load balancer per Service</strong>: expensive at scale</td></tr>
 <tr><td><strong>Ingress</strong></td><td>Public, HTTP(S)</td><td><em>One</em> LB fronting many services, with host/path routing and TLS</td></tr>
 <tr><td><strong>Headless</strong> (<code>clusterIP: None</code>)</td><td>DNS returns pod IPs directly</td><td>StatefulSets, client-side balancing, gRPC</td></tr>
 </table>
@@ -150,7 +150,7 @@ spec:
           - path: /api
             pathType: Prefix
             backend: { service: { name: api, port: { number: 80 } } }</code></pre>
-<p><strong>Debugging a Service that returns nothing</strong> — the sequence to give:</p>
+<p><strong>Debugging a Service that returns nothing</strong>: the sequence to give:</p>
 <pre><code>kubectl get endpointslices -l kubernetes.io/service-name=api
 # EMPTY endpoints = the selector matches no ready pod. Either the labels
 # do not match, or the readiness probe is failing. That is almost always it.
@@ -187,7 +187,7 @@ metadata: { name: api }
 spec:
   minAvailable: 3             # protects against node drains too, not just rollouts
   selector: { matchLabels: { app: api } }</code></pre>
-<p><strong>The subtle race that causes the 502s people cannot explain:</strong> when a pod is deleted, two things happen <em>in parallel</em> — the endpoint is removed from the Service, and SIGTERM is sent to the container. Endpoint removal has to propagate to every kube-proxy and ingress controller, which takes a second or two. If the app shuts down instantly it stops accepting connections that are still being routed to it.</p>
+<p><strong>The subtle race that causes the 502s people cannot explain:</strong> when a pod is deleted, two things happen <em>in parallel</em>. The endpoint is removed from the Service, and SIGTERM is sent to the container. Endpoint removal has to propagate to every kube-proxy and ingress controller, which takes a second or two. If the app shuts down instantly it stops accepting connections that are still being routed to it.</p>
 <p>The <code>preStop</code> sleep fixes it: the pod keeps serving for a few seconds while it is being removed from the routing tables, <em>then</em> shuts down. That is why the sleep looks pointless but is not.</p>
 <pre><code># Spring Boot side of the same problem
 server.shutdown=graceful
@@ -200,12 +200,12 @@ kubectl rollout undo   deployment/api            # instant rollback
 kubectl rollout history deployment/api</code></pre>
 <table>
 <tr><th>Strategy</th><th>Trade-off</th></tr>
-<tr><td><strong>RollingUpdate</strong></td><td>Default, no extra cost — but two versions run at once, so the API and schema must be backward compatible</td></tr>
-<tr><td><strong>Blue-green</strong></td><td>Instant switch and instant rollback — needs double the capacity</td></tr>
-<tr><td><strong>Canary</strong></td><td>5% of traffic first, watch the error rate, then ramp — needs a mesh or ingress weighting (Argo Rollouts, Flagger)</td></tr>
-<tr><td><strong>Recreate</strong></td><td>Downtime by design — only when two versions genuinely cannot coexist</td></tr>
+<tr><td><strong>RollingUpdate</strong></td><td>Default, no extra cost, but two versions run at once, so the API and schema must be backward compatible</td></tr>
+<tr><td><strong>Blue-green</strong></td><td>Instant switch and instant rollback: needs double the capacity</td></tr>
+<tr><td><strong>Canary</strong></td><td>5% of traffic first, watch the error rate, then ramp: needs a mesh or ingress weighting (Argo Rollouts, Flagger)</td></tr>
+<tr><td><strong>Recreate</strong></td><td>Downtime by design, only when two versions genuinely cannot coexist</td></tr>
 </table>
-<p><strong>The point most candidates miss:</strong> zero downtime is not only a Kubernetes setting. It requires the <em>application</em> to be rolling-safe — additive-only database migrations (expand/contract), no breaking API changes in a single release, and idempotent consumers. If v1 and v2 cannot run side by side for five minutes, no deployment strategy will save you.</p>`
+<p>Zero downtime is not only a Kubernetes setting. It requires the <em>application</em> to be rolling-safe: additive-only database migrations (expand/contract), no breaking API changes in a single release, and idempotent consumers. If v1 and v2 cannot run side by side for five minutes, no deployment strategy will save you.</p>`
 },
 {
   q: "What is the difference between a Deployment, StatefulSet, DaemonSet and Job?",
@@ -213,7 +213,7 @@ kubectl rollout history deployment/api</code></pre>
   companies: ["TCS", "Infosys", "Cognizant", "Accenture", "Wipro", "Tech Mahindra"],
   a: `<table>
 <tr><th>Controller</th><th>Pod identity</th><th>Storage</th><th>Use for</th></tr>
-<tr><td><strong>Deployment</strong></td><td>Random names, interchangeable</td><td>Shared or none</td><td>Stateless APIs, web apps — the default</td></tr>
+<tr><td><strong>Deployment</strong></td><td>Random names, interchangeable</td><td>Shared or none</td><td>Stateless APIs, web apps. The default</td></tr>
 <tr><td><strong>StatefulSet</strong></td><td><code>db-0, db-1</code> — stable and ordered</td><td>Its own PVC per pod</td><td>Databases, Kafka, ZooKeeper, anything with peer identity</td></tr>
 <tr><td><strong>DaemonSet</strong></td><td>Exactly one per node</td><td>Usually host paths</td><td>Log shippers, node exporters, CNI agents</td></tr>
 <tr><td><strong>Job</strong></td><td>Runs to completion</td><td>Any</td><td>Migrations, batch imports</td></tr>
@@ -236,9 +236,9 @@ spec:
 <ol>
 <li><strong>Stable network identity</strong> — <code>pg-0</code> is always <code>pg-0</code>, with a resolvable DNS name, across restarts and rescheduling.</li>
 <li><strong>Stable storage</strong> — <code>pg-0</code> reattaches to <em>its own</em> volume, not any volume.</li>
-<li><strong>Ordered operations</strong> — pods start 0,1,2 and terminate 2,1,0, each waiting for the previous to be Ready. This is what lets a cluster elect a leader deterministically.</li>
+<li><strong>Ordered operations</strong>: pods start 0,1,2 and terminate 2,1,0, each waiting for the previous to be Ready. This is what lets a cluster elect a leader deterministically.</li>
 </ol>
-<p><strong>The trade-off to state:</strong> those guarantees make rollouts slow and rescheduling fragile — a StatefulSet pod cannot simply move to another node if its volume is zone-locked. Use a Deployment unless you genuinely need identity. And the honest production position: most teams run databases as managed services and use StatefulSets only for things like Kafka that have no good managed equivalent in their environment.</p>
+<p>Those guarantees make rollouts slow and rescheduling fragile. A StatefulSet pod cannot simply move to another node if its volume is zone-locked. Use a Deployment unless you genuinely need identity. And the honest production position: most teams run databases as managed services and use StatefulSets only for things like Kafka that have no good managed equivalent in their environment.</p>
 <pre><code># The Job detail that catches people out
 apiVersion: batch/v1
 kind: Job

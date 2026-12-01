@@ -1,5 +1,5 @@
 registerCode("futures", {
-intro: `<p>A future is a handle to a result that does not exist yet. It lets you start work, carry on, and collect the answer later — which is how you turn a chain of slow calls into a parallel fan-out.</p>
+intro: `<p>A future is a handle to a result that does not exist yet. It lets you start work, carry on, and collect the answer later, which is how you turn a chain of slow calls into a parallel fan-out.</p>
 <table>
 <tr><th>Idea</th><th>Java</th><th>Python</th></tr>
 <tr><td>Handle to a pending result</td><td><code>CompletableFuture&lt;T&gt;</code></td><td><code>asyncio.Task</code>, <code>Future</code></td></tr>
@@ -10,7 +10,7 @@ intro: `<p>A future is a handle to a result that does not exist yet. It lets you
 <tr><td>First to finish</td><td><code>anyOf</code></td><td><code>asyncio.wait(FIRST_COMPLETED)</code></td></tr>
 <tr><td>Cancel</td><td><code>cancel(true)</code>, interrupts</td><td><code>task.cancel()</code></td></tr>
 </table>
-<p><strong>The point is latency, not throughput.</strong> Three calls of 200 ms run sequentially take 600 ms; run together they take 200 ms. Nothing got faster — you just stopped waiting one at a time.</p>
+<p><strong>The point is latency, not throughput.</strong> Three calls of 200 ms run sequentially take 600 ms; run together they take 200 ms. Nothing got faster. You just stopped waiting one at a time.</p>
 <p><strong>Java 21 changes the calculus.</strong> With virtual threads, plain blocking code scales as well as this does and reads far better, so <code>CompletableFuture</code> is now mainly for composing existing async APIs. Knowing when a tool has been superseded is worth as much as knowing the tool.</p>`,
 questions: [
 {
@@ -89,7 +89,7 @@ async def main() -> int:
     )
     return combine(user, detail)` },
     { name: "Virtual threads (Java 21+)", time: "—", space: "~hundreds of bytes", best: true,
-      note: "Blocking code that scales. When the virtual thread blocks, the JVM unmounts it and the carrier thread runs something else — so the simple version is now also the efficient one.",
+      note: "Blocking code that scales. When the virtual thread blocks, the JVM unmounts it and the carrier thread runs something else, so the simple version is now also the efficient one.",
       java: `// Looks blocking, scales like async
 public Order load(String id) {
     try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
@@ -118,7 +118,7 @@ async def load(order_id: str):
   statement: `<p>Three independent service calls. Run them in parallel and combine the results.</p>`,
   approaches: [
     { name: "Wait for all", time: "—", space: "O(n)", best: true,
-      note: "Total latency becomes the SLOWEST call, not the sum. allOf returns a future of Void, so you join each one afterwards — they have all completed by then, so those joins do not block.",
+      note: "Total latency becomes the SLOWEST call, not the sum. allOf returns a future of Void, so you join each one afterwards. They have all completed by then, so those joins do not block.",
       java: `CompletableFuture<User> user   = supplyAsync(() -> api.user(id), io);
 CompletableFuture<List<Order>> orders = supplyAsync(() -> api.orders(id), io);
 CompletableFuture<Prefs> prefs = supplyAsync(() -> api.prefs(id), io);
@@ -153,7 +153,7 @@ async def hedged(primary_url: str, backup_url: str):
         task.cancel()                     # stop the losers
     return next(iter(done)).result()` }
   ],
-  note: `<p><code>gather</code> fails fast by default: one exception propagates immediately while the others keep running in the background. Pass <code>return_exceptions=True</code> to collect every outcome instead — which is what you want when partial results are usable.</p>
+  note: `<p><code>gather</code> fails fast by default: one exception propagates immediately while the others keep running in the background. Pass <code>return_exceptions=True</code> to collect every outcome instead, which is what you want when partial results are usable.</p>
 <p>In Java, <code>allOf</code> completes exceptionally if any input does, and <code>join()</code> then throws a <code>CompletionException</code> wrapping the real cause.</p>`
 },
 {
@@ -185,9 +185,9 @@ async def check_stock(sku: str) -> Stock:
         log.warning("inventory unavailable")
         return Stock.UNKNOWN` }
   ],
-  note: `<p><strong>A timeout does not stop the work.</strong> In Java the underlying task keeps running and keeps holding its thread and connection — you have only stopped <em>waiting</em>. Pair the timeout with a cancellation that the task actually observes, or you leak resources under load.</p>
+  note: `<p><strong>A timeout does not stop the work.</strong> In Java the underlying task keeps running and keeps holding its thread and connection. You have only stopped <em>waiting</em>. Pair the timeout with a cancellation that the task actually observes, or you leak resources under load.</p>
 <p><code>asyncio.wait_for</code> is better behaved: it cancels the awaited task on expiry.</p>
-<p><strong>Timeout budgets:</strong> each hop downstream must get a smaller budget than its caller. A gateway at 1 s in front of A(800 ms) → B(800 ms) is nonsense — the client gave up long before B was asked.</p>`
+<p><strong>Timeout budgets:</strong> each hop downstream must get a smaller budget than its caller. A gateway at 1 s in front of A(800 ms) → B(800 ms) is nonsense. The client gave up long before B was asked.</p>`
 },
 {
   slug: "continuations", n: 172, title: "Do This, Then That", difficulty: "medium",
@@ -223,7 +223,7 @@ async def invoice(order_id: str) -> Invoice:
     )
     return Invoice(order, customer)` },
     { name: "Async variants and thread control", time: "—", space: "O(1)",
-      note: "The non-Async forms may run on whichever thread completed the previous stage — including the caller's. For anything long-running, use the Async variant with your own executor.",
+      note: "The non-Async forms may run on whichever thread completed the previous stage, including the caller's. For anything long-running, use the Async variant with your own executor.",
       java: `// May run on the completing thread, or even the caller's
 future.thenApply(this::transform);
 
@@ -346,7 +346,7 @@ try {
     finally:
         metrics.record("done")          # like whenComplete` },
     { name: "The silent failure", time: "—", space: "O(1)",
-      note: "The real danger. A future that fails with no handler and nobody joining it produces NO stack trace anywhere — the exception is stored in the future and discarded when it is collected.",
+      note: "The real danger. A future that fails with no handler and nobody joining it produces NO stack trace anywhere. The exception is stored in the future and discarded when it is collected.",
       java: `// BUG: nothing observes this future, so the failure vanishes
 CompletableFuture.supplyAsync(() -> riskyOperation(), io);
 
@@ -449,7 +449,7 @@ async def pipeline() -> None:
   statement: `<p>Make ten thousand HTTP calls, but never more than twenty concurrently.</p>`,
   approaches: [
     { name: "Semaphore around the call", time: "—", space: "O(limit)", best: true,
-      note: "The limit exists to protect the downstream service, not you. Firing all ten thousand at once is how you take out someone else's API — and get rate-limited or blocked.",
+      note: "The limit exists to protect the downstream service, not you. Firing all ten thousand at once is how you take out someone else's API, and get rate-limited or blocked.",
       java: `public List<Result> callAll(List<Request> requests) {
     Semaphore permits = new Semaphore(20);
 

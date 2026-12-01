@@ -222,6 +222,6 @@ Arrays.stream(text.toLowerCase().split("[^a-z]+"))
 ConcurrentHashMap&lt;String, Long&gt; shared = new ConcurrentHashMap&lt;&gt;();
 shared.merge(word, 1L, Long::sum);    // atomic per key on ConcurrentHashMap.
                                       // counts.put(w, counts.get(w) + 1) is NOT.</code></pre>
-<p><strong>What to say:</strong> "<code>merge</code> for counters, <code>computeIfAbsent</code> for multimaps, <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code> the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe by changing only the map type."</p>`
+<p><strong>A good way to put it:</strong> "<code>merge</code> for counters, <code>computeIfAbsent</code> for multimaps, <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code> the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe by changing only the map type."</p>`
 }
 ]);

@@ -37,8 +37,8 @@ public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
     }
     return result;
 }</code></pre>
-<p><strong>The duplicate handling is what the interviewer is watching for.</strong> Three Sum is easy to get "working" and wrong — the naive version returns <code>[-1,0,1]</code> three times. There are two distinct places duplicates must be skipped: the anchor <code>i</code>, and both pointers after recording a match. Mention it before you write it.</p>
-<p><strong>The family this belongs to</strong> — recognising the pattern is worth more than memorising one solution: container with most water, trapping rain water, sorted array squares, remove duplicates in place, valid palindrome, and 4Sum (the same trick with one more nested loop). The unifying idea: <strong>sorting turns an O(n²) search into an O(n) sweep</strong>, because you can decide which pointer to move from the comparison.</p>`
+<p><strong>The duplicate handling is what the interviewer is watching for.</strong> Three Sum is easy to get "working" and wrong. The naive version returns <code>[-1,0,1]</code> three times. There are two distinct places duplicates must be skipped: the anchor <code>i</code>, and both pointers after recording a match. Mention it before you write it.</p>
+<p><strong>The family this belongs to</strong>: recognising the pattern is worth more than memorising one solution: container with most water, trapping rain water, sorted array squares, remove duplicates in place, valid palindrome, and 4Sum (the same trick with one more nested loop). The unifying idea: <strong>sorting turns an O(n²) search into an O(n) sweep</strong>, because you can decide which pointer to move from the comparison.</p>`
 },
 {
   q: "Explain and implement the sliding window pattern variants",
@@ -83,7 +83,7 @@ int longestWithKDistinct(String s, int k) {
     return best;
 }</code></pre>
 <p><strong>The template to recognise:</strong> expand the right edge unconditionally; while the window is <em>invalid</em> (or while it is still valid, for a minimisation problem), shrink from the left; record the answer at the right moment. Every sliding-window problem is that skeleton with a different validity condition.</p>
-<p><strong>Why it is O(n) despite the nested loop:</strong> each element enters the window once and leaves once, so the inner <code>while</code> executes at most n times <em>in total</em> across the whole outer loop — not n times per iteration. Being able to explain that amortised argument is what distinguishes understanding the pattern from having memorised it.</p>
+<p><strong>Why it is O(n) despite the nested loop:</strong> each element enters the window once and leaves once, so the inner <code>while</code> executes at most n times <em>in total</em> across the whole outer loop, not n times per iteration. Being able to explain that amortised argument is what distinguishes understanding the pattern from having memorised it.</p>
 <p><strong>Related problems:</strong> longest substring without repeating characters, permutation in string, minimum window substring, longest repeating character replacement, maximum fruit baskets.</p>`
 },
 {
@@ -124,7 +124,7 @@ class RandomizedSet {
 
     public int getRandom() { return values.get(random.nextInt(values.size())); }
 }</code></pre>
-<p><strong>The reasoning to say out loud:</strong> "getRandom needs an array for O(1) indexing. Removing from the middle of an array is O(n) — unless order does not matter, in which case I can swap the element with the last one and shrink. The map tracks where each value lives so the swap is O(1)."</p>
+<p><strong>The reasoning to say out loud:</strong> "getRandom needs an array for O(1) indexing. Removing from the middle of an array is O(n), unless order does not matter, in which case I can swap the element with the last one and shrink. The map tracks where each value lives so the swap is O(1)."</p>
 <p><strong>The two-heap median trick</strong> is worth having ready as well: keep a max-heap of the smaller half and a min-heap of the larger half, rebalance so their sizes differ by at most one, and the median is either the top of the larger heap or the average of both tops.</p>`
 },
 {
@@ -173,7 +173,7 @@ class DSU {
         return true;
     }
 }</code></pre>
-<p><strong>Where these show up in real interview questions:</strong> topological sort is "course schedule", build systems, and task dependency resolution — and the cycle-detection side effect is usually the actual question. Union-Find is "number of connected components", "redundant connection", and account merging. Dijkstra appears as "cheapest flights", "network delay time", and any shortest-path question where edges have <em>weights</em> — the giveaway that plain BFS is not enough.</p>`
+<p><strong>Where these show up in real interview questions:</strong> topological sort is "course schedule", build systems, and task dependency resolution, and the cycle-detection side effect is usually the actual question. Union-Find is "number of connected components", "redundant connection", and account merging. Dijkstra appears as "cheapest flights", "network delay time", and any shortest-path question where edges have <em>weights</em>. The giveaway that plain BFS is not enough.</p>`
 },
 {
   q: "Explain the common dynamic programming patterns with examples",
@@ -218,15 +218,15 @@ int lcs(String a, String b) {
 <p><strong>The method to describe, which matters more than any single solution:</strong></p>
 <ol>
 <li><strong>Define the state precisely.</strong> "<code>dp[i]</code> is the maximum profit considering the first <code>i</code> houses." If you cannot say it in one sentence, the recurrence will not come.</li>
-<li><strong>Write the recurrence</strong> — how does this state relate to smaller ones?</li>
+<li><strong>Write the recurrence</strong>. How does this state relate to smaller ones?</li>
 <li><strong>Identify the base cases.</strong></li>
 <li><strong>Determine the iteration order</strong> so dependencies are computed first.</li>
-<li><strong>Optimise space</strong> if only the last one or two rows are needed — the House Robber example goes from O(n) to O(1) that way.</li>
+<li><strong>Optimise space</strong> if only the last one or two rows are needed. The House Robber example goes from O(n) to O(1) that way.</li>
 </ol>
-<p><strong>How to recognise a DP problem:</strong> it asks for a maximum, minimum, or a <em>count of ways</em>; the problem has overlapping subproblems; and a greedy choice provably fails. If a greedy solution works, DP is overkill — mention that you would check greedy first.</p>`
+<p><strong>How to recognise a DP problem:</strong> it asks for a maximum, minimum, or a <em>count of ways</em>; the problem has overlapping subproblems; and a greedy choice provably fails. If a greedy solution works, DP is overkill: mention that you would check greedy first.</p>`
 },
 {
-  q: "How do you handle system-scale problems — external sorting and streaming algorithms?",
+  q: "How do you handle system-scale problems: external sorting and streaming algorithms?",
   level: "advanced", tags: ["algorithms", "scale"],
   a: `<p>When the data does not fit in memory, the classic algorithms change shape. This comes up as "sort 100 GB with 1 GB of RAM" or "find the top 10 search queries from a billion".</p>
 <pre><code>// EXTERNAL MERGE SORT — the standard answer for sorting beyond memory
@@ -242,7 +242,7 @@ for (Item item : stream) {
     heap.offer(item);
     if (heap.size() &gt; k) heap.poll();       // evict the smallest — O(n log k)
 }</code></pre>
-<p><strong>Probabilistic structures — trade exactness for constant memory:</strong></p>
+<p><strong>Probabilistic structures, trade exactness for constant memory:</strong></p>
 <table>
 <tr><th>Structure</th><th>Answers</th><th>Memory</th><th>Error</th></tr>
 <tr><td><strong>Bloom filter</strong></td><td>"Have I seen this?"</td><td>~10 bits/element</td><td>False positives only, never false negatives</td></tr>
@@ -254,6 +254,6 @@ for (Item item : stream) {
 if (!bloomFilter.mightContain(key)) return null;    // definitely absent — skip the database
 return database.get(key);                            // might be present — check properly</code></pre>
 <p><strong>Why these matter in real systems:</strong> Bloom filters guard cache and database lookups (this is exactly how Cassandra avoids reading SSTables that cannot contain a key); HyperLogLog powers "unique visitors" dashboards where an exact count would require storing every visitor ID; and reservoir sampling gives representative log samples without buffering the stream.</p>
-<p><strong>The framing that scores:</strong> "At this scale the right question is not 'which algorithm is fastest' but 'what am I willing to approximate'. A 2% error on a unique-visitor count is invisible to the business and reduces memory from gigabytes to kilobytes."</p>`
+<p><strong>You could say:</strong> "At this scale the right question is not 'which algorithm is fastest' but 'what am I willing to approximate'. A 2% error on a unique-visitor count is invisible to the business and reduces memory from gigabytes to kilobytes."</p>`
 }
 ]);

@@ -1,16 +1,16 @@
 appendTopic("jvm", [
 {
-  q: "Your service throws OutOfMemoryError in production — walk me through the diagnosis",
+  q: "Your service throws OutOfMemoryError in production. Walk me through the diagnosis",
   level: "advanced", hot: true, tags: ["memory", "debugging", "production", "gc"],
   companies: ["Amazon", "Optum", "Goldman Sachs", "SAP", "Flipkart", "Barclays", "Maersk", "Oracle"],
   a: `<table>
 <tr><th>OOM message</th><th>Meaning</th><th>First thing to check</th></tr>
 <tr><td><code>Java heap space</code></td><td>Heap genuinely full</td><td>Leak, or a legitimately undersized heap</td></tr>
-<tr><td><code>GC overhead limit exceeded</code></td><td>98% of time in GC recovering &lt;2%</td><td>Same causes — the JVM gave up before the heap filled</td></tr>
-<tr><td><code>Metaspace</code></td><td>Class metadata exhausted</td><td>Classloader leak — repeated redeploys, dynamic proxies, scripting engines</td></tr>
-<tr><td><code>unable to create native thread</code></td><td>OS thread limit or native memory</td><td>Thread leak — count with <code>jstack | grep -c tid</code></td></tr>
+<tr><td><code>GC overhead limit exceeded</code></td><td>98% of time in GC recovering &lt;2%</td><td>Same causes: the JVM gave up before the heap filled</td></tr>
+<tr><td><code>Metaspace</code></td><td>Class metadata exhausted</td><td>Classloader leak: repeated redeploys, dynamic proxies, scripting engines</td></tr>
+<tr><td><code>unable to create native thread</code></td><td>OS thread limit or native memory</td><td>Thread leak: count with <code>jstack | grep -c tid</code></td></tr>
 <tr><td><code>Direct buffer memory</code></td><td>Off-heap NIO buffers</td><td>Netty or NIO buffers not released; check <code>MaxDirectMemorySize</code></td></tr>
-<tr><td><code>Requested array size exceeds VM limit</code></td><td>Array larger than ~2³¹</td><td>A bug — usually an unbounded read of a response body</td></tr>
+<tr><td><code>Requested array size exceeds VM limit</code></td><td>Array larger than ~2³¹</td><td>A bug, usually an unbounded read of a response body</td></tr>
 </table>
 <pre><code># 1. ALWAYS have this on before the incident, not after
 -XX:+HeapDumpOnOutOfMemoryError
@@ -42,23 +42,23 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 </figure>
 <table>
 <tr><th>Common leak</th><th>Why it retains</th></tr>
-<tr><td><code>static</code> Map used as a cache</td><td>Nothing ever evicts — use Caffeine with a size or TTL bound</td></tr>
+<tr><td><code>static</code> Map used as a cache</td><td>Nothing ever evicts: use Caffeine with a size or TTL bound</td></tr>
 <tr><td>Listener never unregistered</td><td>The publisher holds a strong reference to a dead object</td></tr>
 <tr><td><code>ThreadLocal</code> not cleared</td><td>Pooled threads live forever, so the value never becomes unreachable</td></tr>
 <tr><td>Unclosed streams / connections</td><td>Each retains buffers and native memory</td></tr>
-<tr><td>Mutable key in a <code>HashMap</code></td><td>Entry stranded in the wrong bucket — unreachable but referenced</td></tr>
+<tr><td>Mutable key in a <code>HashMap</code></td><td>Entry stranded in the wrong bucket: unreachable but referenced</td></tr>
 <tr><td>Unbounded queue in an executor</td><td>Tasks pile up faster than they drain</td></tr>
-<tr><td>Big <code>substring</code> in Java 6</td><td>Shared the parent char array — fixed in Java 7, still asked</td></tr>
+<tr><td>Big <code>substring</code> in Java 6</td><td>Shared the parent char array: fixed in Java 7, still asked</td></tr>
 </table>
 <pre><code># In a container, the flag that actually matters
 -XX:MaxRAMPercentage=75
 # NOT a fixed -Xmx. Metaspace, thread stacks, code cache and direct buffers
 # all live OUTSIDE the heap but INSIDE the container limit, so leaving 25%
 # headroom is what prevents the kernel OOM-killing the process (exit 137).</code></pre>
-<p><strong>The distinction to draw:</strong> "An OOM is not automatically a leak. First I check whether the heap is simply too small for the actual working set — a cache sized for peak traffic, or a batch job loading a whole file. The GC log tells me instantly: if the post-collection baseline is flat, it is a sizing problem; if it climbs monotonically across cycles, it is a leak and I need a heap dump."</p>`
+<p><strong>Something like:</strong> "An OOM is not automatically a leak. First I check whether the heap is simply too small for the actual working set. A cache sized for peak traffic, or a batch job loading a whole file. The GC log tells me instantly: if the post-collection baseline is flat, it is a sizing problem; if it climbs monotonically across cycles, it is a leak and I need a heap dump."</p>`
 },
 {
-  q: "Compare the garbage collectors — Serial, Parallel, G1, ZGC and Shenandoah",
+  q: "Compare the garbage collectors: Serial, Parallel, G1, ZGC and Shenandoah",
   level: "advanced", hot: true, tags: ["gc", "tuning", "performance"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Flipkart", "Morgan Stanley", "Optum"],
   a: `<table>
@@ -68,7 +68,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 <tr><td><strong>G1</strong> (default since 9)</td><td>~50–200 ms, targetable</td><td>Very good</td><td>4 GB – 64 GB</td><td><strong>Almost every service</strong></td></tr>
 <tr><td><strong>ZGC</strong></td><td><strong>&lt; 1 ms</strong>, heap-size independent</td><td>Slightly lower</td><td>8 GB – 16 TB</td><td>Latency-critical, very large heaps</td></tr>
 <tr><td><strong>Shenandoah</strong></td><td>&lt; 10 ms</td><td>Slightly lower</td><td>Any</td><td>Same niche as ZGC, OpenJDK/Red Hat</td></tr>
-<tr><td>Epsilon</td><td>None — never collects</td><td>—</td><td>—</td><td>Benchmarking and short-lived jobs only</td></tr>
+<tr><td>Epsilon</td><td>None, never collects</td><td>—</td><td>—</td><td>Benchmarking and short-lived jobs only</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="G1 region based heap versus classic generational layout">
@@ -105,16 +105,16 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 # Sizing
 -Xms4g -Xmx4g                      # equal: avoids resize pauses on a server
 -XX:MaxRAMPercentage=75            # in a container, prefer this to fixed sizes</code></pre>
-<p><strong>The generational hypothesis behind all of them:</strong> most objects die young. So the heap is split — new objects go into eden, survivors are copied a few times, and only long-lived ones are promoted to old gen. Minor collections touch only the young generation and are cheap; the expensive work is the old generation, which is exactly what G1 and ZGC do concurrently.</p>
+<p><strong>The generational hypothesis behind all of them:</strong> most objects die young. So the heap is split: new objects go into eden, survivors are copied a few times, and only long-lived ones are promoted to old gen. Minor collections touch only the young generation and are cheap; the expensive work is the old generation, which is exactly what G1 and ZGC do concurrently.</p>
 <table>
 <tr><th>Symptom</th><th>Likely cause</th></tr>
 <tr><td>Frequent minor GCs</td><td>Young gen too small, or a very high allocation rate</td></tr>
-<tr><td>Long full GCs</td><td>Old gen filling — leak, or promotion too aggressive</td></tr>
+<tr><td>Long full GCs</td><td>Old gen filling: leak, or promotion too aggressive</td></tr>
 <tr><td>"To-space exhausted" in G1</td><td>Survivor space too small; G1 had to fall back to a full GC</td></tr>
-<tr><td>Humongous allocations in the log</td><td>Objects over half a region — increase <code>G1HeapRegionSize</code> or fix the allocation</td></tr>
+<tr><td>Humongous allocations in the log</td><td>Objects over half a region: increase <code>G1HeapRegionSize</code> or fix the allocation</td></tr>
 <tr><td>p99 latency spikes matching GC pauses</td><td>Move to ZGC, or reduce allocation</td></tr>
 </table>
-<p><strong>The advice to give:</strong> "Start with G1 and default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em> — object pooling for large buffers, avoiding boxing in hot loops, streaming instead of materialising large lists. Changing collector flags without a measurement is how people make things slower while believing they optimised."</p>`
+<p><strong>You could say:</strong> "Start with G1 and default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em>: object pooling for large buffers, avoiding boxing in hot loops, streaming instead of materialising large lists. Changing collector flags without a measurement is how people make things slower while believing they optimised."</p>`
 },
 {
   q: "What happens when a Java class is loaded, and what is the delegation model?",
@@ -137,9 +137,9 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 <table>
 <tr><th>Phase</th><th>What happens</th></tr>
 <tr><td><strong>Loading</strong></td><td>Find the bytes, create the <code>Class</code> object in metaspace</td></tr>
-<tr><td><strong>Verification</strong></td><td>Check the bytecode is well-formed and type-safe — this is what makes the JVM memory-safe</td></tr>
+<tr><td><strong>Verification</strong></td><td>Check the bytecode is well-formed and type-safe. This is what makes the JVM memory-safe</td></tr>
 <tr><td><strong>Preparation</strong></td><td>Allocate static fields and set them to <em>default</em> values (0, null, false)</td></tr>
-<tr><td><strong>Resolution</strong></td><td>Replace symbolic references with direct ones — may be lazy</td></tr>
+<tr><td><strong>Resolution</strong></td><td>Replace symbolic references with direct ones: may be lazy</td></tr>
 <tr><td><strong>Initialisation</strong></td><td>Run static initialisers and static field assignments, in source order</td></tr>
 </table>
 <pre><code>// Initialisation is LAZY and triggered by first active use
@@ -162,12 +162,12 @@ class Singleton {
 // Lazy, thread-safe, no synchronization, no volatile. The classloader does it all.</code></pre>
 <table>
 <tr><th>Error</th><th>Cause</th></tr>
-<tr><td><code>ClassNotFoundException</code></td><td>Checked — a reflective <code>Class.forName</code> could not find it</td></tr>
-<tr><td><code>NoClassDefFoundError</code></td><td>Present at compile time, missing at runtime — <em>or</em> a class whose static initialiser threw earlier</td></tr>
-<tr><td><code>ExceptionInInitializerError</code></td><td>A static initialiser threw. The <em>next</em> access gives <code>NoClassDefFoundError</code>, which hides the real cause — always look for this first in the log.</td></tr>
+<tr><td><code>ClassNotFoundException</code></td><td>Checked: a reflective <code>Class.forName</code> could not find it</td></tr>
+<tr><td><code>NoClassDefFoundError</code></td><td>Present at compile time, missing at runtime, <em>or</em> a class whose static initialiser threw earlier</td></tr>
+<tr><td><code>ExceptionInInitializerError</code></td><td>A static initialiser threw. The <em>next</em> access gives <code>NoClassDefFoundError</code>, which hides the real cause, always look for this first in the log.</td></tr>
 <tr><td><code>LinkageError</code> / <code>NoSuchMethodError</code></td><td>Compiled against one version, running against another</td></tr>
-<tr><td><code>ClassCastException</code> on the same class name</td><td>Loaded by two different classloaders — class identity is (name + loader)</td></tr>
+<tr><td><code>ClassCastException</code> on the same class name</td><td>Loaded by two different classloaders: class identity is (name + loader)</td></tr>
 </table>
-<p><strong>Where custom classloaders appear:</strong> application servers isolate each deployed app so two wars can use different library versions; OSGi and the module system do the same at finer granularity; and hot reload works by discarding a classloader and creating a new one. The classloader leak that causes <code>Metaspace</code> OOM after repeated redeploys is exactly this — one strong reference from outside keeps the old loader, and therefore every class it loaded, alive forever.</p>`
+<p><strong>Where custom classloaders appear:</strong> application servers isolate each deployed app so two wars can use different library versions; OSGi and the module system do the same at finer granularity; and hot reload works by discarding a classloader and creating a new one. The classloader leak that causes <code>Metaspace</code> OOM after repeated redeploys is exactly this. One strong reference from outside keeps the old loader, and therefore every class it loaded, alive forever.</p>`
 }
 ]);

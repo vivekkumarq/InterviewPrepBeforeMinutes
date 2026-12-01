@@ -32,7 +32,7 @@ registerSimple("postgresql", {
 "What are common PostgreSQL data modelling mistakes?":
 `Common ones: using <code>timestamp</code> instead of <code>timestamptz</code>, storing money as a floating-point number instead of <code>numeric</code> or whole paise, putting everything in JSONB when columns would be better, missing foreign keys and constraints, and forgetting indexes on foreign key columns.`,
 
-"Your PostgreSQL database is suddenly slow — walk me through the triage":
+"Your PostgreSQL database is suddenly slow. Walk me through the triage":
 `Check <code>pg_stat_activity</code> first: what is running, what is waiting, and for how long. Look for sessions blocked by locks, transactions left idle, a single heavy query, or a sudden spike in connections. Then check CPU, disk and memory, and use <code>pg_stat_statements</code> to find which queries consume the most time.`,
 
 "What is the difference between UPDATE and DELETE in terms of MVCC and bloat?":
@@ -44,7 +44,7 @@ registerSimple("postgresql", {
 "What is connection pooling and why does PostgreSQL need PgBouncer?":
 `Postgres starts a separate operating-system process for every connection, each using several megabytes, so hundreds of connections waste memory and slow things down. A pooler such as PgBouncer sits in front and lets thousands of app connections share a small number of real database connections.`,
 
-"How does PostgreSQL handle JSON versus a normalised schema — when do you choose each?":
+"How does PostgreSQL handle JSON versus a normalised schema. When do you choose each?":
 `Use normal columns for data you filter, join or sort on, or that needs constraints. Use JSONB for data whose shape really varies, such as product attributes that differ by category, or data you store as received from an outside system. A common approach mixes both: core fields as columns and the variable extras in JSONB.`,
 
 "What are PostgreSQL's transaction isolation levels in practice, and what is SSI?":
@@ -92,7 +92,7 @@ registerSimple("postgresql", {
 "What is connection pooling and why does PostgreSQL need it?":
 `Each Postgres connection is a separate operating-system process with its own memory, so connections are expensive. A pool keeps a small set of connections open and lends them to requests as needed. Use one in the app (HikariCP) and, with many app instances, PgBouncer in front of the database.`,
 
-"What is the difference between UPSERT approaches — ON CONFLICT?":
+"What is the difference between UPSERT approaches: ON CONFLICT?":
 `An upsert means "insert this row, or update it if it already exists". In Postgres, <code>INSERT ... ON CONFLICT (key) DO UPDATE</code> does this in one safe step. The naive approach, checking with SELECT and then inserting or updating, breaks when two requests run at the same time and both decide to insert.`,
 
 "How do you find and fix a slow PostgreSQL database in production?":

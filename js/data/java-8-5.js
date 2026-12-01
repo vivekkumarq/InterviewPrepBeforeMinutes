@@ -33,12 +33,12 @@ Map&lt;String, Long&gt; sorted =
 <table>
 <tr><th>Collector</th><th>Produces</th></tr>
 <tr><td><code>toList()</code> / <code>toSet()</code></td><td>A mutable list or set (use <code>stream.toList()</code> for an immutable one)</td></tr>
-<tr><td><code>toMap(k, v)</code></td><td>A map — <strong>throws on duplicate keys</strong> unless you supply a merge function</td></tr>
+<tr><td><code>toMap(k, v)</code></td><td>A map: <strong>throws on duplicate keys</strong> unless you supply a merge function</td></tr>
 <tr><td><code>groupingBy</code></td><td><code>Map&lt;K, List&lt;T&gt;&gt;</code>, with any downstream collector</td></tr>
 <tr><td><code>partitioningBy</code></td><td><code>Map&lt;Boolean, List&lt;T&gt;&gt;</code> — always has both keys, unlike <code>groupingBy</code></td></tr>
 <tr><td><code>joining(", ", "[", "]")</code></td><td>A single delimited string</td></tr>
 <tr><td><code>summarizingInt</code></td><td>count, sum, min, max and average in one pass</td></tr>
-<tr><td><code>teeing(c1, c2, merger)</code></td><td>Java 12+ — two collectors over one stream, merged</td></tr>
+<tr><td><code>teeing(c1, c2, merger)</code></td><td>Java 12+: two collectors over one stream, merged</td></tr>
 <tr><td><code>flatMapping</code> / <code>filtering</code></td><td>Java 9+ downstream collectors, cleaner than filtering before grouping</td></tr>
 </table>
 <pre><code>// The toMap trap that bites in production
@@ -60,7 +60,7 @@ Collector&lt;Employee, ?, String&gt; topThreeNames = Collector.of(
 // The COMBINER is only used for parallel streams — and getting it wrong
 // produces results that are correct sequentially and wrong in parallel,
 // which is the worst kind of bug.</code></pre>
-<p><strong>The point to make about <code>groupingBy</code> versus a loop:</strong> the stream version is one expression with no mutable accumulator and no <code>computeIfAbsent</code> boilerplate, and the downstream collector composes — you can change "list of employees" to "count" or "sum of salaries" by swapping one argument. That composability is the actual argument for Collectors, not brevity.</p>`
+<p><strong>The point to make about <code>groupingBy</code> versus a loop:</strong> the stream version is one expression with no mutable accumulator and no <code>computeIfAbsent</code> boilerplate, and the downstream collector composes. You can change "list of employees" to "count" or "sum of salaries" by swapping one argument. That composability is the actual argument for Collectors, not brevity.</p>`
 },
 {
   q: "How does Optional work, and what are the rules for using it well?",
@@ -91,12 +91,12 @@ User user = repo.findById(id)
 <tr><td><code>map</code></td><td>Transform the value if present</td></tr>
 <tr><td><code>flatMap</code></td><td>When the mapper itself returns an <code>Optional</code> — avoids nesting</td></tr>
 <tr><td><code>filter</code></td><td>Keep it only if it satisfies a predicate</td></tr>
-<tr><td><code>orElse(v)</code></td><td>Default value — <strong>always evaluated</strong>, even when present</td></tr>
-<tr><td><code>orElseGet(supplier)</code></td><td>Lazy default — use this whenever the default is expensive</td></tr>
+<tr><td><code>orElse(v)</code></td><td>Default value, <strong>always evaluated</strong>, even when present</td></tr>
+<tr><td><code>orElseGet(supplier)</code></td><td>Lazy default: use this whenever the default is expensive</td></tr>
 <tr><td><code>orElseThrow(supplier)</code></td><td>Convert absence into a domain exception</td></tr>
-<tr><td><code>or(supplier)</code></td><td>Java 9+ — fall back to another <code>Optional</code></td></tr>
-<tr><td><code>stream()</code></td><td>Java 9+ — flatten a stream of Optionals</td></tr>
-<tr><td><code>ifPresentOrElse</code></td><td>Java 9+ — both branches without an <code>isPresent</code> check</td></tr>
+<tr><td><code>or(supplier)</code></td><td>Java 9+: fall back to another <code>Optional</code></td></tr>
+<tr><td><code>stream()</code></td><td>Java 9+: flatten a stream of Optionals</td></tr>
+<tr><td><code>ifPresentOrElse</code></td><td>Java 9+, both branches without an <code>isPresent</code> check</td></tr>
 </table>
 <pre><code>// orElse vs orElseGet — a real performance bug
 user.orElse(createExpensiveDefault());     // ✗ createExpensiveDefault() ALWAYS runs
@@ -115,12 +115,12 @@ Optional&lt;String&gt; city = Optional.ofNullable(order)
 List&lt;User&gt; found = ids.stream().map(repo::findById).flatMap(Optional::stream).toList();</code></pre>
 <table>
 <tr><th>Use <code>Optional</code></th><th>Do NOT use it</th></tr>
-<tr><td>As a <strong>return type</strong> where absence is a normal outcome</td><td>As a field — it adds an object per instance and is not <code>Serializable</code></td></tr>
-<tr><td>In a stream or chained lookup</td><td>As a method parameter — overload or accept null instead</td></tr>
-<tr><td>To make "may be missing" visible in the signature</td><td>For collections — return an empty list, not <code>Optional&lt;List&gt;</code></td></tr>
+<tr><td>As a <strong>return type</strong> where absence is a normal outcome</td><td>As a field: it adds an object per instance and is not <code>Serializable</code></td></tr>
+<tr><td>In a stream or chained lookup</td><td>As a method parameter: overload or accept null instead</td></tr>
+<tr><td>To make "may be missing" visible in the signature</td><td>For collections: return an empty list, not <code>Optional&lt;List&gt;</code></td></tr>
 <tr><td>—</td><td>To wrap something that is never null</td></tr>
 </table>
-<p><strong>The framing that lands:</strong> "<code>Optional</code> is a documentation tool in the type system, not a null-safety mechanism. It tells the caller 'this can legitimately be absent, handle it' and stops them writing <code>.getName()</code> on a null. It is not a replacement for validating input, and it should not appear in every signature — <code>List&lt;T&gt;</code> returning empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
+<p><strong>You could say:</strong> "<code>Optional</code> is a documentation tool in the type system, not a null-safety mechanism. It tells the caller 'this can legitimately be absent, handle it' and stops them writing <code>.getName()</code> on a null. It is not a replacement for validating input, and it should not appear in every signature — <code>List&lt;T&gt;</code> returning empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
 },
 {
   q: "When should you use a parallel stream, and when does it make things worse?",
@@ -142,7 +142,7 @@ urls.parallelStream().map(this::httpGet).toList();
 // in library code you did not write.</code></pre>
 <table>
 <tr><th>Good fit</th><th>Bad fit</th></tr>
-<tr><td>Large data — tens of thousands of elements or more</td><td>Small collections — the split and merge cost dominates</td></tr>
+<tr><td>Large data: tens of thousands of elements or more</td><td>Small collections: the split and merge cost dominates</td></tr>
 <tr><td>Cheap, independent, CPU-bound operations</td><td>Any blocking IO</td></tr>
 <tr><td><code>ArrayList</code>, arrays, <code>IntStream.range</code> — splits evenly</td><td><code>LinkedList</code>, <code>Stream.iterate</code> — cannot split cheaply</td></tr>
 <tr><td>Stateless, side-effect-free lambdas</td><td>Anything touching shared mutable state</td></tr>
@@ -180,10 +180,10 @@ pool.shutdown();
   <text class="dg-s" x="16" y="138">an ArrayList splits by index in O(1); a LinkedList must be walked, so parallelism buys nothing</text>
 </svg>
 </figure>
-<p><strong>The rule to state:</strong> "Parallel streams are a specialist tool, not a free speedup. I use them for large, CPU-bound, side-effect-free work on a splittable source — and I <em>measure</em>, because below roughly ten thousand elements the coordination overhead usually makes them slower. For IO-bound concurrency I use an executor with its own pool, or virtual threads on Java 21, so I never contend with the common ForkJoinPool."</p>`
+<p><strong>A good way to put it:</strong> "Parallel streams are a specialist tool, not a free speedup. I use them for large, CPU-bound, side-effect-free work on a splittable source, and I <em>measure</em>, because below roughly ten thousand elements the coordination overhead usually makes them slower. For IO-bound concurrency I use an executor with its own pool, or virtual threads on Java 21, so I never contend with the common ForkJoinPool."</p>`
 },
 {
-  q: "What are records, sealed classes and pattern matching — and when do you use them?",
+  q: "What are records, sealed classes and pattern matching, and when do you use them?",
   level: "advanced", tags: ["modern-java", "java21", "design"],
   companies: ["Amazon", "SAP", "Optum", "EPAM", "Oracle", "Goldman Sachs", "ThoughtWorks"],
   a: `<pre><code>// RECORDS (16) — an immutable data carrier. The compiler generates
@@ -248,6 +248,6 @@ if (obj instanceof String s &amp;&amp; s.length() &gt; 5) { use(s); }   // no ca
 //   and mutable fields), though they are excellent as JPA PROJECTIONS
 // - shallow immutability: a record holding a List can still have that list mutated,
 //   so defensive-copy in the compact constructor if it matters</code></pre>
-<p><strong>Where these pay off together:</strong> modelling a domain result as a sealed hierarchy of records gives you an algebraic data type — the compiler enforces that every consumer handles every case, and adding a new case produces build errors at exactly the places that need updating. That is a real safety property, not syntax sugar, and it is the strongest argument for the feature set.</p>`
+<p><strong>Where these pay off together:</strong> modelling a domain result as a sealed hierarchy of records gives you an algebraic data type. The compiler enforces that every consumer handles every case, and adding a new case produces build errors at exactly the places that need updating. That is a real safety property, not syntax sugar, and it is the strongest argument for the feature set.</p>`
 }
 ]);

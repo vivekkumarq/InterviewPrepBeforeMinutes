@@ -37,9 +37,9 @@ registerTopic("coding-stack-queue", [
 </figure>
 <table>
 <tr><th>Test case</th><th>Expected</th><th>Catches</th></tr>
-<tr><td><code>"("</code></td><td>false</td><td>Leftover openers — the final <code>isEmpty()</code> check</td></tr>
+<tr><td><code>"("</code></td><td>false</td><td>Leftover openers: the final <code>isEmpty()</code> check</td></tr>
 <tr><td><code>")"</code></td><td>false</td><td>Popping an empty stack</td></tr>
-<tr><td><code>"([)]"</code></td><td>false</td><td>Correct counts, wrong nesting — a counter-based solution fails here</td></tr>
+<tr><td><code>"([)]"</code></td><td>false</td><td>Correct counts, wrong nesting. A counter-based solution fails here</td></tr>
 <tr><td><code>""</code></td><td>true</td><td>Empty input</td></tr>
 <tr><td><code>"a(b)c"</code></td><td>true</td><td>Non-bracket characters</td></tr>
 </table>
@@ -59,7 +59,7 @@ public int longestValidParentheses(String s) {
     }
     return best;
 }</code></pre>
-<p><strong>A Java note worth making:</strong> use <code>ArrayDeque</code>, not <code>Stack</code>. <code>Stack</code> extends <code>Vector</code>, so every operation is synchronised for no benefit, and it iterates bottom-to-top — the opposite of what a stack should do.</p>`
+<p><strong>A Java note worth making:</strong> use <code>ArrayDeque</code>, not <code>Stack</code>. <code>Stack</code> extends <code>Vector</code>, so every operation is synchronised for no benefit, and it iterates bottom-to-top. The opposite of what a stack should do.</p>`
 },
 {
   q: "Design a stack that returns the minimum in O(1)",
@@ -128,7 +128,7 @@ class MinStackO1 {
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Max stack</td><td>Identical, flip the comparison</td></tr>
 <tr><td>Store pairs instead of two stacks</td><td>Push <code>int[]{value, minSoFar}</code> — simplest to explain, same O(n)</td></tr>
-<tr><td>Queue with min in O(1)</td><td>Monotonic deque — the sliding-window-maximum technique</td></tr>
+<tr><td>Queue with min in O(1)</td><td>Monotonic deque: the sliding-window-maximum technique</td></tr>
 <tr><td>Stack using two queues</td><td>Make <code>push</code> O(n) by rotating, so <code>pop</code> stays O(1)</td></tr>
 <tr><td>Queue using two stacks</td><td>Amortised O(1): move in→out only when out is empty</td></tr>
 </table>
@@ -243,7 +243,7 @@ public int largestRectangleArea(int[] h) {
   <text class="dg-s" x="16" y="136">deque becomes just [5]; the front is popped only when it slides out of range</text>
 </svg>
 </figure>
-<p><strong>The invariant, stated plainly:</strong> the deque holds indices whose values are strictly decreasing from front to back. The front is the current maximum. Anything smaller that arrived <em>earlier</em> is useless — the newcomer is both larger and will remain in the window longer — so it can be discarded permanently.</p>
+<p><strong>The invariant, stated plainly:</strong> the deque holds indices whose values are strictly decreasing from front to back. The front is the current maximum. Anything smaller that arrived <em>earlier</em> is useless (the newcomer is both larger and will remain in the window longer) so it can be discarded permanently.</p>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
 <tr><td>Re-scan each window</td><td>O(n·k)</td><td>O(1)</td></tr>
@@ -326,15 +326,15 @@ class MyStack {
 }
 // Push is O(n), pop is O(1). Two queues can invert that trade-off —
 // ask which operation should be fast before choosing.</code></pre>
-<p><strong>The amortised argument, spelled out:</strong> a single <code>pop</code> can cost O(n) when it triggers a transfer. But each element is moved from <code>in</code> to <code>out</code> <em>exactly once in its lifetime</em>, so n pushes and n pops do O(n) total work — O(1) per operation on average. Being able to distinguish "worst case O(n)" from "amortised O(1)" is the actual content of this question.</p>
+<p><strong>The amortised argument, spelled out:</strong> a single <code>pop</code> can cost O(n) when it triggers a transfer. But each element is moved from <code>in</code> to <code>out</code> <em>exactly once in its lifetime</em>, so n pushes and n pops do O(n) total work: O(1) per operation on average. Being able to distinguish "worst case O(n)" from "amortised O(1)" is the actual content of this question.</p>
 <table>
 <tr><th>Design</th><th>push</th><th>pop</th><th>Use when</th></tr>
-<tr><td>Queue from 2 stacks (lazy transfer)</td><td>O(1)</td><td>Amortised O(1)</td><td>Always — this is the good one</td></tr>
+<tr><td>Queue from 2 stacks (lazy transfer)</td><td>O(1)</td><td>Amortised O(1)</td><td>Always: this is the good one</td></tr>
 <tr><td>Queue from 2 stacks (eager transfer)</td><td>O(n)</td><td>O(1)</td><td>Reads far outnumber writes</td></tr>
 <tr><td>Stack from 1 queue</td><td>O(n)</td><td>O(1)</td><td>Simplest to write</td></tr>
-<tr><td>Circular buffer</td><td>O(1)</td><td>O(1)</td><td>What you would actually ship — fixed capacity, no allocation</td></tr>
+<tr><td>Circular buffer</td><td>O(1)</td><td>O(1)</td><td>What you would actually ship: fixed capacity, no allocation</td></tr>
 </table>
-<p><strong>Say this at the end:</strong> "This is a structural puzzle rather than production code — in real work I would use <code>ArrayDeque</code>, which is both a stack and a queue with genuine O(1) on both ends. The exercise is about understanding that two order-reversing structures compose into an order-preserving one."</p>`
+<p><strong>Something like:</strong> "This is a structural puzzle rather than production code, in real work I would use <code>ArrayDeque</code>, which is both a stack and a queue with genuine O(1) on both ends. The exercise is about understanding that two order-reversing structures compose into an order-preserving one."</p>`
 },
 {
   q: "Evaluate a postfix expression and convert infix to postfix",
@@ -359,7 +359,7 @@ public int evalRPN(String[] tokens) {
     }
     return stack.pop();
 }</code></pre>
-<p><strong>The bug this problem exists to catch:</strong> the second value popped is the <em>left</em> operand. Getting <code>a</code> and <code>b</code> the wrong way round still gives correct answers for <code>+</code> and <code>*</code>, so it passes half the tests and fails on subtraction and division — a genuinely nasty class of bug.</p>
+<p><strong>The bug this problem exists to catch:</strong> the second value popped is the <em>left</em> operand. Getting <code>a</code> and <code>b</code> the wrong way round still gives correct answers for <code>+</code> and <code>*</code>, so it passes half the tests and fails on subtraction and division. A genuinely nasty class of bug.</p>
 <pre><code>// INFIX -> POSTFIX — the shunting-yard algorithm
 public String toPostfix(String infix) {
     Map&lt;Character, Integer&gt; prec = Map.of('+', 1, '-', 1, '*', 2, '/', 2, '^', 3);
@@ -398,7 +398,7 @@ public String toPostfix(String infix) {
 <table>
 <tr><th>Notation</th><th><code>a + b * c</code></th><th>Needs</th></tr>
 <tr><td>Infix</td><td><code>a + b * c</code></td><td>Precedence rules and brackets</td></tr>
-<tr><td>Postfix (RPN)</td><td><code>a b c * +</code></td><td>Nothing — one stack, one pass</td></tr>
+<tr><td>Postfix (RPN)</td><td><code>a b c * +</code></td><td>Nothing: one stack, one pass</td></tr>
 <tr><td>Prefix (Polish)</td><td><code>+ a * b c</code></td><td>Scan right to left, same stack</td></tr>
 </table>
 <p><strong>Why this is not a museum piece:</strong> shunting-yard is how expression parsers, spreadsheet formula engines and query planners turn human-written expressions into an evaluation tree. Postfix needs no brackets and no precedence table, which is exactly why the JVM's own bytecode is stack-based — <code>iadd</code> pops two operands and pushes the result, the same model as this problem.</p>
@@ -493,6 +493,6 @@ class MinHeap {
 <tr><td>Build from n items</td><td><strong>O(n)</strong></td><td>O(n log n)</td><td>O(n log n)</td></tr>
 <tr><td>Search arbitrary</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
 </table>
-<p><strong>The counter-intuitive fact worth knowing:</strong> building a heap from n elements is <strong>O(n)</strong>, not O(n log n). Sifting down from the middle of the array outwards means most nodes are near the leaves and sift almost nowhere — the sum <code>Σ n/2^h × h</code> converges to 2n. That is why <code>new PriorityQueue&lt;&gt;(collection)</code> is faster than n separate inserts, and it is a favourite follow-up.</p>`
+<p><strong>The counter-intuitive fact worth knowing:</strong> building a heap from n elements is <strong>O(n)</strong>, not O(n log n). Sifting down from the middle of the array outwards means most nodes are near the leaves and sift almost nowhere. The sum <code>Σ n/2^h × h</code> converges to 2n. That is why <code>new PriorityQueue&lt;&gt;(collection)</code> is faster than n separate inserts, and it is a favourite follow-up.</p>`
 }
 ]);

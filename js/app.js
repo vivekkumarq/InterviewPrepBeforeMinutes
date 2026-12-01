@@ -820,7 +820,7 @@
 
   /* Open by default; once collapsed it stays collapsed for that topic. */
   function primerBlock(id, meta) {
-    var html = window.PRIMERS[id];
+    var html = (window.PRIMERS[id] || "") + flowSlot(id, "");
     if (!html) return "";
     var shut = load(LS_PRIMER, {})[id];
     return '<details class="primer" id="primer"' + (shut ? "" : " open") + ">" +
@@ -835,6 +835,7 @@
     var el = document.getElementById("primer");
     if (!el) return;
     wireCopyButtons(el);
+    mountFlows(el);
     el.addEventListener("toggle", function () {
       var shut = load(LS_PRIMER, {});
       if (el.open) delete shut[id]; else shut[id] = 1;
@@ -966,7 +967,7 @@
         '<svg class="qchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
       "</button>" +
       '<div class="qbody"><div class="qbody-inner">' +
-        '<div class="answer">' + simpleBox(tid, q) + q.a + firmRow + "</div>" +
+        '<div class="answer">' + simpleBox(tid, q) + flowSlot(tid, q.q) + q.a + firmRow + "</div>" +
         '<div class="qfoot">' + chips +
           '<span class="qactions">' +
             '<button class="qact save-btn' + (saved ? " on" : "") + '" data-key="' + key + '" aria-pressed="' + saved + '" title="Save for later (s)">' +
@@ -985,6 +986,23 @@
     if (!text) return "";
     return '<aside class="simple"><span class="simple-k">💡 In simple words</span>' +
       "<p>" + text + "</p></aside>";
+  }
+
+  /* A moving walkthrough (js/flow.js) for a topic ("" key) or one question.
+     The slot is filled only when it is opened, so closed cards cost nothing. */
+  var SKINS = ["blueprint", "nebula", "radar", "dots", "circuit", "paper"];
+  function flowSlot(tid, title) {
+    if (!(window.FLOWS[tid] || {})[title] || !window.Flow) return "";
+    return '<div class="flow-slot" data-t="' + esc(tid) + '" data-k="' + esc(title) + '"></div>';
+  }
+  function mountFlows(root) {
+    root.querySelectorAll(".flow-slot").forEach(function (slot) {
+      var tid = slot.dataset.t, def = (window.FLOWS[tid] || {})[slot.dataset.k];
+      var i = Object.keys(window.TOPIC_MAP).indexOf(tid);
+      try {
+        slot.replaceWith(window.Flow.mount(window.Flow.parse(def), { skin: SKINS[Math.max(i, 0) % SKINS.length] }));
+      } catch (e) { slot.remove(); console.error("walkthrough", tid, slot.dataset.k, e); }
+    });
   }
 
   /* Adds a copy button to every code block under `root`. Uses the async
@@ -1036,7 +1054,7 @@
         var card = h.parentElement;
         var open = card.classList.toggle("open");
         h.setAttribute("aria-expanded", String(open));
-        if (open) noteOpened(card);
+        if (open) { noteOpened(card); mountFlows(card); }
       });
     });
     root.querySelectorAll(".mark-btn").forEach(function (b) {
@@ -1455,6 +1473,7 @@
         card.classList.add("open");
         card.querySelector(".qhead").setAttribute("aria-expanded", "true");
         noteOpened(card);
+        mountFlows(card);
         card.classList.add("flash");
         /* Jump, don't animate: a smooth scroll across cards laid out at an
            estimated height (content-visibility) renders them on the way and
@@ -1485,6 +1504,7 @@
       c.classList.toggle("open", open);
       var h = c.querySelector(".qhead");
       if (h) h.setAttribute("aria-expanded", String(open));
+      if (open) mountFlows(c);
     });
   }
 

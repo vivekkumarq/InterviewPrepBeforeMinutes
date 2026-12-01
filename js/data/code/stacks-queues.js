@@ -2,12 +2,12 @@ registerCode("stacks-queues", {
 intro: `<p>Two structures defined entirely by <em>which end you may touch</em>.</p>
 <table>
 <tr><th></th><th>Stack</th><th>Queue</th></tr>
-<tr><td>Order</td><td>LIFO — last in, first out</td><td>FIFO — first in, first out</td></tr>
+<tr><td>Order</td><td>LIFO: last in, first out</td><td>FIFO: first in, first out</td></tr>
 <tr><td>Add</td><td><code>push</code></td><td><code>offer</code> / <code>enqueue</code></td></tr>
 <tr><td>Remove</td><td><code>pop</code></td><td><code>poll</code> / <code>dequeue</code></td></tr>
 <tr><td>Natural fit</td><td>Undo, recursion, matching pairs</td><td>Scheduling, BFS, buffering</td></tr>
 </table>
-<p><strong>In Java use <code>ArrayDeque</code> for both.</strong> Not <code>Stack</code>, which extends <code>Vector</code>, is synchronised, and iterates bottom-up. Not <code>LinkedList</code>, which allocates a node per element and scatters them across memory. In Python, <code>list</code> works as a stack and <code>collections.deque</code> as a queue — never <code>list.pop(0)</code>, which is O(n).</p>
+<p><strong>In Java use <code>ArrayDeque</code> for both.</strong> Not <code>Stack</code>, which extends <code>Vector</code>, is synchronised, and iterates bottom-up. Not <code>LinkedList</code>, which allocates a node per element and scatters them across memory. In Python, <code>list</code> works as a stack and <code>collections.deque</code> as a queue, never <code>list.pop(0)</code>, which is O(n).</p>
 <p><strong>The monotonic stack</strong> is the pattern worth internalising: keep the stack sorted by popping anything that breaks the order before pushing. Each element enters and leaves once, so the whole pass is O(n) despite the inner loop.</p>`,
 questions: [
 {
@@ -58,7 +58,7 @@ questions: [
     def is_empty(self) -> bool:
         return not self._data` },
     { name: "Linked nodes", time: "O(1) worst case", space: "O(n)",
-      note: "Every push is genuinely O(1) with no resize pause — useful when latency spikes matter more than throughput. The cost is a node allocation per element and poor cache locality.",
+      note: "Every push is genuinely O(1) with no resize pause, useful when latency spikes matter more than throughput. The cost is a node allocation per element and poor cache locality.",
       java: `public class LinkedStack {
     private record Node(int value, Node next) {}
     private Node top;
@@ -219,7 +219,7 @@ questions: [
     def get_min(self) -> int:
         return self._mins[-1]` },
     { name: "Store value and min as a pair", time: "O(1)", space: "O(n)",
-      note: "Same idea in one structure. Push a pair instead of keeping two stacks in lockstep — fewer places to get out of sync.",
+      note: "Same idea in one structure. Push a pair instead of keeping two stacks in lockstep: fewer places to get out of sync.",
       java: `public class MinStack {
     private record Entry(int value, int min) {}
     private final Deque<Entry> stack = new ArrayDeque<>();
@@ -276,7 +276,7 @@ questions: [
                 break
     return res` },
     { name: "Monotonic stack of indices", time: "O(n)", space: "O(n)", best: true,
-      note: "Keep a decreasing stack. When a bigger value arrives, everything it beats is popped and answered at once. Store INDICES — values alone lose the position to write to.",
+      note: "Keep a decreasing stack. When a bigger value arrives, everything it beats is popped and answered at once. Store INDICES: values alone lose the position to write to.",
       java: `public static int[] nextGreater(int[] a) {
     int[] res = new int[a.length];
     Arrays.fill(res, -1);
@@ -305,7 +305,7 @@ questions: [
   statement: `<p>Evaluate reverse Polish notation: <code>["2","3","+","4","*"]</code> is (2+3)×4 = 20.</p>`,
   approaches: [
     { name: "Stack of operands", time: "O(n)", space: "O(n)", best: true,
-      note: "Push numbers; on an operator pop two and push the result. Postfix needs no brackets and no precedence rules — that is the whole point of it.",
+      note: "Push numbers; on an operator pop two and push the result. Postfix needs no brackets and no precedence rules: that is the whole point of it.",
       java: `public static int evaluate(String[] tokens) {
     Deque<Integer> stack = new ArrayDeque<>();
     for (String t : tokens) {
@@ -437,7 +437,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
             res.append(-heap[0][0])
     return res` },
     { name: "Monotonic deque", time: "O(n)", space: "O(k)", best: true,
-      note: "If an earlier element is smaller than a later one, it is dominated forever — it leaves the window sooner AND is smaller. So it can be discarded permanently, which is what makes this linear.",
+      note: "If an earlier element is smaller than a later one, it is dominated forever. It leaves the window sooner AND is smaller. So it can be discarded permanently, which is what makes this linear.",
       java: `public static int[] maxSlidingWindow(int[] a, int k) {
     int[] res = new int[a.length - k + 1];
     Deque<Integer> dq = new ArrayDeque<>();       // indices, values decreasing
@@ -477,7 +477,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
       python: `# For each i, extend left and right while height >= h[i],
 # then area = h[i] * width. O(n^2).` },
     { name: "Monotonic increasing stack", time: "O(n)", space: "O(n)", best: true,
-      note: "Keep bars in increasing order. When a shorter bar arrives, every taller bar popped can extend no further right — so its rectangle is finalised at that moment. The sentinel 0 at the end flushes the stack.",
+      note: "Keep bars in increasing order. When a shorter bar arrives, every taller bar popped can extend no further right, so its rectangle is finalised at that moment. The sentinel 0 at the end flushes the stack.",
       java: `public static int largestRectangle(int[] h) {
     Deque<Integer> stack = new ArrayDeque<>();    // indices, heights increasing
     int best = 0;

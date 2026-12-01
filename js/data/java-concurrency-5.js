@@ -3,7 +3,7 @@ appendTopic("java-concurrency", [
   q: "What is the Java Memory Model, and what does happens-before actually guarantee?",
   level: "advanced", hot: true, tags: ["jmm", "concurrency", "internals", "must-know"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Morgan Stanley", "Barclays", "Flipkart"],
-  a: `<p>The JMM defines when a write by one thread becomes <strong>visible</strong> to another. Without it, the compiler, the JIT and the CPU are all free to reorder and cache — and they do.</p>
+  a: `<p>The JMM defines when a write by one thread becomes <strong>visible</strong> to another. Without it, the compiler, the JIT and the CPU are all free to reorder and cache, and they do.</p>
 <pre><code>// The classic broken example
 boolean running = true;                 // NOT volatile
 
@@ -55,7 +55,7 @@ if (instance == null) {
 }
 // Simpler and equivalent — the classloader guarantees it:
 private static class Holder { static final Singleton I = new Singleton(); }</code></pre>
-<p><strong>The framing that lands:</strong> "The JMM is a contract about <em>visibility</em>, not about timing. It does not say when another thread will see my write — it says that if there is a happens-before edge, it <em>must</em> see it, and if there is not, it may never. So concurrency bugs are not slow-machine bugs; correct code on one CPU can be wrong on another."</p>`
+<p><strong>Something like:</strong> "The JMM is a contract about <em>visibility</em>, not about timing. It does not say when another thread will see my write. It says that if there is a happens-before edge, it <em>must</em> see it, and if there is not, it may never. So concurrency bugs are not slow-machine bugs; correct code on one CPU can be wrong on another."</p>`
 },
 {
   q: "What is structured concurrency, and how does it improve on CompletableFuture?",
@@ -80,7 +80,7 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 }   // close() GUARANTEES every subtask has finished or been cancelled</code></pre>
 <table>
 <tr><th></th><th><code>CompletableFuture</code></th><th>Structured concurrency</th></tr>
-<tr><td>Task lifetime</td><td>Implicit — can outlive the caller</td><td><strong>Bounded by the block</strong></td></tr>
+<tr><td>Task lifetime</td><td>Implicit: can outlive the caller</td><td><strong>Bounded by the block</strong></td></tr>
 <tr><td>One task fails</td><td>Others keep running</td><td><strong>Siblings are cancelled</strong></td></tr>
 <tr><td>Caller is interrupted</td><td>Nothing propagates</td><td>Cancellation flows down</td></tr>
 <tr><td>Reads like</td><td>A callback chain</td><td>Ordinary sequential code</td></tr>
@@ -94,7 +94,7 @@ try (var scope = new StructuredTaskScope.ShutdownOnSuccess&lt;Quote&gt;()) {
     scope.join();
     return scope.result();           // the first success; the others are cancelled
 }</code></pre>
-<p><strong>Why it works now:</strong> it is built on virtual threads, so forking a task per subtask is cheap — the pattern would be unaffordable with platform threads. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code> and the class file will not load on another JDK release.</p>
-<p><strong>What to say:</strong> "It restores the property that makes ordinary code readable: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains beyond three or four stages become hard to reason about precisely because that property is gone — and structured concurrency is the direct answer to it."</p>`
+<p><strong>Why it works now:</strong> it is built on virtual threads, so forking a task per subtask is cheap. The pattern would be unaffordable with platform threads. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code> and the class file will not load on another JDK release.</p>
+<p><strong>You could say:</strong> "It restores the property that makes ordinary code readable: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains beyond three or four stages become hard to reason about precisely because that property is gone, and structured concurrency is the direct answer to it."</p>`
 }
 ]);

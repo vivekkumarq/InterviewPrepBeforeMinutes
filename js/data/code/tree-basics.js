@@ -4,11 +4,11 @@ intro: `<p>A binary tree is nodes with at most two children. Almost every tree p
 <tr><th>Traversal</th><th>Order</th><th>Use it for</th></tr>
 <tr><td><strong>Pre-order</strong></td><td><b>Node</b>, Left, Right</td><td>Copying, serialising, prefix expressions</td></tr>
 <tr><td><strong>In-order</strong></td><td>Left, <b>Node</b>, Right</td><td><strong>A BST in sorted order</strong></td></tr>
-<tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td>Anything needing children's answers first — height, diameter, deletion</td></tr>
+<tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td>Anything needing children's answers first: height, diameter, deletion</td></tr>
 <tr><td><strong>Level-order</strong></td><td>BFS by depth</td><td>Per-level problems, shallowest anything</td></tr>
 </table>
 <p><strong>The decision rule:</strong> does this node's answer depend on its children's answers? Then it is post-order. Nearly every "return a value up the tree" problem is post-order even when nobody says the word.</p>
-<p><strong>Complexity for all of them:</strong> O(n) time, since every node is visited once. Space is <strong>O(h)</strong>, the height — O(log n) balanced, O(n) skewed. That <em>h</em>, and the skewed worst case, is what the follow-up question is about.</p>
+<p><strong>Complexity for all of them:</strong> O(n) time, since every node is visited once. Space is <strong>O(h)</strong>, the height: O(log n) balanced, O(n) skewed. That <em>h</em>, and the skewed worst case, is what the follow-up question is about.</p>
 <pre><code>class TreeNode {
     int val;
     TreeNode left, right;
@@ -110,7 +110,7 @@ questions: [
   statement: `<p>Visit the left subtree, then the right, then the node.</p>`,
   approaches: [
     { name: "Recursive", time: "O(n)", space: "O(h)", best: true,
-      note: "The traversal behind height, diameter, subtree sums and safe deletion — anything where children must be finished first.",
+      note: "The traversal behind height, diameter, subtree sums and safe deletion. Anything where children must be finished first.",
       java: `public static void postorder(TreeNode node, List<Integer> out) {
     if (node == null) return;
     postorder(node.left, out);
@@ -250,7 +250,7 @@ def max_depth(root) -> int:
   statement: `<p>Count all nodes, and separately count the leaves.</p>`,
   approaches: [
     { name: "Post-order recursion", time: "O(n)", space: "O(h)", best: true,
-      note: "A leaf is a node with no children — check that before recursing, or a null child is miscounted as a leaf.",
+      note: "A leaf is a node with no children, check that before recursing, or a null child is miscounted as a leaf.",
       java: `public static int countNodes(TreeNode node) {
     if (node == null) return 0;
     return 1 + countNodes(node.left) + countNodes(node.right);
@@ -339,7 +339,7 @@ private static int depthRight(TreeNode n) {
   statement: `<p>Decide whether a tree is a mirror image of itself.</p>`,
   approaches: [
     { name: "Compare mirrored pairs", time: "O(n)", space: "O(h)", best: true,
-      note: "Not the same as comparing a tree with itself. Compare LEFT against RIGHT and RIGHT against LEFT — the crossover is the entire problem.",
+      note: "Not the same as comparing a tree with itself. Compare LEFT against RIGHT and RIGHT against LEFT. The crossover is the entire problem.",
       java: `public static boolean isSymmetric(TreeNode root) {
     return root == null || isMirror(root.left, root.right);
 }

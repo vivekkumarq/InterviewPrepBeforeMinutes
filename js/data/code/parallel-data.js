@@ -1,5 +1,5 @@
 registerCode("parallel-data", {
-intro: `<p>Data parallelism is splitting one large computation across cores. It is a different problem from concurrency: concurrency is about <em>structure</em> — many things in flight — while parallelism is about <em>speed</em> on work you could have done sequentially.</p>
+intro: `<p>Data parallelism is splitting one large computation across cores. It is a different problem from concurrency: concurrency is about <em>structure</em>, many things in flight, while parallelism is about <em>speed</em> on work you could have done sequentially.</p>
 <table>
 <tr><th>Task</th><th>Java</th><th>Python</th></tr>
 <tr><td>Parallel loop</td><td><code>IntStream.range().parallel()</code></td><td><code>ProcessPoolExecutor.map</code></td></tr>
@@ -7,8 +7,8 @@ intro: `<p>Data parallelism is splitting one large computation across cores. It 
 <tr><td>Divide and conquer</td><td><code>ForkJoinPool</code>, <code>RecursiveTask</code></td><td><code>ProcessPoolExecutor</code></td></tr>
 <tr><td>Independent jobs</td><td><code>invokeAll</code></td><td><code>gather</code> / pool</td></tr>
 </table>
-<p><strong>Python's GIL makes threads useless for this.</strong> Only one thread executes bytecode at a time, so CPU-bound parallelism needs <em>processes</em> — which means data is pickled between them, and that cost often eats the gain. Java threads are genuinely parallel, so the same code shape behaves completely differently in the two languages.</p>
-<p><strong>Parallel is not automatically faster.</strong> Splitting, coordinating and merging all cost. Below roughly 10,000 elements of real work, sequential usually wins — and you must measure rather than assume.</p>`,
+<p><strong>Python's GIL makes threads useless for this.</strong> Only one thread executes bytecode at a time, so CPU-bound parallelism needs <em>processes</em>, which means data is pickled between them, and that cost often eats the gain. Java threads are genuinely parallel, so the same code shape behaves completely differently in the two languages.</p>
+<p><strong>Parallel is not automatically faster.</strong> Splitting, coordinating and merging all cost. Below roughly 10,000 elements of real work, sequential usually wins, and you must measure rather than assume.</p>`,
 questions: [
 {
   slug: "parallel-for", n: 178, title: "Use Every Core", difficulty: "medium",
@@ -85,7 +85,7 @@ def parallel_sum(data: list[int], workers: int = 4) -> int:
   statement: `<p>Sum a huge array across cores, correctly.</p>`,
   approaches: [
     { name: "Shared accumulator", time: "—", space: "O(1)",
-      note: "BROKEN. Every thread read-modify-writes the same variable, so increments are lost. Making it volatile does not help — that fixes visibility, not atomicity.",
+      note: "BROKEN. Every thread read-modify-writes the same variable, so increments are lost. Making it volatile does not help: that fixes visibility, not atomicity.",
       java: `long total = 0;                       // WRONG
 items.parallelStream().forEach(x -> total += x);   // will not even compile
                                                     // (not effectively final)
@@ -119,7 +119,7 @@ def parallel_sum(data: list[int], workers: int = 4) -> int:
         partials = pool.map(sum, pieces)
     return functools.reduce(operator.add, partials, 0)` },
     { name: "LongAdder for genuine counting", time: "—", space: "O(cores)",
-      note: "When you really must count across threads — request totals, hit counters — LongAdder keeps per-thread cells and sums on read, so threads stop fighting over one cache line.",
+      note: "When you really must count across threads, request totals, hit counters, LongAdder keeps per-thread cells and sums on read, so threads stop fighting over one cache line.",
       java: `LongAdder requests = new LongAdder();
 
 // called from many threads, no contention on a single field
@@ -154,7 +154,7 @@ class ShardedCounter:
   statement: `<p>Filter, transform and aggregate a large collection across cores.</p>`,
   approaches: [
     { name: "Parallel stream pipeline", time: "O(n/cores)", space: "O(n)", best: true,
-      note: "The whole pipeline runs in parallel. Splitting works best on structures that divide cheaply — arrays and ArrayList split by index; LinkedList must be walked, so it parallelises badly.",
+      note: "The whole pipeline runs in parallel. Splitting works best on structures that divide cheaply: arrays and ArrayList split by index; LinkedList must be walked, so it parallelises badly.",
       java: `// C# PLINQ maps directly onto parallel streams
 Map<String, Long> byCategory = products.parallelStream()
         .filter(p -> p.price() > 100)
@@ -238,7 +238,7 @@ for f in futures:
   statement: `<p>Sort a large array using several cores.</p>`,
   approaches: [
     { name: "Fork/join with a cutoff", time: "O(n log n / cores)", space: "O(n)", best: true,
-      note: "Recursion is naturally parallel: the two halves are independent. The cutoff is essential — below it, the coordination costs more than the sort saves.",
+      note: "Recursion is naturally parallel: the two halves are independent. The cutoff is essential: below it, the coordination costs more than the sort saves.",
       java: `public class ParallelMergeSort extends RecursiveAction {
     private static final int THRESHOLD = 8192;     // tune by measuring
     private final int[] data, buffer;
@@ -289,7 +289,7 @@ def parallel_sort(data: list[int], workers: int = 4) -> list[int]:
 
     return list(heapq.merge(*sorted_pieces))   # k-way merge of the parts` }
   ],
-  note: `<p><strong>Use <code>Arrays.parallelSort</code> in real code.</strong> It is this algorithm, tuned, with a cutoff already chosen — writing your own is an exercise, not a production decision.</p>
+  note: `<p><strong>Use <code>Arrays.parallelSort</code> in real code.</strong> It is this algorithm, tuned, with a cutoff already chosen: writing your own is an exercise, not a production decision.</p>
 <p>In Python this is usually a loss: pickling the array to worker processes and back frequently costs more than the sort itself. Measure before reaching for it.</p>`
 },
 {
@@ -297,7 +297,7 @@ def parallel_sort(data: list[int], workers: int = 4) -> list[int]:
   statement: `<p>Multiply two large matrices using all cores.</p>`,
   approaches: [
     { name: "Parallelise the outer loop", time: "O(n³/cores)", space: "O(n²)", best: true,
-      note: "Each output row is computed independently, so splitting by row needs no synchronisation at all — every thread writes to its own rows.",
+      note: "Each output row is computed independently, so splitting by row needs no synchronisation at all. Every thread writes to its own rows.",
       java: `public static double[][] multiply(double[][] a, double[][] b) {
     int n = a.length, m = b[0].length, k = b.length;
     double[][] out = new double[n][m];
@@ -347,7 +347,7 @@ def multiply_slow(a: list[list[float]], b: list[list[float]]) -> list:
   statement: `<p>Count word frequencies across thousands of documents in parallel.</p>`,
   approaches: [
     { name: "Map, then reduce", time: "O(total words / cores)", space: "O(distinct)", best: true,
-      note: "Each worker counts its own documents into a private map; the partial maps are then merged. No shared mutable state during the expensive phase — that is the whole pattern.",
+      note: "Each worker counts its own documents into a private map; the partial maps are then merged. No shared mutable state during the expensive phase: that is the whole pattern.",
       java: `Map<String, Long> counts = documents.parallelStream()
         .flatMap(doc -> Arrays.stream(doc.text().toLowerCase().split("\\\\W+")))
         .filter(w -> !w.isEmpty())

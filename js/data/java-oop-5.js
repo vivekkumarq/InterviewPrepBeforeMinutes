@@ -21,7 +21,7 @@ appendTopic("java-oop", [
 <table>
 <tr><th>Rule</th><th>Why</th></tr>
 <tr><td>Class <code>final</code>, or a private constructor</td><td>A subclass could add mutable state</td></tr>
-<tr><td>All fields <code>private final</code></td><td>No reassignment — and it gives safe publication</td></tr>
+<tr><td>All fields <code>private final</code></td><td>No reassignment, and it gives safe publication</td></tr>
 <tr><td>No setters</td><td>Obvious, but someone always adds "just one"</td></tr>
 <tr><td><strong>Defensive copy on the way in</strong></td><td>Otherwise the caller still holds a reference to your list</td></tr>
 <tr><td><strong>Defensive copy on the way out</strong></td><td>Returning the internal collection lets callers mutate you</td></tr>
@@ -38,14 +38,14 @@ record Order(long id, List&lt;Item&gt; items) {
     Order { items = List.copyOf(items); }
 }</code></pre>
 <p><strong>What immutability buys:</strong> thread safety with no synchronisation at all; a hash code that can be cached (exactly why <code>String</code> is immutable); safe use as a <code>HashMap</code> key; and no defensive copying at every call site, because there is nothing left to defend against.</p>
-<p><strong>The memory-model guarantee to mention:</strong> <code>final</code> fields have a special safe-publication rule — once the constructor returns, any thread that sees the object reference is guaranteed to see its fully-initialised final fields, with no synchronisation. That guarantee does <em>not</em> extend to non-final fields, which is precisely why double-checked locking needs <code>volatile</code>.</p>
-<p><strong>The pragmatic caveat:</strong> JPA entities cannot be immutable — Hibernate needs a no-arg constructor and mutable fields. So I keep entities mutable and confined to the persistence layer, and use immutable records for everything that crosses a boundary: DTOs, events, value objects.</p>`
+<p><strong>The memory-model guarantee to mention:</strong> <code>final</code> fields have a special safe-publication rule: once the constructor returns, any thread that sees the object reference is guaranteed to see its fully-initialised final fields, with no synchronisation. That guarantee does <em>not</em> extend to non-final fields, which is precisely why double-checked locking needs <code>volatile</code>.</p>
+<p><strong>The pragmatic caveat:</strong> JPA entities cannot be immutable, Hibernate needs a no-arg constructor and mutable fields. So I keep entities mutable and confined to the persistence layer, and use immutable records for everything that crosses a boundary: DTOs, events, value objects.</p>`
 },
 {
   q: "What is the Law of Demeter, and how do you spot a violation?",
   level: "advanced", tags: ["oop", "design", "best-practice"],
   companies: ["Amazon", "ThoughtWorks", "SAP", "Optum", "EPAM", "Oracle"],
-  a: `<p><strong>"Talk only to your immediate friends."</strong> A method should call methods on itself, its own fields, its parameters, and objects it created — <em>not</em> on objects returned by those.</p>
+  a: `<p><strong>"Talk only to your immediate friends."</strong> A method should call methods on itself, its own fields, its parameters, and objects it created, <em>not</em> on objects returned by those.</p>
 <pre><code>// ✗ A train wreck — this one line now depends on four classes
 order.getCustomer().getAddress().getCity().getPostcode();
 
@@ -61,9 +61,9 @@ void ship(Postcode postcode) { }     // instead of taking an Order and digging</
 <tr><th>Symptom</th><th>Usually means</th></tr>
 <tr><td>Three or more dots of navigation</td><td>The caller is doing work that belongs to the callee</td></tr>
 <tr><td>Deep chains stubbed in a test</td><td>You are mocking a graph, not a collaborator</td></tr>
-<tr><td>Getters that only feed other getters</td><td>An anaemic model — behaviour lives outside the data</td></tr>
+<tr><td>Getters that only feed other getters</td><td>An anaemic model: behaviour lives outside the data</td></tr>
 </table>
 <p><strong>The important exception:</strong> fluent APIs chain deliberately. <code>stream().filter().map()</code> and <code>HttpRequest.newBuilder().uri(u).build()</code> return <em>the same abstraction</em> at each step, so there is no hidden structural coupling. The rule is about traversing a data structure, not about counting dots.</p>
-<p><strong>Say this:</strong> "It is a coupling heuristic, not a law. When I see a long navigation chain I ask whether the caller should be asking a question instead of fetching data to answer it itself — <code>order.canShipTo(country)</code> rather than pulling the address apart from outside."</p>`
+<p><strong>You could say:</strong> "It is a coupling heuristic, not a law. When I see a long navigation chain I ask whether the caller should be asking a question instead of fetching data to answer it itself — <code>order.canShipTo(country)</code> rather than pulling the address apart from outside."</p>`
 }
 ]);

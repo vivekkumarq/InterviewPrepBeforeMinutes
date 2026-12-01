@@ -68,7 +68,7 @@ registerSimple("java-collections", {
 "How does HashMap work internally, and what changed in Java 8?":
 `A HashMap is an array of buckets. It uses the key's hash code to pick a bucket and <code>equals()</code> to find the key inside it. Before Java 8, a bucket with many keys became a long list that was slow to search. Since Java 8, a crowded bucket turns into a small tree, so even bad cases stay fast.`,
 
-"ArrayList vs LinkedList — and why is LinkedList almost never the right answer?":
+"ArrayList vs LinkedList, and why is LinkedList almost never the right answer?":
 `LinkedList only wins at adding or removing at the very start of a list, and even there <code>ArrayDeque</code> is usually better. For everything else, ArrayList is faster and uses less memory, because its items are stored next to each other and computers read neighbouring memory very quickly.`,
 
 "What is fail-fast versus fail-safe iteration, and how do you remove safely?":
@@ -92,7 +92,7 @@ registerSimple("java-collections", {
 "Draw the Java Collections hierarchy":
 `At the top is <code>Collection</code>, with three main branches: <code>List</code> (ordered, duplicates allowed), <code>Set</code> (unique items) and <code>Queue</code> (items waiting their turn). <code>Map</code> is a separate family, because it stores key-value pairs rather than single items. Each branch has several implementations, such as ArrayList, HashSet and HashMap.`,
 
-"ArrayList vs LinkedList — when is LinkedList actually better?":
+"ArrayList vs LinkedList. When is LinkedList actually better?":
 `Hardly ever. LinkedList is only better when you constantly add or remove at the front or through an iterator in the middle, and even then <code>ArrayDeque</code> usually beats it. ArrayList reads by position instantly and loops much faster because its items sit together in memory.`,
 
 "How does HashMap work internally?":
@@ -107,7 +107,7 @@ registerSimple("java-collections", {
 "HashSet vs LinkedHashSet vs TreeSet":
 `All three keep items unique. <b>HashSet</b> is fastest and keeps no order. <b>LinkedHashSet</b> remembers the order items were added. <b>TreeSet</b> keeps items sorted, but is a little slower. Choose by the order you need.`,
 
-"Fail-fast vs fail-safe iterators — what is ConcurrentModificationException?":
+"Fail-fast vs fail-safe iterators. What is ConcurrentModificationException?":
 `<code>ConcurrentModificationException</code> is the error you get when a collection is changed while you are looping over it. Normal collections check for this and fail straight away ("fail-fast") rather than giving wrong results. Concurrent collections are "fail-safe": they allow the change and keep looping, possibly without showing the newest items.`,
 
 "Comparable vs Comparator":

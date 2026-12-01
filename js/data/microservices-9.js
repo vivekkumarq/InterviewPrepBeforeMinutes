@@ -35,7 +35,7 @@ registerSimple("microservices", {
 "How do you decide when a microservice is too big or too small?":
 `Too big: several teams have to coordinate every change, or it has many unrelated reasons to change. Too small: services always have to change and deploy together, or one user action needs a long chain of calls. The right size is one business capability that one team can own and change independently.`,
 
-"How would you split a monolith into microservices — walk me through your first 90 days":
+"How would you split a monolith into microservices. Walk me through your first 90 days":
 `First understand the business and find natural boundaries (orders, payments and so on), add monitoring, and clean up the monolith's internal structure. Then extract one low-risk piece behind a routing layer, with its own data and pipeline, and learn from it. Only then continue, one service at a time, measuring as you go.`,
 
 "How do you handle a downstream service being slow rather than down?":
@@ -53,7 +53,7 @@ registerSimple("microservices", {
 "How do you keep data consistent across services without distributed transactions?":
 `Accept that data across services becomes consistent after a short delay rather than instantly. Use sagas for multi-step business processes with an undo step for each part, the outbox pattern to publish events reliably, idempotent consumers so repeated events are harmless, and design screens to show "processing" states.`,
 
-"How do you implement resilience — circuit breakers, retries, timeouts and bulkheads?":
+"How do you implement resilience: circuit breakers, retries, timeouts and bulkheads?":
 `<b>Timeouts</b>: never wait forever for a reply. <b>Retries</b>: try again for temporary errors, with growing waits. <b>Circuit breaker</b>: stop calling a service that keeps failing, and fail fast. <b>Bulkhead</b>: give each dependency its own limited share of resources, so one slow dependency cannot use them all. Libraries such as Resilience4j provide all of these.`,
 
 "How do you decide service boundaries, and when should you not use microservices?":
@@ -65,7 +65,7 @@ registerSimple("microservices", {
 "How do you handle distributed tracing and debug a request across ten services?":
 `Distributed tracing gives each request a trace id and records a "span" for each step in each service, with timings. Tools such as Jaeger or Zipkin, fed by OpenTelemetry, show the whole request as a timeline, so you can see immediately which service was slow or failed, then jump to its logs using the same trace id.`,
 
-"The dual-write problem and the outbox pattern — how do you publish an event and commit atomically?":
+"The dual-write problem and the outbox pattern. How do you publish an event and commit atomically?":
 `If you save to the database and then publish to Kafka, a crash in between leaves them disagreeing. The outbox pattern fixes this: save the event in an outbox table in the same database transaction as your data, so both happen or neither does, and a separate process publishes outbox rows to Kafka and marks them sent.`,
 
 "What is a distributed monolith, and how do you tell you have built one?":
@@ -122,7 +122,7 @@ registerSimple("microservices", {
 "What is the strangler fig pattern for migrating a monolith?":
 `Like a vine that slowly grows around a tree and replaces it, you put a routing layer in front of the monolith and move one feature at a time into a new service, sending that feature's traffic to the new service. The monolith shrinks gradually until nothing is left, with no risky big-bang rewrite.`,
 
-"How do you deploy microservices safely — blue-green, canary, rolling?":
+"How do you deploy microservices safely: blue-green, canary, rolling?":
 `<b>Rolling</b>: replace instances a few at a time. <b>Blue-green</b>: run the new version as a full second copy, then switch all traffic over at once, with instant switch-back. <b>Canary</b>: send a small share of traffic to the new version, watch error rates, then increase it gradually. All of them need old and new versions to work together.`,
 
 "What are the anti-patterns in microservices?":

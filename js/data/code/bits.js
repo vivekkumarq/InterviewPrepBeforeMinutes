@@ -1,14 +1,14 @@
 registerCode("bits", {
-intro: `<p>Integers are binary underneath, and the bitwise operators let you work on that representation directly. The operations are single CPU instructions, so bit tricks are genuinely fast — but their real value in interviews is showing you understand what a number <em>is</em>.</p>
+intro: `<p>Integers are binary underneath, and the bitwise operators let you work on that representation directly. The operations are single CPU instructions, so bit tricks are genuinely fast, but their real value in interviews is showing you understand what a number <em>is</em>.</p>
 <table>
 <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
-<tr><td><code>&amp;</code></td><td>AND — 1 only if both are 1</td><td><code>6 &amp; 3 = 2</code></td></tr>
-<tr><td><code>|</code></td><td>OR — 1 if either is 1</td><td><code>6 | 3 = 7</code></td></tr>
-<tr><td><code>^</code></td><td>XOR — 1 if they differ</td><td><code>6 ^ 3 = 5</code></td></tr>
-<tr><td><code>~</code></td><td>NOT — flip every bit</td><td><code>~5 = -6</code></td></tr>
-<tr><td><code>&lt;&lt;</code></td><td>Shift left — multiply by 2</td><td><code>3 &lt;&lt; 2 = 12</code></td></tr>
-<tr><td><code>&gt;&gt;</code></td><td>Arithmetic right shift — keeps the sign</td><td><code>-8 &gt;&gt; 1 = -4</code></td></tr>
-<tr><td><code>&gt;&gt;&gt;</code></td><td>Logical right shift, Java only — fills with 0</td><td><code>-8 &gt;&gt;&gt; 28 = 15</code></td></tr>
+<tr><td><code>&amp;</code></td><td>AND: 1 only if both are 1</td><td><code>6 &amp; 3 = 2</code></td></tr>
+<tr><td><code>|</code></td><td>OR: 1 if either is 1</td><td><code>6 | 3 = 7</code></td></tr>
+<tr><td><code>^</code></td><td>XOR: 1 if they differ</td><td><code>6 ^ 3 = 5</code></td></tr>
+<tr><td><code>~</code></td><td>NOT: flip every bit</td><td><code>~5 = -6</code></td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>Shift left: multiply by 2</td><td><code>3 &lt;&lt; 2 = 12</code></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>Arithmetic right shift: keeps the sign</td><td><code>-8 &gt;&gt; 1 = -4</code></td></tr>
+<tr><td><code>&gt;&gt;&gt;</code></td><td>Logical right shift, Java only: fills with 0</td><td><code>-8 &gt;&gt;&gt; 28 = 15</code></td></tr>
 </table>
 <p><strong>The XOR properties that solve most puzzles:</strong> <code>x ^ x = 0</code>, <code>x ^ 0 = x</code>, and it is commutative. So XOR-ing a list where everything is paired except one leaves exactly the unpaired value.</p>
 <p><strong>The idioms worth memorising:</strong></p>
@@ -20,7 +20,7 @@ x | (1 &lt;&lt; i)     set bit i
 x &amp; ~(1 &lt;&lt; i)    clear bit i
 x ^ (1 &lt;&lt; i)     flip bit i
 (x &gt;&gt; i) &amp; 1     read bit i</code></pre>
-<p><strong>Python has no fixed width</strong> — integers grow arbitrarily and negative numbers behave as if infinitely sign-extended. Where Java's 32-bit wraparound matters, mask with <code>&amp; 0xFFFFFFFF</code>.</p>`,
+<p><strong>Python has no fixed width</strong>: integers grow arbitrarily and negative numbers behave as if infinitely sign-extended. Where Java's 32-bit wraparound matters, mask with <code>&amp; 0xFFFFFFFF</code>.</p>`,
 questions: [
 {
   slug: "count-set-bits", n: 89, title: "Count the 1 Bits", difficulty: "easy",
@@ -129,6 +129,6 @@ def single(a: list[int]) -> int:
     return reduce(xor, a, 0)` }
   ],
   note: `<p><strong>The follow-up:</strong> two numbers appear once. XOR everything to get <code>a ^ b</code>, isolate any differing bit with <code>diff &amp; -diff</code>, then split the array by that bit and XOR each half separately. Each half now contains exactly one unpaired value.</p>
-<p>If every value appears <em>three</em> times except one, XOR no longer cancels — count bits at each of the 32 positions modulo 3 instead.</p>`
+<p>If every value appears <em>three</em> times except one, XOR no longer cancels: count bits at each of the 32 positions modulo 3 instead.</p>`
 }
 ]});

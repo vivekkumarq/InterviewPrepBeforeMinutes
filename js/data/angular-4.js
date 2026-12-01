@@ -20,7 +20,7 @@ appendTopic("angular", [
 <p>Zone.js monkey-patches every async API — <code>setTimeout</code>, <code>addEventListener</code>, XHR, promises. When one completes, Angular runs change detection over the <strong>whole component tree, top to bottom</strong>, re-evaluating every template binding. On a large app that is thousands of expression evaluations per click.</p>
 <p><strong><code>OnPush</code> narrows it.</strong> A component is only re-checked when one of these happens:</p>
 <ol>
-<li>An <code>@Input()</code> <strong>reference</strong> changes (<code>===</code> comparison — mutating an object in place does nothing)</li>
+<li>An <code>@Input()</code> <strong>reference</strong> changes (<code>===</code> comparison: mutating an object in place does nothing)</li>
 <li>An event fires from within the component's own template</li>
 <li>An <code>async</code> pipe in its template emits</li>
 <li>Something calls <code>markForCheck()</code> on its <code>ChangeDetectorRef</code></li>
@@ -43,7 +43,7 @@ export class OrderListComponent {
   // ✔ new reference
   addGood(o: Order) { this.orders.update(list =&gt; [...list, o]); }
 }</code></pre>
-<p><strong>The modern answer — signals.</strong> Since Angular 16, signals give <em>fine-grained</em> reactivity: a signal read in a template registers a dependency, and when it changes Angular marks only the components that actually read it. With <code>provideZonelessChangeDetection()</code> (stable in v20) Zone.js is dropped entirely — no global tree traversal at all, and a smaller bundle.</p>
+<p><strong>The modern answer, signals.</strong> Since Angular 16, signals give <em>fine-grained</em> reactivity: a signal read in a template registers a dependency, and when it changes Angular marks only the components that actually read it. With <code>provideZonelessChangeDetection()</code> (stable in v20) Zone.js is dropped entirely. No global tree traversal at all, and a smaller bundle.</p>
 <pre><code>// Signals: computed values are memoised and only recompute when a dependency changes
 count    = signal(0);
 doubled  = computed(() =&gt; this.count() * 2);
@@ -51,7 +51,7 @@ effect(() =&gt; console.log('count is', this.count()));
 
 // Interop with RxJS
 orders = toSignal(this.http.get&lt;Order[]&gt;('/api/orders'), { initialValue: [] });</code></pre>
-<p><strong>The debugging tip that impresses:</strong> "If something is slow I profile before changing anything — Angular DevTools' change detection profiler shows exactly which components are being checked and how long each takes. The usual culprits are a function call in a template (re-evaluated on every cycle) and a missing <code>track</code> in a list, which destroys and recreates every DOM node."</p>`
+<p><strong>The debugging tip that impresses:</strong> "If something is slow I profile before changing anything, Angular DevTools' change detection profiler shows exactly which components are being checked and how long each takes. The usual culprits are a function call in a template (re-evaluated on every cycle) and a missing <code>track</code> in a list, which destroys and recreates every DOM node."</p>`
 },
 {
   q: "How do you handle HTTP errors, retries and loading state properly in Angular?",
@@ -102,13 +102,13 @@ orders$ = this.search$.pipe(
     )
   )
 );</code></pre>
-<p><strong>Note where <code>catchError</code> sits</strong> — inside the <code>switchMap</code>, not outside. If it were on the outer stream, one error would complete the whole observable and the search box would stop working permanently. This is the single most common RxJS bug in Angular code.</p>
+<p><strong>Note where <code>catchError</code> sits</strong>: inside the <code>switchMap</code>, not outside. If it were on the outer stream, one error would complete the whole observable and the search box would stop working permanently. This is the single most common RxJS bug in Angular code.</p>
 <table>
 <tr><th>Operator</th><th>On a new emission</th><th>Use for</th></tr>
 <tr><td><code>switchMap</code></td><td>Cancels the in-flight one</td><td>Search, autocomplete, navigation</td></tr>
 <tr><td><code>concatMap</code></td><td>Queues, preserves order</td><td>Sequential writes that must not reorder</td></tr>
 <tr><td><code>mergeMap</code></td><td>Runs in parallel</td><td>Independent parallel requests</td></tr>
-<tr><td><code>exhaustMap</code></td><td>Ignores new until done</td><td><strong>Submit buttons</strong> — prevents double submission</td></tr>
+<tr><td><code>exhaustMap</code></td><td>Ignores new until done</td><td><strong>Submit buttons</strong>: prevents double submission</td></tr>
 </table>
 <p><strong>And unsubscription:</strong> <code>HttpClient</code> observables complete on their own, but long-lived streams leak. Use the <code>async</code> pipe, or <code>takeUntilDestroyed()</code>, rather than manually tracking subscriptions.</p>`
 },
@@ -151,7 +151,7 @@ export const routes: Routes = [
     loadComponent: () =&gt; import('./admin/admin.component').then(m =&gt; m.AdminComponent) }
 ];</code></pre>
 <p><strong>Why standalone is better:</strong> the dependency graph is explicit at the component instead of hidden in a shared module that imports forty things; tree-shaking works properly, so bundles shrink; lazy loading is per-component rather than per-module; and testing needs no <code>TestBed.configureTestingModule</code> ceremony.</p>
-<p><strong>Folder structure that scales</strong> — feature-first, not type-first:</p>
+<p><strong>Folder structure that scales</strong>: feature-first, not type-first:</p>
 <pre><code>src/app/
   core/            # singletons: auth, interceptors, error handling — provided once
   shared/          # dumb reusable components, pipes, directives
@@ -181,7 +181,7 @@ export const routes: Routes = [
   companies: ["Optum", "Cognizant", "EPAM", "Infosys", "Accenture", "Mindtree"],
   a: `<table>
 <tr><th>Provided at</th><th>Instances</th><th>Use for</th></tr>
-<tr><td><code>providedIn: 'root'</code></td><td>One, application-wide</td><td>Almost everything — and it is tree-shakable</td></tr>
+<tr><td><code>providedIn: 'root'</code></td><td>One, application-wide</td><td>Almost everything, and it is tree-shakable</td></tr>
 <tr><td>Route <code>providers</code></td><td>One per lazy-loaded route</td><td>Feature-scoped state that dies with the feature</td></tr>
 <tr><td>Component <code>providers</code></td><td>One per component <em>instance</em></td><td>Per-widget state, e.g. a form store</td></tr>
 <tr><td><code>viewProviders</code></td><td>View children only, not projected content</td><td>Rare, but the distinction gets asked</td></tr>
@@ -208,7 +208,7 @@ constructor() {
 export const API_URL = new InjectionToken&lt;string&gt;('API_URL', {
   providedIn: 'root', factory: () =&gt; environment.apiUrl
 });</code></pre>
-<p><strong>The classic gotcha to raise unprompted:</strong> a service <code>providedIn: 'root'</code> is a true singleton even when first injected inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own instance — so two lazy features each declaring the same service get two copies and two separate caches, which produces "my state resets when I navigate" bugs. Root for shared state, route providers for genuinely feature-local state.</p>
-<p><strong>Why DI matters in practice:</strong> it makes testing trivial — override any provider in a test with a fake, no mocking framework required — and lets you swap implementations (a mock payment gateway in dev, the real one in prod) with a single provider change rather than an edit in every consumer.</p>`
+<p><strong>The classic gotcha to raise unprompted:</strong> a service <code>providedIn: 'root'</code> is a true singleton even when first injected inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own instance, so two lazy features each declaring the same service get two copies and two separate caches, which produces "my state resets when I navigate" bugs. Root for shared state, route providers for genuinely feature-local state.</p>
+<p><strong>Why DI matters in practice:</strong> it makes testing trivial (override any provider in a test with a fake, no mocking framework required) and lets you swap implementations (a mock payment gateway in dev, the real one in prod) with a single provider change rather than an edit in every consumer.</p>`
 }
 ]);

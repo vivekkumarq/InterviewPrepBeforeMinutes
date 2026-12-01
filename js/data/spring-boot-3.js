@@ -5,14 +5,14 @@ appendTopic("spring-boot", [
   companies: ["Amazon", "Infosys", "TCS", "Oracle", "SAP", "LTIMindtree"],
   a: `<pre><code>SpringApplication.run(Application.class, args);</code></pre>
 <ol>
-<li><strong>Create a <code>SpringApplication</code></strong> — deduce the application type (servlet, reactive or none) from what is on the classpath, and load <code>ApplicationContextInitializer</code>s and <code>ApplicationListener</code>s from <code>spring.factories</code>.</li>
-<li><strong>Prepare the <code>Environment</code></strong> — merge property sources in precedence order (command line, env vars, <code>application-{profile}.yml</code>, <code>application.yml</code>) and activate profiles.</li>
+<li><strong>Create a <code>SpringApplication</code></strong>: deduce the application type (servlet, reactive or none) from what is on the classpath, and load <code>ApplicationContextInitializer</code>s and <code>ApplicationListener</code>s from <code>spring.factories</code>.</li>
+<li><strong>Prepare the <code>Environment</code></strong>: merge property sources in precedence order (command line, env vars, <code>application-{profile}.yml</code>, <code>application.yml</code>) and activate profiles.</li>
 <li><strong>Print the banner</strong>, create the <code>ApplicationContext</code> (the servlet variant for a web app).</li>
-<li><strong>Prepare the context</strong> — register the primary source, apply initialisers, publish <code>ApplicationContextInitializedEvent</code>.</li>
-<li><strong><code>refresh()</code></strong> — the twelve-step template method:
+<li><strong>Prepare the context</strong>: register the primary source, apply initialisers, publish <code>ApplicationContextInitializedEvent</code>.</li>
+<li><strong><code>refresh()</code></strong>: the twelve-step template method:
   <ul>
   <li>Parse bean <em>definitions</em> (component scan + <code>@Bean</code> methods).</li>
-  <li>Run <code>BeanFactoryPostProcessor</code>s — <strong>this is where <code>@Configuration</code> classes are processed and auto-configuration is evaluated</strong>.</li>
+  <li>Run <code>BeanFactoryPostProcessor</code>s: <strong>this is where <code>@Configuration</code> classes are processed and auto-configuration is evaluated</strong>.</li>
   <li>Register <code>BeanPostProcessor</code>s.</li>
   <li><code>onRefresh()</code> — <strong>the embedded Tomcat is created here</strong>.</li>
   <li>Instantiate all non-lazy singletons; AOP proxies are created during this step.</li>
@@ -21,7 +21,7 @@ appendTopic("spring-boot", [
 </li>
 <li><strong>Start the web server</strong> and begin accepting connections.</li>
 <li><strong>Run <code>ApplicationRunner</code> and <code>CommandLineRunner</code> beans.</strong></li>
-<li><strong>Publish <code>ApplicationReadyEvent</code></strong> — the correct hook for "register with service discovery" or "warm the cache".</li>
+<li><strong>Publish <code>ApplicationReadyEvent</code></strong>: the correct hook for "register with service discovery" or "warm the cache".</li>
 </ol>
 <pre><code>// Measure where the time actually goes
 SpringApplication app = new SpringApplication(Application.class);
@@ -114,7 +114,7 @@ public class OrderApiController {
 </svg>
 </figure>
 <p><strong>How <code>@ResponseBody</code> actually works:</strong> it tells the <code>DispatcherServlet</code> to skip view resolution and instead pass the return value to an <code>HttpMessageConverter</code>. Spring picks the converter by content negotiation — <code>MappingJackson2HttpMessageConverter</code> for <code>application/json</code>, and others for XML, protobuf or plain text.</p>
-<p><strong>The classic bug this explains:</strong> forget <code>@ResponseBody</code> on a <code>@Controller</code> method that returns a DTO, and Spring treats the returned object's <code>toString()</code> as a <em>view name</em> — producing a confusing "Circular view path" or template-not-found error rather than JSON.</p>
+<p><strong>The classic bug this explains:</strong> forget <code>@ResponseBody</code> on a <code>@Controller</code> method that returns a DTO, and Spring treats the returned object's <code>toString()</code> as a <em>view name</em>: producing a confusing "Circular view path" or template-not-found error rather than JSON.</p>
 <p><strong>Related pairs worth mentioning:</strong> <code>@RequestBody</code> is the inbound counterpart (deserialise the request body into an object), and <code>ResponseEntity&lt;T&gt;</code> is what you return when you need to control the status code and headers rather than just the body.</p>`
 },
 {
@@ -162,12 +162,12 @@ public class PaymentService {
 }</code></pre>
 <p><strong>The configuration decisions that matter most:</strong></p>
 <ul>
-<li><strong><code>ignoreExceptions</code></strong> — retrying a card decline eleven times wastes time, may trip the provider's fraud rules, and delays the user's error message. Retry only <em>transient</em> failures.</li>
-<li><strong><code>slowCallDurationThreshold</code></strong> — a dependency that responds in 30 seconds is worse than one that fails fast, because it holds your threads. Counting slow calls as failures is what protects you.</li>
-<li><strong><code>minimumNumberOfCalls</code></strong> — without it, one failure on a quiet endpoint opens the breaker.</li>
-<li><strong>Annotation order</strong> — Resilience4j applies Retry <em>outside</em> CircuitBreaker by default, so retries do not hammer an open circuit. It is configurable; know that it is deliberate.</li>
+<li><strong><code>ignoreExceptions</code></strong>: retrying a card decline eleven times wastes time, may trip the provider's fraud rules, and delays the user's error message. Retry only <em>transient</em> failures.</li>
+<li><strong><code>slowCallDurationThreshold</code></strong>: a dependency that responds in 30 seconds is worse than one that fails fast, because it holds your threads. Counting slow calls as failures is what protects you.</li>
+<li><strong><code>minimumNumberOfCalls</code></strong>: without it, one failure on a quiet endpoint opens the breaker.</li>
+<li><strong>Annotation order</strong>: Resilience4j applies Retry <em>outside</em> CircuitBreaker by default, so retries do not hammer an open circuit. It is configurable; know that it is deliberate.</li>
 </ul>
-<p><strong>Make the fallback meaningful:</strong> a cached value, a queued request, or a reduced feature — not a generic 500. And expose breaker state as a metric so you can see it trip on a dashboard rather than inferring it from errors.</p>`
+<p><strong>Make the fallback meaningful:</strong> a cached value, a queued request, or a reduced feature, not a generic 500. And expose breaker state as a metric so you can see it trip on a dashboard rather than inferring it from errors.</p>`
 },
 {
   q: "How do you expose and secure Actuator endpoints in production?",
@@ -197,13 +197,13 @@ SecurityFilterChain actuatorChain(HttpSecurity http) throws Exception {
 <table>
 <tr><th>Endpoint</th><th>Risk if exposed</th></tr>
 <tr><td><code>/env</code>, <code>/configprops</code></td><td><strong>Prints your database password</strong> and every secret not matched by Spring's masking patterns</td></tr>
-<tr><td><code>/heapdump</code></td><td>Downloads the entire heap — tokens, PII, session data</td></tr>
+<tr><td><code>/heapdump</code></td><td>Downloads the entire heap: tokens, PII, session data</td></tr>
 <tr><td><code>/threaddump</code></td><td>Reveals internal structure and can contain arguments</td></tr>
 <tr><td><code>/shutdown</code></td><td>Anyone can stop your service</td></tr>
 <tr><td><code>/loggers</code></td><td>Attacker can enable DEBUG and flood your logs or leak data</td></tr>
 <tr><td><code>/mappings</code></td><td>Full inventory of your API surface</td></tr>
 </table>
-<p><strong>Only <code>health</code> and <code>info</code> are exposed over HTTP by default</strong> — everything else is opt-in, which is a sensible default that people then override with <code>include: "*"</code> during development and forget to change.</p>
+<p><strong>Only <code>health</code> and <code>info</code> are exposed over HTTP by default</strong>: everything else is opt-in, which is a sensible default that people then override with <code>include: "*"</code> during development and forget to change.</p>
 <p><strong>The three-layer answer:</strong> a separate management port that is not routed publicly; authentication and an OPS role on everything except the probe endpoints; and an explicit exclude list so a future Spring Boot upgrade that adds a new endpoint does not expose it silently.</p>
 <p><strong>Custom health indicator</strong> worth showing:</p>
 <pre><code>@Component
@@ -234,7 +234,7 @@ spring:
     - "optional:vault://secret/order-service"
     - "optional:file:./config/local.yml"</code></pre>
 <p><strong>Why the change is an improvement:</strong> two contexts meant two <code>Environment</code>s, confusing precedence rules, and beans that mysteriously could not see properties depending on which context they landed in. A single context with an explicit import order removes that whole class of confusion.</p>
-<p><strong>The <code>optional:</code> prefix matters:</strong> without it, the application <em>fails to start</em> if the config server is unreachable. With it, startup continues using local defaults — which is usually what you want for resilience, though for production secrets you may deliberately want the hard failure.</p>
+<p><strong>The <code>optional:</code> prefix matters:</strong> without it, the application <em>fails to start</em> if the config server is unreachable. With it, startup continues using local defaults, which is usually what you want for resilience, though for production secrets you may deliberately want the hard failure.</p>
 <p><strong>If you see <code>bootstrap.yml</code> in a codebase</strong>, it means either an older Spring Cloud version or <code>spring.cloud.bootstrap.enabled=true</code> set for backwards compatibility. Migrating it to <code>spring.config.import</code> is usually a small, worthwhile change.</p>`
 },
 {
@@ -290,7 +290,7 @@ public class ValidationHandler {
 <li><strong>Two different exceptions.</strong> <code>@RequestBody</code> failures throw <code>MethodArgumentNotValidException</code>; <code>@RequestParam</code>/<code>@PathVariable</code> and service-layer validation throw <code>ConstraintViolationException</code>. Handle both or half your validation returns a 500.</li>
 <li><strong><code>@Validated</code> on the class</strong> is required for method-level validation on service beans — <code>@Valid</code> alone only works on controller parameters.</li>
 <li><strong>Return every error at once.</strong> Returning the first one means the user fixes five fields in five round trips.</li>
-<li><strong><code>spring-boot-starter-validation</code> is a separate dependency</strong> since Boot 2.3 — a very common "why is validation not working" cause.</li>
+<li><strong><code>spring-boot-starter-validation</code> is a separate dependency</strong> since Boot 2.3. A very common "why is validation not working" cause.</li>
 </ul>
 <p><strong>Custom validator</strong> for business rules (uniqueness, cross-field): implement <code>ConstraintValidator</code>; it is a Spring bean, so you can inject a repository into it.</p>`
 },
@@ -298,7 +298,7 @@ public class ValidationHandler {
   q: "How do you write integration tests that do not slow the build to a crawl?",
   level: "advanced", hot: true, tags: ["testing", "performance"],
   companies: ["Amazon", "ThoughtWorks", "EPAM", "SAP", "Publicis Sapient"],
-  a: `<p>The single biggest factor is <strong>Spring's application context cache</strong>. Spring reuses a context across test classes whose configuration is <em>identical</em> — every variation creates a new one, and each costs seconds.</p>
+  a: `<p>The single biggest factor is <strong>Spring's application context cache</strong>. Spring reuses a context across test classes whose configuration is <em>identical</em>. Every variation creates a new one, and each costs seconds.</p>
 <pre><code>// ✘ Three DIFFERENT contexts = three full startups
 @SpringBootTest                                        class A { }
 @SpringBootTest @MockitoBean(PaymentClient.class)      class B { }
@@ -328,8 +328,8 @@ class PaymentIT extends IntegrationTestBase { }        // same context, instant 
 <li><strong>One shared base class</strong> so every integration test hits the same cached context.</li>
 <li><strong>A singleton Testcontainer</strong> with <code>withReuse(true)</code> rather than one container per class.</li>
 <li><strong>Roll back rather than recreate</strong> — <code>@Transactional</code> on the test rolls back automatically, so no cleanup between tests.</li>
-<li><strong>Most tests should need no Spring at all</strong> — pure unit tests on business logic run in milliseconds.</li>
+<li><strong>Most tests should need no Spring at all</strong>: pure unit tests on business logic run in milliseconds.</li>
 </ol>
-<p><strong>The number to quote:</strong> a suite with 40 distinct context configurations spends several minutes purely on startup. Consolidating to two or three configurations typically cuts total build time by more than half — a change with no risk and immediate payoff.</p>`
+<p><strong>The number to quote:</strong> a suite with 40 distinct context configurations spends several minutes purely on startup. Consolidating to two or three configurations typically cuts total build time by more than half. A change with no risk and immediate payoff.</p>`
 }
 ]);

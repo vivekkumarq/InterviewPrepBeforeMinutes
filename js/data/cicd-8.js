@@ -35,10 +35,10 @@ registerSimple("cicd", {
 "How do you set up a preview/ephemeral environment per pull request?":
 `For each pull request, the pipeline automatically deploys the change to its own short-lived environment with a unique URL, and deletes it when the PR closes. Reviewers, designers and testers can then try the feature for real instead of only reading code. Keep it cheap with small databases and automatic clean-up.`,
 
-"How do you handle CI for a team — code review, branch protection and quality gates?":
+"How do you handle CI for a team: code review, branch protection and quality gates?":
 `Protect the main branch so nobody can push directly: changes must arrive through pull requests that pass all checks and get at least one approval. Add automatic quality gates such as tests, test coverage on new code, linting and security scans, so the rules are applied the same way every time, even under deadline pressure.`,
 
-"Design a CI/CD pipeline for a Spring Boot microservice — what are the stages and why?":
+"Design a CI/CD pipeline for a Spring Boot microservice. What are the stages and why?":
 `Order stages from fastest to slowest: compile and unit tests, static checks, integration tests with Testcontainers, security scans, build and push one Docker image, deploy to staging, smoke tests, then a gradual production release with automatic rollback. Fast stages first means quick feedback on the most common mistakes.`,
 
 "How do you run database migrations safely as part of a deployment?":
@@ -47,7 +47,7 @@ registerSimple("cicd", {
 "What is GitOps and how does Argo CD differ from a push-based pipeline?":
 `In GitOps, git holds the desired state of your environments, and a tool such as Argo CD running inside the cluster keeps pulling from git and applying changes automatically. In a push-based pipeline, the CI system pushes changes into the cluster. GitOps needs no cluster passwords in CI, fixes manual drift automatically, and makes every change a git commit.`,
 
-"Your build is flaky and takes 40 minutes — how do you fix it?":
+"Your build is flaky and takes 40 minutes. How do you fix it?":
 `For speed: cache dependencies, run tests in parallel, run only what the change affects, and move slow tests out of the critical path. For flakiness: find which tests fail randomly, take them out of the required checks, and fix their causes, such as timing assumptions, shared data or reliance on test order.`,
 
 "Which Git branching strategy would you use, and how do you handle a hotfix?":
@@ -107,6 +107,6 @@ registerSimple("cicd", {
 "How do you implement canary and blue-green deployments in practice?":
 `<b>Blue-green</b>: keep two complete environments, deploy to the idle one, test it, then switch the load balancer over, keeping the old one ready for instant switch-back. <b>Canary</b>: route a small percentage of traffic to the new version, using a service mesh, Ingress weights or Argo Rollouts, and increase it step by step while comparing metrics.`,
 
-"What is observability in a CI/CD and production context — what would you monitor?":
+"What is observability in a CI/CD and production context? What would you monitor?":
 `For delivery, track the four DORA measures: how often you deploy, how long a change takes to reach production, how often releases fail, and how quickly you recover. In production, watch error rates, response times, traffic and resource use, linked to each deployment so you can see immediately whether a release caused a problem.`
 });

@@ -26,7 +26,7 @@ registerSimple("jpa-hibernate", {
 "How do you handle soft deletes and multi-tenancy in Hibernate?":
 `<b>Soft delete</b> means marking a row as deleted (with a flag) instead of really removing it, and filtering such rows out of normal queries automatically. <b>Multi-tenancy</b> means several customers share one system, and each query must only see that customer's data, usually by adding a tenant id filter to every query.`,
 
-"You have a slow endpoint issuing 300 SQL queries — how do you find and fix it?":
+"You have a slow endpoint issuing 300 SQL queries. How do you find and fix it?":
 `Turn on SQL logging or count queries in a test to confirm the cause, which is usually the N+1 problem: one query for a list plus one per item for its related data. Then fix it by loading the related data in the same query with a fetch join or entity graph, by batch loading, or by selecting only the needed fields.`,
 
 "What is the difference between FetchType.LAZY on @ManyToOne and @OneToMany?":
@@ -38,7 +38,7 @@ registerSimple("jpa-hibernate", {
 "Explain the first-level and second-level cache with a concrete example":
 `The <b>first-level cache</b> lives for one transaction: load the same customer twice and the second time comes from memory, not the database. It is always on. The <b>second-level cache</b> is shared across transactions and must be turned on per entity. It suits data that is read a lot and rarely changes, such as a list of countries.`,
 
-"What is the difference between JPA repository methods — findBy, existsBy, countBy, deleteBy?":
+"What is the difference between JPA repository methods: findBy, existsBy, countBy, deleteBy?":
 `Spring Data builds queries from method names. <code>findBy...</code> loads matching rows, <code>existsBy...</code> just answers yes or no (fast), <code>countBy...</code> returns how many match, and <code>deleteBy...</code> removes them. Use existsBy rather than loading a row only to check whether it exists.`,
 
 "How do you prevent lost updates when two users edit the same record?":
@@ -56,7 +56,7 @@ registerSimple("jpa-hibernate", {
 "Explain the N+1 problem and every way to fix it":
 `You run one query to load N items, then each item triggers another query for its related data: 1 + N queries. Fixes: a fetch join (one query that loads everything), an entity graph (the same, declared on the repository method), batch fetching (load related data in groups), or a DTO projection that selects exactly the fields needed.`,
 
-"How do you handle concurrent updates — optimistic or pessimistic locking?":
+"How do you handle concurrent updates: optimistic or pessimistic locking?":
 `Optimistic locking assumes conflicts are rare: no lock is taken, and a version number detects a conflict when saving, so you retry. Pessimistic locking assumes conflicts are likely: the database locks the row and others wait. Choose optimistic for most web apps and pessimistic for short, high-contention operations such as reserving the last seat.`,
 
 "Explain transaction propagation, and when would you use REQUIRES_NEW?":
@@ -77,7 +77,7 @@ registerSimple("jpa-hibernate", {
 "Page through a ten-million-row table without slowing down: offset vs keyset pagination":
 `Offset paging ("skip 50,000 rows, give me the next 50") gets slower the deeper you go, because the database still reads all the skipped rows. Keyset paging remembers the last id you saw and asks for rows after it ("id greater than 50,000"), which stays fast on any page when that column is indexed.`,
 
-"What is JPA, Hibernate and Spring Data JPA — how do they relate?":
+"What is JPA, Hibernate and Spring Data JPA? How do they relate?":
 `<b>JPA</b> is the standard: a set of rules and annotations for mapping objects to tables. <b>Hibernate</b> is the library that does the actual work and generates SQL. <b>Spring Data JPA</b> sits on top and writes repository code for you, so you can just declare <code>findByEmail(String email)</code>.`,
 
 "Explain the entity lifecycle states":
@@ -89,7 +89,7 @@ registerSimple("jpa-hibernate", {
 "What is the N+1 select problem and how do you fix it?":
 `Loading a list of N items and then touching a lazy relationship on each one causes one extra query per item, 1 + N queries in total. Fix it by fetching the related data in the same query (<code>JOIN FETCH</code> or <code>@EntityGraph</code>), using batch fetching, or selecting only the fields you need into a DTO.`,
 
-"FetchType.LAZY vs EAGER — which and why?":
+"FetchType.LAZY vs EAGER. Which and why?":
 `LAZY loads related data only when you use it; EAGER always loads it immediately. Prefer LAZY everywhere, because EAGER drags extra data into every query whether you need it or not, often with extra queries. Then load related data on purpose in the specific queries that need it.`,
 
 "What is the difference between save(), persist(), merge() and saveAndFlush()?":
@@ -98,7 +98,7 @@ registerSimple("jpa-hibernate", {
 "Explain cascade types and orphanRemoval":
 `Cascade means an action on a parent also applies to its children: with <code>CascadeType.PERSIST</code>, saving an order saves its new items too. <code>orphanRemoval = true</code> deletes a child automatically when it is removed from its parent's collection. Use them for parent-child relationships where the children belong only to that parent.`,
 
-"How do you map relationships — @OneToMany, @ManyToOne, @ManyToMany?":
+"How do you map relationships: @OneToMany, @ManyToOne, @ManyToMany?":
 `<code>@ManyToOne</code>: many items belong to one order (the foreign key lives here). <code>@OneToMany</code>: one order has many items. <code>@ManyToMany</code>: students and courses, through a link table. In two-way relationships, <code>mappedBy</code> marks the side that does not own the foreign key, and you must keep both sides in sync.`,
 
 "What are the ID generation strategies and which should you use?":
@@ -113,7 +113,7 @@ registerSimple("jpa-hibernate", {
 "What is the second-level cache and when is it worth it?":
 `The second-level cache keeps entities in memory across transactions, so repeated reads of the same rows skip the database. It is worth it for data that is read very often and changes rarely, such as reference data. For frequently changing data, the effort of keeping the cache correct outweighs the benefit.`,
 
-"JPQL vs Criteria API vs native query vs Specifications — when to use each?":
+"JPQL vs Criteria API vs native query vs Specifications. When to use each?":
 `Use derived method names for simple queries, JPQL for readable fixed queries, the Criteria API or Specifications when filters change at run time (such as a search form), and native SQL when you need database-specific features. Choose whatever keeps each query clear and correct.`,
 
 "How do you do bulk inserts and updates efficiently?":

@@ -20,7 +20,7 @@ jstat -gcutil &lt;pid&gt; 1000 10           # survivor/eden/old %, YGC/FGC count
 <table>
 <tr><th>Signature</th><th>Likely cause</th><th>Next step</th></tr>
 <tr><td>GC threads hot, Full GCs frequent</td><td>Heap too small, or a leak</td><td>Heap dump and dominator analysis</td></tr>
-<tr><td>One application thread hot, same stack every dump</td><td>Infinite or very hot loop</td><td>Read that stack — it usually names the bug</td></tr>
+<tr><td>One application thread hot, same stack every dump</td><td>Infinite or very hot loop</td><td>Read that stack: it usually names the bug</td></tr>
 <tr><td>Many threads in the same method</td><td>Lock contention or a hot path</td><td>Async profiler, or check for a shared lock</td></tr>
 <tr><td>High <em>system</em> CPU, not user</td><td>Syscalls, context switching, too many threads</td><td>Thread count, and I/O patterns</td></tr>
 <tr><td>Regex in the stack</td><td>Catastrophic backtracking</td><td>That input is a denial-of-service vector</td></tr>
@@ -56,13 +56,13 @@ jmap -histo:live &lt;pid&gt; | head -30      # top classes by retained count
 <table>
 <tr><th>OutOfMemoryError message</th><th>Meaning</th></tr>
 <tr><td><code>Java heap space</code></td><td>The usual leak, or a heap that is genuinely too small</td></tr>
-<tr><td><code>GC overhead limit exceeded</code></td><td>Over 98% of time in GC recovering under 2% — a leak, almost always</td></tr>
+<tr><td><code>GC overhead limit exceeded</code></td><td>Over 98% of time in GC recovering under 2%. A leak, almost always</td></tr>
 <tr><td><code>Metaspace</code></td><td>Class-loader leak, or a framework generating classes endlessly</td></tr>
-<tr><td><code>unable to create new native thread</code></td><td>Thread leak, or an OS limit — heap is irrelevant here</td></tr>
+<tr><td><code>unable to create new native thread</code></td><td>Thread leak, or an OS limit: heap is irrelevant here</td></tr>
 <tr><td><code>Direct buffer memory</code></td><td>NIO or Netty off-heap buffers not released</td></tr>
-<tr><td><code>Requested array size exceeds VM limit</code></td><td>An array over about 2^31 elements — usually a bad size calculation</td></tr>
+<tr><td><code>Requested array size exceeds VM limit</code></td><td>An array over about 2^31 elements, usually a bad size calculation</td></tr>
 </table>
-<p><strong>The discipline to describe:</strong> "I capture evidence before restarting — a thread dump, a heap dump and a JFR recording — because a restart destroys the only thing that can tell me what happened. Then I work top-down: is it GC or application, which thread, which stack. Guessing at the code first is how people spend a day optimising something that was never the bottleneck."</p>`
+<p><strong>The discipline to describe:</strong> "I capture evidence before restarting (a thread dump, a heap dump and a JFR recording) because a restart destroys the only thing that can tell me what happened. Then I work top-down: is it GC or application, which thread, which stack. Guessing at the code first is how people spend a day optimising something that was never the bottleneck."</p>`
 },
 {
   q: "Which garbage collector would you choose, and how do you tune it?",
@@ -75,7 +75,7 @@ jmap -histo:live &lt;pid&gt; | head -30      # top classes by retained count
 <tr><td><strong>G1</strong> (default since 9)</td><td>~10–200 ms, targetable</td><td>The default answer. Balanced, heaps from ~4 GB up</td></tr>
 <tr><td><strong>ZGC</strong></td><td><strong>Sub-millisecond</strong></td><td>Latency-critical services; scales to terabyte heaps</td></tr>
 <tr><td><strong>Shenandoah</strong></td><td>Sub-millisecond</td><td>Same goal as ZGC, OpenJDK/Red Hat lineage</td></tr>
-<tr><td><strong>Epsilon</strong></td><td>None — it never collects</td><td>Benchmarking and short-lived jobs only</td></tr>
+<tr><td><strong>Epsilon</strong></td><td>None: it never collects</td><td>Benchmarking and short-lived jobs only</td></tr>
 </table>
 <pre><code># The flags that matter, in the order you would actually set them
 -XX:MaxRAMPercentage=75          # in a container: NOT a hard-coded -Xmx
@@ -105,12 +105,12 @@ Eden -> Survivor 0 / Survivor 1 -> (after MaxTenuringThreshold) -> Old
 // reach Old, which then fills and triggers expensive full collections.</code></pre>
 <table>
 <tr><th>Symptom in the GC log</th><th>Diagnosis</th><th>Action</th></tr>
-<tr><td>Frequent young GCs, short pauses</td><td>High allocation rate</td><td>Often fine — check the allocation profile if it hurts</td></tr>
-<tr><td>Old generation grows every cycle and never drops</td><td><strong>Memory leak</strong></td><td>Heap dump — no amount of tuning fixes a leak</td></tr>
+<tr><td>Frequent young GCs, short pauses</td><td>High allocation rate</td><td>Often fine: check the allocation profile if it hurts</td></tr>
+<tr><td>Old generation grows every cycle and never drops</td><td><strong>Memory leak</strong></td><td>Heap dump: no amount of tuning fixes a leak</td></tr>
 <tr><td>Full GCs, heap still near-full afterwards</td><td>Heap too small, or a leak</td><td>Increase the heap, then investigate</td></tr>
 <tr><td><code>to-space exhausted</code> in G1</td><td>Promotion failed mid-collection</td><td>More heap, or start the concurrent cycle earlier</td></tr>
 <tr><td>Long pauses with a small live set</td><td>Humongous allocations, or swapping</td><td>Check region size; ensure the heap is not swapped out</td></tr>
-<tr><td>High GC time but low pause time</td><td>Concurrent work stealing CPU</td><td>Expected with G1 and ZGC — measure throughput, not pauses alone</td></tr>
+<tr><td>High GC time but low pause time</td><td>Concurrent work stealing CPU</td><td>Expected with G1 and ZGC: measure throughput, not pauses alone</td></tr>
 </table>
 <pre><code># THE TUNING ORDER — and the point is that step 1 fixes most cases
 1. Fix the ALLOCATION RATE in the application. Producing less garbage beats
@@ -122,6 +122,6 @@ Eden -> Survivor 0 / Survivor 1 -> (after MaxTenuringThreshold) -> Old
 
 # Never copy a set of GC flags from a blog post. They encode someone else's
 # heap size, allocation rate, core count and JDK version.</code></pre>
-<p><strong>The judgement to show:</strong> "I start by asking what the requirement actually is. If it is throughput on a batch job, Parallel GC may genuinely be the best choice and G1 is a downgrade. If it is a p99 latency target on an API, ZGC removes GC from the latency budget entirely. Choosing before measuring which one you need is how people end up tuning the wrong thing."</p>`
+<p><strong>A good way to put it:</strong> "I start by asking what the requirement actually is. If it is throughput on a batch job, Parallel GC may genuinely be the best choice and G1 is a downgrade. If it is a p99 latency target on an API, ZGC removes GC from the latency budget entirely. Choosing before measuring which one you need is how people end up tuning the wrong thing."</p>`
 }
 ]);

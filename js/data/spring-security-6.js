@@ -1,22 +1,22 @@
 appendTopic("spring-security", [
 {
-  q: "Explain OAuth2 and OIDC — the flows, and which one to use where",
+  q: "Explain OAuth2 and OIDC: the flows, and which one to use where",
   level: "advanced", hot: true, tags: ["oauth2", "oidc", "security", "must-know"],
   companies: ["Amazon", "Optum", "SAP", "Barclays", "Societe Generale", "Salesforce", "Goldman Sachs", "Maersk"],
   a: `<table>
 <tr><th></th><th>OAuth 2.0</th><th>OpenID Connect</th></tr>
-<tr><td>Answers</td><td><strong>Authorisation</strong> — may this app act for the user?</td><td><strong>Authentication</strong> — who is the user?</td></tr>
+<tr><td>Answers</td><td><strong>Authorisation</strong>: may this app act for the user?</td><td><strong>Authentication</strong>. Who is the user?</td></tr>
 <tr><td>Returns</td><td>An access token (opaque or JWT)</td><td>An <strong>ID token</strong> (always a JWT) as well</td></tr>
 <tr><td>Use for</td><td>Calling an API on someone's behalf</td><td>"Sign in with…"</td></tr>
 </table>
 <table>
 <tr><th>Flow</th><th>Use for</th><th>Notes</th></tr>
-<tr><td><strong>Authorization Code + PKCE</strong></td><td><strong>Almost everything</strong> — web apps, SPAs, mobile</td><td>The default. PKCE is now recommended even for confidential clients.</td></tr>
+<tr><td><strong>Authorization Code + PKCE</strong></td><td><strong>Almost everything</strong>: web apps, SPAs, mobile</td><td>The default. PKCE is now recommended even for confidential clients.</td></tr>
 <tr><td><strong>Client Credentials</strong></td><td>Service-to-service, no user</td><td>The one you use most inside a microservice estate</td></tr>
 <tr><td>Device Code</td><td>TVs, CLIs, input-constrained devices</td><td>User authorises on a second device</td></tr>
 <tr><td>Refresh Token</td><td>Renewing without re-login</td><td><strong>Rotate</strong> it, with reuse detection</td></tr>
-<tr><td>❌ Implicit</td><td>—</td><td><strong>Deprecated</strong> — token in the URL fragment, leaks via history and referrers</td></tr>
-<tr><td>❌ Password (ROPC)</td><td>—</td><td><strong>Deprecated</strong> — the app handles the password, defeating the point</td></tr>
+<tr><td>❌ Implicit</td><td>—</td><td><strong>Deprecated</strong>: token in the URL fragment, leaks via history and referrers</td></tr>
+<tr><td>❌ Password (ROPC)</td><td>—</td><td><strong>Deprecated</strong>: the app handles the password, defeating the point</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Authorization code flow with PKCE">
@@ -55,7 +55,7 @@ spring.security.oauth2.client.registration.keycloak:
     return conv;
 }
 // Default prefixes: SCOPE_ from the "scope" claim, ROLE_ for hasRole().</code></pre>
-<p><strong>The two validations people skip:</strong> <code>aud</code> — a token minted for another service must not be accepted by yours; and the <code>alg</code> header — it must be <em>checked against what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
+<p><strong>The two validations people skip:</strong> <code>aud</code> — a token minted for another service must not be accepted by yours; and the <code>alg</code> header. It must be <em>checked against what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
 },
 {
   q: "How do you secure secrets and dependencies in a Java service?",
@@ -63,11 +63,11 @@ spring.security.oauth2.client.registration.keycloak:
   companies: ["Amazon", "Barclays", "Goldman Sachs", "SAP", "Optum", "Maersk", "Deloitte", "Societe Generale"],
   a: `<table>
 <tr><th>Secret lives</th><th>Verdict</th></tr>
-<tr><td>In <code>application.yml</code>, committed</td><td><strong>Never.</strong> Git history is forever — rotating is the only fix.</td></tr>
+<tr><td>In <code>application.yml</code>, committed</td><td><strong>Never.</strong> Git history is forever: rotating is the only fix.</td></tr>
 <tr><td>Env var from a Kubernetes Secret</td><td>Better, but Secrets are only base64 and land in <code>describe</code> output</td></tr>
-<tr><td>Mounted file from a Secret</td><td>Better again — not in <code>/proc</code> or crash dumps</td></tr>
-<tr><td><strong>Vault / Secrets Manager via CSI or the operator</strong></td><td><strong>Best</strong> — rotation, audit, short-lived credentials</td></tr>
-<tr><td><strong>Workload identity</strong> (IRSA, Workload Identity)</td><td><strong>Best of all</strong> — no stored credential exists to steal</td></tr>
+<tr><td>Mounted file from a Secret</td><td>Better again, not in <code>/proc</code> or crash dumps</td></tr>
+<tr><td><strong>Vault / Secrets Manager via CSI or the operator</strong></td><td><strong>Best</strong>: rotation, audit, short-lived credentials</td></tr>
+<tr><td><strong>Workload identity</strong> (IRSA, Workload Identity)</td><td><strong>Best of all</strong>: no stored credential exists to steal</td></tr>
 </table>
 <pre><code># Find what has already leaked, before an attacker does
 gitleaks detect --source . --redact
@@ -100,6 +100,6 @@ management.endpoint.env.show-values: never       # /actuator/env redacts by defa
 
 // And never log them. A logging filter that dumps request bodies will happily
 // log an Authorization header on the day you most regret it.</code></pre>
-<p><strong>The framing that lands:</strong> "Most breaches I have read about were not clever cryptography attacks — they were a leaked credential, an unpatched dependency, or an over-permissioned role. So I spend the effort on rotation, scanning and least privilege, and I treat 'we will remember not to commit it' as a control that does not exist."</p>`
+<p><strong>You could say:</strong> "Most breaches I have read about were not clever cryptography attacks. They were a leaked credential, an unpatched dependency, or an over-permissioned role. So I spend the effort on rotation, scanning and least privilege, and I treat 'we will remember not to commit it' as a control that does not exist."</p>`
 }
 ]);

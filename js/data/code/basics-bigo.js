@@ -1,5 +1,5 @@
 registerCode("basics-bigo", {
-intro: `<p>Start here. These are the warm-up problems almost every first round opens with — and the point is not that they are hard, it is that each one has a <strong>slow obvious way</strong> and a <strong>fast deliberate way</strong>. Knowing why the second is better is the whole interview.</p>
+intro: `<p>Start here. These are the warm-up problems almost every first round opens with, and the point is not that they are hard, it is that each one has a <strong>slow obvious way</strong> and a <strong>fast deliberate way</strong>. Knowing why the second is better is the whole interview.</p>
 <p>Before the problems, the one table worth memorising:</p>
 <table>
 <tr><th>Class</th><th>Doubling n does what?</th><th>Typical source</th></tr>
@@ -10,12 +10,12 @@ intro: `<p>Start here. These are the warm-up problems almost every first round o
 <tr><td>O(n²)</td><td><strong>Quadruples</strong></td><td>Every pair</td></tr>
 <tr><td>O(2ⁿ)</td><td><strong>Squares</strong></td><td>Naive recursion over subsets</td></tr>
 </table>
-<p><strong>Say the complexity out loud before you write code.</strong> Interviewers grade the reasoning, not the typing — and stating "this is O(n²), I think we can do O(n)" earns more than silently writing the fast version.</p>`,
+<p><strong>Say the complexity out loud before you write code.</strong> Interviewers grade the reasoning, not the typing, and stating "this is O(n²), I think we can do O(n)" earns more than silently writing the fast version.</p>`,
 questions: [
 {
   slug: "reverse-a-string", n: 1, title: "Reverse a String", difficulty: "easy",
   statement: `<p>Given a string, return it reversed. <code>"interview"</code> becomes <code>"weivretni"</code>.</p>
-<p>The interviewer almost always means <em>without</em> the built-in one-liner — they want to see the two-pointer swap.</p>`,
+<p>The interviewer almost always means <em>without</em> the built-in one-liner. They want to see the two-pointer swap.</p>`,
   approaches: [
     { name: "Built-in reverse", time: "O(n)", space: "O(n)",
       note: "Fine in production, and worth saying you know it exists. But if the question is asked at all, this is usually not the answer being looked for.",
@@ -167,7 +167,7 @@ questions: [
 {
   slug: "factorial", n: 4, title: "Factorial", difficulty: "easy",
   statement: `<p>Compute n! = n × (n−1) × … × 1, with 0! = 1.</p>
-<p>The interesting part is not the loop — it is knowing how fast this overflows.</p>`,
+<p>The interesting part is not the loop. It is knowing how fast this overflows.</p>`,
   approaches: [
     { name: "Iterative", time: "O(n)", space: "O(1)", best: true,
       note: "No stack growth, no overhead. The default choice.",
@@ -209,7 +209,7 @@ def factorial(n: int) -> int:
 {
   slug: "fibonacci-number", n: 5, title: "Fibonacci Number", difficulty: "easy",
   statement: `<p>Return the n-th Fibonacci number, where F(0)=0, F(1)=1 and each later term is the sum of the previous two.</p>
-<p>This is the standard bridge into dynamic programming — the naive version is exponential for a reason worth explaining.</p>`,
+<p>This is the standard bridge into dynamic programming. The naive version is exponential for a reason worth explaining.</p>`,
   approaches: [
     { name: "Naive recursion", time: "O(2ⁿ)", space: "O(n)",
       note: "Recomputes the same subproblems over and over: fib(30) evaluates fib(10) hundreds of times. fib(50) takes minutes. Show it, then explain why it is wrong.",
@@ -420,7 +420,7 @@ def lcm(a: int, b: int) -> int:
   statement: `<p>Turn 12345 into 54321. Return 0 if the reversed value would overflow a 32-bit signed integer.</p>`,
   approaches: [
     { name: "Via a string", time: "O(d)", space: "O(d)",
-      note: "Readable, and usually accepted — but converting to text and back is doing extra work to avoid arithmetic you already know.",
+      note: "Readable, and usually accepted, but converting to text and back is doing extra work to avoid arithmetic you already know.",
       java: `public static int reverse(int n) {
     String digits = new StringBuilder(String.valueOf(Math.abs((long) n)))
                         .reverse().toString();
@@ -433,7 +433,7 @@ def lcm(a: int, b: int) -> int:
     value = sign * int(str(abs(n))[::-1])
     return 0 if value < -2**31 or value > 2**31 - 1 else value` },
     { name: "Arithmetic, with an overflow guard", time: "O(d)", space: "O(1)", best: true,
-      note: "Peel the last digit with %10, drop it with /10. The guard checks BEFORE multiplying — once it has overflowed, the value is already wrong and cannot be tested.",
+      note: "Peel the last digit with %10, drop it with /10. The guard checks BEFORE multiplying: once it has overflowed, the value is already wrong and cannot be tested.",
       java: `public static int reverse(int n) {
     int result = 0;
     while (n != 0) {

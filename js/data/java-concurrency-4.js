@@ -41,7 +41,7 @@ ThreadPoolExecutor pool = new ThreadPoolExecutor(
 <table>
 <tr><th>Rejection policy</th><th>Behaviour</th><th>Use when</th></tr>
 <tr><td><code>AbortPolicy</code> (default)</td><td>Throws <code>RejectedExecutionException</code></td><td>The caller can handle failure</td></tr>
-<tr><td><strong><code>CallerRunsPolicy</code></strong></td><td>Runs it on the submitting thread</td><td>Natural backpressure — the producer slows itself down</td></tr>
+<tr><td><strong><code>CallerRunsPolicy</code></strong></td><td>Runs it on the submitting thread</td><td>Natural backpressure: the producer slows itself down</td></tr>
 <tr><td><code>DiscardPolicy</code></td><td>Silently drops it</td><td>Only for genuinely optional work like metrics</td></tr>
 <tr><td><code>DiscardOldestPolicy</code></td><td>Drops the oldest queued task</td><td>Latest-value-wins feeds</td></tr>
 </table>
@@ -57,8 +57,8 @@ pool.submit(() -&gt; { throw new RuntimeException("boom"); });
 // NOTHING is printed. The exception is captured in the Future. If you never
 // call future.get(), it vanishes. Use execute() for fire-and-forget, or
 // always inspect the Future, or set an UncaughtExceptionHandler.</code></pre>
-<p><strong>The sizing formula to quote:</strong> <code>threads = cores × targetUtilisation × (1 + waitTime/serviceTime)</code>. A service that spends 90 ms waiting on a database and 10 ms computing has a ratio of 9, so on 8 cores you want roughly 80 threads — not 8. For pure computation, more threads than cores only adds context switching.</p>
-<p><strong>What to say about virtual threads:</strong> "On Java 21 I would use <code>Executors.newVirtualThreadPerTaskExecutor()</code> for IO-bound work — blocking is cheap, so pool sizing stops being a tuning problem. But pooling still matters for CPU-bound tasks, and for anything that needs to <em>limit</em> concurrency against a downstream system, where a semaphore replaces the pool."</p>`
+<p><strong>The sizing formula to quote:</strong> <code>threads = cores × targetUtilisation × (1 + waitTime/serviceTime)</code>. A service that spends 90 ms waiting on a database and 10 ms computing has a ratio of 9, so on 8 cores you want roughly 80 threads, not 8. For pure computation, more threads than cores only adds context switching.</p>
+<p><strong>What to say about virtual threads:</strong> "On Java 21 I would use <code>Executors.newVirtualThreadPerTaskExecutor()</code> for IO-bound work: blocking is cheap, so pool sizing stops being a tuning problem. But pooling still matters for CPU-bound tasks, and for anything that needs to <em>limit</em> concurrency against a downstream system, where a semaphore replaces the pool."</p>`
 },
 {
   q: "What is the difference between synchronized, ReentrantLock, and the Atomic classes?",
@@ -66,13 +66,13 @@ pool.submit(() -&gt; { throw new RuntimeException("boom"); });
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Barclays", "Flipkart", "Morgan Stanley"],
   a: `<table>
 <tr><th></th><th><code>synchronized</code></th><th><code>ReentrantLock</code></th><th><code>AtomicInteger</code></th></tr>
-<tr><td>Mechanism</td><td>JVM monitor</td><td><code>AbstractQueuedSynchronizer</code></td><td>CAS — no lock at all</td></tr>
-<tr><td>Released automatically</td><td><strong>Yes</strong>, even on exception</td><td>No — needs <code>finally</code></td><td>n/a</td></tr>
+<tr><td>Mechanism</td><td>JVM monitor</td><td><code>AbstractQueuedSynchronizer</code></td><td>CAS: no lock at all</td></tr>
+<tr><td>Released automatically</td><td><strong>Yes</strong>, even on exception</td><td>No: needs <code>finally</code></td><td>n/a</td></tr>
 <tr><td>Try without blocking</td><td>No</td><td><code>tryLock()</code>, with timeout</td><td>Inherently non-blocking</td></tr>
 <tr><td>Interruptible while waiting</td><td>No</td><td><code>lockInterruptibly()</code></td><td>n/a</td></tr>
 <tr><td>Fairness option</td><td>No</td><td>Yes (at a throughput cost)</td><td>n/a</td></tr>
 <tr><td>Multiple conditions</td><td>One wait set</td><td>Many <code>Condition</code> objects</td><td>n/a</td></tr>
-<tr><td>Best for</td><td><strong>Most cases</strong> — simplest and safest</td><td>Timeouts, fairness, multiple conditions</td><td>Single-variable counters and flags</td></tr>
+<tr><td>Best for</td><td><strong>Most cases</strong>: simplest and safest</td><td>Timeouts, fairness, multiple conditions</td><td>Single-variable counters and flags</td></tr>
 </table>
 <pre><code>// synchronized — the default choice
 public synchronized void transfer(int amount) { balance += amount; }
@@ -120,11 +120,11 @@ ReadWriteLock rw = new ReentrantReadWriteLock();
 rw.readLock().lock();  try { return cache.get(k); } finally { rw.readLock().unlock(); }
 // StampedLock (Java 8) adds OPTIMISTIC reads that do not block writers at all,
 // but it is not reentrant — a real trap if you call back into yourself.</code></pre>
-<p><strong>Why <code>synchronized</code> is no longer slow:</strong> the JVM applies biased locking, lock coarsening and lock elision, and an uncontended <code>synchronized</code> block costs almost nothing. The old advice to prefer <code>ReentrantLock</code> for performance is out of date — choose it for the <em>features</em>, not the speed.</p>
-<p><strong>The decision to state:</strong> "Atomic for a single variable, <code>synchronized</code> for a compound operation on shared state, <code>ReentrantLock</code> only when I need a timeout, interruptibility, fairness or multiple conditions. And before any of them I ask whether the state needs to be shared at all — an immutable object or a thread-confined one removes the problem entirely."</p>`
+<p><strong>Why <code>synchronized</code> is no longer slow:</strong> the JVM applies biased locking, lock coarsening and lock elision, and an uncontended <code>synchronized</code> block costs almost nothing. The old advice to prefer <code>ReentrantLock</code> for performance is out of date: choose it for the <em>features</em>, not the speed.</p>
+<p><strong>You could say:</strong> "Atomic for a single variable, <code>synchronized</code> for a compound operation on shared state, <code>ReentrantLock</code> only when I need a timeout, interruptibility, fairness or multiple conditions. And before any of them I ask whether the state needs to be shared at all. An immutable object or a thread-confined one removes the problem entirely."</p>`
 },
 {
-  q: "Explain CompletableFuture — composing, combining and handling failures",
+  q: "Explain CompletableFuture: composing, combining and handling failures",
   level: "advanced", hot: true, tags: ["async", "concurrency", "modern-java"],
   companies: ["Amazon", "Flipkart", "Optum", "SAP", "Walmart", "Goldman Sachs", "EPAM"],
   a: `<pre><code>// Sequential -> parallel. This is the value of CompletableFuture in one example.
@@ -142,14 +142,14 @@ CompletableFuture.allOf(u, o, c).join();
 Profile profile = new Profile(u.join(), o.join(), c.join());   // join() is now instant</code></pre>
 <table>
 <tr><th>Method</th><th>Does</th></tr>
-<tr><td><code>thenApply(fn)</code></td><td>Transform the result — like <code>map</code></td></tr>
-<tr><td><code>thenCompose(fn)</code></td><td>Chain another future — like <code>flatMap</code>. Use this to avoid <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>.</td></tr>
+<tr><td><code>thenApply(fn)</code></td><td>Transform the result, like <code>map</code></td></tr>
+<tr><td><code>thenCompose(fn)</code></td><td>Chain another future, like <code>flatMap</code>. Use this to avoid <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>.</td></tr>
 <tr><td><code>thenCombine(other, fn)</code></td><td>Combine two independent futures</td></tr>
 <tr><td><code>allOf</code> / <code>anyOf</code></td><td>Wait for all, or the first to finish</td></tr>
 <tr><td><code>exceptionally(fn)</code></td><td>Recover with a fallback value</td></tr>
 <tr><td><code>handle((v, e) -&gt; …)</code></td><td>Handle success and failure in one place</td></tr>
 <tr><td><code>whenComplete</code></td><td>Side effect (logging) without changing the result</td></tr>
-<tr><td><code>orTimeout(…)</code> / <code>completeOnTimeout(…)</code></td><td>Java 9+ — a deadline without a separate scheduler</td></tr>
+<tr><td><code>orTimeout(…)</code> / <code>completeOnTimeout(…)</code></td><td>Java 9+: a deadline without a separate scheduler</td></tr>
 </table>
 <pre><code>// A realistic chain with timeout, fallback and logging
 CompletableFuture&lt;Quote&gt; quote = CompletableFuture
@@ -183,19 +183,19 @@ CompletableFuture&lt;Quote&gt; quote = CompletableFuture
 <tr><td>Losing the exception</td><td>Without <code>exceptionally</code> or <code>handle</code>, a failure is silent until someone joins</td></tr>
 <tr><td><code>allOf</code> returns <code>Void</code></td><td>You must still call <code>join()</code> on each future to collect the results</td></tr>
 </table>
-<p><strong>What to say about Java 21:</strong> "Structured concurrency (<code>StructuredTaskScope</code>) makes this much cleaner — the scope owns the subtasks, cancellation propagates automatically, and the code reads sequentially while running in parallel. <code>CompletableFuture</code> chains get hard to read past three or four stages, and that is exactly the problem structured concurrency was designed to fix."</p>`
+<p><strong>What to say about Java 21:</strong> "Structured concurrency (<code>StructuredTaskScope</code>) makes this much cleaner. The scope owns the subtasks, cancellation propagates automatically, and the code reads sequentially while running in parallel. <code>CompletableFuture</code> chains get hard to read past three or four stages, and that is exactly the problem structured concurrency was designed to fix."</p>`
 },
 {
   q: "What causes a deadlock, and how do you detect and prevent one?",
   level: "advanced", hot: true, tags: ["deadlock", "locks", "debugging", "production"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "Barclays", "SAP", "Optum", "Morgan Stanley"],
-  a: `<p><strong>Four conditions must all hold</strong> — break any one and deadlock is impossible:</p>
+  a: `<p><strong>Four conditions must all hold</strong>: break any one and deadlock is impossible:</p>
 <table>
 <tr><th>Condition</th><th>How to break it</th></tr>
 <tr><td>Mutual exclusion</td><td>Use immutable data or lock-free structures</td></tr>
 <tr><td>Hold and wait</td><td>Acquire everything at once, or nothing</td></tr>
 <tr><td>No pre-emption</td><td><code>tryLock</code> with a timeout, then back off and retry</td></tr>
-<tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong> — the practical fix</td></tr>
+<tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong>: the practical fix</td></tr>
 </table>
 <pre><code>// ✗ The classic: two accounts, two threads, opposite orders
 void transfer(Account from, Account to, long amount) {
@@ -254,8 +254,8 @@ jstack &lt;pid&gt;                       # same output
 <tr><td><strong>Deadlock</strong></td><td>Threads wait forever in a cycle. CPU idle.</td></tr>
 <tr><td><strong>Livelock</strong></td><td>Threads keep responding to each other and make no progress. CPU busy.</td></tr>
 <tr><td><strong>Starvation</strong></td><td>A thread never gets the lock because others keep winning it</td></tr>
-<tr><td><strong>Thread leak</strong></td><td>Pool exhausted by tasks that never finish — looks like a hang, is not a deadlock</td></tr>
+<tr><td><strong>Thread leak</strong></td><td>Pool exhausted by tasks that never finish: looks like a hang, is not a deadlock</td></tr>
 </table>
-<p><strong>The prevention rules to state:</strong> hold locks for the shortest possible time and never across an IO call or an external service; never call unknown code (a listener, a callback, an overridable method) while holding a lock; prefer a single coarse lock over several fine ones until profiling says otherwise; and document the lock ordering where more than one lock exists — an undocumented ordering is a deadlock waiting for the next developer.</p>`
+<p>Hold locks for the shortest possible time and never across an IO call or an external service; never call unknown code (a listener, a callback, an overridable method) while holding a lock; prefer a single coarse lock over several fine ones until profiling says otherwise; and document the lock ordering where more than one lock exists. An undocumented ordering is a deadlock waiting for the next developer.</p>`
 }
 ]);

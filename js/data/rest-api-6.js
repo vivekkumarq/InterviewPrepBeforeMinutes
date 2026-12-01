@@ -217,6 +217,6 @@ ResponseEntity&lt;CustomerDto&gt; put(@PathVariable long id,
 <tr><td>409 Conflict</td><td>A business-level conflict (name taken). Not the right code for a version mismatch</td></tr>
 </table>
 <p><strong>Alternatives, and when they fit:</strong> PATCH with only the changed fields shrinks the problem (Ravi would only send the address) but does not remove it when two people edit the same field. Pessimistic locking ("Ravi is editing this record") suits long editing sessions in internal tools, but needs lock expiry. For most APIs, ETag plus <code>@Version</code> is the cheapest correct answer.</p>
-<p><strong>The one-liner:</strong> "Optimistic concurrency over HTTP: return an ETag from the version column, require If-Match on writes, answer 412 when it is stale, and let <code>@Version</code> catch the race between the check and the write."</p>`
+<p><strong>A good way to put it:</strong> "Optimistic concurrency over HTTP: return an ETag from the version column, require If-Match on writes, answer 412 when it is stale, and let <code>@Version</code> catch the race between the check and the write."</p>`
 }
 ]);

@@ -2,12 +2,12 @@ registerTopic("typescript", [
 {
   q: "What is TypeScript and what does it give you over JavaScript?",
   level: "beginner", hot: true, tags: ["basics"],
-  a: `<p>TypeScript is a typed superset of JavaScript that compiles to plain JavaScript. All types are erased at compile time — <strong>there is no runtime type checking</strong>.</p>
+  a: `<p>TypeScript is a typed superset of JavaScript that compiles to plain JavaScript. All types are erased at compile time: <strong>there is no runtime type checking</strong>.</p>
 <ul>
-<li><strong>Catches errors at compile time</strong> — typos, wrong arguments, null dereferences.</li>
-<li><strong>Editor tooling</strong> — accurate autocomplete, safe rename, find-references. This is arguably the biggest day-to-day benefit.</li>
+<li><strong>Catches errors at compile time</strong>: typos, wrong arguments, null dereferences.</li>
+<li><strong>Editor tooling</strong>: accurate autocomplete, safe rename, find-references. This is arguably the biggest day-to-day benefit.</li>
 <li><strong>Types as documentation</strong> that cannot go stale, because the compiler checks them.</li>
-<li><strong>Safer refactoring</strong> at scale — change a type and the compiler lists every place to update.</li>
+<li><strong>Safer refactoring</strong> at scale: change a type and the compiler lists every place to update.</li>
 </ul>
 <pre><code>interface Order { id: string; total: number; status: 'PENDING' | 'PAID'; }
 
@@ -15,14 +15,14 @@ function applyDiscount(order: Order, rate: number): Order {
   return { ...order, total: order.total * (1 - rate) };
 }
 applyDiscount(order, "10");     // ✘ compile error: string is not assignable to number</code></pre>
-<p><strong>The limitation to state honestly:</strong> because types are erased, data crossing a boundary — an API response, <code>JSON.parse</code>, <code>localStorage</code> — is <em>not</em> validated. Declaring <code>const user = await res.json() as User</code> is a promise, not a check. Use a runtime validator such as <strong>Zod</strong> at the boundary and infer the type from the schema, so the compile-time and runtime shapes cannot diverge.</p>`
+<p><strong>The limitation to state honestly:</strong> because types are erased, data crossing a boundary. An API response, <code>JSON.parse</code>, <code>localStorage</code> — is <em>not</em> validated. Declaring <code>const user = await res.json() as User</code> is a promise, not a check. Use a runtime validator such as <strong>Zod</strong> at the boundary and infer the type from the schema, so the compile-time and runtime shapes cannot diverge.</p>`
 },
 {
   q: "What is the difference between interface and type?",
   level: "beginner", hot: true, tags: ["types"],
   a: `<table>
 <tr><th></th><th><code>interface</code></th><th><code>type</code></th></tr>
-<tr><td>Declaration merging</td><td><strong>Yes</strong> — reopening adds members</td><td>No — duplicate name is an error</td></tr>
+<tr><td>Declaration merging</td><td><strong>Yes</strong>: reopening adds members</td><td>No: duplicate name is an error</td></tr>
 <tr><td>Extends</td><td><code>extends</code></td><td>Intersection <code>&amp;</code></td></tr>
 <tr><td>Unions</td><td>No</td><td><strong>Yes</strong></td></tr>
 <tr><td>Primitives, tuples, mapped types</td><td>No</td><td><strong>Yes</strong></td></tr>
@@ -35,8 +35,8 @@ type Status = 'PENDING' | 'PAID';        // only 'type' can do this
 type Pair = [string, number];
 type Handler = (e: Event) =&gt; void;
 type WithTimestamps&lt;T&gt; = T &amp; { createdAt: Date };</code></pre>
-<p><strong>Practical guidance:</strong> use <code>interface</code> for object shapes you expect others to extend or implement — especially public APIs, where declaration merging lets consumers augment your types. Use <code>type</code> for unions, tuples, function types, mapped and conditional types.</p>
-<p>Beyond that the difference rarely matters. Pick one convention per codebase and be consistent — that answer is better than arguing for a universal rule.</p>`
+<p><strong>Practical guidance:</strong> use <code>interface</code> for object shapes you expect others to extend or implement, especially public APIs, where declaration merging lets consumers augment your types. Use <code>type</code> for unions, tuples, function types, mapped and conditional types.</p>
+<p>Beyond that the difference rarely matters. Pick one convention per codebase and be consistent: that answer is better than arguing for a universal rule.</p>`
 },
 {
   q: "Explain generics with a real example",
@@ -70,7 +70,7 @@ interface Paged&lt;T, M = Record&lt;string, unknown&gt;&gt; {
   page: { number: number; totalElements: number };
   meta?: M;
 }</code></pre>
-<p><strong>The point to articulate:</strong> generics are about <em>preserving relationships</em>. <code>any</code> also accepts anything, but it throws the information away — the caller gets no autocomplete and no checking downstream. A generic says "whatever type goes in, this type comes out", which the compiler can then verify everywhere.</p>`
+<p>Generics are about <em>preserving relationships</em>. <code>any</code> also accepts anything, but it throws the information away. The caller gets no autocomplete and no checking downstream. A generic says "whatever type goes in, this type comes out", which the compiler can then verify everywhere.</p>`
 },
 {
   q: "What are utility types and which do you use?",
@@ -135,7 +135,7 @@ if (Array.isArray(x))
 function isOrder(v: unknown): v is Order {
   return typeof v === 'object' &amp;&amp; v !== null &amp;&amp; 'id' in v &amp;&amp; 'total' in v;
 }</code></pre>
-<p><strong>Why discriminated unions are the most valuable pattern in TypeScript:</strong> they make illegal states unrepresentable. Instead of <code>{ loading: boolean; data?: Order[]; error?: string }</code> — which permits the nonsensical "loading and error at the same time, with data" — the union guarantees exactly one shape is active, and the compiler forces you to handle each.</p>
+<p><strong>Why discriminated unions are the most valuable pattern in TypeScript:</strong> they make illegal states unrepresentable. Instead of <code>{ loading: boolean; data?: Order[]; error?: string }</code> (which permits the nonsensical "loading and error at the same time, with data") the union guarantees exactly one shape is active, and the compiler forces you to handle each.</p>
 <p>The <code>never</code> exhaustiveness check is the finishing touch: adding a new variant produces a compile error in every switch that has not handled it, turning a runtime bug into a build failure.</p>`
 },
 {
@@ -191,13 +191,13 @@ queueMicrotask(() =&gt; console.log('4'));
 console.log('5');
 
 // Output: 1, 5, 3, 4, 2</code></pre>
-<p><strong>The rule that explains the output:</strong> after the current synchronous code finishes, the event loop drains the <strong>entire microtask queue</strong> before taking a single macrotask. Promises are microtasks; <code>setTimeout</code> is a macrotask — so <code>setTimeout(fn, 0)</code> always runs after every pending promise callback.</p>
-<p><strong>The practical consequence:</strong> a long synchronous loop blocks everything — rendering, clicks, timers — because nothing else can run until the stack empties. And an infinitely self-scheduling microtask chain starves macrotasks completely, freezing the page. That is why heavy work belongs in a Web Worker or must be chunked with <code>setTimeout</code>/<code>scheduler.yield()</code>.</p>`
+<p>After the current synchronous code finishes, the event loop drains the <strong>entire microtask queue</strong> before taking a single macrotask. Promises are microtasks; <code>setTimeout</code> is a macrotask, so <code>setTimeout(fn, 0)</code> always runs after every pending promise callback.</p>
+<p><strong>The practical consequence:</strong> a long synchronous loop blocks everything (rendering, clicks, timers) because nothing else can run until the stack empties. And an infinitely self-scheduling microtask chain starves macrotasks completely, freezing the page. That is why heavy work belongs in a Web Worker or must be chunked with <code>setTimeout</code>/<code>scheduler.yield()</code>.</p>`
 },
 {
   q: "Explain closures with a practical example",
   level: "beginner", hot: true, tags: ["javascript"],
-  a: `<p>A closure is a function together with the lexical scope it was created in — it keeps access to those variables even after the outer function has returned.</p>
+  a: `<p>A closure is a function together with the lexical scope it was created in. It keeps access to those variables even after the outer function has returned.</p>
 <pre><code>function createCounter() {
   let count = 0;                       // private — not reachable from outside
   return {
@@ -222,7 +222,7 @@ function debounce(fn, delay = 300) {
 for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);   // 3, 3, 3
 for (let i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);   // 0, 1, 2</code></pre>
 <p><strong>Why the <code>var</code> version prints 3,3,3:</strong> <code>var</code> is function-scoped, so all three callbacks close over the <em>same</em> variable, which is 3 by the time they run. <code>let</code> is block-scoped and creates a fresh binding per iteration.</p>
-<p><strong>Where closures appear in real code:</strong> module privacy, React hooks (<code>useState</code>'s setter closes over the component instance), event handlers, memoisation caches, currying, and every callback that captures surrounding state. The related pitfall — a callback capturing a stale value — is the "stale closure" bug in React.</p>`
+<p><strong>Where closures appear in real code:</strong> module privacy, React hooks (<code>useState</code>'s setter closes over the component instance), event handlers, memoisation caches, currying, and every callback that captures surrounding state. The related pitfall (a callback capturing a stale value) is the "stale closure" bug in React.</p>`
 },
 {
   q: "What is the difference between var, let and const?",
@@ -250,7 +250,7 @@ o = {};           // ✘ TypeError</code></pre>
 {
   q: "How does 'this' work in JavaScript?",
   level: "advanced", hot: true, tags: ["javascript", "gotcha"],
-  a: `<p><code>this</code> is determined by <strong>how a function is called</strong>, not where it is defined — except for arrow functions.</p>
+  a: `<p><code>this</code> is determined by <strong>how a function is called</strong>, not where it is defined: except for arrow functions.</p>
 <pre><code>// 1. Method call — 'this' is the object before the dot
 obj.method();                  // this === obj
 
@@ -274,7 +274,7 @@ class Timer {
     setInterval(function () { this.count++; }, 1000); // ✘ 'this' is undefined
   }
 }</code></pre>
-<p><strong>The losing-<code>this</code> problem</strong> is the practical form of this question — passing a method as a callback detaches it from its object:</p>
+<p><strong>The losing-<code>this</code> problem</strong> is the practical form of this question, passing a method as a callback detaches it from its object:</p>
 <pre><code>button.addEventListener('click', this.handleClick);          // ✘ 'this' lost
 button.addEventListener('click', this.handleClick.bind(this)); // ✔
 button.addEventListener('click', (e) =&gt; this.handleClick(e));  // ✔ arrow
@@ -308,9 +308,9 @@ for (const id of ids) results.push(await fetchOne(id));      // ✘ N round trip
 const results = await Promise.all(ids.map(fetchOne));        // ✔ concurrent</code></pre>
 <p><strong>Points worth making:</strong></p>
 <ul>
-<li><code>fetch</code> only rejects on network failure — a 500 response resolves, so you must check <code>res.ok</code> yourself.</li>
+<li><code>fetch</code> only rejects on network failure. A 500 response resolves, so you must check <code>res.ok</code> yourself.</li>
 <li><code>Promise.all</code> rejects on the first failure but the other promises keep running; use <code>allSettled</code> when you want every result regardless.</li>
-<li>An unhandled promise rejection crashes a Node process by default in modern versions — always attach a handler.</li>
+<li>An unhandled promise rejection crashes a Node process by default in modern versions, always attach a handler.</li>
 <li><code>await</code> in a loop is serial. If the operations are independent, map to promises and <code>Promise.all</code>. If order matters or you must limit concurrency, use a small pool.</li>
 </ul>`
 },
@@ -346,7 +346,7 @@ array.at(-1);                                // last element
 array.flatMap(o =&gt; o.items);
 structuredClone(obj);                        // real deep clone, handles Dates/Maps</code></pre>
 <p><strong>The distinction worth raising:</strong> <code>??</code> is not <code>||</code>. <code>||</code> falls through on any falsy value, so <code>count || 10</code> gives 10 when count is <code>0</code> — a real bug. <code>??</code> only falls through on <code>null</code> and <code>undefined</code>, which is almost always what you meant.</p>
-<p>Also note that spread is a <em>shallow</em> copy — nested objects are still shared. <code>structuredClone</code> is the modern deep-copy answer, and it handles Dates, Maps, Sets and cycles that <code>JSON.parse(JSON.stringify(x))</code> destroys.</p>`
+<p>Also note that spread is a <em>shallow</em> copy: nested objects are still shared. <code>structuredClone</code> is the modern deep-copy answer, and it handles Dates, Maps, Sets and cycles that <code>JSON.parse(JSON.stringify(x))</code> destroys.</p>`
 },
 {
   q: "What is the difference between == and ===, and how does type coercion work?",
@@ -366,7 +366,7 @@ NaN == NaN          // false — NaN is not equal to anything, including itself
 Object.is(NaN, NaN)      // true — the correct way to test for NaN
 Number.isNaN(value)      // safe check (unlike the global isNaN, which coerces)</code></pre>
 <p><strong>Rule: always use <code>===</code>.</strong> The single documented exception is <code>x == null</code>, which conveniently tests for both <code>null</code> and <code>undefined</code> — and many teams still forbid even that for consistency. Enable the <code>eqeqeq</code> lint rule.</p>
-<p><strong>Falsy values</strong> — worth memorising, because they cause real bugs: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>''</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, <em>including</em> <code>[]</code>, <code>{}</code> and <code>'0'</code> — which is why <code>if (array)</code> never tells you whether an array has elements.</p>`
+<p><strong>Falsy values</strong>: worth memorising, because they cause real bugs: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>''</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, <em>including</em> <code>[]</code>, <code>{}</code> and <code>'0'</code> — which is why <code>if (array)</code> never tells you whether an array has elements.</p>`
 },
 {
   q: "What are decorators and how are they used in Angular/NestJS?",
@@ -404,6 +404,6 @@ function LogTime(target: any, key: string, descriptor: PropertyDescriptor) {
   };
   return descriptor;
 }</code></pre>
-<p><strong>Worth noting:</strong> TC39 decorators reached Stage 3 and TypeScript 5 supports the standard version, but the syntax and semantics differ from the legacy experimental ones — Angular and NestJS still use the legacy form. If you come from Java, the mental model is close to annotations plus a small amount of AOP, which is a useful way to explain it.</p>`
+<p><strong>Worth noting:</strong> TC39 decorators reached Stage 3 and TypeScript 5 supports the standard version, but the syntax and semantics differ from the legacy experimental ones, Angular and NestJS still use the legacy form. If you come from Java, the mental model is close to annotations plus a small amount of AOP, which is a useful way to explain it.</p>`
 }
 ]);

@@ -4,11 +4,11 @@ registerTopic("design-patterns", [
   level: "beginner", hot: true, tags: ["basics"],
   a: `<p>The Gang of Four grouped 23 patterns into three categories:</p>
 <ul>
-<li><strong>Creational (5)</strong> — how objects are created: Singleton, Factory Method, Abstract Factory, Builder, Prototype.</li>
-<li><strong>Structural (7)</strong> — how objects are composed: Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy.</li>
-<li><strong>Behavioural (11)</strong> — how objects interact: Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor.</li>
+<li><strong>Creational (5)</strong>: how objects are created: Singleton, Factory Method, Abstract Factory, Builder, Prototype.</li>
+<li><strong>Structural (7)</strong>: how objects are composed: Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy.</li>
+<li><strong>Behavioural (11)</strong>: how objects interact: Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor.</li>
 </ul>
-<blockquote><p><strong>How to answer well:</strong> do not recite the list. Interviewers want to hear which ones you have <em>used</em> and why. A strong answer names three or four you apply regularly (Strategy, Builder, Factory, Template Method) and gives a real example from your work — plus the awareness that patterns are a vocabulary for describing solutions, not a checklist to apply.</p></blockquote>`
+<blockquote><p>Do not recite the list. Interviewers want to hear which ones you have <em>used</em> and why. A strong answer names three or four you apply regularly (Strategy, Builder, Factory, Template Method) and gives a real example from your work, plus the awareness that patterns are a vocabulary for describing solutions, not a checklist to apply.</p></blockquote>`
 },
 {
   q: "Explain the Singleton pattern and its problems",
@@ -28,12 +28,12 @@ public class ConfigService {
 }</code></pre>
 <p><strong>Why it is often considered an anti-pattern:</strong></p>
 <ul>
-<li><strong>Global mutable state</strong> — any code anywhere can change it, so behaviour becomes non-local and hard to reason about.</li>
-<li><strong>Untestable</strong> — you cannot substitute a test double, and state leaks between tests, making them order-dependent.</li>
-<li><strong>Hidden dependencies</strong> — a class calling <code>ConfigService.getInstance()</code> does not declare that dependency in its constructor, so you cannot see what it needs.</li>
-<li><strong>Violates SRP</strong> — the class manages both its own responsibility and its lifecycle.</li>
+<li><strong>Global mutable state</strong>: any code anywhere can change it, so behaviour becomes non-local and hard to reason about.</li>
+<li><strong>Untestable</strong>: you cannot substitute a test double, and state leaks between tests, making them order-dependent.</li>
+<li><strong>Hidden dependencies</strong>: a class calling <code>ConfigService.getInstance()</code> does not declare that dependency in its constructor, so you cannot see what it needs.</li>
+<li><strong>Violates SRP</strong>: the class manages both its own responsibility and its lifecycle.</li>
 </ul>
-<p><strong>The modern answer:</strong> use a dependency-injection container. A Spring <code>@Component</code> is a singleton <em>instance</em> without being a Singleton <em>pattern</em> — one object, but injected, substitutable and testable. That distinction is exactly what interviewers are listening for.</p>`
+<p><strong>The modern answer:</strong> use a dependency-injection container. A Spring <code>@Component</code> is a singleton <em>instance</em> without being a Singleton <em>pattern</em>: one object, but injected, substitutable and testable. That distinction is exactly what interviewers are listening for.</p>`
 },
 {
   q: "Factory Method vs Abstract Factory vs Builder",
@@ -102,13 +102,13 @@ public class PricingService {
                          .apply(order);
     }
 }</code></pre>
-<p><strong>The before/after that makes the point:</strong> without Strategy you have a growing <code>switch (discountType)</code> that must be <em>modified</em> for every new rule — every change risks breaking existing branches, and the method becomes untestable in isolation. With Strategy, a new rule is a new class plus a <code>@Component</code> annotation; nothing existing is touched.</p>
+<p><strong>The before/after that makes the point:</strong> without Strategy you have a growing <code>switch (discountType)</code> that must be <em>modified</em> for every new rule. Every change risks breaking existing branches, and the method becomes untestable in isolation. With Strategy, a new rule is a new class plus a <code>@Component</code> annotation; nothing existing is touched.</p>
 <p><strong>In modern Java</strong>, a simple strategy is often just a lambda or a <code>Function</code> — <code>Comparator</code> is the JDK's most-used Strategy. Reach for the full interface when the strategy needs a name, configuration, or several methods.</p>`
 },
 {
   q: "What is the Observer pattern and where is it used in Java/Spring?",
   level: "beginner", tags: ["behavioural"],
-  a: `<p>A subject maintains a list of dependents and notifies them automatically when its state changes — one-to-many, with loose coupling because the subject knows only the observer interface.</p>
+  a: `<p>A subject maintains a list of dependents and notifies them automatically when its state changes. One-to-many, with loose coupling because the subject knows only the observer interface.</p>
 <pre><code>// Spring's implementation — the idiomatic version
 public record OrderPlacedEvent(String orderId, BigDecimal total) { }
 
@@ -127,13 +127,13 @@ class InventoryListener {
     @Async
     void on(OrderPlacedEvent e) { inventory.reserve(e.orderId()); }
 }</code></pre>
-<p><strong>Where you find it:</strong> Spring's <code>ApplicationEvent</code>; Java's deprecated <code>Observable</code>/<code>Observer</code> (deprecated in Java 9 because the API was broken — no type safety, no ordering guarantees); every UI listener API; RxJava and Project Reactor (Observer taken to its logical conclusion with backpressure); and message brokers, which are Observer across a network.</p>
-<p><strong>Pitfalls to mention:</strong> memory leaks when observers are never deregistered (a real source of production leaks); unclear notification order; and cascading updates that are hard to trace — which is exactly why event-driven code needs good tracing.</p>`
+<p><strong>Where you find it:</strong> Spring's <code>ApplicationEvent</code>; Java's deprecated <code>Observable</code>/<code>Observer</code> (deprecated in Java 9 because the API was broken. No type safety, no ordering guarantees); every UI listener API; RxJava and Project Reactor (Observer taken to its logical conclusion with backpressure); and message brokers, which are Observer across a network.</p>
+<p><strong>Pitfalls to mention:</strong> memory leaks when observers are never deregistered (a real source of production leaks); unclear notification order; and cascading updates that are hard to trace, which is exactly why event-driven code needs good tracing.</p>`
 },
 {
-  q: "Explain Decorator vs Proxy vs Adapter — they all wrap an object",
+  q: "Explain Decorator vs Proxy vs Adapter: they all wrap an object",
   level: "advanced", hot: true, tags: ["structural"],
-  a: `<p>Structurally identical (all wrap another object and implement the same or a related interface), but the <em>intent</em> differs completely — which is the whole point of the question.</p>
+  a: `<p>Structurally identical (all wrap another object and implement the same or a related interface), but the <em>intent</em> differs completely, which is the whole point of the question.</p>
 <table>
 <tr><th>Pattern</th><th>Intent</th><th>Interface</th><th>Example</th></tr>
 <tr><td><strong>Adapter</strong></td><td>Make an <em>incompatible</em> interface usable</td><td><strong>Changes</strong> it</td><td>Wrapping a legacy SOAP client behind your <code>PaymentGateway</code> interface</td></tr>
@@ -159,7 +159,7 @@ public class CachingProductRepository implements ProductRepository {
 {
   q: "What is the Builder pattern and when do you need it?",
   level: "beginner", hot: true, tags: ["creational"],
-  a: `<p><strong>The problem it solves:</strong> telescoping constructors. With eight parameters, four optional, you either write sixteen constructors or force callers to pass nulls — and <code>new Pizza(12, true, false, true, null, false)</code> is unreadable and easy to get wrong.</p>
+  a: `<p><strong>The problem it solves:</strong> telescoping constructors. With eight parameters, four optional, you either write sixteen constructors or force callers to pass nulls, and <code>new Pizza(12, true, false, true, null, false)</code> is unreadable and easy to get wrong.</p>
 <pre><code>public final class HttpRequest {
     private final String url, method, body;
     private final Map&lt;String,String&gt; headers;
@@ -197,7 +197,7 @@ public class CachingProductRepository implements ProductRepository {
   a: `<table>
 <tr><th></th><th>DAO</th><th>Repository</th></tr>
 <tr><td>Origin</td><td>J2EE patterns</td><td>Domain-Driven Design</td></tr>
-<tr><td>Abstraction level</td><td>Close to the database — one per table</td><td>Domain-oriented — one per <em>aggregate root</em></td></tr>
+<tr><td>Abstraction level</td><td>Close to the database: one per table</td><td>Domain-oriented: one per <em>aggregate root</em></td></tr>
 <tr><td>Mental model</td><td>"Persist this row"</td><td>"A collection of domain objects"</td></tr>
 <tr><td>Granularity</td><td>CRUD per table</td><td>Business-meaningful queries</td></tr>
 </table>
@@ -211,7 +211,7 @@ public interface OrderRepository {
     void save(Order order);                 // saves the whole aggregate: order + lines
 }</code></pre>
 <p><strong>Value of the abstraction:</strong> business logic depends on an interface, not on JPA, so it is testable with an in-memory implementation and the persistence technology can change without touching the domain. That is Dependency Inversion in practice.</p>
-<p><strong>The honest counterpoint worth voicing:</strong> Spring Data JPA already gives you a repository interface, so wrapping it in another interface is often speculative — a layer that adds indirection without adding a decision. I would introduce a custom port interface when the domain must stay framework-free (hexagonal architecture) or when I genuinely expect to swap the store, and use Spring Data directly otherwise. Recognising when <em>not</em> to add a layer is itself a design skill.</p>`
+<p><strong>The honest counterpoint worth voicing:</strong> Spring Data JPA already gives you a repository interface, so wrapping it in another interface is often speculative. A layer that adds indirection without adding a decision. I would introduce a custom port interface when the domain must stay framework-free (hexagonal architecture) or when I genuinely expect to swap the store, and use Spring Data directly otherwise. Recognising when <em>not</em> to add a layer is itself a design skill.</p>`
 },
 {
   q: "Explain the Chain of Responsibility pattern",
@@ -234,9 +234,9 @@ class CreditLimitValidator implements ValidationHandler { ... }
 
 @Component @Order(3)
 class FraudCheckValidator implements ValidationHandler { ... }</code></pre>
-<p><strong>Where you already use it:</strong> the <strong>Spring Security filter chain</strong> is the textbook example — each filter inspects the request and either handles it or calls <code>chain.doFilter()</code>. Also: servlet filters, Spring MVC interceptors, OkHttp and Netty pipelines, and logging handlers.</p>
+<p><strong>Where you already use it:</strong> the <strong>Spring Security filter chain</strong> is the textbook example, each filter inspects the request and either handles it or calls <code>chain.doFilter()</code>. Also: servlet filters, Spring MVC interceptors, OkHttp and Netty pipelines, and logging handlers.</p>
 <p><strong>Why it is valuable:</strong> each handler is a single responsibility, independently testable, and the pipeline is configured rather than coded. Adding an audit step means adding a class, not editing a 200-line method.</p>
-<p><strong>Caveats:</strong> the request may reach the end unhandled (decide whether that is an error), long chains are hard to debug (log which handler acted), and ordering becomes an implicit dependency — make it explicit with <code>@Order</code> rather than relying on scan order.</p>`
+<p><strong>Caveats:</strong> the request may reach the end unhandled (decide whether that is an error), long chains are hard to debug (log which handler acted), and ordering becomes an implicit dependency, make it explicit with <code>@Order</code> rather than relying on scan order.</p>`
 },
 {
   q: "What is Dependency Injection and how is it a pattern?",
@@ -255,9 +255,9 @@ class OrderService {
 
 // In a test — no framework needed at all
 var service = new OrderService(mock(Notifier.class));</code></pre>
-<p><strong>Three forms:</strong> constructor (preferred — enforces required dependencies and allows <code>final</code> fields), setter (for genuinely optional dependencies), and interface injection (rare).</p>
+<p><strong>Three forms:</strong> constructor (preferred, enforces required dependencies and allows <code>final</code> fields), setter (for genuinely optional dependencies), and interface injection (rare).</p>
 <p><strong>What it buys you:</strong> testability, swappable implementations, explicit dependencies visible in the signature, and centralised lifecycle management.</p>
-<p><strong>The distinction interviewers probe:</strong> DI is a pattern you can apply by hand — passing collaborators into constructors is dependency injection, no framework required. Spring is an <em>IoC container</em> that automates it. Being clear that the pattern is independent of the framework separates understanding from familiarity.</p>`
+<p>DI is a pattern you can apply by hand: passing collaborators into constructors is dependency injection, no framework required. Spring is an <em>IoC container</em> that automates it. Being clear that the pattern is independent of the framework separates understanding from familiarity.</p>`
 },
 {
   q: "What is the Command pattern and where is it useful?",
@@ -281,7 +281,7 @@ auditLog.record(cmd);                  // log the intent, not just the effect
 scheduler.schedule(cmd, delay);        // schedule
 retryTemplate.execute(ctx -&gt; cmd);     // retry</code></pre>
 <p><strong>Where it appears in systems you know:</strong> every message consumed from a Kafka topic is effectively a Command; CQRS's write side is literally command objects; a saga's compensating transactions are Commands with <code>undo</code> semantics; <code>Runnable</code> and <code>Callable</code> submitted to an executor are Commands; and any undo/redo feature in an editor.</p>
-<p><strong>The key insight to state:</strong> turning a method call into an object separates <em>what</em> to do from <em>when</em> and <em>where</em> it happens. That separation is what makes queuing, auditing and retrying possible — and it is exactly why distributed systems are full of this pattern even when nobody calls it "Command".</p>`
+<p>Turning a method call into an object separates <em>what</em> to do from <em>when</em> and <em>where</em> it happens. That separation is what makes queuing, auditing and retrying possible, and it is exactly why distributed systems are full of this pattern even when nobody calls it "Command".</p>`
 },
 {
   q: "How would you design a parking lot system? (LLD)",
@@ -314,12 +314,12 @@ class ParkingLot {                          // the aggregate/facade
     Ticket park(Vehicle v);
     Receipt exit(String ticketId, PaymentMethod pm);
 }</code></pre>
-<p><strong>The part interviewers actually probe — concurrency.</strong> Two cars must never get the same spot. Do not synchronise the whole lot (it does not scale and does not work across instances). Use an atomic <strong>compare-and-set</strong> in the database:</p>
+<p><strong>The part interviewers actually probe: concurrency.</strong> Two cars must never get the same spot. Do not synchronise the whole lot (it does not scale and does not work across instances). Use an atomic <strong>compare-and-set</strong> in the database:</p>
 <pre><code>UPDATE parking_spot
    SET occupied_by = :ticketId, status = 'OCCUPIED'
  WHERE id = :spotId AND status = 'FREE';     -- 0 rows updated = someone won the race
 -- retry with the next candidate spot</code></pre>
-<p>This avoids table locks entirely and works correctly with multiple application instances. Mention alternatives — pessimistic <code>SELECT ... FOR UPDATE SKIP LOCKED</code> is also excellent here.</p>
+<p>This avoids table locks entirely and works correctly with multiple application instances. Mention alternatives: pessimistic <code>SELECT ... FOR UPDATE SKIP LOCKED</code> is also excellent here.</p>
 <p><strong>Patterns used:</strong> Strategy (pricing, allocation), Factory (vehicle/spot creation), State (ticket lifecycle), Observer (notify when the lot is full). <strong>Extensions to volunteer:</strong> reservations with expiry sweeps, electric-vehicle charging spots, monthly passes, and occupancy/revenue reporting.</p>`
 },
 {
@@ -357,14 +357,14 @@ class ElevatorController {                        // Mediator over all cars
     void requestElevator(int floor, Direction d);
     void selectFloor(int elevatorId, int floor);
 }</code></pre>
-<p><strong>The algorithm is the substance of the answer.</strong> Naive FIFO is terrible — an elevator at floor 1 heading up should not divert to floor 10 because that request came first. The standard solution is <strong>SCAN (the elevator algorithm)</strong>: keep moving in the current direction, serving every stop along the way, then reverse. That is why the two sorted sets exist — <code>up</code> ascending and <code>down</code> descending mean the next stop is always <code>first()</code>.</p>
+<p><strong>The algorithm is the substance of the answer.</strong> Naive FIFO is terrible. An elevator at floor 1 heading up should not divert to floor 10 because that request came first. The standard solution is <strong>SCAN (the elevator algorithm)</strong>: keep moving in the current direction, serving every stop along the way, then reverse. That is why the two sorted sets exist — <code>up</code> ascending and <code>down</code> descending mean the next stop is always <code>first()</code>.</p>
 <p><strong>Selecting which car</strong> for a hall call: prefer an elevator already moving toward the floor in the same direction, then an idle one nearest by, then the least-loaded. Score candidates rather than using a single rule.</p>
 <p><strong>Points that earn credit:</strong> distinguish hall calls from car calls; handle capacity limits, door timings and emergency/maintenance modes; make the controller thread-safe since requests arrive concurrently; and mention that this is a real-time system where a tick-based simulation is easier to test than event-driven timers.</p>`
 },
 {
   q: "What is the State pattern? Design an order state machine",
   level: "advanced", tags: ["behavioural", "lld"],
-  a: `<p>Allow an object to alter its behaviour when its internal state changes — the object appears to change class. It replaces sprawling conditionals with one class per state.</p>
+  a: `<p>Allow an object to alter its behaviour when its internal state changes. The object appears to change class. It replaces sprawling conditionals with one class per state.</p>
 <pre><code>public enum OrderStatus {
     CREATED   { public Set&lt;OrderStatus&gt; next() { return Set.of(PAID, CANCELLED); } },
     PAID      { public Set&lt;OrderStatus&gt; next() { return Set.of(SHIPPED, REFUNDED); } },
@@ -389,7 +389,7 @@ public class Order {
         registerEvent(new OrderStatusChanged(id, status, target));
     }
 }</code></pre>
-<p><strong>Why this beats <code>if (status == ...)</code> scattered across services:</strong> the transition rules live in exactly one place, illegal transitions are impossible rather than merely unlikely, and adding a state is a local change. It also makes the state machine <em>documentation</em> — a new team member can read the whole lifecycle in one enum.</p>
+<p><strong>Why this beats <code>if (status == ...)</code> scattered across services:</strong> the transition rules live in exactly one place, illegal transitions are impossible rather than merely unlikely, and adding a state is a local change. It also makes the state machine <em>documentation</em>: a new team member can read the whole lifecycle in one enum.</p>
 <p><strong>Extensions worth mentioning:</strong> persist every transition as an audit trail (who, when, why); publish a domain event on each change so other services react; add guard conditions and side effects per transition; and for genuinely complex workflows use a state machine library (Spring State Machine) or a workflow engine (Temporal, Camunda) rather than hand-rolling.</p>`
 },
 {
@@ -421,28 +421,28 @@ public class CheckoutFacade {
     }
 }</code></pre>
 <p><strong>Where you see it:</strong> a Spring <code>@Service</code> coordinating several repositories is a facade; <code>JdbcTemplate</code> is a facade over raw JDBC; SLF4J is a facade over logging implementations (it is in the name); and an API gateway is a facade over microservices.</p>
-<p><strong>Facade vs Adapter:</strong> a facade <em>simplifies</em> an interface you control; an adapter <em>translates</em> an interface you do not. <strong>Warning:</strong> a facade that keeps accumulating responsibilities becomes a god class — if it grows past a few coherent operations, split it.</p>`
+<p><strong>Facade vs Adapter:</strong> a facade <em>simplifies</em> an interface you control; an adapter <em>translates</em> an interface you do not. <strong>Warning:</strong> a facade that keeps accumulating responsibilities becomes a god class, if it grows past a few coherent operations, split it.</p>`
 },
 {
   q: "Which patterns do you actually use day to day, and which do you avoid?",
   level: "advanced", hot: true, tags: ["experience", "judgement"],
   a: `<p><strong>Used constantly:</strong></p>
 <ul>
-<li><strong>Dependency Injection</strong> — every class.</li>
-<li><strong>Strategy</strong> — anywhere a <code>switch</code> on a type would otherwise grow: payment providers, discount rules, export formats, notification channels.</li>
-<li><strong>Builder</strong> — complex requests, test data builders, immutable value objects.</li>
-<li><strong>Factory</strong> — usually as a Spring-injected map of implementations keyed by an enum.</li>
-<li><strong>Template Method</strong> — mostly by <em>using</em> Spring's templates rather than writing my own.</li>
-<li><strong>Observer</strong> — domain events for decoupling, then Kafka across services.</li>
-<li><strong>Adapter</strong> — every integration with a third-party API gets one, so their model never leaks into my domain.</li>
+<li><strong>Dependency Injection</strong>: every class.</li>
+<li><strong>Strategy</strong>: anywhere a <code>switch</code> on a type would otherwise grow: payment providers, discount rules, export formats, notification channels.</li>
+<li><strong>Builder</strong>: complex requests, test data builders, immutable value objects.</li>
+<li><strong>Factory</strong>: usually as a Spring-injected map of implementations keyed by an enum.</li>
+<li><strong>Template Method</strong>: mostly by <em>using</em> Spring's templates rather than writing my own.</li>
+<li><strong>Observer</strong>: domain events for decoupling, then Kafka across services.</li>
+<li><strong>Adapter</strong>: every integration with a third-party API gets one, so their model never leaks into my domain.</li>
 </ul>
 <p><strong>Used rarely or avoided:</strong></p>
 <ul>
-<li><strong>Singleton</strong> (the classic static form) — replaced by container-managed beans.</li>
-<li><strong>Visitor</strong> — powerful but hard to read; pattern matching in Java 21 covers most of its use cases now.</li>
-<li><strong>Flyweight, Interpreter, Memento, Bridge</strong> — legitimate, but I have rarely met the problem they solve.</li>
-<li><strong>Abstract Factory</strong> — usually over-engineering unless you genuinely swap whole families of implementations.</li>
+<li><strong>Singleton</strong> (the classic static form): replaced by container-managed beans.</li>
+<li><strong>Visitor</strong>: powerful but hard to read; pattern matching in Java 21 covers most of its use cases now.</li>
+<li><strong>Flyweight, Interpreter, Memento, Bridge</strong>: legitimate, but I have rarely met the problem they solve.</li>
+<li><strong>Abstract Factory</strong>: usually over-engineering unless you genuinely swap whole families of implementations.</li>
 </ul>
-<blockquote><p><strong>The judgement to express:</strong> "Patterns are a vocabulary for solutions that emerge, not a design to impose up front. I reach for one when I notice the problem it solves — a growing conditional, a constructor with too many arguments, a class that changes for three reasons. Applying a pattern before the pain exists usually adds indirection without adding value, and that is a cost the next developer pays."</p></blockquote>`
+<blockquote><p><strong>A good way to put it:</strong> "Patterns are a vocabulary for solutions that emerge, not a design to impose up front. I reach for one when I notice the problem it solves. A growing conditional, a constructor with too many arguments, a class that changes for three reasons. Applying a pattern before the pain exists usually adds indirection without adding value, and that is a cost the next developer pays."</p></blockquote>`
 }
 ]);

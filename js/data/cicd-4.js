@@ -1,6 +1,6 @@
 appendTopic("cicd", [
 {
-  q: "Design a CI/CD pipeline for a Spring Boot microservice — what are the stages and why?",
+  q: "Design a CI/CD pipeline for a Spring Boot microservice. What are the stages and why?",
   level: "advanced", hot: true, tags: ["pipeline", "design"],
   companies: ["Amazon", "Optum", "Maersk", "TCS", "Infosys", "Societe Generale", "EPAM"],
   a: `<figure class="fig">
@@ -59,10 +59,10 @@ jobs:
 <p><strong>The principles behind the ordering</strong>, which is what the interviewer wants rather than the YAML:</p>
 <ul>
 <li><strong>Fail fast, cheapest first.</strong> Compilation and unit tests in under two minutes; the 15-minute end-to-end suite only after everything cheap has passed.</li>
-<li><strong>Build the artifact once.</strong> The same image is promoted through staging to production — never rebuilt per environment, or you are not testing what you ship.</li>
+<li><strong>Build the artifact once.</strong> The same image is promoted through staging to production, never rebuilt per environment, or you are not testing what you ship.</li>
 <li><strong>Tag by commit SHA, not <code>latest</code>.</strong> Every deployment is traceable to one commit, and rollback is redeploying the previous SHA.</li>
 <li><strong>Configuration comes from the environment</strong>, not from the image. One image, many environments.</li>
-<li><strong>Quality gates block the merge</strong>, not the deploy — a broken <code>main</code> blocks everyone.</li>
+<li><strong>Quality gates block the merge</strong>, not the deploy. A broken <code>main</code> blocks everyone.</li>
 </ul>
 <p><strong>Say what you would automate last:</strong> production deployment approval. Everything up to staging should be fully automatic; the production gate stays manual until the team trusts the test suite and has real canary metrics. Claiming full continuous deployment on day one is the answer that gets follow-up questions you cannot survive.</p>`
 },
@@ -110,12 +110,12 @@ kubectl set image deploy/api api=ghcr.io/org/api:$SHA
 # In Kubernetes, an initContainer or a Helm pre-upgrade hook does the same job.</code></pre>
 <p><strong>The operational traps to name:</strong></p>
 <ul>
-<li><code>ALTER TABLE ... ADD COLUMN NOT NULL DEFAULT</code> rewrote the whole table and took an exclusive lock on older PostgreSQL — on a large table that is an outage. Modern versions handle constant defaults cheaply, but <em>knowing which operations lock</em> is the point.</li>
+<li><code>ALTER TABLE ... ADD COLUMN NOT NULL DEFAULT</code> rewrote the whole table and took an exclusive lock on older PostgreSQL, on a large table that is an outage. Modern versions handle constant defaults cheaply, but <em>knowing which operations lock</em> is the point.</li>
 <li>Always <code>CREATE INDEX CONCURRENTLY</code> in production; the plain form blocks writes for the duration.</li>
 <li>Set a short <code>lock_timeout</code> on migrations so a blocked <code>ALTER</code> fails fast instead of queueing every query behind it.</li>
-<li>Never edit an applied migration — Flyway and Liquibase checksum them, and the deploy will fail. Write a new one.</li>
+<li>Never edit an applied migration: Flyway and Liquibase checksum them, and the deploy will fail. Write a new one.</li>
 </ul>
-<p><strong>On rollback, be honest:</strong> "Down-migrations sound good but are rarely trustworthy — you cannot un-drop data. My real rollback strategy is that every migration is backward compatible, so I can roll back the <em>application</em> without touching the schema. That is the whole reason for expand/contract, and it is worth more than a folder of <code>down.sql</code> files nobody has tested."</p>`
+<p><strong>On rollback, be honest:</strong> "Down-migrations sound good but are rarely trustworthy. You cannot un-drop data. My real rollback strategy is that every migration is backward compatible, so I can roll back the <em>application</em> without touching the schema. That is the whole reason for expand/contract, and it is worth more than a folder of <code>down.sql</code> files nobody has tested."</p>`
 },
 {
   q: "What is GitOps and how does Argo CD differ from a push-based pipeline?",
@@ -144,9 +144,9 @@ kubectl set image deploy/api api=ghcr.io/org/api:$SHA
 <p><strong>GitOps in one sentence:</strong> git is the single source of truth for desired state, and an in-cluster agent continuously reconciles the cluster towards it.</p>
 <table>
 <tr><th></th><th>Push pipeline</th><th>GitOps (pull)</th></tr>
-<tr><td>Credentials</td><td>CI holds cluster admin — a large blast radius</td><td>Never leave the cluster</td></tr>
+<tr><td>Credentials</td><td>CI holds cluster admin: a large blast radius</td><td>Never leave the cluster</td></tr>
 <tr><td>Drift</td><td>A manual <code>kubectl edit</code> goes unnoticed</td><td>Detected and (optionally) auto-reverted</td></tr>
-<tr><td>Audit</td><td>Pipeline logs</td><td>Git history — who changed what, reviewed in a PR</td></tr>
+<tr><td>Audit</td><td>Pipeline logs</td><td>Git history, who changed what, reviewed in a PR</td></tr>
 <tr><td>Rollback</td><td>Re-run an old pipeline</td><td><code>git revert</code></td></tr>
 <tr><td>Disaster recovery</td><td>Rebuild by hand</td><td>Point Argo at a fresh cluster; it rebuilds everything</td></tr>
 <tr><td>Multi-cluster</td><td>N pipelines</td><td>One repo, ApplicationSets fan out</td></tr>
@@ -164,13 +164,13 @@ spec:
     automated: { prune: true, selfHeal: true }   # selfHeal reverts manual drift
     syncOptions: [CreateNamespace=true]</code></pre>
 <p><strong>The repository split that matters:</strong> keep application source and deployment manifests in <em>separate</em> repos. CI builds the image and opens a PR that bumps the image tag in the manifest repo; Argo picks up the merge. Otherwise the tag-bump commit re-triggers CI in a loop, and your deployment history is buried in application commits.</p>
-<p><strong>Honest limitations to raise:</strong> secrets need a separate answer (Sealed Secrets, SOPS or External Secrets — you cannot commit plaintext); a genuine emergency fix is slower because it must go through git; and <code>selfHeal</code> will fight anyone doing a legitimate manual intervention during an incident, so teams need a documented break-glass procedure.</p>`
+<p><strong>Honest limitations to raise:</strong> secrets need a separate answer (Sealed Secrets, SOPS or External Secrets. You cannot commit plaintext); a genuine emergency fix is slower because it must go through git; and <code>selfHeal</code> will fight anyone doing a legitimate manual intervention during an incident, so teams need a documented break-glass procedure.</p>`
 },
 {
-  q: "Your build is flaky and takes 40 minutes — how do you fix it?",
+  q: "Your build is flaky and takes 40 minutes. How do you fix it?",
   level: "advanced", hot: true, tags: ["performance", "testing"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "Optum", "ThoughtWorks"],
-  a: `<p><strong>Speed — attack it in this order:</strong></p>
+  a: `<p><strong>Speed, attack it in this order:</strong></p>
 <table>
 <tr><th>Technique</th><th>Typical effect</th></tr>
 <tr><td>Cache dependencies (<code>~/.m2</code>, <code>node_modules</code>)</td><td>Removes 5–10 min of downloading on every run</td></tr>
@@ -181,7 +181,7 @@ spec:
 <tr><td>Move slow suites off the PR path</td><td>PR = unit + fast integration; nightly = full e2e and load</td></tr>
 <tr><td>Bigger runners</td><td>Real, and often cheaper than an engineer waiting 40 minutes</td></tr>
 </table>
-<p><strong>Flakiness — the part people answer badly.</strong> The wrong response is a blanket retry, which hides real bugs and doubles the runtime. The right one is to treat a flaky test as a defect:</p>
+<p><strong>Flakiness. The part people answer badly.</strong> The wrong response is a blanket retry, which hides real bugs and doubles the runtime. The right one is to treat a flaky test as a defect:</p>
 <ol>
 <li><strong>Quarantine, do not delete.</strong> Move it out of the blocking suite so it stops eroding trust in CI, and file a ticket. A red build nobody believes is worse than no build.</li>
 <li><strong>Find the category.</strong> Almost every flake is one of a handful:</li>
@@ -191,7 +191,7 @@ spec:
 <tr><td><code>Thread.sleep</code> / timing assumptions</td><td>Await a condition (<code>Awaitility</code>), never a fixed delay</td></tr>
 <tr><td>Shared mutable state between tests</td><td><code>@DirtiesContext</code>, fresh fixtures, no static caches</td></tr>
 <tr><td>Test-order dependence</td><td>Randomise the order to expose it, then isolate</td></tr>
-<tr><td>Real network or a shared environment</td><td>Testcontainers or WireMock — hermetic by construction</td></tr>
+<tr><td>Real network or a shared environment</td><td>Testcontainers or WireMock: hermetic by construction</td></tr>
 <tr><td>Time and time zones</td><td>Inject a <code>Clock</code>; pin the JVM time zone</td></tr>
 <tr><td>Unseeded randomness</td><td>Fixed seed, logged so a failure is reproducible</td></tr>
 <tr><td>Parallel tests sharing a database</td><td>A schema or container per worker</td></tr>
@@ -199,6 +199,6 @@ spec:
 <pre><code># Measure before optimising — find the actual slow tests
 ./mvnw test -Dsurefire.reportFormat=plain
 # and track flake rate per test over time; you cannot fix what you cannot rank</code></pre>
-<p><strong>The framing to close with:</strong> "Build time is a team-productivity metric, so I treat it as a tracked number with a budget — under 10 minutes for the PR path. And I track a flake rate per test, because 'retry three times' is not a fix; a test that fails intermittently is telling you something about the system, and often the flakiness is in the production code, not the test."</p>`
+<p><strong>A good way to put it:</strong> "Build time is a team-productivity metric, so I treat it as a tracked number with a budget, under 10 minutes for the PR path. And I track a flake rate per test, because 'retry three times' is not a fix; a test that fails intermittently is telling you something about the system, and often the flakiness is in the production code, not the test."</p>`
 }
 ]);

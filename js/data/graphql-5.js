@@ -3,7 +3,7 @@ appendTopic("graphql", [
   q: "How do you secure a GraphQL API against malicious or runaway queries?",
   level: "advanced", hot: true, tags: ["security", "graphql", "production"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Salesforce", "Walmart", "Publicis Sapient"],
-  a: `<p>GraphQL moves query construction to the client, which is the feature — and the attack surface. REST endpoints have a fixed cost; a GraphQL query does not.</p>
+  a: `<p>GraphQL moves query construction to the client, which is the feature, and the attack surface. REST endpoints have a fixed cost; a GraphQL query does not.</p>
 <pre><code># The classic denial-of-service query — nothing here is invalid
 query Bomb {
   user(id: 1) {
@@ -18,10 +18,10 @@ query Bomb {
 }</code></pre>
 <table>
 <tr><th>Control</th><th>What it stops</th></tr>
-<tr><td><strong>Query depth limit</strong></td><td>The nesting bomb above — cap at 7–10 levels</td></tr>
+<tr><td><strong>Query depth limit</strong></td><td>The nesting bomb above: cap at 7–10 levels</td></tr>
 <tr><td><strong>Query complexity scoring</strong></td><td>A wide, shallow query that is just as expensive. Weight fields by cost and multiply by pagination arguments.</td></tr>
-<tr><td><strong>Disable introspection in production</strong></td><td>Stops trivial schema enumeration — though it is obscurity, not security</td></tr>
-<tr><td><strong>Persisted queries</strong></td><td><strong>The strongest control</strong> — only pre-registered query hashes are accepted, so arbitrary queries are impossible</td></tr>
+<tr><td><strong>Disable introspection in production</strong></td><td>Stops trivial schema enumeration, though it is obscurity, not security</td></tr>
+<tr><td><strong>Persisted queries</strong></td><td><strong>The strongest control</strong>: only pre-registered query hashes are accepted, so arbitrary queries are impossible</td></tr>
 <tr><td>Timeouts and pagination caps</td><td>Bounds any single request</td></tr>
 <tr><td>Rate limiting by <em>cost</em>, not request count</td><td>One expensive query should cost more budget than ten cheap ones</td></tr>
 <tr><td>Field-level authorization</td><td>A user must not read another user's fields by nesting through a public one</td></tr>
@@ -60,19 +60,19 @@ POST /graphql
 { "extensions": { "persistedQuery": { "sha256Hash": "a3f9..." } } }
 // The server rejects anything not in the manifest. Arbitrary queries become
 // impossible, request payloads shrink, and the queries are cacheable by hash.</code></pre>
-<p><strong>The authorization point that is unique to GraphQL:</strong> there is no URL to guard. A single query can traverse from a public object into a private one, so authorization has to live on the <em>resolver</em> — every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
+<p><strong>The authorization point that is unique to GraphQL:</strong> there is no URL to guard. A single query can traverse from a public object into a private one, so authorization has to live on the <em>resolver</em>. Every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
 <pre><code>@SchemaMapping(typeName = "Order")
 @PreAuthorize("#order.customerId == authentication.name or hasRole('ADMIN')")
 public PaymentDetails payment(Order order) { }
 // Also: return errors that do not distinguish "not found" from "not permitted",
 // or you leak the existence of records the caller cannot see.</code></pre>
-<p><strong>Say this to close:</strong> "For a public API I would ship persisted queries and disable arbitrary ones entirely. Depth and complexity limits are the fallback when clients genuinely need ad-hoc queries — and I would rate-limit by computed cost rather than by request count, because in GraphQL those two numbers have almost no relationship."</p>`
+<p><strong>Something like:</strong> "For a public API I would ship persisted queries and disable arbitrary ones entirely. Depth and complexity limits are the fallback when clients genuinely need ad-hoc queries, and I would rate-limit by computed cost rather than by request count, because in GraphQL those two numbers have almost no relationship."</p>`
 },
 {
   q: "How do you handle errors, nullability and partial responses in GraphQL?",
   level: "advanced", tags: ["errors", "schema", "design"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Salesforce", "Persistent", "Publicis Sapient"],
-  a: `<p><strong>GraphQL always returns HTTP 200</strong>, even for failures. Errors live in the body, and partial data is normal — which is unfamiliar coming from REST.</p>
+  a: `<p><strong>GraphQL always returns HTTP 200</strong>, even for failures. Errors live in the body, and partial data is normal, which is unfamiliar coming from REST.</p>
 <pre><code>{
   "data": {
     "order": { "id": "421", "total": 4999, "shipment": null }
@@ -105,7 +105,7 @@ public PaymentDetails payment(Order order) { }
 <tr><td><code>[Order]</code></td><td>The list may be null; elements may be null</td></tr>
 <tr><td><code>[Order]!</code></td><td>The list is never null; elements may be null</td></tr>
 <tr><td><code>[Order!]</code></td><td>The list may be null; elements never are</td></tr>
-<tr><td><code>[Order!]!</code></td><td>Neither is null — the usual choice for a collection</td></tr>
+<tr><td><code>[Order!]!</code></td><td>Neither is null: the usual choice for a collection</td></tr>
 </table>
 <pre><code># The "errors as data" pattern — model expected failures in the SCHEMA
 type Mutation { createOrder(input: CreateOrderInput!): CreateOrderResult! }
@@ -134,12 +134,12 @@ public class ErrorAdapter extends DataFetcherExceptionResolverAdapter {
 }</code></pre>
 <table>
 <tr><th>Rule</th><th>Reason</th></tr>
-<tr><td>Be sparing with <code>!</code></td><td>A non-null field that fails nulls its nearest nullable ancestor — the blast radius is bigger than it looks</td></tr>
+<tr><td>Be sparing with <code>!</code></td><td>A non-null field that fails nulls its nearest nullable ancestor. The blast radius is bigger than it looks</td></tr>
 <tr><td>Expected failures belong in the schema</td><td>Union or interface results make the client handle them exhaustively</td></tr>
 <tr><td>Unexpected failures go in <code>errors</code></td><td>With a machine-readable <code>code</code> and a trace id, never a stack trace</td></tr>
-<tr><td>Never leak internal details</td><td>Same rule as REST — extensions are visible to the client</td></tr>
+<tr><td>Never leak internal details</td><td>Same rule as REST: extensions are visible to the client</td></tr>
 <tr><td>Do not distinguish "not found" from "not permitted"</td><td>Otherwise the API confirms which records exist</td></tr>
 </table>
-<p><strong>The trade-off to state honestly:</strong> "Partial responses are genuinely useful — a dashboard renders what it can when one service is degraded. But they push complexity onto every client, which now has to handle a field being null for a reason. That is why I put predictable failures in the type system and keep the errors array for things nobody planned for."</p>`
+<p><strong>You could say:</strong> "Partial responses are genuinely useful. A dashboard renders what it can when one service is degraded. But they push complexity onto every client, which now has to handle a field being null for a reason. That is why I put predictable failures in the type system and keep the errors array for things nobody planned for."</p>`
 }
 ]);

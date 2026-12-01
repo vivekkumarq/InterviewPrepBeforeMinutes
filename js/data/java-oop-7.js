@@ -1,5 +1,5 @@
 registerSimple("java-oop", {
-"What is the Open/Closed Principle in practice — show a refactor":
+"What is the Open/Closed Principle in practice. Show a refactor":
 `Working code should not need editing every time you add a feature. If adding "XML export" forces you to change a big if/else that already handles PDF and CSV, you might break PDF. Instead, give each format its own class behind a shared interface, so a new format is just one new class and the old ones are never touched.`,
 
 "What is the difference between association and dependency? Explain coupling types":
@@ -32,10 +32,10 @@ registerSimple("java-oop", {
 "What is composition over inheritance in a Spring application specifically?":
 `In Spring, instead of building a shared "BaseService" parent class that all services extend, give each service the helpers it needs as injected fields (a notifier, an auditor). This keeps services independent and easy to test. For things like logging and transactions, Spring already provides annotations and aspects, so you do not need a base class.`,
 
-"Design a class hierarchy for a payment system — walk through your reasoning":
+"Design a class hierarchy for a payment system. Walk through your reasoning":
 `Start with a small <code>Payment</code> interface that every payment method implements (card, UPI, wallet), instead of a deep chain of parent classes. Shared behaviour like retries or logging goes into separate helper objects. Then adding a new payment provider means adding one class, without editing the others.`,
 
-"What is the difference between tight coupling and loose coupling — show a refactor":
+"What is the difference between tight coupling and loose coupling. Show a refactor":
 `Tightly coupled code creates its own helpers directly (<code>new MySqlDatabase()</code>), so it is stuck with them and hard to test. Loosely coupled code receives what it needs through an interface, so you can swap a real database for a fake one in tests, or change providers, without editing the class.`,
 
 "Explain the Liskov Substitution Principle with the Rectangle-Square problem":
@@ -56,7 +56,7 @@ registerSimple("java-oop", {
 "How would you prevent a class from being subclassed, and what are the alternatives?":
 `Mark it <code>final</code>, and nobody can extend it. Alternatively, make all constructors private and offer factory methods. Since Java 17 you can also use <code>sealed</code>, which allows only a specific list of child classes. Closing classes by default protects them from changes they were not designed for.`,
 
-"Explain the Open/Closed principle failing in real code — how do you detect it?":
+"Explain the Open/Closed principle failing in real code. How do you detect it?":
 `The warning sign is code you keep editing for every new feature: a switch or if/else on a type that grows a new branch each time, or <code>instanceof</code> checks deciding behaviour. Each edit risks breaking existing cases. The fix is to move each branch into its own class behind a common interface.`,
 
 "What is an interface with a single abstract method used for, and how has it changed?":
@@ -65,7 +65,7 @@ registerSimple("java-oop", {
 "Why must you override hashCode whenever you override equals?":
 `HashMap and HashSet use <code>hashCode()</code> to decide where to store and look for an object, and only then use <code>equals()</code>. If two objects are equal but have different hash codes, the collection looks in the wrong place and treats them as different. So equal objects must always produce the same hash code.`,
 
-"Abstract class or interface — how do you choose, and what changed in Java 8+?":
+"Abstract class or interface. How do you choose, and what changed in Java 8+?":
 `Use an interface to describe what a class can do; a class can implement many interfaces. Use an abstract class when related classes share fields and common code; a class can extend only one. Since Java 8, interfaces can also contain default methods with code, which makes interfaces the usual first choice.`,
 
 "What is composition over inheritance, and when does inheritance genuinely break?":
@@ -89,7 +89,7 @@ registerSimple("java-oop", {
 "What are the four pillars of OOP? Give a one-line real example of each.":
 `<b>Encapsulation</b>: a bank account protects its balance. <b>Abstraction</b>: you call <code>pay()</code> without knowing how payment works. <b>Inheritance</b>: a SavingsAccount builds on Account. <b>Polymorphism</b>: the same <code>pay()</code> call runs card or UPI logic depending on the object.`,
 
-"Encapsulation vs abstraction — they sound the same, what is the difference?":
+"Encapsulation vs abstraction: they sound the same, what is the difference?":
 `Abstraction is about <b>what you show</b>: a simple interface with only the useful actions. Encapsulation is about <b>what you protect</b>: hiding the data inside so it can only be changed safely. A car's pedals are the abstraction; the locked engine compartment is the encapsulation.`,
 
 "Method overloading vs overriding":
@@ -101,13 +101,13 @@ registerSimple("java-oop", {
 "Explain each SOLID principle with a concrete violation and fix":
 `SOLID is five design rules. <b>S</b>: one class, one job. <b>O</b>: add features without editing working code. <b>L</b>: a child must work wherever its parent works. <b>I</b>: keep interfaces small. <b>D</b>: depend on interfaces, not concrete classes. Together they make code easier to change and test.`,
 
-"Composition vs inheritance — which should you prefer and why?":
+"Composition vs inheritance. Which should you prefer and why?":
 `Prefer composition. With composition a class uses other objects through their public methods, so you can swap them and changes stay contained. Inheritance couples a child to its parent's internal details, and Java allows only one parent anyway. Use inheritance only for a genuine "is a kind of" relationship.`,
 
 "What is an association, aggregation and composition relationship?":
 `They describe how strongly objects are connected. <b>Association</b>: two objects simply know about each other (a teacher and a student). <b>Aggregation</b>: one object holds others that can live on their own (a department and its professors). <b>Composition</b>: the parts belong only to the whole and die with it (a house and its rooms).`,
 
-"What is polymorphism in practice — where have you actually used it?":
+"What is polymorphism in practice? Where have you actually used it?":
 `Polymorphism means one interface with many implementations, chosen at run time. Real examples: different discount rules each implementing a <code>DiscountRule</code> interface, or email, SMS and push notifiers implementing a <code>Notifier</code> interface. The calling code just loops over them and calls the same method.`,
 
 "What is the Liskov Substitution Principle really testing?":
@@ -134,7 +134,7 @@ registerSimple("java-oop", {
 "Explain the Law of Demeter (principle of least knowledge)":
 `A method should only talk to its close collaborators: its own fields, its parameters and objects it creates, not the friends of those objects. Writing <code>a.getB().getC().doThing()</code> means your code knows the inside structure of B and C. Ask A to do the work instead, so internal changes do not ripple out.`,
 
-"What is method hiding vs method overriding — predict the output":
+"What is method hiding vs method overriding. Predict the output":
 `A static method in a child class with the same signature as the parent's does not override it; it hides it. Java then picks the method based on the variable's declared type, not the real object. Normal instance methods are overridden, so the real object's version runs. Fields also follow the declared type.`,
 
 "How do you achieve multiple inheritance of behaviour in Java?":
@@ -152,7 +152,7 @@ registerSimple("java-oop", {
 "What is object cloning and why do experienced developers avoid Cloneable?":
 `<code>clone()</code> is Java's built-in way to copy an object, but it is awkward and error-prone: it skips constructors, makes shallow copies by default, and the <code>Cloneable</code> interface does not even declare the method. Most developers use a copy constructor or a static factory such as <code>Order.copyOf(other)</code> instead.`,
 
-"Explain the Strategy vs State vs Command patterns — they look identical":
+"Explain the Strategy vs State vs Command patterns. They look identical":
 `All three use an interface with interchangeable implementations, but for different purposes. <b>Strategy</b>: choose an algorithm, such as a discount rule. <b>State</b>: an object changes its behaviour as its status changes, such as an order moving from placed to shipped. <b>Command</b>: wrap an action as an object so it can be queued, logged or undone.`,
 
 "What is the difference between an object's identity, state and behaviour?":

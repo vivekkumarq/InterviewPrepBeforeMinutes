@@ -52,22 +52,22 @@ public int rob(int[] nums) {
 <tr><td><strong>House robber II</strong> (circular)</td><td>Same</td><td>Run it twice: houses 0..n−2 and 1..n−1, take the max</td></tr>
 <tr><td>Decode ways</td><td>Decodings of the prefix</td><td><code>dp[i-1]</code> if valid single + <code>dp[i-2]</code> if valid pair</td></tr>
 <tr><td>Best time to buy/sell stock</td><td>Min price so far</td><td>Track <code>minPrice</code> and <code>maxProfit</code> — Kadane in disguise</td></tr>
-<tr><td>Jump game</td><td>Furthest reachable index</td><td>Greedy beats DP here — worth saying</td></tr>
+<tr><td>Jump game</td><td>Furthest reachable index</td><td>Greedy beats DP here: worth saying</td></tr>
 </table>
-<p><strong>How to present a DP answer</strong> — the process matters more than the code:</p>
+<p><strong>How to present a DP answer</strong>: the process matters more than the code:</p>
 <ol>
 <li>Name the <strong>state</strong> in one sentence. "<code>dp[i]</code> is the maximum loot considering the first i houses."</li>
 <li>Write the <strong>recurrence</strong> and justify each branch out loud.</li>
 <li>State the <strong>base cases</strong> and the iteration order.</li>
 <li><em>Then</em> mention the space optimisation, once the correct version exists.</li>
 </ol>
-<p><strong>The circular variant is the follow-up to be ready for.</strong> House Robber II wraps the street into a circle, so the first and last houses are adjacent. The insight is that you cannot rob both — so run the linear solution twice, once excluding the last house and once excluding the first, and take the larger. Reducing a new problem to one you already solved is exactly what interviewers are looking for.</p>`
+<p><strong>The circular variant is the follow-up to be ready for.</strong> House Robber II wraps the street into a circle, so the first and last houses are adjacent. The insight is that you cannot rob both, so run the linear solution twice, once excluding the last house and once excluding the first, and take the larger. Reducing a new problem to one you already solved is exactly what interviewers are looking for.</p>`
 },
 {
-  q: "0/1 Knapsack — and why the loop direction changes for the unbounded version",
+  q: "0/1 Knapsack, and why the loop direction changes for the unbounded version",
   level: "advanced", hot: true, tags: ["dp", "knapsack", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Flipkart", "Oracle"],
-  a: `<div class="cx"><b>O(n·W) time</b><span>pseudo-polynomial — W is a value, not an input size</span><b>O(W) space</b><span>after rolling the 2D table</span></div>
+  a: `<div class="cx"><b>O(n·W) time</b><span>pseudo-polynomial, W is a value, not an input size</span><b>O(W) space</b><span>after rolling the 2D table</span></div>
 <pre><code>// 2D — the version to write first, because it is easiest to verify
 // dp[i][w] = best value using the first i items within capacity w
 public int knapsack(int[] weight, int[] value, int W) {
@@ -120,11 +120,11 @@ for (int i = 0; i &lt; n; i++) {
 </figure>
 <table>
 <tr><th>Problem</th><th>Knapsack flavour</th></tr>
-<tr><td>Subset sum — can any subset hit the target?</td><td>0/1, boolean table</td></tr>
+<tr><td>Subset sum. Can any subset hit the target?</td><td>0/1, boolean table</td></tr>
 <tr><td>Partition into two equal halves</td><td>Subset sum for <code>total/2</code>; odd total is instantly false</td></tr>
 <tr><td>Target sum (assign + or −)</td><td>Rearranges to subset sum for <code>(total + target)/2</code></td></tr>
-<tr><td><strong>Coin change</strong> — fewest coins</td><td>Unbounded, minimising</td></tr>
-<tr><td>Coin change II — number of ways</td><td>Unbounded, counting; <strong>loop coins outside, amount inside</strong> or you count permutations</td></tr>
+<tr><td><strong>Coin change</strong>: fewest coins</td><td>Unbounded, minimising</td></tr>
+<tr><td>Coin change II: number of ways</td><td>Unbounded, counting; <strong>loop coins outside, amount inside</strong> or you count permutations</td></tr>
 <tr><td>Rod cutting</td><td>Unbounded, maximising</td></tr>
 <tr><td>Last stone weight II</td><td>Partition into two subsets as close as possible</td></tr>
 </table>
@@ -133,7 +133,7 @@ for (int i = 0; i &lt; n; i++) {
 for (int c : coins)                            for (int a = 1; a &lt;= amount; a++)
     for (int a = c; a &lt;= amount; a++)              for (int c : coins)
         dp[a] += dp[a - c];                            if (c &lt;= a) dp[a] += dp[a - c];</code></pre>
-<p><strong>The complexity point worth making:</strong> O(n·W) is <em>pseudo-polynomial</em>. W is a numeric value, so the table grows with the magnitude of the capacity, not with the size of the input — a capacity of 10⁹ is intractable even with 3 items. Knapsack is NP-complete; this DP is efficient only when W is small. Saying that unprompted is a strong signal.</p>`
+<p><strong>The complexity point worth making:</strong> O(n·W) is <em>pseudo-polynomial</em>. W is a numeric value, so the table grows with the magnitude of the capacity, not with the size of the input. A capacity of 10⁹ is intractable even with 3 items. Knapsack is NP-complete; this DP is efficient only when W is small. Saying that unprompted is a strong signal.</p>`
 },
 {
   q: "Longest common subsequence and edit distance",
@@ -210,11 +210,11 @@ String result = sb.reverse().toString();</code></pre>
 <tr><td>Minimum insertions to make a palindrome</td><td><code>n − longest palindromic subsequence</code></td></tr>
 <tr><td>Distinct subsequences</td><td>Same table, counting instead of maximising</td></tr>
 </table>
-<p><strong>Subsequence versus substring</strong> — get this right before writing anything: a <em>subsequence</em> keeps order but allows gaps ("ace" is a subsequence of "abcde"); a <em>substring</em> must be contiguous. The one-word difference changes the recurrence, and mixing them up is the most common way this question is failed.</p>
+<p><strong>Subsequence versus substring</strong>: get this right before writing anything: a <em>subsequence</em> keeps order but allows gaps ("ace" is a subsequence of "abcde"); a <em>substring</em> must be contiguous. The one-word difference changes the recurrence, and mixing them up is the most common way this question is failed.</p>
 <p><strong>Where it is used for real:</strong> <code>git diff</code> and every diff tool are LCS on lines; spell checkers and fuzzy search rank by edit distance; and DNA sequence alignment is the same algorithm with a scoring matrix instead of a flat cost of 1.</p>`
 },
 {
-  q: "Longest increasing subsequence — the O(n log n) solution",
+  q: "Longest increasing subsequence: the O(n log n) solution",
   level: "advanced", hot: true, tags: ["dp", "lis", "binary-search", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Goldman Sachs", "Salesforce"],
   a: `<pre><code>// O(n^2) DP — write this first, it is easy to justify
@@ -268,15 +268,15 @@ public int lengthOfLIS(int[] nums) {
 <tr><td>Non-decreasing (allow equals)</td><td>Use an upper-bound search instead of lower-bound</td></tr>
 <tr><td>Number of LIS</td><td>Second DP array counting how many ways each length is achieved</td></tr>
 <tr><td>Longest <em>decreasing</em></td><td>Negate the values, or reverse the comparison</td></tr>
-<tr><td><strong>Russian doll envelopes</strong></td><td>Sort by width ascending and height <em>descending</em>, then LIS on heights — the descending tie-break is what prevents two equal widths nesting</td></tr>
+<tr><td><strong>Russian doll envelopes</strong></td><td>Sort by width ascending and height <em>descending</em>, then LIS on heights. The descending tie-break is what prevents two equal widths nesting</td></tr>
 <tr><td>Maximum sum increasing subsequence</td><td>O(n²) DP, accumulate sums rather than counts</td></tr>
 <tr><td>Minimum deletions to sort</td><td><code>n − LIS</code></td></tr>
 <tr><td>Longest bitonic subsequence</td><td>LIS from the left plus LIS from the right, combined at each index</td></tr>
 </table>
-<p><strong>How to present it:</strong> give the O(n²) DP, confirm it is correct, then say "there is an O(n log n) version using patience sorting — the idea is to keep, for each length, the smallest tail value, which lets binary search find where each new element belongs." Deriving that on the spot is hard; recognising and explaining it is what is actually being tested.</p>`
+<p>Give the O(n²) DP, confirm it is correct, then say "there is an O(n log n) version using patience sorting. The idea is to keep, for each length, the smallest tail value, which lets binary search find where each new element belongs." Deriving that on the spot is hard; recognising and explaining it is what is actually being tested.</p>`
 },
 {
-  q: "Matrix DP — unique paths, minimum path sum and maximal square",
+  q: "Matrix DP: unique paths, minimum path sum and maximal square",
   level: "beginner", tags: ["dp", "matrix", "grid"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Uber", "Oracle"],
   a: `<pre><code>// UNIQUE PATHS — move only right or down
@@ -348,11 +348,11 @@ public int maximalSquare(char[][] g) {
 <tr><td>Unique paths</td><td>Ways to reach (r,c)</td><td><code>up + left</code></td></tr>
 <tr><td>Minimum path sum</td><td>Cheapest way to (r,c)</td><td><code>min(up, left) + cost</code></td></tr>
 <tr><td>Maximal square</td><td>Side ending at (r,c)</td><td><code>1 + min(up, left, diagonal)</code></td></tr>
-<tr><td>Triangle minimum path</td><td>Best from (r,c) downward</td><td>Go <strong>bottom-up</strong> — it removes every boundary case</td></tr>
+<tr><td>Triangle minimum path</td><td>Best from (r,c) downward</td><td>Go <strong>bottom-up</strong>: it removes every boundary case</td></tr>
 <tr><td>Dungeon game</td><td>Health needed at (r,c)</td><td>Work <strong>backwards</strong> from the destination</td></tr>
-<tr><td>Longest increasing path in a matrix</td><td>Longest path from (r,c)</td><td>Memoised DFS — no fixed direction, so a table order does not exist</td></tr>
+<tr><td>Longest increasing path in a matrix</td><td>Longest path from (r,c)</td><td>Memoised DFS: no fixed direction, so a table order does not exist</td></tr>
 </table>
-<p><strong>Two habits worth demonstrating:</strong> pad the table with an extra row and column so you never write a boundary check inside the hot loop; and notice when the answer is easier to compute <em>backwards</em> — dungeon game and triangle are far cleaner bottom-up, because the constraint applies at the destination rather than the start.</p>`
+<p><strong>Two habits worth demonstrating:</strong> pad the table with an extra row and column so you never write a boundary check inside the hot loop; and notice when the answer is easier to compute <em>backwards</em>, dungeon game and triangle are far cleaner bottom-up, because the constraint applies at the destination rather than the start.</p>`
 },
 {
   q: "Word break and partition-style DP",
@@ -428,10 +428,10 @@ private List&lt;String&gt; dfs(String s, Set&lt;String&gt; dict, Map&lt;String, 
 <tr><td>Perfect squares</td><td>Fewest squares summing to n</td><td>Unbounded coin change with square "coins"</td></tr>
 <tr><td>Concatenated words</td><td>Word break where the dictionary excludes the word itself</td><td>Same table</td></tr>
 </table>
-<p><strong>Two optimisations worth naming:</strong> capping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any dictionary word, and a <strong>trie</strong> replaces the substring extraction and hashing entirely — you walk the trie forward from each start position and stop the moment the prefix leaves the tree. On long strings with a large dictionary that is a substantial difference.</p>`
+<p><strong>Two optimisations worth naming:</strong> capping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any dictionary word, and a <strong>trie</strong> replaces the substring extraction and hashing entirely. You walk the trie forward from each start position and stop the moment the prefix leaves the tree. On long strings with a large dictionary that is a substantial difference.</p>`
 },
 {
-  q: "Stock trading DP — one, two and k transactions with cooldown",
+  q: "Stock trading DP: one, two and k transactions with cooldown",
   level: "advanced", tags: ["dp", "state-machine", "arrays"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Morgan Stanley", "Uber"],
   a: `<pre><code>// I — ONE transaction. Kadane in disguise: track the minimum price so far.
@@ -520,7 +520,7 @@ public int maxProfitCooldown(int[] prices) {
 <tr><td>With cooldown</td><td>Three-state machine</td><td>O(n) / O(1)</td></tr>
 <tr><td>With a fee</td><td>Subtract the fee on sale</td><td>O(n) / O(1)</td></tr>
 </table>
-<p><strong>The framing that makes the whole family easy:</strong> model it as a <strong>state machine</strong>. At each day you are in one of a few states — holding, just sold, resting — and each state carries the best profit achievable in it. The transitions are the legal actions. Once you see it that way, cooldown and transaction fees are one extra state or one extra term rather than new problems.</p>
+<p>Model it as a <strong>state machine</strong>. At each day you are in one of a few states (holding, just sold, resting) and each state carries the best profit achievable in it. The transitions are the legal actions. Once you see it that way, cooldown and transaction fees are one extra state or one extra term rather than new problems.</p>
 <p><strong>The <code>k &gt;= n/2</code> shortcut matters:</strong> with n prices there are at most n/2 profitable non-overlapping trades, so a larger k is equivalent to unlimited. Without that check, a k of one billion allocates a billion-entry array and the solution dies on memory rather than on logic.</p>`
 }
 ]);

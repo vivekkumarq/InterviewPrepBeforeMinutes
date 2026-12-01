@@ -16,11 +16,11 @@ for (Order o : orders)
 // unless you count them. This is the single most common JPA performance bug.</code></pre>
 <table>
 <tr><th>Fix</th><th>Queries</th><th>Trade-off</th></tr>
-<tr><td><code>JOIN FETCH</code></td><td>1</td><td><strong>Cannot paginate</strong> a collection join safely — see below</td></tr>
+<tr><td><code>JOIN FETCH</code></td><td>1</td><td><strong>Cannot paginate</strong> a collection join safely: see below</td></tr>
 <tr><td><code>@EntityGraph</code></td><td>1</td><td>Same as join fetch, declared on the repository method</td></tr>
 <tr><td><code>@BatchSize(size = 50)</code></td><td>1 + N/50</td><td><strong>Paginates fine.</strong> Usually the best default</td></tr>
 <tr><td><code>FetchMode.SUBSELECT</code></td><td>2</td><td>Second query re-runs the original as a subselect</td></tr>
-<tr><td>Projection / DTO query</td><td>1</td><td>No entities, so no dirty checking — <strong>fastest for read-only</strong></td></tr>
+<tr><td>Projection / DTO query</td><td>1</td><td>No entities, so no dirty checking: <strong>fastest for read-only</strong></td></tr>
 <tr><td><code>EAGER</code> on the mapping</td><td>1</td><td><strong>Avoid.</strong> It applies everywhere, forever, including where you did not want it</td></tr>
 </table>
 <pre><code>// JOIN FETCH, and the trap underneath it
@@ -66,7 +66,7 @@ List&lt;OrderSummary&gt; summaries(@Param("s") Status s);
 // One query, only the columns needed, no persistence context, no dirty
 // checking, no lazy proxies. For a read-only screen this is strictly better
 // than loading entities — and it is what most "slow page" tickets need.</code></pre>
-<p><strong>The framing:</strong> "I default to LAZY everywhere and fetch explicitly per use case — eager fetching is a decision made once for every caller, which is always wrong somewhere. For lists I use <code>@BatchSize</code> because it survives pagination, <code>JOIN FETCH</code> when I need exactly one aggregate, and a DTO projection whenever the screen is read-only."</p>`
+<p><strong>Something like:</strong> "I default to LAZY everywhere and fetch explicitly per use case, eager fetching is a decision made once for every caller, which is always wrong somewhere. For lists I use <code>@BatchSize</code> because it survives pagination, <code>JOIN FETCH</code> when I need exactly one aggregate, and a DTO projection whenever the screen is read-only."</p>`
 },
 {
   q: "Explain the persistence context, dirty checking, and the entity lifecycle",
@@ -122,11 +122,11 @@ jdbcTemplate.query("SELECT ...");  // raw JDBC bypasses Hibernate -> sees nothin
 // Mixing JPA and raw JDBC in one transaction needs an explicit flush first.</code></pre>
 <table>
 <tr><th>Behaviour</th><th>Explained by the persistence context</th></tr>
-<tr><td>Two <code>findById</code> calls, one SQL query</td><td>First-level cache — same instance returned, guaranteed by identity</td></tr>
+<tr><td>Two <code>findById</code> calls, one SQL query</td><td>First-level cache: same instance returned, guaranteed by identity</td></tr>
 <tr><td><code>LazyInitializationException</code></td><td>Context closed before the proxy was touched</td></tr>
 <tr><td>An UPDATE you never asked for</td><td>Dirty checking on a mutated managed entity</td></tr>
 <tr><td>Updates appearing in an odd order</td><td>Hibernate orders by operation type at flush, not by your call order</td></tr>
-<tr><td><code>OptimisticLockException</code></td><td><code>@Version</code> mismatch — someone else committed first</td></tr>
+<tr><td><code>OptimisticLockException</code></td><td><code>@Version</code> mismatch: someone else committed first</td></tr>
 <tr><td>Memory growth in a batch job</td><td>Every entity stays managed — <code>flush()</code> then <code>clear()</code> every N rows</td></tr>
 </table>
 <pre><code>// BATCH INSERT that does not exhaust the heap
@@ -141,6 +141,6 @@ spring.jpa.properties.hibernate.order_updates=true
 // And note: GenerationType.IDENTITY DISABLES JDBC batching entirely, because
 // Hibernate must round-trip for each generated id. Use a SEQUENCE with a
 // pooled optimiser instead. That detail is what a senior answer contains.</code></pre>
-<p><strong>The summary line:</strong> "The persistence context is a unit of work, not just a cache. It buffers changes, gives identity guarantees within a transaction, and writes at flush. Almost every Hibernate surprise — phantom updates, lazy exceptions, batch memory growth — follows from forgetting one of those three properties."</p>`
+<p><strong>You could say:</strong> "The persistence context is a unit of work, not just a cache. It buffers changes, gives identity guarantees within a transaction, and writes at flush. Almost every Hibernate surprise (phantom updates, lazy exceptions, batch memory growth) follows from forgetting one of those three properties."</p>`
 }
 ]);

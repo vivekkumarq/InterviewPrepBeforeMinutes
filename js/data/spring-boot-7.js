@@ -193,7 +193,7 @@ resilience4j:
 <tr><td>Circuit breaker</td><td>When the dependency is clearly down, stop calling it for a while. Fail fast and give it room to recover</td></tr>
 </table>
 <p><strong>Worth mentioning:</strong> Spring Framework 7 (Spring Boot 4) adds <code>@Retryable</code> and <code>@ConcurrencyLimit</code> to the core framework, so simple retries no longer need an extra library. Resilience4j is still the usual choice when you also want a circuit breaker and bulkheads. And if the rest of the service is reactive, <code>WebClient</code> is the non-blocking equivalent of all of the above.</p>
-<p><strong>The summary sentence:</strong> "Every outbound call gets a connect and a read timeout, errors mapped by cause, retries only for idempotent calls on transient failures with backoff, and a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
+<p><strong>You could say:</strong> "Every outbound call gets a connect and a read timeout, errors mapped by cause, retries only for idempotent calls on transient failures with backoff, and a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
 },
 {
   q: "Your Spring Boot app will not start. Read these errors and fix each one",

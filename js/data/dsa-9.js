@@ -14,7 +14,7 @@ registerSimple("dsa", {
 "Explain the common dynamic programming patterns with examples":
 `Common families: <b>1D</b> (climbing stairs, house robber), <b>grids</b> (unique paths, minimum path sum), <b>two sequences</b> (longest common subsequence, edit distance), <b>knapsack</b> (subset sum, coin change), and <b>intervals</b> (palindromes, burst balloons). In each, define what <code>dp[...]</code> means, how it is built from smaller answers, and the base case.`,
 
-"How do you handle system-scale problems — external sorting and streaming algorithms?":
+"How do you handle system-scale problems: external sorting and streaming algorithms?":
 `When data does not fit in memory, process it in pieces. <b>External sort</b>: sort chunks that fit in memory, write each to disk, then merge all the chunks using a heap. <b>Streaming</b>: read the data once while keeping a small summary, such as a top-k heap, a count-min sketch for approximate counts, or reservoir sampling for random picks.`,
 
 "Explain backtracking with the classic problems":
@@ -29,13 +29,13 @@ registerSimple("dsa", {
 "What are the string algorithms and problems worth knowing?":
 `Common problems: palindromes, anagrams, longest substring without repeats, and string compression. Useful tools: counting arrays or maps for character frequencies, two pointers, sliding windows, and <code>StringBuilder</code> for building strings. For fast pattern search, know the names KMP, Z-function and Rabin-Karp (rolling hash), which run in O(n + m).`,
 
-"Explain the sliding window pattern — and solve 'longest substring without repeating characters'":
+"Explain the sliding window pattern, and solve 'longest substring without repeating characters'":
 `Keep a window [left, right] with no repeated characters. Move right one step at a time. If the new character already appeared inside the window, move left just past its previous position, never backwards, which is why <code>Math.max</code> is used. Track each character's last position in a map and the longest window seen. O(n) time.`,
 
 "How do you approach a dynamic programming problem from scratch?":
 `Write the brute-force recursion first and describe the choice at each step. Then define the state (what one subproblem needs to know), the recurrence (how its answer comes from smaller ones) and the base case. Add a cache to avoid repeated work, or fill a table bottom-up, and finally reduce memory if only recent values are needed.`,
 
-"Explain BFS vs DFS — and how do you detect a cycle in a directed graph?":
+"Explain BFS vs DFS, and how do you detect a cycle in a directed graph?":
 `<b>BFS</b> explores level by level with a queue and finds the fewest steps. <b>DFS</b> goes as deep as possible first, using recursion or a stack. To detect a cycle in a directed graph, run DFS and mark nodes as "in progress" while their descendants are being explored; reaching an "in progress" node again means there is a cycle.`,
 
 "How do you find the Kth largest element, and when do you use a heap versus sorting?":

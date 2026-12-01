@@ -1,5 +1,5 @@
 registerCode("concurrent-collections", {
-intro: `<p>Wrapping a collection in a lock makes it safe and slow — every thread queues on one monitor. Concurrent collections are designed for contention instead: finer-grained locking, lock-free reads, and iterators that never throw.</p>
+intro: `<p>Wrapping a collection in a lock makes it safe and slow. Every thread queues on one monitor. Concurrent collections are designed for contention instead: finer-grained locking, lock-free reads, and iterators that never throw.</p>
 <table>
 <tr><th>Need</th><th>Java</th><th>Python</th></tr>
 <tr><td>Shared map</td><td><code>ConcurrentHashMap</code></td><td><code>dict</code> (atomic ops) + lock for compounds</td></tr>
@@ -8,7 +8,7 @@ intro: `<p>Wrapping a collection in a lock makes it safe and slow — every thre
 <tr><td>Async producer / consumer</td><td><code>Flow</code>, reactive streams</td><td><code>asyncio.Queue</code></td></tr>
 <tr><td>Read-mostly list</td><td><code>CopyOnWriteArrayList</code></td><td>Copy on write by hand</td></tr>
 </table>
-<p><strong>Fail-fast versus weakly consistent:</strong> an <code>ArrayList</code> iterator throws <code>ConcurrentModificationException</code> if the list changes underneath it. A concurrent collection's iterator never throws — it just may not reflect the very latest writes. Both are deliberate; the second is what lets you iterate while others write.</p>
+<p><strong>Fail-fast versus weakly consistent:</strong> an <code>ArrayList</code> iterator throws <code>ConcurrentModificationException</code> if the list changes underneath it. A concurrent collection's iterator never throws. It just may not reflect the very latest writes. Both are deliberate; the second is what lets you iterate while others write.</p>
 <p><strong>The trap that survives every concurrent collection:</strong> individual operations are atomic, but <em>combinations</em> are not. <code>if (!map.containsKey(k)) map.put(k, v)</code> is a race no matter how thread-safe the map is. Use the atomic compound methods instead.</p>`,
 questions: [
 {
@@ -34,7 +34,7 @@ data: dict[str, int] = {}
 with lock:
     data["a"] = 1` },
     { name: "ConcurrentHashMap with atomic compounds", time: "O(1) average", space: "O(n)", best: true,
-      note: "Reads are lock-free; writes lock only the affected bin. The compound methods are the important part — they make check-then-act a single atomic operation.",
+      note: "Reads are lock-free; writes lock only the affected bin. The compound methods are the important part. They make check-then-act a single atomic operation.",
       java: `ConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();
 
 // RACE: two separate operations, another thread can slip between them
@@ -71,7 +71,7 @@ def compute_if_absent(key: str):
 # setdefault is atomic, but it evaluates the default eagerly:
 cache.setdefault(key, 0)` }
   ],
-  note: `<p><strong>Keep the lambda short inside <code>computeIfAbsent</code>.</strong> It runs while the bin is locked, so a slow call there blocks every other key hashing to the same bin — and recursively modifying the same map from inside it can deadlock outright.</p>
+  note: `<p><strong>Keep the lambda short inside <code>computeIfAbsent</code>.</strong> It runs while the bin is locked, so a slow call there blocks every other key hashing to the same bin, and recursively modifying the same map from inside it can deadlock outright.</p>
 <p><code>size()</code> on a <code>ConcurrentHashMap</code> is an estimate under concurrent modification. Do not build logic on it being exact.</p>`
 },
 {
@@ -79,7 +79,7 @@ cache.setdefault(key, 0)` }
   statement: `<p>Many threads add work; many take it. Nothing may be lost or handed out twice.</p>`,
   approaches: [
     { name: "Non-blocking queue", time: "O(1)", space: "O(n)",
-      note: "Lock-free via compare-and-swap. poll() returns null immediately when empty, so the caller must decide what to do — which usually means a spin loop you did not want.",
+      note: "Lock-free via compare-and-swap. poll() returns null immediately when empty, so the caller must decide what to do, which usually means a spin loop you did not want.",
       java: `Queue<Task> queue = new ConcurrentLinkedQueue<>();   // unbounded
 
 queue.offer(task);                    // never blocks
@@ -100,7 +100,7 @@ try:
 except IndexError:
     task = None                       # empty` },
     { name: "Bounded blocking queue", time: "O(1)", space: "O(capacity)", best: true,
-      note: "Consumers block when empty instead of spinning, and producers block when full — which is backpressure. The bound is the important part: unbounded means an out-of-memory error under overload.",
+      note: "Consumers block when empty instead of spinning, and producers block when full, which is backpressure. The bound is the important part: unbounded means an out-of-memory error under overload.",
       java: `BlockingQueue<Task> queue = new ArrayBlockingQueue<>(1000);   // BOUNDED
 
 // producer
@@ -190,7 +190,7 @@ def run(work: list, consumers: int = 4) -> None:
     for t in threads:
         t.join()` },
     { name: "Shutdown flag with a timeout", time: "—", space: "O(capacity)",
-      note: "An alternative when the producer cannot append a sentinel — consumers poll with a timeout and re-check a volatile flag.",
+      note: "An alternative when the producer cannot append a sentinel, consumers poll with a timeout and re-check a volatile flag.",
       java: `private volatile boolean running = true;
 
 void consume() {
@@ -216,7 +216,7 @@ def consume(q: queue.Queue) -> None:
         q.task_done()` }
   ],
   note: `<p><strong>Catch exceptions inside the consumer loop.</strong> An uncaught exception kills that consumer thread silently; the queue keeps filling and throughput quietly halves with nothing in the logs to explain it.</p>
-<p>The <code>running || !queue.isEmpty()</code> ordering matters in the flag version — checking only the flag would discard whatever is still queued at shutdown.</p>`
+<p>The <code>running || !queue.isEmpty()</code> ordering matters in the flag version: checking only the flag would discard whatever is still queued at shutdown.</p>`
 },
 {
   slug: "async-channels", n: 188, title: "Async Producer and Consumers", difficulty: "hard",
@@ -269,7 +269,7 @@ async def pipeline(source, consumers: int = 10) -> None:
 
     await asyncio.gather(*workers)` }
   ],
-  note: `<p>With an async queue, send <strong>one sentinel per consumer</strong> rather than relying on re-offering — coroutines return immediately on the sentinel and a re-offer can race with the gather.</p>
+  note: `<p>With an async queue, send <strong>one sentinel per consumer</strong> rather than relying on re-offering: coroutines return immediately on the sentinel and a re-offer can race with the gather.</p>
 <p><code>queue.join()</code> waits until every <code>task_done()</code> has been called, which is the cleaner shutdown signal when you do not know how many items there were.</p>`
 },
 {
@@ -277,7 +277,7 @@ async def pipeline(source, consumers: int = 10) -> None:
   statement: `<p>Chain several stages — fetch, parse, enrich, persist — each running concurrently, with backpressure between them.</p>`,
   approaches: [
     { name: "A bounded queue between each stage", time: "—", space: "O(stages·capacity)", best: true,
-      note: "Each stage reads from one queue and writes to the next. Bounding every queue means a slow stage slows the whole pipeline instead of growing memory — the entire point of the design.",
+      note: "Each stage reads from one queue and writes to the next. Bounding every queue means a slow stage slows the whole pipeline instead of growing memory. The entire point of the design.",
       java: `public class Pipeline {
     private final BlockingQueue<Raw> parsed = new ArrayBlockingQueue<>(500);
     private final BlockingQueue<Record> enriched = new ArrayBlockingQueue<>(500);
@@ -344,6 +344,6 @@ async def pipeline(source) -> None:
     await asyncio.gather(stage_parse(), stage_enrich(), stage_persist())` }
   ],
   note: `<p><strong>The slowest stage sets the throughput</strong>, and the bounded queues make that visible: watch which queue sits full and you have found your bottleneck without a profiler.</p>
-<p>Batching at the final stage is usually the biggest single win — a hundred inserts in one round trip beats a hundred round trips, regardless of how parallel the earlier stages are.</p>`
+<p>Batching at the final stage is usually the biggest single win. A hundred inserts in one round trip beats a hundred round trips, regardless of how parallel the earlier stages are.</p>`
 }
 ]});

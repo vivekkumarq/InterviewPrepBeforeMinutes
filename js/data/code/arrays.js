@@ -22,7 +22,7 @@ questions: [
   statement: `<p>Return the maximum value in an array.</p>`,
   approaches: [
     { name: "Sort and take the last", time: "O(n log n)", space: "O(1)",
-      note: "Correct but wasteful — you paid to order everything when you only wanted one value. It also destroys the caller's array.",
+      note: "Correct but wasteful. You paid to order everything when you only wanted one value. It also destroys the caller's array.",
       java: `public static int max(int[] a) {
     int[] copy = a.clone();
     Arrays.sort(copy);
@@ -31,7 +31,7 @@ questions: [
       python: `def maximum(a: list[int]) -> int:
     return sorted(a)[-1]` },
     { name: "Single pass", time: "O(n)", space: "O(1)", best: true,
-      note: "Track the best so far. Seed with the first element, not 0 — seeding with 0 returns 0 for an all-negative array.",
+      note: "Track the best so far. Seed with the first element, not 0: seeding with 0 returns 0 for an all-negative array.",
       java: `public static int max(int[] a) {
     if (a.length == 0) throw new IllegalArgumentException("empty");
     int best = a[0];
@@ -239,7 +239,7 @@ private static void reverse(int[] a, int i, int j) {
 <p>The most asked array question there is.</p>`,
   approaches: [
     { name: "Check every pair", time: "O(n²)", space: "O(1)",
-      note: "The honest starting point. Say it, state its cost, then improve it — that sequence is what is being graded.",
+      note: "The honest starting point. Say it, state its cost, then improve it: that sequence is what is being graded.",
       java: `public static int[] twoSum(int[] a, int target) {
     for (int i = 0; i < a.length; i++)
         for (int j = i + 1; j < a.length; j++)
@@ -271,7 +271,7 @@ private static void reverse(int[] a, int i, int j) {
         seen[x] = i
     return []` },
     { name: "Sort and two pointers", time: "O(n log n)", space: "O(n)",
-      note: "Only if the array is already sorted or you may return VALUES rather than indices — sorting destroys the original positions.",
+      note: "Only if the array is already sorted or you may return VALUES rather than indices, sorting destroys the original positions.",
       java: `public static int[] twoSumSorted(int[] sorted, int target) {
     int i = 0, j = sorted.length - 1;
     while (i < j) {
@@ -515,7 +515,7 @@ def majority(a: list[int]) -> int:
             a[i] = v
             i += 1` },
     { name: "Dutch national flag", time: "O(n)", space: "O(1)", best: true,
-      note: "Three pointers, one pass, real swaps. After swapping from the back, mid does NOT advance — the incoming value has not been examined yet.",
+      note: "Three pointers, one pass, real swaps. After swapping from the back, mid does NOT advance. The incoming value has not been examined yet.",
       java: `public static void sortColors(int[] a) {
     int low = 0, mid = 0, high = a.length - 1;
     while (mid <= high) {

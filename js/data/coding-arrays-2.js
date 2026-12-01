@@ -95,7 +95,7 @@ for (int right = 0; right &lt; n; right++) {
 <table>
 <tr><th>Problem</th><th>Sort by</th><th>Then</th></tr>
 <tr><td>Merge intervals</td><td>start</td><td>Extend while <code>next.start &lt;= cur.end</code></td></tr>
-<tr><td>Insert interval</td><td>already sorted</td><td>Three phases — before, merge, after. <strong>O(n), no sort.</strong></td></tr>
+<tr><td>Insert interval</td><td>already sorted</td><td>Three phases: before, merge, after. <strong>O(n), no sort.</strong></td></tr>
 <tr><td>Can attend all meetings</td><td>start</td><td>Any overlap → false</td></tr>
 <tr><td>Minimum meeting rooms</td><td>start</td><td>Min-heap of end times, or a sweep line</td></tr>
 <tr><td><strong>Non-overlapping intervals</strong></td><td><strong>end</strong></td><td>Greedily keep the earliest finisher</td></tr>

@@ -2,7 +2,7 @@ registerTopic("java-basics", [
 {
   q: "What makes Java platform independent?",
   level: "beginner", hot: true, tags: ["jvm", "basics"],
-  a: `<p>The compiler (<code>javac</code>) does <strong>not</strong> produce machine code. It produces <strong>bytecode</strong> — an intermediate instruction set stored in <code>.class</code> files. Bytecode is the same on every operating system.</p>
+  a: `<p>The compiler (<code>javac</code>) does <strong>not</strong> produce machine code. It produces <strong>bytecode</strong>: an intermediate instruction set stored in <code>.class</code> files. Bytecode is the same on every operating system.</p>
 <p>Each platform then ships its own <strong>JVM</strong>, which reads that bytecode and translates it into native instructions for that specific CPU and OS. So the <em>bytecode</em> is portable; the <em>JVM</em> is not.</p>
 <figure class="fig">
 <svg viewBox="0 0 640 150" role="img" aria-label="Java compilation and execution flow">
@@ -27,24 +27,24 @@ registerTopic("java-basics", [
   <text class="dg-s" x="600" y="123" text-anchor="middle">native</text>
   <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
-<figcaption>Write once, run anywhere — one bytecode, many JVMs.</figcaption>
+<figcaption>Write once, run anywhere. One bytecode, many JVMs.</figcaption>
 </figure>
-<blockquote><p><strong>Follow-up they always ask:</strong> "Then Java is platform independent but the JVM is platform dependent?" — Yes, exactly. That is the whole trick.</p></blockquote>`
+<blockquote><p><strong>Follow-up they always ask:</strong> "Then Java is platform independent but the JVM is platform dependent?": Yes, exactly. That is the whole trick.</p></blockquote>`
 },
 {
   q: "Difference between JDK, JRE and JVM",
   level: "beginner", hot: true, tags: ["jvm", "basics"],
   a: `<table>
 <tr><th>Term</th><th>What it is</th><th>Contains</th><th>Use it when</th></tr>
-<tr><td><strong>JVM</strong></td><td>Java Virtual Machine — the abstract engine that executes bytecode</td><td>Class loader, memory areas, execution engine, JIT, GC</td><td>Nothing to install separately; it is a specification + implementation</td></tr>
-<tr><td><strong>JRE</strong></td><td>Java Runtime Environment — everything needed to <em>run</em> a Java app</td><td>JVM + core libraries (<code>java.lang</code>, <code>java.util</code>, …)</td><td>You only need to run a jar</td></tr>
-<tr><td><strong>JDK</strong></td><td>Java Development Kit — everything needed to <em>develop</em></td><td>JRE + <code>javac</code>, <code>jdb</code>, <code>javadoc</code>, <code>jar</code>, <code>jshell</code></td><td>You are writing and compiling code</td></tr>
+<tr><td><strong>JVM</strong></td><td>Java Virtual Machine: the abstract engine that executes bytecode</td><td>Class loader, memory areas, execution engine, JIT, GC</td><td>Nothing to install separately; it is a specification + implementation</td></tr>
+<tr><td><strong>JRE</strong></td><td>Java Runtime Environment: everything needed to <em>run</em> a Java app</td><td>JVM + core libraries (<code>java.lang</code>, <code>java.util</code>, …)</td><td>You only need to run a jar</td></tr>
+<tr><td><strong>JDK</strong></td><td>Java Development Kit: everything needed to <em>develop</em></td><td>JRE + <code>javac</code>, <code>jdb</code>, <code>javadoc</code>, <code>jar</code>, <code>jshell</code></td><td>You are writing and compiling code</td></tr>
 </table>
 <p>Containment is simply: <strong>JDK ⊃ JRE ⊃ JVM</strong>.</p>
-<p>Note that since Java 11 Oracle no longer ships a standalone JRE — you use <code>jlink</code> to build a trimmed runtime image instead, which is exactly what small Docker images do.</p>`
+<p>Note that since Java 11 Oracle no longer ships a standalone JRE. You use <code>jlink</code> to build a trimmed runtime image instead, which is exactly what small Docker images do.</p>`
 },
 {
-  q: "Explain the main() method signature — why is every keyword there?",
+  q: "Explain the main() method signature: why is every keyword there?",
   level: "beginner", tags: ["basics"],
   a: `<pre><code>public static void main(String[] args)</code></pre>
 <ul>
@@ -85,7 +85,7 @@ System.out.println(a == c.intern()); // true</code></pre>`
 <tr><td>Since</td><td>1.0</td><td>1.5</td><td>1.0</td></tr>
 </table>
 <p><strong>Rule of thumb:</strong> single-threaded string building → <code>StringBuilder</code>. Shared mutable buffer across threads → you almost certainly want a different design, not <code>StringBuffer</code>.</p>
-<p>Concatenating with <code>+</code> inside a loop creates a new object each iteration — O(n²) copying:</p>
+<p>Concatenating with <code>+</code> inside a loop creates a new object each iteration, O(n²) copying:</p>
 <pre><code>// Bad: allocates a new String on every iteration
 String s = "";
 for (int i = 0; i &lt; 10000; i++) s += i;
@@ -94,10 +94,10 @@ for (int i = 0; i &lt; 10000; i++) s += i;
 StringBuilder sb = new StringBuilder();
 for (int i = 0; i &lt; 10000; i++) sb.append(i);
 String s = sb.toString();</code></pre>
-<p>Outside a loop, <code>"a" + b + "c"</code> is fine — since Java 9 the compiler turns it into an <code>invokedynamic</code> call to <code>StringConcatFactory</code>, which is at least as fast as StringBuilder.</p>`
+<p>Outside a loop, <code>"a" + b + "c"</code> is fine: since Java 9 the compiler turns it into an <code>invokedynamic</code> call to <code>StringConcatFactory</code>, which is at least as fast as StringBuilder.</p>`
 },
 {
-  q: "== vs equals() — and the contract with hashCode()",
+  q: "== vs equals(), and the contract with hashCode()",
   level: "beginner", hot: true, tags: ["equals", "basics"],
   a: `<p><code>==</code> compares <strong>references</strong> for objects and <strong>values</strong> for primitives. <code>equals()</code> compares <strong>logical equality</strong> as defined by the class; the default <code>Object.equals()</code> is just <code>==</code>.</p>
 <p><strong>The contract:</strong> if <code>a.equals(b)</code> is true then <code>a.hashCode() == b.hashCode()</code> <em>must</em> be true. The reverse is not required (collisions are legal).</p>
@@ -116,7 +116,7 @@ set.contains(new Point(1,1)); // false — wrong bucket</code></pre>
     return x == p.x &amp;&amp; y == p.y;
 }
 @Override public int hashCode() { return Objects.hash(x, y); }</code></pre>
-<p>A <code>record</code> generates both correctly for you — mention that and you look current.</p>`
+<p>A <code>record</code> generates both correctly for you: mention that and you look current.</p>`
 },
 {
   q: "What is autoboxing, and what is the Integer cache gotcha?",
@@ -130,7 +130,7 @@ System.out.println(c == d); // false  &lt;-- the classic trap</code></pre>
 <p>Two more traps: unboxing a <code>null</code> Integer throws <code>NullPointerException</code>, and autoboxing inside a hot loop allocates millions of objects (use <code>IntStream</code> / primitive arrays instead).</p>`
 },
 {
-  q: "Checked vs unchecked exceptions — when do you use each?",
+  q: "Checked vs unchecked exceptions. When do you use each?",
   level: "beginner", hot: true, tags: ["exceptions"],
   a: `<figure class="fig">
 <svg viewBox="0 0 620 200" role="img" aria-label="Java exception hierarchy">
@@ -154,18 +154,18 @@ System.out.println(c == d); // false  &lt;-- the classic trap</code></pre>
 <li><strong>Unchecked</strong> (<code>NullPointerException</code>, <code>IllegalArgumentException</code>): programming errors. No compiler obligation.</li>
 <li><strong>Error</strong> (<code>OutOfMemoryError</code>): JVM-level problems. Do not catch.</li>
 </ul>
-<p>Modern frameworks lean unchecked — Spring wraps every <code>SQLException</code> into the unchecked <code>DataAccessException</code> hierarchy, precisely because checked exceptions leak persistence details into business code and pollute signatures.</p>`
+<p>Modern frameworks lean unchecked: Spring wraps every <code>SQLException</code> into the unchecked <code>DataAccessException</code> hierarchy, precisely because checked exceptions leak persistence details into business code and pollute signatures.</p>`
 },
 {
   q: "try-catch-finally: does finally always run? What does try-with-resources add?",
   level: "beginner", hot: true, tags: ["exceptions"],
-  a: `<p><code>finally</code> runs in almost every case — including when the try block returns. It does <strong>not</strong> run if the JVM exits (<code>System.exit()</code>), the thread is killed, or the machine dies.</p>
-<p>A <code>return</code> inside <code>finally</code> silently swallows exceptions and overrides the earlier return — never do it:</p>
+  a: `<p><code>finally</code> runs in almost every case, including when the try block returns. It does <strong>not</strong> run if the JVM exits (<code>System.exit()</code>), the thread is killed, or the machine dies.</p>
+<p>A <code>return</code> inside <code>finally</code> silently swallows exceptions and overrides the earlier return, never do it:</p>
 <pre><code>int f() {
     try { return 1; }
     finally { return 2; }   // returns 2, hides everything. Bad.
 }</code></pre>
-<p><strong>try-with-resources</strong> (Java 7) closes anything implementing <code>AutoCloseable</code>, in reverse order, even on exception — and it keeps the original exception as primary while attaching the close failure as a <em>suppressed</em> exception. Manual finally blocks get that backwards.</p>
+<p><strong>try-with-resources</strong> (Java 7) closes anything implementing <code>AutoCloseable</code>, in reverse order, even on exception, and it keeps the original exception as primary while attaching the close failure as a <em>suppressed</em> exception. Manual finally blocks get that backwards.</p>
 <pre><code>try (var conn = dataSource.getConnection();
      var ps = conn.prepareStatement(SQL)) {
     ps.setLong(1, id);
@@ -183,7 +183,7 @@ System.out.println(c == d); // false  &lt;-- the classic trap</code></pre>
 <p>Note <code>final</code> on a reference makes the <em>reference</em> immutable, not the object: <code>final List&lt;String&gt; l = new ArrayList&lt;&gt;(); l.add("x");</code> compiles fine.</p>`
 },
 {
-  q: "Pass by value or pass by reference — which is Java?",
+  q: "Pass by value or pass by reference. Which is Java?",
   level: "beginner", hot: true, tags: ["basics", "gotcha"],
   a: `<p>Java is <strong>always pass by value</strong>. For objects, the <em>value being copied is the reference</em>, which is why the distinction confuses people.</p>
 <pre><code>void mutate(StringBuilder sb) { sb.append(" world"); }  // caller SEES this
@@ -195,14 +195,14 @@ reassign(sb);  // sb still "hello world"</code></pre>
 <p>You can mutate the object the copied reference points at, but reassigning the parameter only changes the local copy. That is the exact answer to give.</p>`
 },
 {
-  q: "Explain static keyword — variables, methods, blocks and nested classes",
+  q: "Explain static keyword: variables, methods, blocks and nested classes",
   level: "beginner", tags: ["basics"],
   a: `<p><code>static</code> binds a member to the <strong>class</strong> rather than to any instance.</p>
 <ul>
-<li><strong>Static variable</strong> — one copy per class loader, shared by all instances. Stored in the metaspace/class object, not the heap per-instance.</li>
-<li><strong>Static method</strong> — callable without an object; cannot use <code>this</code> or access instance members directly; cannot be overridden (it is <em>hidden</em>, resolved at compile time).</li>
-<li><strong>Static block</strong> — runs once at class initialisation, in source order, before any instance is created.</li>
-<li><strong>Static nested class</strong> — does not hold an implicit reference to the outer instance (an inner class does, which is a classic memory-leak source).</li>
+<li><strong>Static variable</strong>: one copy per class loader, shared by all instances. Stored in the metaspace/class object, not the heap per-instance.</li>
+<li><strong>Static method</strong>: callable without an object; cannot use <code>this</code> or access instance members directly; cannot be overridden (it is <em>hidden</em>, resolved at compile time).</li>
+<li><strong>Static block</strong>: runs once at class initialisation, in source order, before any instance is created.</li>
+<li><strong>Static nested class</strong>: does not hold an implicit reference to the outer instance (an inner class does, which is a classic memory-leak source).</li>
 </ul>
 <pre><code>class A {
     static int count;
@@ -228,9 +228,9 @@ reassign(sb);  // sb still "hello world"</code></pre>
   level: "beginner", tags: ["oop", "gotcha"],
   a: `<p><strong>No to all three</strong>, but for different reasons:</p>
 <ul>
-<li><strong>Static</strong> — redeclaring it in a subclass is <em>method hiding</em>, not overriding. Dispatch is by compile-time type, so no polymorphism.</li>
-<li><strong>Private</strong> — not visible to the subclass at all. A same-named method is a brand-new, unrelated method.</li>
-<li><strong><code>main</code></strong> — it is static, so same as above. You can overload it, and it will be hidden in a subclass, but never overridden.</li>
+<li><strong>Static</strong>: redeclaring it in a subclass is <em>method hiding</em>, not overriding. Dispatch is by compile-time type, so no polymorphism.</li>
+<li><strong>Private</strong>: not visible to the subclass at all. A same-named method is a brand-new, unrelated method.</li>
+<li><strong><code>main</code></strong>: it is static, so same as above. You can overload it, and it will be hidden in a subclass, but never overridden.</li>
 <li><strong><code>final</code></strong> methods are explicitly forbidden from being overridden.</li>
 </ul>`
 },
@@ -241,11 +241,11 @@ reassign(sb);  // sb still "hello world"</code></pre>
 <tr><th></th><th>Array</th><th>ArrayList</th></tr>
 <tr><td>Size</td><td>Fixed at creation</td><td>Grows (typically 1.5×) automatically</td></tr>
 <tr><td>Type</td><td>Primitives or objects</td><td>Objects only (autoboxes primitives)</td></tr>
-<tr><td>Type safety</td><td>Covariant — <code>Object[] o = new String[1]</code> compiles and can fail at runtime with <code>ArrayStoreException</code></td><td>Invariant generics — caught at compile time</td></tr>
+<tr><td>Type safety</td><td>Covariant — <code>Object[] o = new String[1]</code> compiles and can fail at runtime with <code>ArrayStoreException</code></td><td>Invariant generics: caught at compile time</td></tr>
 <tr><td>Length</td><td><code>arr.length</code> (field)</td><td><code>list.size()</code> (method)</td></tr>
 <tr><td>Performance</td><td>No boxing overhead, contiguous</td><td>Slight overhead, resizing copies</td></tr>
 </table>
-<p>Interviewer's follow-up: "<code>Arrays.asList()</code> returns what?" — a <em>fixed-size</em> view backed by the array. <code>add()</code> throws <code>UnsupportedOperationException</code>, and <code>set()</code> writes through to the original array. Use <code>new ArrayList&lt;&gt;(Arrays.asList(...))</code> or <code>List.of()</code> (fully immutable) as appropriate.</p>`
+<p>Interviewer's follow-up: "<code>Arrays.asList()</code> returns what?": a <em>fixed-size</em> view backed by the array. <code>add()</code> throws <code>UnsupportedOperationException</code>, and <code>set()</code> writes through to the original array. Use <code>new ArrayList&lt;&gt;(Arrays.asList(...))</code> or <code>List.of()</code> (fully immutable) as appropriate.</p>`
 },
 {
   q: "Explain the this and super keywords",
@@ -260,13 +260,13 @@ reassign(sb);  // sb still "hello world"</code></pre>
   q: "What is a marker interface? Are they still used?",
   level: "beginner", tags: ["oop"],
   a: `<p>An interface with no methods, used purely to tag a class so that the JVM or a library treats it specially: <code>Serializable</code>, <code>Cloneable</code>, <code>RandomAccess</code>, <code>Remote</code>.</p>
-<p>Modern Java mostly replaces them with <strong>annotations</strong>, which carry metadata and parameters. But markers still have one advantage: they create a <em>type</em>, so the compiler can enforce that a method only accepts tagged objects — an annotation cannot do that.</p>
+<p>Modern Java mostly replaces them with <strong>annotations</strong>, which carry metadata and parameters. But markers still have one advantage: they create a <em>type</em>, so the compiler can enforce that a method only accepts tagged objects. An annotation cannot do that.</p>
 <p>Java 17's <code>sealed</code> interfaces are the current evolution of "restrict who can implement this".</p>`
 },
 {
   q: "What is the difference between deep copy and shallow copy?",
   level: "beginner", tags: ["basics", "memory"],
-  a: `<p><strong>Shallow copy</strong> duplicates the top-level object but copies references for nested objects — both copies share the same children. <code>Object.clone()</code> is shallow by default.</p>
+  a: `<p><strong>Shallow copy</strong> duplicates the top-level object but copies references for nested objects, both copies share the same children. <code>Object.clone()</code> is shallow by default.</p>
 <p><strong>Deep copy</strong> recursively duplicates the whole object graph, so the copies are fully independent.</p>
 <pre><code>class Order implements Cloneable {
     String id;
@@ -278,16 +278,16 @@ reassign(sb);  // sb still "hello world"</code></pre>
         return copy;
     }
 }</code></pre>
-<p>In real projects people avoid <code>Cloneable</code> entirely (its contract is broken by design) and instead use a copy constructor, a static factory, a mapper like MapStruct, or serialisation round-tripping. Say that — it shows production judgement.</p>`
+<p>In real projects people avoid <code>Cloneable</code> entirely (its contract is broken by design) and instead use a copy constructor, a static factory, a mapper like MapStruct, or serialisation round-tripping. Say that. It shows production judgement.</p>`
 },
 {
   q: "What are var, records, sealed classes and text blocks?",
   level: "beginner", tags: ["modern-java"],
   a: `<ul>
-<li><strong><code>var</code></strong> (Java 10) — local variable type inference. Still statically typed; just less typing. Not allowed for fields, parameters or return types.</li>
-<li><strong>Records</strong> (Java 16) — immutable data carriers. The compiler generates the constructor, accessors, <code>equals</code>, <code>hashCode</code>, <code>toString</code>. Perfect for DTOs and API responses.</li>
-<li><strong>Sealed classes</strong> (Java 17) — restrict which types may extend/implement, enabling exhaustive switch without a default branch.</li>
-<li><strong>Text blocks</strong> (Java 15) — multi-line string literals with <code>"""</code>, great for embedded SQL, JSON and GraphQL.</li>
+<li><strong><code>var</code></strong> (Java 10): local variable type inference. Still statically typed; just less typing. Not allowed for fields, parameters or return types.</li>
+<li><strong>Records</strong> (Java 16): immutable data carriers. The compiler generates the constructor, accessors, <code>equals</code>, <code>hashCode</code>, <code>toString</code>. Perfect for DTOs and API responses.</li>
+<li><strong>Sealed classes</strong> (Java 17): restrict which types may extend/implement, enabling exhaustive switch without a default branch.</li>
+<li><strong>Text blocks</strong> (Java 15): multi-line string literals with <code>"""</code>, great for embedded SQL, JSON and GraphQL.</li>
 </ul>
 <pre><code>public record CustomerDto(Long id, String name, String email) { }
 
@@ -304,14 +304,14 @@ String query = """
   level: "beginner", hot: true, tags: ["oop"],
   a: `<table>
 <tr><th></th><th>Abstract class</th><th>Interface</th></tr>
-<tr><td>State (instance fields)</td><td>Yes</td><td>No — only <code>public static final</code> constants</td></tr>
+<tr><td>State (instance fields)</td><td>Yes</td><td>No, only <code>public static final</code> constants</td></tr>
 <tr><td>Constructors</td><td>Yes</td><td>No</td></tr>
 <tr><td>Multiple inheritance</td><td>Single only</td><td>A class may implement many</td></tr>
 <tr><td>Method bodies</td><td>Concrete + abstract</td><td><code>default</code> and <code>static</code> (Java 8), <code>private</code> (Java 9)</td></tr>
 <tr><td>Access modifiers</td><td>Any</td><td>Members implicitly public</td></tr>
 </table>
 <p><strong>Choose by intent:</strong> an abstract class models an "is-a" with shared <em>state and partial implementation</em>; an interface models a <em>capability</em> or contract ("can-do") that unrelated types can adopt.</p>
-<p>Why were <code>default</code> methods added? To evolve existing interfaces without breaking every implementer — that is how <code>Collection.stream()</code> could be added in Java 8.</p>`
+<p>Why were <code>default</code> methods added? To evolve existing interfaces without breaking every implementer: that is how <code>Collection.stream()</code> could be added in Java 8.</p>`
 },
 {
   q: "Explain the diamond problem and how Java handles it",
@@ -320,7 +320,7 @@ String query = """
 <ol>
 <li><strong>Classes win over interfaces.</strong> A concrete method inherited from a superclass beats any interface default.</li>
 <li><strong>More specific interface wins.</strong> If <code>B extends A</code>, B's default beats A's.</li>
-<li><strong>Otherwise, ambiguity is a compile error</strong> — you must override and explicitly disambiguate.</li>
+<li><strong>Otherwise, ambiguity is a compile error</strong>: you must override and explicitly disambiguate.</li>
 </ol>
 <pre><code>interface A { default String hi() { return "A"; } }
 interface B { default String hi() { return "B"; } }
@@ -351,13 +351,13 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <p>Also worth mentioning: <strong>compact strings</strong> (Java 9) store Latin-1 text in a <code>byte[]</code> with a coder flag instead of <code>char[]</code>, roughly halving heap usage for typical ASCII-heavy applications.</p>`
 },
 {
-  q: "What is the object creation flow — what happens on 'new'?",
+  q: "What is the object creation flow? What happens on 'new'?",
   level: "advanced", tags: ["jvm", "memory"],
   a: `<ol>
-<li><strong>Class loading check</strong> — if the class is not yet loaded, load → link (verify, prepare, resolve) → initialise (static fields and static blocks run once).</li>
-<li><strong>Allocation</strong> — space is reserved in the heap's Eden space, usually with a bump-the-pointer allocation in a thread-local allocation buffer (TLAB), so no locking.</li>
-<li><strong>Default initialisation</strong> — all fields zeroed (<code>0</code>, <code>false</code>, <code>null</code>).</li>
-<li><strong>Object header set</strong> — mark word (hash, GC age, lock state) plus klass pointer.</li>
+<li><strong>Class loading check</strong>: if the class is not yet loaded, load → link (verify, prepare, resolve) → initialise (static fields and static blocks run once).</li>
+<li><strong>Allocation</strong>: space is reserved in the heap's Eden space, usually with a bump-the-pointer allocation in a thread-local allocation buffer (TLAB), so no locking.</li>
+<li><strong>Default initialisation</strong>: all fields zeroed (<code>0</code>, <code>false</code>, <code>null</code>).</li>
+<li><strong>Object header set</strong>: mark word (hash, GC age, lock state) plus klass pointer.</li>
 <li><strong>Constructor chain</strong> — <code>super()</code> runs first, then instance initialiser blocks and field initialisers in source order, then the constructor body.</li>
 <li><strong>Reference assigned</strong> to the variable.</li>
 </ol>
@@ -368,15 +368,15 @@ System.out.println(s1 == s3.intern());// true</code></pre>
   level: "advanced", tags: ["serialization"],
   a: `<p>Serialization converts an object graph into a byte stream (<code>ObjectOutputStream</code>) for persistence or transport; deserialization rebuilds it. The class must implement <code>Serializable</code>.</p>
 <ul>
-<li><code>serialVersionUID</code> is a version fingerprint. If it differs between the writing and reading class, deserialization fails with <code>InvalidClassException</code>. Declare it explicitly — the auto-generated value changes with almost any class edit.</li>
+<li><code>serialVersionUID</code> is a version fingerprint. If it differs between the writing and reading class, deserialization fails with <code>InvalidClassException</code>. Declare it explicitly. The auto-generated value changes with almost any class edit.</li>
 <li><code>transient</code> fields are skipped (passwords, caches, connections). They come back as defaults.</li>
 <li><code>static</code> fields belong to the class, not the instance, so they are never serialized.</li>
-<li>The constructor is <strong>not</strong> called during deserialization — the first non-serializable superclass constructor is.</li>
+<li>The constructor is <strong>not</strong> called during deserialization. The first non-serializable superclass constructor is.</li>
 </ul>
 <blockquote><p><strong>Production reality:</strong> Java native serialization is a well-known security risk (deserialization gadget chains) and is being phased out. Modern systems use JSON (Jackson), Protobuf or Avro. Saying this earns points.</p></blockquote>`
 },
 {
-  q: "Explain shallow immutability vs true immutability — how do you write a truly immutable class?",
+  q: "Explain shallow immutability vs true immutability. How do you write a truly immutable class?",
   level: "advanced", tags: ["oop", "design"],
   a: `<p>Checklist for a genuinely immutable class:</p>
 <ol>
@@ -384,7 +384,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <li>Make every field <code>private final</code>.</li>
 <li>No setters, and no method that mutates state.</li>
 <li><strong>Defensive-copy mutable inputs in the constructor.</strong></li>
-<li><strong>Defensive-copy mutable state in the getters</strong> — otherwise the caller mutates your internals.</li>
+<li><strong>Defensive-copy mutable state in the getters</strong>: otherwise the caller mutates your internals.</li>
 </ol>
 <pre><code>public final class Invoice {
     private final String id;
@@ -399,7 +399,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
     public List&lt;LineItem&gt; getItems() { return items; }        // already unmodifiable
     public Date getIssuedAt() { return new Date(issuedAt.getTime()); } // copy out
 }</code></pre>
-<p>Note that a <code>record</code> gives you 1–3 for free but <strong>not</strong> 4 and 5 — a record holding a <code>List</code> is only shallowly immutable unless you copy in the compact constructor.</p>`
+<p>Note that a <code>record</code> gives you 1–3 for free but <strong>not</strong> 4 and 5. A record holding a <code>List</code> is only shallowly immutable unless you copy in the compact constructor.</p>`
 },
 {
   q: "What is the difference between throw and throws, and how do you design exceptions well?",
@@ -410,7 +410,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <li>Throw the most <em>specific</em> exception you can; catch the most specific you can handle.</li>
 <li>Never <code>catch (Exception e) { }</code> — swallowing is how production incidents become unsolvable.</li>
 <li>Always preserve the cause: <code>throw new OrderFailedException("order " + id, e);</code> Losing the stack trace is the most common code-review comment.</li>
-<li>Do not use exceptions for control flow — they are expensive because filling in the stack trace is expensive.</li>
+<li>Do not use exceptions for control flow: they are expensive because filling in the stack trace is expensive.</li>
 <li>In a REST service, translate exceptions to HTTP semantics in one place (<code>@RestControllerAdvice</code>) and return an RFC 7807 problem detail.</li>
 </ul>
 <pre><code>@RestControllerAdvice
@@ -427,7 +427,7 @@ class ApiExceptionHandler {
   q: "What are generics, type erasure, and PECS?",
   level: "advanced", hot: true, tags: ["generics"],
   a: `<p>Generics give compile-time type safety and remove casts. At runtime the type parameters are <strong>erased</strong> — <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are both just <code>List</code>. That is why you cannot do <code>new T[]</code>, <code>instanceof List&lt;String&gt;</code>, or overload on <code>List&lt;String&gt;</code> vs <code>List&lt;Integer&gt;</code>.</p>
-<p><strong>PECS — Producer Extends, Consumer Super:</strong></p>
+<p><strong>PECS, Producer Extends, Consumer Super:</strong></p>
 <pre><code>// producer: you only READ Ts out of it
 void printAll(List&lt;? extends Number&gt; src) {
     for (Number n : src) System.out.println(n);   // read OK, add() forbidden
@@ -440,7 +440,7 @@ void addInts(List&lt;? super Integer&gt; dst) {
 
 // Collections.copy is the canonical example
 static &lt;T&gt; void copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; src)</code></pre>
-<p><code>&lt;?&gt;</code> (unbounded wildcard) means "some unknown type" — you can read <code>Object</code> and add only <code>null</code>.</p>`
+<p><code>&lt;?&gt;</code> (unbounded wildcard) means "some unknown type". You can read <code>Object</code> and add only <code>null</code>.</p>`
 },
 {
   q: "How does the ternary operator's unboxing cause a surprise NullPointerException?",
@@ -457,18 +457,18 @@ static &lt;T&gt; void copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; s
   a: `<table>
 <tr><th>Type</th><th>Holds outer reference?</th><th>Typical use</th></tr>
 <tr><td>Static nested</td><td>No</td><td>Helper/builder tied to the outer type conceptually</td></tr>
-<tr><td>Inner (non-static)</td><td><strong>Yes</strong> — implicit <code>Outer.this</code></td><td>Needs outer state; e.g. iterator over the outer collection</td></tr>
+<tr><td>Inner (non-static)</td><td><strong>Yes</strong>: implicit <code>Outer.this</code></td><td>Needs outer state; e.g. iterator over the outer collection</td></tr>
 <tr><td>Local</td><td>Yes + captured effectively-final locals</td><td>One method's private helper</td></tr>
 <tr><td>Anonymous</td><td>Yes</td><td>One-off listener/callback (mostly replaced by lambdas)</td></tr>
 </table>
-<blockquote><p><strong>The memory-leak angle they are fishing for:</strong> a non-static inner class instance keeps the whole outer object alive. Register such a listener in a long-lived registry and the outer object — with all its fields — can never be collected. Prefer <code>static</code> nested classes unless you genuinely need the outer instance.</p></blockquote>
+<blockquote><p><strong>The memory-leak angle they are fishing for:</strong> a non-static inner class instance keeps the whole outer object alive. Register such a listener in a long-lived registry and the outer object, with all its fields, can never be collected. Prefer <code>static</code> nested classes unless you genuinely need the outer instance.</p></blockquote>
 <p>Note that lambdas are <em>not</em> anonymous classes: they compile to <code>invokedynamic</code> with a method handle, do not create a <code>.class</code> file per lambda, and <code>this</code> inside a lambda refers to the enclosing instance rather than the lambda itself.</p>`
 },
 {
   q: "What does 'effectively final' mean and why do lambdas require it?",
   level: "advanced", tags: ["lambda", "concurrency"],
   a: `<p>A local variable is <em>effectively final</em> if it is never reassigned after initialisation, even without the <code>final</code> keyword. Lambdas and anonymous classes may only capture such variables.</p>
-<p><strong>Why:</strong> local variables live on the thread's stack, which disappears when the method returns. The lambda captures a <em>copy</em> of the value. If the original could change afterwards, the copy and the original would silently diverge — and if the lambda runs on another thread, you would have a data race with no synchronisation.</p>
+<p><strong>Why:</strong> local variables live on the thread's stack, which disappears when the method returns. The lambda captures a <em>copy</em> of the value. If the original could change afterwards, the copy and the original would silently diverge, and if the lambda runs on another thread, you would have a data race with no synchronisation.</p>
 <pre><code>int counter = 0;
 list.forEach(x -&gt; counter++);   // compile error
 
@@ -476,17 +476,17 @@ list.forEach(x -&gt; counter++);   // compile error
 long counter = list.stream().filter(...).count();   // best — no mutation
 AtomicInteger c = new AtomicInteger();              // if you truly need mutation
 list.forEach(x -&gt; c.incrementAndGet());</code></pre>
-<p>Instance and static fields have no such restriction because they live on the heap — which is also why capturing <code>this</code> accidentally is easy.</p>`
+<p>Instance and static fields have no such restriction because they live on the heap, which is also why capturing <code>this</code> accidentally is easy.</p>`
 },
 {
   q: "How would you debug a production NullPointerException with no obvious cause?",
   level: "advanced", tags: ["debugging", "production"],
   a: `<ol>
-<li><strong>Enable helpful NPE messages</strong> — on by default since Java 15 (<code>-XX:+ShowCodeDetailsInExceptionMessages</code> in 14). Instead of "NullPointerException", you get: <em>"Cannot invoke String.length() because the return value of Map.get(Object) is null"</em>. This single flag resolves most of these tickets.</li>
-<li><strong>Read the whole trace, find your own frame</strong> — the first line of <em>your</em> package is usually the real culprit, not the framework frame at the top.</li>
-<li><strong>Check the boundaries</strong> — external API returning null, a JSON field absent so Jackson left the field null, an <code>Optional</code> that was <code>.get()</code>-ed, a <code>Map.get</code> miss, or an uninitialised <code>@Autowired</code> field in an object created with <code>new</code>.</li>
+<li><strong>Enable helpful NPE messages</strong>: on by default since Java 15 (<code>-XX:+ShowCodeDetailsInExceptionMessages</code> in 14). Instead of "NullPointerException", you get: <em>"Cannot invoke String.length() because the return value of Map.get(Object) is null"</em>. This single flag resolves most of these tickets.</li>
+<li><strong>Read the whole trace, find your own frame</strong>: the first line of <em>your</em> package is usually the real culprit, not the framework frame at the top.</li>
+<li><strong>Check the boundaries</strong>: external API returning null, a JSON field absent so Jackson left the field null, an <code>Optional</code> that was <code>.get()</code>-ed, a <code>Map.get</code> miss, or an uninitialised <code>@Autowired</code> field in an object created with <code>new</code>.</li>
 <li><strong>Reproduce with the actual payload</strong> from the request log or DLQ message.</li>
-<li><strong>Prevent structurally</strong>: <code>Objects.requireNonNull</code> at constructor boundaries, <code>@NotNull</code> bean validation on request DTOs, <code>Optional</code> as return type for "may be absent", and never returning <code>null</code> collections — return <code>List.of()</code>.</li>
+<li><strong>Prevent structurally</strong>: <code>Objects.requireNonNull</code> at constructor boundaries, <code>@NotNull</code> bean validation on request DTOs, <code>Optional</code> as return type for "may be absent", and never returning <code>null</code> collections: return <code>List.of()</code>.</li>
 </ol>`
 }
 ]);

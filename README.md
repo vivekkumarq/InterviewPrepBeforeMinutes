@@ -1,6 +1,6 @@
 # InterviewPrepBeforeMinutes
 
-A last-minute interview preparation hub for backend and full-stack engineers — every topic with a real answer, code you can quote, and diagrams for the concepts that are easier to draw than to say.
+A last-minute interview preparation hub for backend and full-stack engineers. Every topic with a real answer, code you can quote, and diagrams for the concepts that are easier to draw than to say.
 
 **Live:** https://vivekkumarq.github.io/InterviewPrepBeforeMinutes
 
@@ -25,22 +25,23 @@ Every topic ships a **Beginner** and an **Advanced** track, so you can start fro
 
 ## Features
 
-- **Cheatsheets** — a condensed recall screen for every topic: the tables, syntax, commands and rules worth glancing at in the last fifteen minutes. Reachable from the sidebar, the home page, or a button on any topic.
-- **Per-technology theming** — each stack has its own accent colour and an inline SVG motif drawn from the technology itself, shown in a solid banner on its topic and cheatsheet pages.
+- **Cheatsheets**: a condensed recall screen for every topic: the tables, syntax, commands and rules worth glancing at in the last fifteen minutes. Reachable from the sidebar, the home page, or a button on any topic.
+- **Per-technology theming**: each stack has its own accent colour and an inline SVG motif drawn from the technology itself, shown in a solid banner on its topic and cheatsheet pages.
 - **Beginner / Advanced toggle** on every topic
-- **Coding & Algorithms corner** — the problems that actually come up, from warm-up rounds to hard graph and DP questions, each with the pattern, the complexity and the edge cases named
-- **Prepare by company** — pick the company you are interviewing at and get every question recorded as asked there, pulled together from all topics, grouped in reading order with a *most asked only* filter. Also reachable by typing a company name into search, or by clicking any **Asked at** chip on an answer.
+- **Coding & Algorithms corner**: the problems that actually come up, from warm-up rounds to hard graph and DP questions, each with the pattern, the complexity and the edge cases named
+- **Prepare by company**: pick the company you are interviewing at and get every question recorded as asked there, pulled together from all topics, grouped in reading order with a *most asked only* filter. Also reachable by typing a company name into search, or by clicking any **Asked at** chip on an answer.
 - **Most asked** badges on the questions that come up in nearly every interview
 - **Instant global search** across every question and answer (press <kbd>/</kbd>, arrow keys to move, Enter to open)
-- **Typography switcher** — sans, serif, monospace, display and handwriting typefaces, plus four text sizes
+- **Typography switcher**: sans, serif, monospace, display and handwriting typefaces, plus four text sizes
 - **Dark and light mode**, following your system preference by default
-- **Inline SVG diagrams** — JVM memory layout, HashMap internals, Kafka partitions, the Spring Security filter chain, saga compensation, the event loop and more
+- **Moving walkthroughs**: every topic opens with a step-by-step animation (requests moving between parts, failures, fixes and live numbers) that you can play, pause and step through with the arrow keys
+- **Inline SVG diagrams**: JVM memory layout, HashMap internals, Kafka partitions, the Spring Security filter chain, saga compensation, the event loop and more
 - **Runnable code examples** in Java, SQL, YAML, TypeScript and Bash
 - **Copy button** on every code block
-- **Progress tracking** — mark questions as revised; progress is saved in your browser, and revised cards recede so what is left stands out
-- **Version-by-version Java coverage** — what Java 8, 11, 17, 21 and 25 each added, and what an upgrade from 8 actually breaks
-- **Fully responsive** — a bottom-sheet type picker and horizontally scrollable diagrams on phones, a drawer sidebar on tablets, the full layout on desktop
-- **100% client-side** — no build step, no backend, no dependencies
+- **Progress tracking**: mark questions as revised; progress is saved in your browser, and revised cards recede so what is left stands out
+- **Version-by-version Java coverage**: what Java 8, 11, 17, 21 and 25 each added, and what an upgrade from 8 actually breaks
+- **Fully responsive**: a bottom-sheet type picker and horizontally scrollable diagrams on phones, a drawer sidebar on tablets, the full layout on desktop
+- **100% client-side**: no build step, no backend, no dependencies
 
 ## Tech
 
@@ -51,26 +52,28 @@ index.html          # app shell
 css/styles.css      # theming, layout, animations
 js/topics.js        # topic registry, groups, part counts, cheatsheet bundles
 js/motifs.js        # per-topic accent colours and inline SVG motifs
+js/flow.js          # walkthrough player (see the format note at its top)
 js/app.js           # router, search, company index, cheatsheets, typography, theme
 js/data/*.js        # questions, split into parts per topic
 js/data/cheatsheets-*.js   # cheatsheet content, bundled and lazily loaded
+tools/check-flows.js # every walkthrough parses and fits a phone screen
 tools/check-data.js # content checks that `node --check` cannot make
 ```
 
 Run `node tools/check-data.js` before committing content. It catches an
 unescaped `${...}` in an answer, a stray backtick in a code comment, markdown
-in a plain-text field, and stray non-Latin characters — each of which is valid
+in a plain-text field, and stray non-Latin characters, each of which is valid
 JavaScript that breaks at runtime or renders wrongly. `--fix` escapes the
 interpolations.
 
 Routes are hash-based: `#/` home, `#/topic/<id>`, `#/cheatsheets`,
 `#/cheatsheet/<id>`, `#/companies`, `#/company/<slug>`.
 The company pages are derived at runtime from the `companies` array on each
-question — there is no second copy of that data to keep in sync.
+question: there is no second copy of that data to keep in sync.
 
 ## Running locally
 
-No build required — open `index.html` directly, or serve the folder:
+No build required: open `index.html` directly, or serve the folder:
 
 ```bash
 python -m http.server 8000
@@ -108,4 +111,4 @@ Parts load in order, so question numbering stays stable. To add a whole new topi
 
 ---
 
-Built by [Vivek Kumar](https://github.com/vivekkumarq) — Java · Spring Boot · Microservices
+Built by [Vivek Kumar](https://github.com/vivekkumarq), Java · Spring Boot · Microservices

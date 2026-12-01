@@ -1,18 +1,18 @@
 appendTopic("rest-api", [
 {
-  q: "REST, gRPC or GraphQL — how do you choose?",
+  q: "REST, gRPC or GraphQL. How do you choose?",
   level: "advanced", hot: true, tags: ["rest", "grpc", "graphql", "design", "trade-offs"],
   companies: ["Amazon", "Flipkart", "Uber", "Walmart", "SAP", "Optum", "Swiggy", "Salesforce"],
   a: `<table>
 <tr><th></th><th>REST</th><th>gRPC</th><th>GraphQL</th></tr>
 <tr><td>Transport</td><td>HTTP/1.1 or 2, JSON</td><td>HTTP/2, Protobuf binary</td><td>HTTP, JSON</td></tr>
-<tr><td>Contract</td><td>OpenAPI (optional)</td><td><strong>.proto — mandatory</strong></td><td>SDL — mandatory</td></tr>
+<tr><td>Contract</td><td>OpenAPI (optional)</td><td><strong>.proto: mandatory</strong></td><td>SDL: mandatory</td></tr>
 <tr><td>Payload size</td><td>Baseline</td><td><strong>Much smaller</strong></td><td>Baseline</td></tr>
 <tr><td>Streaming</td><td>SSE or WebSocket</td><td><strong>Bidirectional, native</strong></td><td>Subscriptions</td></tr>
 <tr><td>Browser support</td><td><strong>Native</strong></td><td>Needs grpc-web + a proxy</td><td>Native</td></tr>
 <tr><td>Over/under-fetching</td><td>Common</td><td>Fixed per method</td><td><strong>Client decides</strong></td></tr>
-<tr><td>Caching</td><td><strong>HTTP caching for free</strong></td><td>Manual</td><td>Hard — everything is a POST</td></tr>
-<tr><td>Debuggability</td><td><strong>curl, browser, logs</strong></td><td>Needs tooling (grpcurl)</td><td>Good — GraphiQL</td></tr>
+<tr><td>Caching</td><td><strong>HTTP caching for free</strong></td><td>Manual</td><td>Hard: everything is a POST</td></tr>
+<tr><td>Debuggability</td><td><strong>curl, browser, logs</strong></td><td>Needs tooling (grpcurl)</td><td>Good: GraphiQL</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Choosing between REST gRPC and GraphQL by consumer">
@@ -47,7 +47,7 @@ message Order {
 <tr><td><strong>gRPC</strong></td><td>High-volume internal traffic, polyglot services, streaming, latency-sensitive hops</td></tr>
 <tr><td><strong>GraphQL</strong></td><td>Many client shapes (web + iOS + Android), aggregating several backends, avoiding a proliferation of bespoke endpoints</td></tr>
 </table>
-<p><strong>The honest answer to give:</strong> "I would default to REST unless something specific pushes me off it — it is the least surprising for every consumer and every operator, and HTTP caching is real value you get for nothing. gRPC earns its place on hot internal paths where payload size and latency measurably matter. GraphQL earns its place when the <em>client diversity</em> is the actual problem, not when the team just wants flexible queries — because it moves cost from the client onto your caching, authorisation and rate limiting."</p>`
+<p><strong>Something like:</strong> "I would default to REST unless something specific pushes me off it. It is the least surprising for every consumer and every operator, and HTTP caching is real value you get for nothing. gRPC earns its place on hot internal paths where payload size and latency measurably matter. GraphQL earns its place when the <em>client diversity</em> is the actual problem, not when the team just wants flexible queries, because it moves cost from the client onto your caching, authorisation and rate limiting."</p>`
 },
 {
   q: "How do you design and document an API contract that survives contact with real clients?",
@@ -93,6 +93,6 @@ spring.jackson.default-property-inclusion: non_null   // never serialise nulls,
 // and the provider's build fails if it stops meeting them. That is stronger
 // than "we documented it" because it runs on every commit.</code></pre>
 <p><strong>The operational additions that separate a real API from a demo:</strong> a correlation id echoed back on every response; <code>Retry-After</code> on 429 and 503; consistent pagination across every collection; a health endpoint the load balancer actually uses; and rate limit headers so a client can back off before you have to reject them.</p>
-<p><strong>Say this:</strong> "I design the contract first and review it like code, because once a client integrates, the shape is effectively permanent. The single most valuable convention is the tolerant reader — if clients ignore unknown fields, almost every future change becomes additive and I never need a v2."</p>`
+<p><strong>You could say:</strong> "I design the contract first and review it like code, because once a client integrates, the shape is effectively permanent. The single most valuable convention is the tolerant reader: if clients ignore unknown fields, almost every future change becomes additive and I never need a v2."</p>`
 }
 ]);

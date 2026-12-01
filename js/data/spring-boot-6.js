@@ -9,11 +9,11 @@ public class App {              //   + @ComponentScan(from THIS package down)
 }</code></pre>
 <table>
 <tr><th>#</th><th>Step</th><th>What it does</th></tr>
-<tr><td>1</td><td>Deduce the application type</td><td>Servlet, reactive or none — decided by what is on the classpath</td></tr>
+<tr><td>1</td><td>Deduce the application type</td><td>Servlet, reactive or none: decided by what is on the classpath</td></tr>
 <tr><td>2</td><td>Load <code>ApplicationContextInitializer</code> and listeners</td><td>From <code>META-INF/spring.factories</code></td></tr>
 <tr><td>3</td><td>Prepare the <code>Environment</code></td><td>Merge every property source in precedence order</td></tr>
 <tr><td>4</td><td>Create the <code>ApplicationContext</code></td><td><code>AnnotationConfigServletWebServerApplicationContext</code> for a web app</td></tr>
-<tr><td>5</td><td>Scan and register bean <em>definitions</em></td><td>Definitions only — nothing is instantiated yet</td></tr>
+<tr><td>5</td><td>Scan and register bean <em>definitions</em></td><td>Definitions only: nothing is instantiated yet</td></tr>
 <tr><td>6</td><td><strong>Auto-configuration</strong></td><td><code>AutoConfiguration.imports</code> is read, conditions evaluated, matches registered <em>last</em></td></tr>
 <tr><td>7</td><td>Run <code>BeanFactoryPostProcessor</code>s</td><td><code>@ConfigurationProperties</code> binding, placeholder resolution</td></tr>
 <tr><td>8</td><td>Instantiate singletons</td><td>Constructor injection, then <code>BeanPostProcessor</code>s wrap beans in proxies (AOP, <code>@Transactional</code>)</td></tr>
@@ -60,7 +60,7 @@ spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</
 <tr><td><code>application.yml</code></td></tr>
 <tr><td><code>@PropertySource</code>, then defaults in code</td></tr>
 </table>
-<p><strong>The point to land:</strong> "Spring Boot is not magic — it is conditional configuration plus a fixed evaluation order. Everything it decided is visible in the conditions report, which is where I look first when a bean is not what I expected." That reframes it from memorised annotations to a mechanism you can debug.</p>`
+<p><strong>A good way to put it:</strong> "Spring Boot is not magic. It is conditional configuration plus a fixed evaluation order. Everything it decided is visible in the conditions report, which is where I look first when a bean is not what I expected." That reframes it from memorised annotations to a mechanism you can debug.</p>`
 },
 {
   q: "How do you make a Spring Boot service production-ready?",
@@ -93,7 +93,7 @@ spring.lifecycle.timeout-per-shutdown-phase=30s
 <tr><td><strong>Errors</strong></td><td><code>@RestControllerAdvice</code> returning RFC 7807 <code>ProblemDetail</code></td></tr>
 <tr><td><strong>Connection pool</strong></td><td>HikariCP sized deliberately, with a <code>leakDetectionThreshold</code></td></tr>
 <tr><td><strong>Timeouts</strong></td><td>On every outbound client — <code>RestClient</code>, <code>WebClient</code>, JDBC</td></tr>
-<tr><td><strong>Secrets</strong></td><td>Environment or a vault — never <code>application.yml</code> in git</td></tr>
+<tr><td><strong>Secrets</strong></td><td>Environment or a vault, never <code>application.yml</code> in git</td></tr>
 <tr><td><strong>Container</strong></td><td><code>-XX:MaxRAMPercentage=75</code>, not a hard-coded <code>-Xmx</code></td></tr>
 </table>
 <pre><code>// A CUSTOM HEALTH INDICATOR — one bean, and it appears in /actuator/health
@@ -122,11 +122,11 @@ meterRegistry.counter("orders.placed", "channel", req.channel()).increment();
 // bounded dimensions only — status, channel, region.</code></pre>
 <table>
 <tr><th>Hikari setting</th><th>Guidance</th></tr>
-<tr><td><code>maximum-pool-size</code></td><td>Start near <code>cores × 2</code>. Bigger is usually <em>slower</em> — the database is the constrained resource</td></tr>
+<tr><td><code>maximum-pool-size</code></td><td>Start near <code>cores × 2</code>. Bigger is usually <em>slower</em>: the database is the constrained resource</td></tr>
 <tr><td><code>connection-timeout</code></td><td>Fail fast (2–5 s) rather than queueing requests invisibly</td></tr>
 <tr><td><code>max-lifetime</code></td><td>Shorter than any database or proxy idle timeout, or you get stale connections</td></tr>
-<tr><td><code>leak-detection-threshold</code></td><td>Set it — it names the exact stack that failed to close a connection</td></tr>
+<tr><td><code>leak-detection-threshold</code></td><td>Set it: it names the exact stack that failed to close a connection</td></tr>
 </table>
-<p><strong>The one-liner:</strong> "Production-ready means the service can be restarted, scaled and debugged without me. That is graceful shutdown, correct liveness versus readiness, structured logs with a trace id, metrics with bounded tag cardinality, and a timeout on every outbound call."</p>`
+<p><strong>Something like:</strong> "Production-ready means the service can be restarted, scaled and debugged without me. That is graceful shutdown, correct liveness versus readiness, structured logs with a trace id, metrics with bounded tag cardinality, and a timeout on every outbound call."</p>`
 }
 ]);

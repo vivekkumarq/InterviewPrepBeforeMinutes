@@ -3,7 +3,7 @@ appendTopic("coding-graphs", [
   q: "Multi-source BFS and shortest path in a grid",
   level: "advanced", hot: true, tags: ["bfs", "grid", "graphs", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart"],
-  a: `<p><strong>The idea:</strong> seed the queue with <em>every</em> source before the loop starts. BFS then expands from all of them simultaneously, and the first time it reaches a cell, that is the distance to the nearest source — with no extra passes.</p>
+  a: `<p>Seed the queue with <em>every</em> source before the loop starts. BFS then expands from all of them simultaneously, and the first time it reaches a cell, that is the distance to the nearest source, with no extra passes.</p>
 <pre><code>// ROTTING ORANGES — how many minutes until every fresh orange rots?
 public int orangesRotting(int[][] g) {
     Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
@@ -60,7 +60,7 @@ public int orangesRotting(int[][] g) {
 <tr><th>Problem</th><th>Sources seeded</th></tr>
 <tr><td>Rotting oranges</td><td>Every rotten cell</td></tr>
 <tr><td>Walls and gates</td><td>Every gate</td></tr>
-<tr><td>01 Matrix — distance to nearest 0</td><td>Every zero</td></tr>
+<tr><td>01 Matrix: distance to nearest 0</td><td>Every zero</td></tr>
 <tr><td>As far from land as possible</td><td>Every land cell</td></tr>
 <tr><td>Pacific-Atlantic water flow</td><td>Every border cell, <strong>flowing inward</strong></td></tr>
 <tr><td>Word ladder (bidirectional)</td><td>Both ends, meeting in the middle</td></tr>
@@ -74,7 +74,7 @@ public int orangesRotting(int[][] g) {
 // When the grid has WEIGHTS (cost to enter a cell), BFS is wrong: use
 // Dijkstra with a priority queue. If the weights are only 0 and 1, use
 // 0-1 BFS with a deque — addFirst for a 0 edge, addLast for a 1 edge.</code></pre>
-<p><strong>The edge case that catches people:</strong> if there are no fresh oranges at all, the answer is 0 — not the number of levels BFS happens to run. And if some fresh orange is walled off, the answer is −1. Both come from state you must check <em>after</em> the loop, which is why the fresh counter is worth maintaining rather than rescanning the grid.</p>`
+<p><strong>The edge case that catches people:</strong> if there are no fresh oranges at all, the answer is 0, not the number of levels BFS happens to run. And if some fresh orange is walled off, the answer is −1. Both come from state you must check <em>after</em> the loop, which is why the fresh counter is worth maintaining rather than rescanning the grid.</p>`
 },
 {
   q: "Detect and use strongly connected components and bipartite checks",
@@ -121,9 +121,9 @@ public boolean isBipartite(int[][] adj) {
 // harder to reproduce under pressure. Name both; implement Kosaraju.</code></pre>
 <table>
 <tr><th>Where SCCs are actually used</th></tr>
-<tr><td>Deadlock detection — a cycle in the wait-for graph</td></tr>
-<tr><td>Dependency analysis — circular module or package imports</td></tr>
-<tr><td>2-SAT solving — a clause set is satisfiable iff no variable shares an SCC with its negation</td></tr>
+<tr><td>Deadlock detection: a cycle in the wait-for graph</td></tr>
+<tr><td>Dependency analysis: circular module or package imports</td></tr>
+<tr><td>2-SAT solving: a clause set is satisfiable iff no variable shares an SCC with its negation</td></tr>
 <tr><td>Collapsing a cyclic graph into a DAG so it can be ordered</td></tr>
 </table>
 <pre><code>// A related one worth knowing: BRIDGES and ARTICULATION POINTS
@@ -131,6 +131,6 @@ public boolean isBipartite(int[][] adj) {
 // of failure. Found with one DFS tracking discovery time and low-link:
 //   edge (u,v) is a bridge  iff  low[v] > disc[u]
 // Real use: which network link, if it fails, partitions the cluster?</code></pre>
-<p><strong>Interview framing:</strong> bipartite checking comes up far more often than SCCs and is genuinely easy — 2-colour with BFS and look for a conflict. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering Tarjan's low-link arithmetic.</p>`
+<p><strong>Interview framing:</strong> bipartite checking comes up far more often than SCCs and is genuinely easy, 2-colour with BFS and look for a conflict. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering Tarjan's low-link arithmetic.</p>`
 }
 ]);

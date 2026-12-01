@@ -1,9 +1,9 @@
 appendTopic("system-design", [
 {
-  q: "Design a URL shortener like bit.ly — walk through the whole design",
+  q: "Design a URL shortener like bit.ly. Walk through the whole design",
   level: "advanced", hot: true, tags: ["design-question", "scaling", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Walmart", "Adobe", "Swiggy"],
-  a: `<p><strong>Step 1 — clarify and scope.</strong> Ask before designing: read/write ratio, custom aliases, expiry, analytics, and what the latency target is. Assume 100M new URLs a month and a 100:1 read/write ratio, so roughly 40 writes/sec and 4,000 reads/sec — <strong>read-heavy</strong>, which drives every decision that follows.</p>
+  a: `<p><strong>Step 1, clarify and scope.</strong> Ask before designing: read/write ratio, custom aliases, expiry, analytics, and what the latency target is. Assume 100M new URLs a month and a 100:1 read/write ratio, so roughly 40 writes/sec and 4,000 reads/sec, <strong>read-heavy</strong>, which drives every decision that follows.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 175" role="img" aria-label="URL shortener architecture with cache database and counter service">
   <rect class="dg-box" x="16" y="70" width="76" height="34" rx="6"/><text class="dg-s" x="54" y="92" text-anchor="middle">client</text>
@@ -21,7 +21,7 @@ appendTopic("system-design", [
   <defs><marker id="us1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<div class="cx"><b>Storage</b><span>100M/month × 5 years × ~500 bytes ≈ 3 TB</span><b>Key space</b><span>62⁷ ≈ 3.5 trillion — 7 base62 characters is ample</span></div>
+<div class="cx"><b>Storage</b><span>100M/month × 5 years × ~500 bytes ≈ 3 TB</span><b>Key space</b><span>62⁷ ≈ 3.5 trillion: 7 base62 characters is ample</span></div>
 <pre><code>// KEY GENERATION — the core design decision. Four options:
 // 1. Hash the URL (MD5, take 7 chars)  -> collisions need a retry loop;
 //    the same URL maps to the same key, which may or may not be wanted
@@ -41,21 +41,21 @@ String encode(long id) {                    // base62
 }</code></pre>
 <table>
 <tr><th>Decision</th><th>Choice</th><th>Reason</th></tr>
-<tr><td>Database</td><td>Key-value store (DynamoDB, Cassandra)</td><td>No joins, no transactions, pure lookup by key — a relational DB buys nothing</td></tr>
+<tr><td>Database</td><td>Key-value store (DynamoDB, Cassandra)</td><td>No joins, no transactions, pure lookup by key. A relational DB buys nothing</td></tr>
 <tr><td>Cache</td><td>Redis, LRU, cache-aside</td><td>Access is heavily skewed: a few links get most traffic</td></tr>
 <tr><td>Redirect status</td><td><strong>302</strong>, not 301</td><td>301 is cached by the browser forever, so you lose all analytics and cannot change the target</td></tr>
 <tr><td>Sharding</td><td>By the short key hash</td><td>Uniform distribution, and every read is a single-shard point lookup</td></tr>
-<tr><td>Analytics</td><td>Async — publish a click event to Kafka</td><td>Never make the redirect wait for an analytics write</td></tr>
+<tr><td>Analytics</td><td>Async: publish a click event to Kafka</td><td>Never make the redirect wait for an analytics write</td></tr>
 <tr><td>Expiry</td><td>TTL on the row, lazy cleanup</td><td>A scan-and-delete job over 3 TB is expensive; let the store expire it</td></tr>
 </table>
 <p><strong>The follow-ups to be ready for:</strong></p>
 <ul>
-<li><em>Custom aliases</em> — a separate uniqueness check with a conditional write, and reserve a blocklist of offensive or system words.</li>
-<li><em>Rate limiting</em> — per API key with a token bucket in Redis, or shorteners get abused for spam within days.</li>
-<li><em>Preventing abuse</em> — check destinations against a safe-browsing list asynchronously and disable flagged links.</li>
-<li><em>Analytics at scale</em> — click events to Kafka, aggregated into a columnar store; never count in the redirect path.</li>
+<li><em>Custom aliases</em>: a separate uniqueness check with a conditional write, and reserve a blocklist of offensive or system words.</li>
+<li><em>Rate limiting</em>: per API key with a token bucket in Redis, or shorteners get abused for spam within days.</li>
+<li><em>Preventing abuse</em>: check destinations against a safe-browsing list asynchronously and disable flagged links.</li>
+<li><em>Analytics at scale</em>: click events to Kafka, aggregated into a columnar store; never count in the redirect path.</li>
 </ul>
-<p><strong>How to present it:</strong> requirements and scale first, then the API, then the data model, then the high-level diagram, then one or two deep dives the interviewer picks. Stating your assumptions out loud ("I'll assume no custom aliases for now, and revisit it") is what lets you make progress instead of stalling on ambiguity.</p>`
+<p>Requirements and scale first, then the API, then the data model, then the high-level diagram, then one or two deep dives the interviewer picks. Stating your assumptions out loud ("I'll assume no custom aliases for now, and revisit it") is what lets you make progress instead of stalling on ambiguity.</p>`
 },
 {
   q: "How do you design a rate limiter, and which algorithm would you choose?",
@@ -63,10 +63,10 @@ String encode(long id) {                    // base62
   companies: ["Amazon", "Google", "Uber", "Flipkart", "Walmart", "Stripe", "Adobe", "Optum"],
   a: `<table>
 <tr><th>Algorithm</th><th>How it works</th><th>Trade-off</th></tr>
-<tr><td><strong>Fixed window</strong></td><td>Count per clock minute</td><td>Simplest — but allows a <strong>2× burst</strong> at the window boundary</td></tr>
+<tr><td><strong>Fixed window</strong></td><td>Count per clock minute</td><td>Simplest, but allows a <strong>2× burst</strong> at the window boundary</td></tr>
 <tr><td><strong>Sliding window log</strong></td><td>Store every request timestamp</td><td>Exact, but memory grows with the request rate</td></tr>
-<tr><td><strong>Sliding window counter</strong></td><td>Weighted blend of the current and previous window</td><td><strong>Good default</strong> — near-exact, O(1) memory</td></tr>
-<tr><td><strong>Token bucket</strong></td><td>Tokens refill at a fixed rate; a request costs one</td><td><strong>Allows controlled bursts</strong> — what most APIs actually want</td></tr>
+<tr><td><strong>Sliding window counter</strong></td><td>Weighted blend of the current and previous window</td><td><strong>Good default</strong>: near-exact, O(1) memory</td></tr>
+<tr><td><strong>Token bucket</strong></td><td>Tokens refill at a fixed rate; a request costs one</td><td><strong>Allows controlled bursts</strong>: what most APIs actually want</td></tr>
 <tr><td><strong>Leaky bucket</strong></td><td>Queue drains at a constant rate</td><td>Smooths output completely; adds queueing latency</td></tr>
 </table>
 <figure class="fig">
@@ -105,15 +105,15 @@ return 1                                               -- allow
 <tr><td>Where does it run?</td><td>API gateway for coarse limits; in the service for per-endpoint cost-based limits</td></tr>
 <tr><td>What is the key?</td><td>API key &gt; user id &gt; IP. IP alone punishes everyone behind one NAT.</td></tr>
 <tr><td>What do you return?</td><td><strong>429</strong> with <code>Retry-After</code>, plus <code>X-RateLimit-Limit/Remaining/Reset</code></td></tr>
-<tr><td>What if Redis is down?</td><td><strong>Fail open</strong> for availability, or fail closed for protection — a deliberate choice, not an accident</td></tr>
+<tr><td>What if Redis is down?</td><td><strong>Fail open</strong> for availability, or fail closed for protection. A deliberate choice, not an accident</td></tr>
 <tr><td>Per-node or global?</td><td>Per-node is cheap and approximate; global needs shared state and adds a network hop</td></tr>
-<tr><td>Different costs per endpoint?</td><td>Charge more tokens for expensive operations — the right model for GraphQL and search</td></tr>
+<tr><td>Different costs per endpoint?</td><td>Charge more tokens for expensive operations. The right model for GraphQL and search</td></tr>
 </table>
-<p><strong>The distributed-systems subtlety:</strong> with N app servers each enforcing limit/N locally, a client whose requests land unevenly gets throttled early. Shared state in Redis fixes that but adds a round trip to every request and makes Redis a single point of failure. A common compromise is a local token bucket synchronised periodically with a global count — approximate, but it survives Redis being unavailable.</p>
-<p><strong>What to say:</strong> "I would use a token bucket in Redis with a Lua script for atomicity, keyed by API key. Token bucket because real clients are bursty and a fixed window either punishes legitimate bursts or allows a 2× spike at the boundary. And I would fail open if Redis is unreachable — losing rate limiting is better than losing the API, unless the limiter exists for abuse protection rather than capacity."</p>`
+<p><strong>The distributed-systems subtlety:</strong> with N app servers each enforcing limit/N locally, a client whose requests land unevenly gets throttled early. Shared state in Redis fixes that but adds a round trip to every request and makes Redis a single point of failure. A common compromise is a local token bucket synchronised periodically with a global count: approximate, but it survives Redis being unavailable.</p>
+<p><strong>You could say:</strong> "I would use a token bucket in Redis with a Lua script for atomicity, keyed by API key. Token bucket because real clients are bursty and a fixed window either punishes legitimate bursts or allows a 2× spike at the boundary. And I would fail open if Redis is unreachable: losing rate limiting is better than losing the API, unless the limiter exists for abuse protection rather than capacity."</p>`
 },
 {
-  q: "How do you scale a database — replication, sharding and caching?",
+  q: "How do you scale a database: replication, sharding and caching?",
   level: "advanced", hot: true, tags: ["scaling", "database", "distributed", "must-know"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "Uber", "Optum", "Swiggy", "Goldman Sachs"],
   a: `<p><strong>Do these in order.</strong> Each step adds complexity, so do not skip to sharding because it sounds impressive.</p>
@@ -121,11 +121,11 @@ return 1                                               -- allow
 <tr><th>#</th><th>Step</th><th>Buys you</th></tr>
 <tr><td>1</td><td><strong>Indexes and query tuning</strong></td><td>Often 10–100×, for free. Always start here.</td></tr>
 <tr><td>2</td><td><strong>Connection pooling</strong></td><td>Removes connection churn; PgBouncer caps cluster-wide connections</td></tr>
-<tr><td>3</td><td><strong>Caching</strong></td><td>Removes most reads entirely — the biggest single win in a read-heavy system</td></tr>
+<tr><td>3</td><td><strong>Caching</strong></td><td>Removes most reads entirely: the biggest single win in a read-heavy system</td></tr>
 <tr><td>4</td><td><strong>Read replicas</strong></td><td>Scales reads horizontally; writes still go to one primary</td></tr>
 <tr><td>5</td><td><strong>Vertical scaling</strong></td><td>Boring and effective. Modern hardware goes a very long way.</td></tr>
 <tr><td>6</td><td><strong>Partitioning</strong></td><td>Smaller indexes, cheap bulk deletes by dropping a partition</td></tr>
-<tr><td>7</td><td><strong>Sharding</strong></td><td>Scales writes — and costs you joins, transactions and operational simplicity</td></tr>
+<tr><td>7</td><td><strong>Sharding</strong></td><td>Scales writes, and costs you joins, transactions and operational simplicity</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Primary with read replicas and a sharded write path">
@@ -159,11 +159,11 @@ return 1                                               -- allow
 <table>
 <tr><th>Sharding key</th><th>Pros</th><th>Cons</th></tr>
 <tr><td>Hash of user id</td><td>Even distribution</td><td>Range queries hit every shard</td></tr>
-<tr><td>Range (date, id block)</td><td>Range queries stay local</td><td>Hot shard — all today's writes land on one</td></tr>
-<tr><td>Geographic</td><td>Data locality, meets residency rules</td><td>Uneven — one region dominates</td></tr>
+<tr><td>Range (date, id block)</td><td>Range queries stay local</td><td>Hot shard, all today's writes land on one</td></tr>
+<tr><td>Geographic</td><td>Data locality, meets residency rules</td><td>Uneven: one region dominates</td></tr>
 <tr><td>Directory / lookup table</td><td>Fully flexible, easy rebalancing</td><td>The lookup service becomes a dependency</td></tr>
 </table>
-<p><strong>What sharding actually costs</strong> — say this before proposing it: cross-shard joins stop working, so you denormalise or join in the application; transactions no longer span shards, so you need sagas; unique constraints across shards need a separate service; and <em>resharding is genuinely hard</em>, which is why consistent hashing exists — it moves only K/N keys when a node is added, instead of remapping everything.</p>
-<p><strong>The framing that lands:</strong> "I would exhaust caching, replicas and vertical scaling first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the dataset genuinely exceeds one machine — and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
+<p><strong>What sharding actually costs</strong>: say this before proposing it: cross-shard joins stop working, so you denormalise or join in the application; transactions no longer span shards, so you need sagas; unique constraints across shards need a separate service; and <em>resharding is genuinely hard</em>, which is why consistent hashing exists. It moves only K/N keys when a node is added, instead of remapping everything.</p>
+<p><strong>A good way to put it:</strong> "I would exhaust caching, replicas and vertical scaling first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the dataset genuinely exceeds one machine, and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
 }
 ]);

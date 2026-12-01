@@ -115,7 +115,7 @@ git merge main   (on feature)            git rebase main   (on feature)
 <tr><td>Safe on shared branches</td><td>Yes</td><td><strong>No</strong>: others still have the old commits</td></tr>
 <tr><td>Conflicts</td><td>Resolved once</td><td>Possibly once per replayed commit</td></tr>
 </table>
-<p><strong>The rule most teams use:</strong> rebase your <em>own</em> branch onto main to stay current before opening or updating a PR; never rebase a branch someone else has pulled; merge PRs into main (often as a squash merge, which turns the PR into one commit).</p>
+<p>Rebase your <em>own</em> branch onto main to stay current before opening or updating a PR; never rebase a branch someone else has pulled; merge PRs into main (often as a squash merge, which turns the PR into one commit).</p>
 <pre><code># Keep your branch current with main, cleanly
 git fetch origin
 git rebase origin/main
@@ -142,7 +142,7 @@ git reset --hard c81f0aa         # or move the current branch back (only once yo
 <tr><td>Committed to main by mistake, not pushed</td><td><code>git branch feature</code>, then <code>git reset --keep HEAD~1</code> on main</td></tr>
 <tr><td>Bad commit already pushed to a shared branch</td><td><code>git revert &lt;hash&gt;</code>: a new commit that undoes it. Never rewrite shared history</td></tr>
 </table>
-<p><strong>The one-liner:</strong> "Rebase private branches for a clean history, merge into shared ones, push rebased branches with <code>--force-with-lease</code>, and if anything goes wrong, the reflog still has the old commits."</p>`
+<p><strong>Something like:</strong> "Rebase private branches for a clean history, merge into shared ones, push rebased branches with <code>--force-with-lease</code>, and if anything goes wrong, the reflog still has the old commits."</p>`
 },
 {
   q: "A secret was committed to the repository and pushed. What do you do in the next hour?",

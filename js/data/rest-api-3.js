@@ -1,6 +1,6 @@
 appendTopic("rest-api", [
 {
-  q: "Design a REST API for an e-commerce order system — walk through the endpoints",
+  q: "Design a REST API for an e-commerce order system. Walk through the endpoints",
   level: "advanced", hot: true, tags: ["design", "scenario"],
   companies: ["Amazon", "Flipkart", "Walmart", "Myntra", "Paytm", "Swiggy", "Zomato"],
   a: `<pre><code># Resources, not actions
@@ -26,23 +26,23 @@ GET    /api/v1/orders/{id}/payments/{paymentId}</code></pre>
 <li><strong>Cart has no ID in the path.</strong> It belongs to the authenticated caller, so <code>/cart</code> is unambiguous and prevents one user reading another's cart by guessing an ID.</li>
 <li><strong>Cancellation is <code>POST /orders/{id}/cancellation</code>, not <code>POST /orders/{id}/cancel</code>.</strong> The sub-resource represents the <em>result</em> of the action, so you can also <code>GET</code> it later to see who cancelled and why. Purists dislike verb endpoints; this form keeps the resource model intact.</li>
 <li><strong>Idempotency keys on order creation and payment.</strong> A mobile client on a flaky network <em>will</em> retry, and without this you double-charge. This is the single most important detail in the answer.</li>
-<li><strong>Payments nested under orders</strong> because a payment has no independent meaning — that is a composition relationship.</li>
+<li><strong>Payments nested under orders</strong> because a payment has no independent meaning: that is a composition relationship.</li>
 <li><strong>Cursor pagination for order history</strong>, offset for the product catalogue where users jump to page 5.</li>
 </ul>
 <pre><code># Status transitions are explicit, not free-form updates
 PATCH /api/v1/orders/{id}  { "status": "SHIPPED" }    # ✘ lets a client set any state
 POST  /api/v1/orders/{id}/shipments                    # ✔ the state machine is server-side</code></pre>
-<p><strong>The follow-up they always ask:</strong> "what happens if payment succeeds but order confirmation fails?" — that is the dual-write problem. Answer with the <strong>transactional outbox</strong>: write the order state and the event in one database transaction, publish asynchronously, and make the consumer idempotent. Never call the payment gateway inside your database transaction.</p>`
+<p><strong>The follow-up they always ask:</strong> "what happens if payment succeeds but order confirmation fails?": that is the dual-write problem. Answer with the <strong>transactional outbox</strong>: write the order state and the event in one database transaction, publish asynchronously, and make the consumer idempotent. Never call the payment gateway inside your database transaction.</p>`
 },
 {
-  q: "What is the difference between 401, 403, 404 and 409 — when do you use each?",
+  q: "What is the difference between 401, 403, 404 and 409. When do you use each?",
   level: "beginner", hot: true, tags: ["http", "errors"],
   companies: ["TCS", "Infosys", "Amazon", "Cognizant", "Accenture", "Wipro"],
   a: `<table>
 <tr><th>Code</th><th>Meaning</th><th>Client should</th></tr>
-<tr><td><strong>401</strong> Unauthorized</td><td>Actually <em>unauthenticated</em> — no or invalid credentials</td><td>Log in, or refresh the token</td></tr>
-<tr><td><strong>403</strong> Forbidden</td><td>Authenticated, but not permitted</td><td>Nothing — retrying will never help</td></tr>
-<tr><td><strong>404</strong> Not Found</td><td>No such resource — or you are not allowed to know</td><td>Check the identifier</td></tr>
+<tr><td><strong>401</strong> Unauthorized</td><td>Actually <em>unauthenticated</em>: no or invalid credentials</td><td>Log in, or refresh the token</td></tr>
+<tr><td><strong>403</strong> Forbidden</td><td>Authenticated, but not permitted</td><td>Nothing: retrying will never help</td></tr>
+<tr><td><strong>404</strong> Not Found</td><td>No such resource, or you are not allowed to know</td><td>Check the identifier</td></tr>
 <tr><td><strong>409</strong> Conflict</td><td>State conflict with the current resource</td><td>Re-read and retry, or resolve the conflict</td></tr>
 <tr><td><strong>422</strong> Unprocessable</td><td>Syntactically valid, semantically wrong</td><td>Fix the data</td></tr>
 </table>
@@ -62,7 +62,7 @@ POST /api/users  { email: "taken@x.com" } -&gt; 409  { "title": "Email already r
 // 422 — valid JSON, valid types, but the business rejects it
 POST /api/orders { total: 500, balance: 120 } -&gt; 422 { "title": "Insufficient funds" }</code></pre>
 <p><strong>The security decision worth explaining:</strong> for a resource that exists but belongs to another user, <strong>404 is better than 403</strong>. A 403 confirms the ID is real, which lets an attacker enumerate valid order IDs and learn your order volume. Reserve 403 for "you cannot perform this <em>action</em>" and use 404 for "this is not yours to know about".</p>
-<p><strong>400 vs 422:</strong> 400 for malformed input the server cannot parse (broken JSON, wrong type). 422 for well-formed input that violates a business rule. Some teams use 400 for both — that is defensible, but be consistent across the whole API.</p>
+<p><strong>400 vs 422:</strong> 400 for malformed input the server cannot parse (broken JSON, wrong type). 422 for well-formed input that violates a business rule. Some teams use 400 for both: that is defensible, but be consistent across the whole API.</p>
 <p><strong>The cardinal sin:</strong> returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy, load balancer health check and monitoring dashboard that reads status codes.</p>`
 },
 {
@@ -99,7 +99,7 @@ GET /api/v1/products?filter=category==shoes;price&gt;2000;(brand==nike,brand==ad
 POST /api/v1/products/search
 { "filters": [{ "field": "price", "op": "between", "value": [2000, 8000] }],
   "sort": [{ "field": "rating", "dir": "desc" }], "page": 0, "size": 20 }</code></pre>
-<p><strong>The trade-off to state:</strong> <code>POST /search</code> breaks REST semantics (a read that uses POST) and loses HTTP caching — but URLs have a practical length limit around 2000 characters, and a filter object with twenty conditions does not fit. Most large APIs end up offering both: query parameters for the common case, a search endpoint for the complex one.</p>
+<p><strong>The trade-off to state:</strong> <code>POST /search</code> breaks REST semantics (a read that uses POST) and loses HTTP caching, but URLs have a practical length limit around 2000 characters, and a filter object with twenty conditions does not fit. Most large APIs end up offering both: query parameters for the common case, a search endpoint for the complex one.</p>
 <p><strong>The security points that must be mentioned:</strong> validate sort fields against an allowlist (they cannot be parameter-bound and go straight into <code>ORDER BY</code> — a real SQL injection vector); cap the page size server-side or <code>?size=1000000</code> is a free denial of service; and rate-limit search endpoints separately, since full-text queries are far more expensive than a key lookup.</p>`
 },
 {
@@ -152,7 +152,7 @@ public ResponseEntity&lt;Void&gt; handle(@RequestHeader("X-Signature") String si
     queue.publish(event);
     return ok().build();
 }</code></pre>
-<p><strong>The four rules for consuming webhooks:</strong> verify the signature over the <em>raw</em> body before deserialising; reject old timestamps to prevent replay; deduplicate by event ID because providers retry; and respond 2xx immediately, processing asynchronously — a handler that takes 30 seconds will be retried while still running.</p>
+<p><strong>The four rules for consuming webhooks:</strong> verify the signature over the <em>raw</em> body before deserialising; reject old timestamps to prevent replay; deduplicate by event ID because providers retry; and respond 2xx immediately, processing asynchronously. A handler that takes 30 seconds will be retried while still running.</p>
 <p><strong>For producing them:</strong> sign every payload, retry with exponential backoff into a dead-letter store, deliver from an outbox rather than inside the business transaction, and provide a replay endpoint plus a delivery log the subscriber can inspect.</p>`
 },
 {
@@ -173,7 +173,7 @@ Link: &lt;https://docs.acme.com/migrations/total-amount&gt;; rel="deprecation"
 // You cannot remove safely without this data.
 
 // Phase 3 — CONTRACT. Remove only when usage reaches zero, after the sunset date.</code></pre>
-<p><strong>When expand-and-contract is genuinely impossible</strong> — the semantics change rather than the shape — introduce a new version:</p>
+<p><strong>When expand-and-contract is genuinely impossible</strong> (the semantics change rather than the shape) introduce a new version:</p>
 <pre><code>/api/v1/orders     # frozen: bug fixes only, no new features
 /api/v2/orders     # new semantics
 
@@ -190,15 +190,15 @@ class OrderControllerV2 {
 <table>
 <tr><th>Change</th><th>Breaking?</th></tr>
 <tr><td>Add an optional request field</td><td>No</td></tr>
-<tr><td>Add a response field</td><td>No — if clients are tolerant readers</td></tr>
+<tr><td>Add a response field</td><td>No: if clients are tolerant readers</td></tr>
 <tr><td>Rename or remove a field</td><td><strong>Yes</strong></td></tr>
 <tr><td>Change a type (number → string)</td><td><strong>Yes</strong></td></tr>
 <tr><td>Make an optional field required</td><td><strong>Yes</strong></td></tr>
-<tr><td>Tighten validation</td><td><strong>Yes</strong> — previously accepted requests now fail</td></tr>
-<tr><td>Add an enum value</td><td><strong>Usually</strong> — clients often switch exhaustively</td></tr>
+<tr><td>Tighten validation</td><td><strong>Yes</strong>: previously accepted requests now fail</td></tr>
+<tr><td>Add an enum value</td><td><strong>Usually</strong>: clients often switch exhaustively</td></tr>
 </table>
 <p><strong>The operational requirement people miss:</strong> "monitor usage of the deprecated field" needs <em>per-client, per-field</em> metrics. Without them, removal is a guess. Log which API key requested which deprecated field, and you can contact the three clients still using it instead of breaking everyone.</p>
-<p><strong>The discipline that avoids most versioning entirely:</strong> the <em>tolerant reader</em> principle — consumers ignore unknown fields (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and handle unknown enum values gracefully. If every client does that, additive changes are free forever, and you version only for genuine semantic breaks.</p>
+<p><strong>The discipline that avoids most versioning entirely:</strong> the <em>tolerant reader</em> principle, consumers ignore unknown fields (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and handle unknown enum values gracefully. If every client does that, additive changes are free forever, and you version only for genuine semantic breaks.</p>
 <p><strong>Never run more than two versions</strong> concurrently. Each one is permanent maintenance, testing and support cost.</p>`
 },
 {
@@ -206,18 +206,18 @@ class OrderControllerV2 {
   level: "advanced", tags: ["security", "production"],
   companies: ["Amazon", "Flipkart", "Zomato", "Swiggy", "Paytm", "Adobe"],
   a: `<ol>
-<li><strong>Authentication on everything</strong> — even "public" read endpoints get an API key so you can attribute and revoke traffic.</li>
-<li><strong>Layered rate limiting</strong> — per API key, per IP, and per endpoint (a search costs far more than a key lookup):
+<li><strong>Authentication on everything</strong>: even "public" read endpoints get an API key so you can attribute and revoke traffic.</li>
+<li><strong>Layered rate limiting</strong>: per API key, per IP, and per endpoint (a search costs far more than a key lookup):
 <pre><code>X-RateLimit-Limit: 1000
 X-RateLimit-Remaining: 0
 X-RateLimit-Reset: 1757153400
 Retry-After: 30</code></pre></li>
-<li><strong>Quotas as well as rate limits</strong> — 10 requests/second <em>and</em> 100,000/day. A scraper obeying your rate limit can still drain your catalogue in a week.</li>
-<li><strong>Pagination caps</strong> — a maximum page size, and a maximum reachable offset. Without a cap, <code>?size=1000000</code> is a free denial of service.</li>
+<li><strong>Quotas as well as rate limits</strong>: 10 requests/second <em>and</em> 100,000/day. A scraper obeying your rate limit can still drain your catalogue in a week.</li>
+<li><strong>Pagination caps</strong>: a maximum page size, and a maximum reachable offset. Without a cap, <code>?size=1000000</code> is a free denial of service.</li>
 <li><strong>Do not expose sequential IDs</strong> — <code>/orders/1001</code> tells a competitor your order volume. Use an opaque public identifier.</li>
-<li><strong>Cost-based limiting for expensive operations</strong> — weight search, export and report endpoints more heavily than a simple GET.</li>
-<li><strong>Detect anomalies</strong> — a client suddenly requesting sequential IDs, or hitting endpoints in an order no real UI would produce.</li>
-<li><strong>Bot mitigation at the edge</strong> — CAPTCHA on signup and login, a WAF, and TLS fingerprinting for high-value endpoints.</li>
+<li><strong>Cost-based limiting for expensive operations</strong>: weight search, export and report endpoints more heavily than a simple GET.</li>
+<li><strong>Detect anomalies</strong>: a client suddenly requesting sequential IDs, or hitting endpoints in an order no real UI would produce.</li>
+<li><strong>Bot mitigation at the edge</strong>: CAPTCHA on signup and login, a WAF, and TLS fingerprinting for high-value endpoints.</li>
 <li><strong>Response size limits and timeouts</strong> so one request cannot occupy a thread indefinitely.</li>
 </ol>
 <pre><code>// Bucket4j + Redis — distributed, so the limit holds across all replicas
@@ -231,7 +231,7 @@ if (!bucket.tryConsume(costOf(endpoint))) {          // weighted by endpoint cos
     response.setHeader("Retry-After", "30");
     throw new TooManyRequestsException();
 }</code></pre>
-<p><strong>The point that shows real experience:</strong> rate limiting <strong>must be distributed</strong>. Ten replicas each enforcing "100 per minute" locally means an actual limit of 1000 — so the shared counter in Redis is not an optimisation, it is the whole mechanism.</p>
-<p><strong>And decide the failure mode deliberately:</strong> if Redis is down, do you fail open (availability, but unlimited traffic) or closed (protected, but an outage)? For most public APIs, fail open with an alert is right — the limiter should not be able to take down the service it protects.</p>`
+<p>Rate limiting <strong>must be distributed</strong>. Ten replicas each enforcing "100 per minute" locally means an actual limit of 1000, so the shared counter in Redis is not an optimisation, it is the whole mechanism.</p>
+<p><strong>And decide the failure mode deliberately:</strong> if Redis is down, do you fail open (availability, but unlimited traffic) or closed (protected, but an outage)? For most public APIs, fail open with an alert is right. The limiter should not be able to take down the service it protects.</p>`
 }
 ]);

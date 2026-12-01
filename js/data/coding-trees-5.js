@@ -238,6 +238,6 @@ static void addRight(TreeNode n, List&lt;Integer&gt; out) {
 <tr><td>Root with no left subtree</td><td>The left boundary is empty. The root's right child is <em>not</em> on the left boundary</td></tr>
 <tr><td>Right boundary order</td><td>Printed top-down instead of bottom-up, breaking the anticlockwise order</td></tr>
 </table>
-<p><strong>How to present it:</strong> draw the tree, split the answer into the three parts before writing code, and list the edge cases out loud. Interviewers mostly score whether you spotted the double-counting of leaves and the one-node tree.</p>`
+<p>Draw the tree, split the answer into the three parts before writing code, and list the edge cases out loud. Interviewers mostly score whether you spotted the double-counting of leaves and the one-node tree.</p>`
 }
 ]);

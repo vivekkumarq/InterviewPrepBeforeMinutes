@@ -5,7 +5,7 @@ registerSimple("java-8", {
 "How do you handle checked exceptions inside a lambda?":
 `The standard lambda types (like Function) are not allowed to throw checked exceptions such as IOException, so code that throws one will not compile inside <code>map</code>. You can catch it inside the lambda and wrap it in an unchecked exception, write a small helper that does this wrapping, or use a plain loop when proper error handling matters.`,
 
-"What is Collectors.groupingBy with downstream collectors — show three levels":
+"What is Collectors.groupingBy with downstream collectors. Show three levels":
 `<code>groupingBy</code> splits items into groups by a key, like employees by department. A "downstream" collector then decides what to do with each group: count it, sum it, find the highest, or group it again (for example by department, then by city). The result is a map from each key to that summary.`,
 
 "What is the difference between Optional.map and Optional.flatMap?":
@@ -80,7 +80,7 @@ registerSimple("java-8", {
 "When should you use a parallel stream, and when does it make things worse?":
 `Parallel streams help with large amounts of data where each item needs real calculation and items are independent. They make things worse for small lists, for work that waits on files or networks, for sources that split badly like LinkedList, and for code that changes shared data. Measure before switching.`,
 
-"What are records, sealed classes and pattern matching — and when do you use them?":
+"What are records, sealed classes and pattern matching, and when do you use them?":
 `<b>Records</b> are short classes that just hold data. <b>Sealed classes</b> fix the exact list of allowed subclasses. <b>Pattern matching</b> lets <code>switch</code> and <code>instanceof</code> check a type and unpack it in one go. Together they are ideal for modelling a fixed set of cases, such as different shapes or payment results.`,
 
 "What are Stream gatherers, and what problem do they solve?":
@@ -107,13 +107,13 @@ registerSimple("java-8", {
 "What is a Stream? How is it different from a Collection?":
 `A collection stores data, like a box of items. A stream processes data, like a conveyor belt the items travel along. A stream does not keep the items, does nothing until a final step asks for a result, and can only be used once.`,
 
-"Intermediate vs terminal operations — list the common ones":
+"Intermediate vs terminal operations: list the common ones":
 `Intermediate operations are the middle steps and do not run on their own: <code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>sorted</code>, <code>distinct</code>, <code>limit</code>. Terminal operations finish the stream and produce a result: <code>collect</code>, <code>toList</code>, <code>forEach</code>, <code>count</code>, <code>reduce</code>, <code>findFirst</code>, <code>anyMatch</code>.`,
 
 "map() vs flatMap()":
 `<code>map</code> turns each item into exactly one new item: a list of names into a list of name lengths. <code>flatMap</code> turns each item into several items and joins them all into one stream: a list of orders into one stream of all their products.`,
 
-"Explain Collectors — groupingBy, partitioningBy, joining, toMap":
+"Explain Collectors: groupingBy, partitioningBy, joining, toMap":
 `<code>groupingBy</code> sorts items into groups by a key. <code>partitioningBy</code> splits them into exactly two groups, true and false. <code>joining</code> glues strings together with a separator. <code>toMap</code> builds a map, and needs a rule for what to do if two items produce the same key.`,
 
 "What is Optional and how should it be used properly?":
@@ -122,7 +122,7 @@ registerSimple("java-8", {
 "How do method references work? What are the four kinds?":
 `A method reference is a shortcut for a lambda that just calls one existing method. The four kinds: a static method (<code>Integer::parseInt</code>), a method on a specific object (<code>System.out::println</code>), a method on whichever object is passed in (<code>String::length</code>), and a constructor (<code>ArrayList::new</code>).`,
 
-"When should you use a parallel stream — and when should you not?":
+"When should you use a parallel stream, and when should you not?":
 `Use it for large data sets where each item needs real calculation and items do not depend on each other. Avoid it for small lists, for any work that waits on databases or networks, when order matters, or when your code changes shared variables. Parallel streams share one common thread pool, so a slow one can slow down others.`,
 
 "Explain reduce() and its three overloads":
@@ -155,6 +155,6 @@ registerSimple("java-8", {
 "Explain lazy evaluation in streams with an example that proves it":
 `If you put print statements inside <code>filter</code> and <code>map</code> and add no final step, nothing prints at all. With <code>findFirst()</code>, you see each item go through filter and map one at a time, and printing stops as soon as the first match is found. That proves the stream is lazy and processes items one by one.`,
 
-"Convert this imperative code to streams — and say when you would not":
+"Convert this imperative code to streams, and say when you would not":
 `Many loops become shorter as a stream: filter what you want, transform it, collect the result. But keep the loop when you need to break out early on complicated conditions, work with indexes across two lists, handle checked exceptions, or when the loop is simply clearer to read.`
 });

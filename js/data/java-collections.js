@@ -30,12 +30,12 @@ registerTopic("java-collections", [
   <text class="dg-s" x="505" y="134" text-anchor="middle">ConcurrentHashMap</text>
   <text class="dg-s" x="505" y="150" text-anchor="middle">EnumMap / WeakHashMap</text>
 </svg>
-<figcaption>Map is deliberately NOT a Collection — it stores pairs, not elements.</figcaption>
+<figcaption>Map is deliberately NOT a Collection: it stores pairs, not elements.</figcaption>
 </figure>
 <p>Key point to state out loud: <strong><code>Map</code> does not extend <code>Collection</code></strong>, because a Map holds key-value pairs rather than single elements. It exposes collection <em>views</em> instead: <code>keySet()</code>, <code>values()</code>, <code>entrySet()</code>.</p>`
 },
 {
-  q: "ArrayList vs LinkedList — when is LinkedList actually better?",
+  q: "ArrayList vs LinkedList. When is LinkedList actually better?",
   level: "beginner", hot: true, tags: ["list"],
   a: `<table>
 <tr><th>Operation</th><th>ArrayList</th><th>LinkedList</th></tr>
@@ -45,7 +45,7 @@ registerTopic("java-collections", [
 <tr><td>Memory per element</td><td>Just the reference</td><td>Node object + 2 pointers (~3× overhead)</td></tr>
 <tr><td>Cache locality</td><td>Excellent (contiguous)</td><td>Poor (pointer chasing)</td></tr>
 </table>
-<p><strong>Honest answer:</strong> almost never. Even for head insertions, <code>ArrayDeque</code> beats <code>LinkedList</code> because of cache locality and no per-node allocation. <code>LinkedList</code>'s only genuine niche is when you already hold a <code>ListIterator</code> at the position and are doing many insertions/removals there — and even then, measure.</p>
+<p><strong>Honest answer:</strong> almost never. Even for head insertions, <code>ArrayDeque</code> beats <code>LinkedList</code> because of cache locality and no per-node allocation. <code>LinkedList</code>'s only genuine niche is when you already hold a <code>ListIterator</code> at the position and are doing many insertions/removals there, and even then, measure.</p>
 <p>Growth detail worth knowing: <code>ArrayList</code> grows by <strong>1.5×</strong> (<code>oldCapacity + (oldCapacity &gt;&gt; 1)</code>), copying via <code>Arrays.copyOf</code>. Pre-size with <code>new ArrayList&lt;&gt;(expectedSize)</code> when you know the count.</p>`
 },
 {
@@ -84,9 +84,9 @@ registerTopic("java-collections", [
 {
   q: "What happens if two keys have the same hashCode? And if hashCode is broken?",
   level: "beginner", hot: true, tags: ["hashmap", "gotcha"],
-  a: `<p><strong>Same hashCode is legal</strong> — it is a collision. Both entries land in the same bucket and are distinguished with <code>equals()</code>. Retrieval still returns the right value; it is just slower.</p>
-<p><strong>If <code>hashCode()</code> always returns a constant</strong> (say <code>return 1;</code>), the map still works correctly but degenerates into a single bucket — O(n) lookups, or O(log n) once treeified. Correct, but useless as a hash map.</p>
-<p><strong>If you mutate a key after inserting it</strong>, its hash changes, the map looks in a different bucket, and the entry becomes unreachable — a genuine memory leak:</p>
+  a: `<p><strong>Same hashCode is legal</strong>: it is a collision. Both entries land in the same bucket and are distinguished with <code>equals()</code>. Retrieval still returns the right value; it is just slower.</p>
+<p><strong>If <code>hashCode()</code> always returns a constant</strong> (say <code>return 1;</code>), the map still works correctly but degenerates into a single bucket: O(n) lookups, or O(log n) once treeified. Correct, but useless as a hash map.</p>
+<p><strong>If you mutate a key after inserting it</strong>, its hash changes, the map looks in a different bucket, and the entry becomes unreachable. A genuine memory leak:</p>
 <pre><code>var key = new ArrayList&lt;String&gt;(List.of("a"));
 Map&lt;List&lt;String&gt;, String&gt; map = new HashMap&lt;&gt;();
 map.put(key, "value");
@@ -100,15 +100,15 @@ System.out.println(map.size());    // 1</code></pre>
   level: "beginner", hot: true, tags: ["hashmap", "concurrency"],
   a: `<table>
 <tr><th></th><th>HashMap</th><th>Hashtable</th><th>ConcurrentHashMap</th></tr>
-<tr><td>Thread-safe</td><td>No</td><td>Yes — whole-map <code>synchronized</code></td><td>Yes — fine-grained</td></tr>
+<tr><td>Thread-safe</td><td>No</td><td>Yes: whole-map <code>synchronized</code></td><td>Yes: fine-grained</td></tr>
 <tr><td>Null key/value</td><td>1 null key, many null values</td><td>Neither</td><td>Neither</td></tr>
 <tr><td>Locking</td><td>—</td><td>One lock for everything</td><td>CAS + per-bucket <code>synchronized</code> (Java 8+; segments before that)</td></tr>
-<tr><td>Iterator</td><td>Fail-fast</td><td>Fail-fast (Enumeration is not)</td><td>Weakly consistent — never throws CME</td></tr>
+<tr><td>Iterator</td><td>Fail-fast</td><td>Fail-fast (Enumeration is not)</td><td>Weakly consistent, never throws CME</td></tr>
 <tr><td>Performance under contention</td><td>N/A</td><td>Poor</td><td>Excellent</td></tr>
 <tr><td>Status</td><td>Standard choice</td><td>Legacy since 1.2</td><td>The concurrent choice</td></tr>
 </table>
-<p><strong>Why does ConcurrentHashMap forbid nulls?</strong> Because <code>map.get(k) == null</code> would be ambiguous — absent, or present-with-null? In a single-threaded map you can disambiguate with <code>containsKey</code>; in a concurrent map another thread could change the answer between the two calls. Use <code>Optional</code> or a sentinel value.</p>
-<p><code>Collections.synchronizedMap()</code> is a third option — a wrapper with one lock, so it behaves like Hashtable and should not be your default.</p>`
+<p><strong>Why does ConcurrentHashMap forbid nulls?</strong> Because <code>map.get(k) == null</code> would be ambiguous: absent, or present-with-null? In a single-threaded map you can disambiguate with <code>containsKey</code>; in a concurrent map another thread could change the answer between the two calls. Use <code>Optional</code> or a sentinel value.</p>
+<p><code>Collections.synchronizedMap()</code> is a third option. A wrapper with one lock, so it behaves like Hashtable and should not be your default.</p>`
 },
 {
   q: "HashSet vs LinkedHashSet vs TreeSet",
@@ -121,11 +121,11 @@ System.out.println(map.size());    // 1</code></pre>
 <tr><td>Nulls</td><td>One allowed</td><td>One allowed</td><td>Not allowed (needs comparison)</td></tr>
 <tr><td>Extra API</td><td>—</td><td>—</td><td><code>first()</code>, <code>last()</code>, <code>headSet</code>, <code>ceiling</code>, <code>floor</code></td></tr>
 </table>
-<p>Every <code>HashSet</code> is literally a <code>HashMap</code> with a shared dummy <code>PRESENT</code> object as the value — worth saying, it shows you have read the source.</p>
+<p>Every <code>HashSet</code> is literally a <code>HashMap</code> with a shared dummy <code>PRESENT</code> object as the value: worth saying, it shows you have read the source.</p>
 <p>Choose <code>TreeSet</code> only when you need ordering or range queries; the O(log n) and the comparison cost are not free.</p>`
 },
 {
-  q: "Fail-fast vs fail-safe iterators — what is ConcurrentModificationException?",
+  q: "Fail-fast vs fail-safe iterators. What is ConcurrentModificationException?",
   level: "beginner", hot: true, tags: ["iterator", "gotcha"],
   a: `<p><strong>Fail-fast</strong> iterators (<code>ArrayList</code>, <code>HashMap</code>, <code>HashSet</code>) track a <code>modCount</code>. If the collection is structurally modified during iteration by anything other than the iterator itself, the next <code>next()</code> throws <code>ConcurrentModificationException</code>. It is a best-effort bug detector, not a guarantee.</p>
 <pre><code>// Throws CME
@@ -146,7 +146,7 @@ while (it.hasNext()) if (it.next().startsWith("x")) it.remove();</code></pre>
 <tr><th></th><th>Comparable</th><th>Comparator</th></tr>
 <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
 <tr><td>Method</td><td><code>compareTo(T o)</code></td><td><code>compare(T a, T b)</code></td></tr>
-<tr><td>Where</td><td>Inside the class being sorted</td><td>External — any number of them</td></tr>
+<tr><td>Where</td><td>Inside the class being sorted</td><td>External: any number of them</td></tr>
 <tr><td>Meaning</td><td>The one <em>natural</em> ordering</td><td>Any alternative ordering</td></tr>
 </table>
 <pre><code>// Natural order lives with the class
@@ -168,9 +168,9 @@ list.sort(Comparator.comparing(Employee::joined, Comparator.nullsLast(naturalOrd
   q: "What is the load factor and initial capacity? How do you size a HashMap correctly?",
   level: "advanced", tags: ["hashmap", "performance"],
   a: `<ul>
-<li><strong>Initial capacity</strong> — number of buckets, always rounded up to a power of two (default 16).</li>
-<li><strong>Load factor</strong> — how full the table gets before resizing (default 0.75). It is the classic time/space trade-off: lower means fewer collisions but more wasted memory; higher means denser tables and longer chains.</li>
-<li><strong>Threshold</strong> = capacity × loadFactor. Crossing it triggers a resize to 2× and a rehash of every entry — an O(n) pause.</li>
+<li><strong>Initial capacity</strong>: number of buckets, always rounded up to a power of two (default 16).</li>
+<li><strong>Load factor</strong>: how full the table gets before resizing (default 0.75). It is the classic time/space trade-off: lower means fewer collisions but more wasted memory; higher means denser tables and longer chains.</li>
+<li><strong>Threshold</strong> = capacity × loadFactor. Crossing it triggers a resize to 2× and a rehash of every entry. An O(n) pause.</li>
 </ul>
 <p>To hold <em>n</em> entries without a single resize:</p>
 <pre><code>int capacity = (int) (expectedSize / 0.75f) + 1;
@@ -178,7 +178,7 @@ Map&lt;String,User&gt; map = new HashMap&lt;&gt;(capacity);
 
 // Java 19+ does the arithmetic for you:
 Map&lt;String,User&gt; map = HashMap.newHashMap(expectedSize);</code></pre>
-<p>Why 0.75? It is the point where, under a uniform hash, the expected number of entries per bucket follows a Poisson distribution making a chain of 8 vanishingly unlikely (~6×10⁻⁸) — which is exactly why the treeify threshold is 8.</p>`
+<p>Why 0.75? It is the point where, under a uniform hash, the expected number of entries per bucket follows a Poisson distribution making a chain of 8 vanishingly unlikely (~6×10⁻⁸), which is exactly why the treeify threshold is 8.</p>`
 },
 {
   q: "How does ConcurrentHashMap achieve thread safety without locking the whole map?",
@@ -187,9 +187,9 @@ Map&lt;String,User&gt; map = HashMap.newHashMap(expectedSize);</code></pre>
 <p><strong>Java 8 rewrote it entirely</strong>, dropping segments:</p>
 <ul>
 <li><strong>Reads are lock-free.</strong> The table is <code>volatile Node[]</code> and node values/next pointers are volatile, so readers see a consistent view with no locking at all.</li>
-<li><strong>Writing to an empty bucket</strong> uses a <code>CAS</code> (compare-and-swap) — no lock.</li>
+<li><strong>Writing to an empty bucket</strong> uses a <code>CAS</code> (compare-and-swap). No lock.</li>
 <li><strong>Writing to an occupied bucket</strong> synchronises on the <em>first node of that bucket only</em>. Lock granularity is now one bucket instead of one segment.</li>
-<li><strong>Resizing is cooperative</strong> — multiple threads help transfer buckets, each claiming a range, so a resize does not stall all writers.</li>
+<li><strong>Resizing is cooperative</strong>: multiple threads help transfer buckets, each claiming a range, so a resize does not stall all writers.</li>
 <li><strong><code>size()</code></strong> uses a striped counter (<code>LongAdder</code>-style <code>CounterCell</code>s) to avoid a single contended counter, which is why it is an estimate.</li>
 </ul>
 <p>Atomic composite operations you should name: <code>putIfAbsent</code>, <code>computeIfAbsent</code>, <code>compute</code>, <code>merge</code>. Using them is the difference between a correct and a racy counter:</p>
@@ -199,7 +199,7 @@ if (!map.containsKey(k)) map.put(k, expensive());
 // CORRECT — atomic
 map.computeIfAbsent(k, key -&gt; expensive());
 map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
-<blockquote><p><strong>Caution:</strong> the mapping function in <code>computeIfAbsent</code> runs while holding the bucket lock. Do not perform I/O, call another map operation, or block inside it — that is a real production deadlock.</p></blockquote>`
+<blockquote><p><strong>Caution:</strong> the mapping function in <code>computeIfAbsent</code> runs while holding the bucket lock. Do not perform I/O, call another map operation, or block inside it: that is a real production deadlock.</p></blockquote>`
 },
 {
   q: "What is CopyOnWriteArrayList and when is it the right choice?",
@@ -207,10 +207,10 @@ map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
   a: `<p>Every mutation copies the entire backing array under a lock and swaps in the new one; readers work on the old immutable array with no synchronisation at all.</p>
 <ul>
 <li><strong>Reads:</strong> completely lock-free and fast.</li>
-<li><strong>Writes:</strong> O(n) copy — brutal if frequent.</li>
+<li><strong>Writes:</strong> O(n) copy, brutal if frequent.</li>
 <li><strong>Iterators:</strong> snapshot of the array at creation time. Never throw <code>ConcurrentModificationException</code>, never reflect later writes, and <code>iterator.remove()</code> is unsupported.</li>
 </ul>
-<p><strong>Right when:</strong> a small, rarely-changing collection read constantly by many threads — event listener registries, configuration/route tables, feature-flag lists, cached whitelists. <strong>Wrong when:</strong> the list is large or writes are more than a trickle.</p>
+<p><strong>Right when:</strong> a small, rarely-changing collection read constantly by many threads, event listener registries, configuration/route tables, feature-flag lists, cached whitelists. <strong>Wrong when:</strong> the list is large or writes are more than a trickle.</p>
 <p><code>CopyOnWriteArraySet</code> is the same idea for sets.</p>`
 },
 {
@@ -219,7 +219,7 @@ map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
   a: `<p><code>LinkedHashMap</code> is a <code>HashMap</code> plus a doubly-linked list threading all entries, giving predictable iteration order. Two modes:</p>
 <ul>
 <li><strong>Insertion order</strong> (default).</li>
-<li><strong>Access order</strong> (<code>accessOrder = true</code>) — every <code>get</code>/<code>put</code> moves the entry to the tail. That is exactly LRU semantics.</li>
+<li><strong>Access order</strong> (<code>accessOrder = true</code>). Every <code>get</code>/<code>put</code> moves the entry to the tail. That is exactly LRU semantics.</li>
 </ul>
 <p>Override <code>removeEldestEntry</code> and you have a bounded LRU cache in six lines:</p>
 <pre><code>public class LruCache&lt;K, V&gt; extends LinkedHashMap&lt;K, V&gt; {
@@ -235,7 +235,7 @@ map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
 }
 // Thread-safe wrapper if needed:
 Map&lt;K,V&gt; cache = Collections.synchronizedMap(new LruCache&lt;&gt;(1000));</code></pre>
-<p>For production, prefer <strong>Caffeine</strong> — it adds TTL, refresh-after-write, weight-based eviction, async loading and a W-TinyLFU policy that beats plain LRU on hit ratio. Mentioning that separates a textbook answer from an engineering one.</p>`
+<p>For production, prefer <strong>Caffeine</strong>: it adds TTL, refresh-after-write, weight-based eviction, async loading and a W-TinyLFU policy that beats plain LRU on hit ratio. Mentioning that separates a textbook answer from an engineering one.</p>`
 },
 {
   q: "How do you make a collection thread-safe? Compare the options.",
@@ -248,21 +248,21 @@ synchronized (sync) {              // required!
     for (String s : sync) { ... }
 }</code></pre></li>
 <li><strong>Immutable collections</strong> — <code>List.of()</code>, <code>Map.of()</code>, <code>List.copyOf()</code>. Thread-safe by construction and the cheapest correct answer when the data does not change.</li>
-<li><strong>Confinement</strong> — keep the collection inside one thread (e.g. a per-request scope) and never share it. No synchronisation needed at all.</li>
+<li><strong>Confinement</strong>: keep the collection inside one thread (e.g. a per-request scope) and never share it. No synchronisation needed at all.</li>
 </ol>
 <p>Critical point: making individual operations atomic does <em>not</em> make compound operations atomic. <code>if (!list.contains(x)) list.add(x)</code> is racy on any of these.</p>`
 },
 {
   q: "What are BlockingQueues and where would you use one?",
   level: "advanced", tags: ["concurrency", "queue"],
-  a: `<p>A <code>BlockingQueue</code> blocks the consumer when empty and (for bounded ones) the producer when full — the producer/consumer pattern without a single <code>wait()</code>/<code>notify()</code>.</p>
+  a: `<p>A <code>BlockingQueue</code> blocks the consumer when empty and (for bounded ones) the producer when full. The producer/consumer pattern without a single <code>wait()</code>/<code>notify()</code>.</p>
 <table>
 <tr><th>Implementation</th><th>Characteristic</th></tr>
 <tr><td><code>ArrayBlockingQueue</code></td><td>Bounded, array-backed, single lock, optional fairness</td></tr>
 <tr><td><code>LinkedBlockingQueue</code></td><td>Optionally bounded, separate head/tail locks → better throughput</td></tr>
-<tr><td><code>SynchronousQueue</code></td><td>Zero capacity — a handoff. Used by <code>Executors.newCachedThreadPool</code></td></tr>
+<tr><td><code>SynchronousQueue</code></td><td>Zero capacity: a handoff. Used by <code>Executors.newCachedThreadPool</code></td></tr>
 <tr><td><code>PriorityBlockingQueue</code></td><td>Unbounded, ordered by comparator</td></tr>
-<tr><td><code>DelayQueue</code></td><td>Elements become available only after their delay expires — scheduled retries</td></tr>
+<tr><td><code>DelayQueue</code></td><td>Elements become available only after their delay expires: scheduled retries</td></tr>
 </table>
 <pre><code>BlockingQueue&lt;Task&gt; queue = new ArrayBlockingQueue&lt;&gt;(1000);
 
@@ -273,7 +273,7 @@ if (!queue.offer(task, 100, MILLISECONDS)) metrics.increment("queue.full");
 
 // consumer
 Task t = queue.take();   // blocks until an element arrives</code></pre>
-<p><strong>Always prefer a bounded queue in production.</strong> An unbounded one turns a slow consumer into an <code>OutOfMemoryError</code> instead of visible backpressure — a lesson every team learns once.</p>`
+<p><strong>Always prefer a bounded queue in production.</strong> An unbounded one turns a slow consumer into an <code>OutOfMemoryError</code> instead of visible backpressure. A lesson every team learns once.</p>`
 },
 {
   q: "What is the difference between Iterator, ListIterator and Enumeration?",
@@ -303,15 +303,15 @@ Map&lt;String, Integer&gt; sorted = scores.entrySet().stream()
         (a, b) -&gt; a,
         LinkedHashMap::new));      // &lt;-- without this you get an unordered HashMap</code></pre>
 <p>Two things interviewers check: that you know a plain <code>Collectors.toMap</code> returns a <code>HashMap</code> and throws away your ordering, and that you supply the merge function (the 3-arg form) to avoid <code>IllegalStateException</code> on duplicate keys.</p>
-<p>Top-N without a full sort is a good bonus answer — a bounded <code>PriorityQueue</code> gives O(n log k) instead of O(n log n).</p>`
+<p>Top-N without a full sort is a good bonus answer. A bounded <code>PriorityQueue</code> gives O(n log k) instead of O(n log n).</p>`
 },
 {
   q: "What are WeakHashMap, IdentityHashMap and EnumMap for?",
   level: "advanced", tags: ["map", "memory"],
   a: `<ul>
-<li><strong><code>WeakHashMap</code></strong> — keys are held by weak references, so an entry disappears once nothing else references the key. Use for caches and metadata keyed by object identity where you must not prevent garbage collection. Note: the <em>value</em> is strongly referenced, so a value pointing back at its key defeats the whole mechanism.</li>
-<li><strong><code>IdentityHashMap</code></strong> — compares keys with <code>==</code>, not <code>equals()</code>. Used by serialization frameworks and object graph traversal to track "have I already visited this exact instance".</li>
-<li><strong><code>EnumMap</code></strong> — backed by a plain array indexed by <code>ordinal()</code>. Extremely fast, compact, and iterates in enum declaration order. Always prefer it over <code>HashMap&lt;MyEnum, V&gt;</code>. <code>EnumSet</code> is its bitset equivalent.</li>
+<li><strong><code>WeakHashMap</code></strong>: keys are held by weak references, so an entry disappears once nothing else references the key. Use for caches and metadata keyed by object identity where you must not prevent garbage collection. Note: the <em>value</em> is strongly referenced, so a value pointing back at its key defeats the whole mechanism.</li>
+<li><strong><code>IdentityHashMap</code></strong>: compares keys with <code>==</code>, not <code>equals()</code>. Used by serialization frameworks and object graph traversal to track "have I already visited this exact instance".</li>
+<li><strong><code>EnumMap</code></strong>: backed by a plain array indexed by <code>ordinal()</code>. Extremely fast, compact, and iterates in enum declaration order. Always prefer it over <code>HashMap&lt;MyEnum, V&gt;</code>. <code>EnumSet</code> is its bitset equivalent.</li>
 </ul>
 <pre><code>Map&lt;OrderStatus, Handler&gt; handlers = new EnumMap&lt;&gt;(OrderStatus.class);
 EnumSet&lt;OrderStatus&gt; terminal = EnumSet.of(DELIVERED, CANCELLED);</code></pre>`
@@ -329,7 +329,7 @@ EnumSet&lt;OrderStatus&gt; terminal = EnumSet.of(DELIVERED, CANCELLED);</code></
 <tr><td>PriorityQueue</td><td>O(1) peek, O(n) contains</td><td>O(log n)</td><td>O(log n) poll</td><td>Binary heap, not sorted on iteration</td></tr>
 <tr><td>CopyOnWriteArrayList</td><td>O(1) index</td><td>O(n)</td><td>O(n)</td><td>Read-dominant only</td></tr>
 </table>
-<p>Note the deliberate trap: <code>PriorityQueue</code>'s <code>toString()</code>/iteration is <strong>not</strong> in sorted order — only <code>poll()</code> is ordered. That question catches a lot of candidates.</p>`
+<p>Note the deliberate trap: <code>PriorityQueue</code>'s <code>toString()</code>/iteration is <strong>not</strong> in sorted order, only <code>poll()</code> is ordered. That question catches a lot of candidates.</p>`
 },
 {
   q: "Why should you use ArrayDeque instead of Stack?",
@@ -337,7 +337,7 @@ EnumSet&lt;OrderStatus&gt; terminal = EnumSet.of(DELIVERED, CANCELLED);</code></
   a: `<p><code>Stack</code> extends <code>Vector</code>, which brings three problems:</p>
 <ul>
 <li>Every method is <code>synchronized</code> — you pay for locking you almost never need.</li>
-<li>It inherits <code>Vector</code>'s list API, so <code>stack.get(0)</code> and <code>insertElementAt</code> are exposed — an LSP violation that lets callers break stack semantics.</li>
+<li>It inherits <code>Vector</code>'s list API, so <code>stack.get(0)</code> and <code>insertElementAt</code> are exposed. An LSP violation that lets callers break stack semantics.</li>
 <li>Iteration order is bottom-to-top, the opposite of what a stack should give you.</li>
 </ul>
 <pre><code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
@@ -353,8 +353,8 @@ queue.offer(1);  queue.poll();</code></pre>
   q: "What is the difference between Collection and Collections?",
   level: "beginner", tags: ["basics"],
   a: `<ul>
-<li><code>Collection</code> (singular) — the root <strong>interface</strong> of the framework: <code>add</code>, <code>remove</code>, <code>size</code>, <code>iterator</code>.</li>
-<li><code>Collections</code> (plural) — a <strong>utility class</strong> of static helpers: <code>sort</code>, <code>reverse</code>, <code>shuffle</code>, <code>unmodifiableList</code>, <code>synchronizedMap</code>, <code>emptyList</code>, <code>frequency</code>, <code>binarySearch</code>.</li>
+<li><code>Collection</code> (singular). The root <strong>interface</strong> of the framework: <code>add</code>, <code>remove</code>, <code>size</code>, <code>iterator</code>.</li>
+<li><code>Collections</code> (plural). A <strong>utility class</strong> of static helpers: <code>sort</code>, <code>reverse</code>, <code>shuffle</code>, <code>unmodifiableList</code>, <code>synchronizedMap</code>, <code>emptyList</code>, <code>frequency</code>, <code>binarySearch</code>.</li>
 </ul>
 <p>Modern equivalents: <code>Collections.unmodifiableList(l)</code> gives an unmodifiable <em>view</em> (the underlying list can still change), whereas <code>List.copyOf(l)</code> makes a genuinely immutable copy. That difference is a common follow-up.</p>`
 },
@@ -371,13 +371,13 @@ queue.offer(1);  queue.poll();</code></pre>
 <tr><td>Iteration order</td><td><code>Set.of</code>/<code>Map.of</code> deliberately randomised per JVM run</td><td>Underlying order</td></tr>
 </table>
 <p>That last row matters: <code>Set.of(...)</code> randomises iteration order on purpose so nobody writes code that depends on it. Tests that assert on order will pass locally and fail in CI.</p>
-<p><code>List.copyOf(existing)</code> is the bridge — an immutable snapshot of a mutable source.</p>`
+<p><code>List.copyOf(existing)</code> is the bridge. An immutable snapshot of a mutable source.</p>`
 },
 {
   q: "How does TreeMap maintain order and what is a red-black tree?",
   level: "advanced", tags: ["treemap", "internals"],
-  a: `<p><code>TreeMap</code> is a <strong>red-black tree</strong> — a self-balancing binary search tree with five invariants (root black, no two consecutive reds, every path from a node to its leaves has the same number of black nodes, etc.). Those invariants guarantee the tree height stays within 2·log(n+1), so all operations are O(log n).</p>
-<p>Ordering comes from the key's <code>compareTo</code> or the supplied <code>Comparator</code>. Because of that, <code>TreeMap</code> uses <strong>comparison, not equals</strong>, to decide key identity — so a comparator inconsistent with <code>equals</code> silently merges distinct keys.</p>
+  a: `<p><code>TreeMap</code> is a <strong>red-black tree</strong>: a self-balancing binary search tree with five invariants (root black, no two consecutive reds, every path from a node to its leaves has the same number of black nodes, etc.). Those invariants guarantee the tree height stays within 2·log(n+1), so all operations are O(log n).</p>
+<p>Ordering comes from the key's <code>compareTo</code> or the supplied <code>Comparator</code>. Because of that, <code>TreeMap</code> uses <strong>comparison, not equals</strong>, to decide key identity, so a comparator inconsistent with <code>equals</code> silently merges distinct keys.</p>
 <p>The navigation API is the real reason to choose it:</p>
 <pre><code>NavigableMap&lt;LocalDate, Rate&gt; rates = new TreeMap&lt;&gt;();
 rates.floorEntry(date);          // latest rate effective on or before date
@@ -397,12 +397,12 @@ rates.descendingMap();</code></pre>
 {
   q: "You need to count word frequencies in a 10 GB file. Which collections and approach?",
   level: "advanced", tags: ["design", "performance"],
-  a: `<p>Talk through constraints first — this is a design question disguised as a collections one.</p>
+  a: `<p>Talk through constraints first. This is a design question disguised as a collections one.</p>
 <ol>
 <li><strong>Stream the file, never load it.</strong> <code>Files.lines(path)</code> in a try-with-resources; it is lazy and backed by a buffered reader.</li>
 <li><strong>Accumulate into a <code>HashMap&lt;String,Integer&gt;</code></strong> using <code>merge(word, 1, Integer::sum)</code> — one hash lookup, no boxing churn from get/put pairs.</li>
-<li><strong>Memory bound is the distinct word count, not the file size.</strong> Natural language tops out around a few million distinct tokens — a few hundred MB. Fine.</li>
-<li><strong>If distinct keys do not fit</strong>: shard by <code>hash(word) % N</code> into N spill files, count each independently, then merge — the classic external map-reduce.</li>
+<li><strong>Memory bound is the distinct word count, not the file size.</strong> Natural language tops out around a few million distinct tokens. A few hundred MB. Fine.</li>
+<li><strong>If distinct keys do not fit</strong>: shard by <code>hash(word) % N</code> into N spill files, count each independently, then merge. The classic external map-reduce.</li>
 <li><strong>Top-K results</strong>: a bounded <code>PriorityQueue</code> of size K, O(n log k), instead of sorting the whole map.</li>
 <li><strong>Parallel</strong>: <code>ConcurrentHashMap</code> with <code>merge</code>, or better, per-thread maps merged at the end to avoid contention entirely.</li>
 </ol>

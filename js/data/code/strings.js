@@ -1,5 +1,5 @@
 registerCode("strings", {
-intro: `<p>A string is a sequence of characters, and in both Java and Python it is <strong>immutable</strong> — every "change" allocates a new one. That single property drives most string interview answers.</p>
+intro: `<p>A string is a sequence of characters, and in both Java and Python it is <strong>immutable</strong>. Every "change" allocates a new one. That single property drives most string interview answers.</p>
 <table>
 <tr><th>Fact</th><th>Consequence</th></tr>
 <tr><td>Immutable</td><td>Safe to share and cache; <code>+</code> in a loop is O(n²)</td></tr>
@@ -25,7 +25,7 @@ questions: [
       python: `def is_anagram(a: str, b: str) -> bool:
     return sorted(a) == sorted(b)` },
     { name: "Count characters", time: "O(n)", space: "O(1)", best: true,
-      note: "One pass over both strings at once: increment for a, decrement for b. If every counter lands on zero they match. The int[26] is O(1) — bounded by the alphabet, not the input.",
+      note: "One pass over both strings at once: increment for a, decrement for b. If every counter lands on zero they match. The int[26] is O(1): bounded by the alphabet, not the input.",
       java: `public static boolean isAnagram(String a, String b) {
     if (a.length() != b.length()) return false;    // cheap early exit
     int[] count = new int[26];
@@ -108,7 +108,7 @@ def first_unique(s: str) -> str:
                 return strs[0][:i]
     return strs[0]` },
     { name: "Sort and compare the ends", time: "O(n·m log n)", space: "O(n)",
-      note: "After sorting, only the first and last strings matter — everything between shares at least their common prefix. Neat, slower, and worth mentioning.",
+      note: "After sorting, only the first and last strings matter. Everything between shares at least their common prefix. Neat, slower, and worth mentioning.",
       java: `public static String longestCommonPrefix(String[] strs) {
     if (strs.length == 0) return "";
     Arrays.sort(strs);
@@ -179,7 +179,7 @@ private static void reverse(char[] a, int i, int j) {
   statement: `<p>Convert a Roman numeral to an integer. <code>"MCMXCIV"</code> is 1994.</p>`,
   approaches: [
     { name: "Compare each with its neighbour", time: "O(n)", space: "O(1)", best: true,
-      note: "Add each value, but SUBTRACT it when it is smaller than the one after it — that is exactly what IV and IX mean. No special-case table needed.",
+      note: "Add each value, but SUBTRACT it when it is smaller than the one after it, that is exactly what IV and IX mean. No special-case table needed.",
       java: `public static int romanToInt(String s) {
     Map<Character, Integer> v = Map.of('I',1,'V',5,'X',10,'L',50,
                                        'C',100,'D',500,'M',1000);
@@ -473,7 +473,7 @@ def min_window(s: str, t: str) -> str:
             hits.append(i)
     return hits` },
     { name: "KMP with a failure table", time: "O(n+m)", space: "O(m)", best: true,
-      note: "Precompute, for each prefix, the longest proper prefix that is also a suffix. On a mismatch, jump the pattern forward by that amount instead of restarting — the text pointer never moves backwards.",
+      note: "Precompute, for each prefix, the longest proper prefix that is also a suffix. On a mismatch, jump the pattern forward by that amount instead of restarting. The text pointer never moves backwards.",
       java: `private static int[] failure(String p) {
     int[] f = new int[p.length()];
     int len = 0;

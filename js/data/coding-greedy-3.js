@@ -1,9 +1,9 @@
 appendTopic("coding-greedy", [
 {
-  q: "How do you prove a greedy choice is correct — and when is it not?",
+  q: "How do you prove a greedy choice is correct, and when is it not?",
   level: "advanced", hot: true, tags: ["greedy", "proof", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Uber", "Flipkart"],
-  a: `<p>Greedy means committing to a local choice and never reconsidering. That is only sound when two properties hold — and naming them is what separates a lucky guess from an argued answer.</p>
+  a: `<p>Greedy means committing to a local choice and never reconsidering. That is only sound when two properties hold, and naming them is what separates a lucky guess from an argued answer.</p>
 <table>
 <tr><th>Property</th><th>Meaning</th></tr>
 <tr><td><strong>Greedy choice property</strong></td><td>Some optimal solution contains the greedy choice, so taking it costs nothing</td></tr>
@@ -22,13 +22,13 @@ appendTopic("coding-greedy", [
 // a proof at all, which most candidates skip entirely.</code></pre>
 <table>
 <tr><th>Problem</th><th>Greedy works?</th><th>Why</th></tr>
-<tr><td>Activity selection / non-overlapping intervals</td><td>Yes</td><td>Sort by END time — earliest finish leaves the most room</td></tr>
+<tr><td>Activity selection / non-overlapping intervals</td><td>Yes</td><td>Sort by END time: earliest finish leaves the most room</td></tr>
 <tr><td>Fractional knapsack</td><td>Yes</td><td>Items are divisible, so ratio ordering is exact</td></tr>
-<tr><td><strong>0/1 knapsack</strong></td><td><strong>No</strong></td><td>Indivisible — a ratio-best item can block two better ones. <strong>DP.</strong></td></tr>
+<tr><td><strong>0/1 knapsack</strong></td><td><strong>No</strong></td><td>Indivisible: a ratio-best item can block two better ones. <strong>DP.</strong></td></tr>
 <tr><td>Coin change, canonical coins (1,5,10,25)</td><td>Yes</td><td>The system is canonical</td></tr>
 <tr><td><strong>Coin change, arbitrary coins</strong></td><td><strong>No</strong></td><td>[1,3,4] for 6: greedy 4+1+1 = 3 coins, optimal 3+3 = 2. <strong>DP.</strong></td></tr>
 <tr><td>Huffman coding</td><td>Yes</td><td>The two rarest symbols are siblings at maximum depth in some optimum</td></tr>
-<tr><td>Dijkstra</td><td>Yes*</td><td>*Non-negative weights only — a negative edge breaks the finality of a settled node</td></tr>
+<tr><td>Dijkstra</td><td>Yes*</td><td>*Non-negative weights only: a negative edge breaks the finality of a settled node</td></tr>
 <tr><td>Jump game / gas station</td><td>Yes</td><td>Reachability is monotone</td></tr>
 </table>
 <pre><code>// THE SORT KEY IS THE WHOLE ALGORITHM. Getting it wrong is the usual failure.
@@ -38,10 +38,10 @@ sort by ratio -> fractional knapsack
 sort by DEADLINE + a heap -> job scheduling with profits
 sort by size, place greedily -> the classic wrong answer for bin packing
                                 (greedy is only a 1.7x approximation there)</code></pre>
-<p><strong>How to decide in the room:</strong> try to build a small counterexample first — three items, tiny numbers. Find one and greedy is dead, so go to DP. Fail to find one in a minute and state the exchange argument instead. "I could not break it and here is why swapping preserves optimality" is a complete answer; "it felt right" is not.</p>`
+<p><strong>How to decide in the room:</strong> try to build a small counterexample first, three items, tiny numbers. Find one and greedy is dead, so go to DP. Fail to find one in a minute and state the exchange argument instead. "I could not break it and here is why swapping preserves optimality" is a complete answer; "it felt right" is not.</p>`
 },
 {
-  q: "The interval problems — merge, insert, meeting rooms, and erase overlaps",
+  q: "The interval problems: merge, insert, meeting rooms, and erase overlaps",
   level: "beginner", hot: true, tags: ["intervals", "greedy", "sorting", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
   a: `<p>Four problems, one decision: <strong>sort by start, or sort by end?</strong> Everything else follows.</p>
@@ -123,7 +123,7 @@ for (int x : nums) {
 <tr><td>Sort, take k</td><td>O(n log n)</td><td>O(1)</td><td>k is close to n; you need them ordered anyway</td></tr>
 <tr><td><strong>Heap of size k</strong></td><td><strong>O(n log k)</strong></td><td>O(k)</td><td>k ≪ n, or the data is a <strong>stream</strong></td></tr>
 <tr><td>Quickselect</td><td>O(n) average</td><td>O(1)</td><td>You need the k-th, one time, all data in memory</td></tr>
-<tr><td>Bucket sort by frequency</td><td>O(n)</td><td>O(n)</td><td>Top-K <em>frequent</em> — counts are bounded by n</td></tr>
+<tr><td>Bucket sort by frequency</td><td>O(n)</td><td>O(n)</td><td>Top-K <em>frequent</em>: counts are bounded by n</td></tr>
 </table>
 <pre><code>// Java PriorityQueue details that get asked
 new PriorityQueue&lt;&gt;()                                   // min-heap by default
@@ -141,9 +141,9 @@ remove(obj) O(n)        // the reason "lazy deletion" is a standard trick
 <tr><th>Problem</th><th>Shape</th></tr>
 <tr><td>K-th largest in an array</td><td>Min-heap of k, or quickselect</td></tr>
 <tr><td>Top K frequent elements</td><td>Count map → heap of k, or bucket by frequency for O(n)</td></tr>
-<tr><td>K closest points to the origin</td><td>Max-heap of k on squared distance — skip the <code>sqrt</code></td></tr>
+<tr><td>K closest points to the origin</td><td>Max-heap of k on squared distance: skip the <code>sqrt</code></td></tr>
 <tr><td>Merge K sorted lists</td><td>Min-heap of the k heads → O(N log k)</td></tr>
-<tr><td>Median from a data stream</td><td><strong>Two heaps</strong> — max-heap below, min-heap above, sizes kept within one</td></tr>
+<tr><td>Median from a data stream</td><td><strong>Two heaps</strong>: max-heap below, min-heap above, sizes kept within one</td></tr>
 <tr><td>Task scheduler / reorganise string</td><td>Max-heap on remaining count</td></tr>
 <tr><td>Find median of a huge file</td><td>Two heaps, or t-digest if approximate is allowed</td></tr>
 </table>

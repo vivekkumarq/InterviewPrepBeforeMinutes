@@ -8,10 +8,10 @@ registerSimple("java-versions", {
 "You are on Java 8 and asked to move to 17 or 21. What actually breaks?":
 `The new language features are easy; the breakage is elsewhere. Java EE libraries such as JAXB were removed and must be added as separate dependencies, old libraries may not support the new version, and code that reached into Java's internal classes is now blocked. Upgrade your libraries first, then fix these issues one by one.`,
 
-"Records, sealed classes and pattern matching — what problem does each solve?":
+"Records, sealed classes and pattern matching. What problem does each solve?":
 `<b>Records</b> remove the boilerplate of data classes: constructor, getters, equals and hashCode are generated for you. <b>Sealed classes</b> let you fix exactly which subclasses exist. <b>Pattern matching</b> lets you check a type and use it in one step. Together, the compiler can warn you when your switch forgets a case.`,
 
-"Virtual threads in Java 21 — what changes and what does not":
+"Virtual threads in Java 21: what changes and what does not":
 `Virtual threads are extremely lightweight threads, so you can run one per request even with a million requests. They help when tasks spend their time waiting on databases or web services. They do not make heavy calculations faster, and you still need to protect shared data just like before.`,
 
 "Rewrite this Java 8 class in modern Java, step by step":
@@ -35,10 +35,10 @@ registerSimple("java-versions", {
 "What is new in Java 21, and what does it change in practice?":
 `Java 21's headline is virtual threads, which let ordinary step-by-step code handle huge numbers of requests at once. It also made pattern matching in switch and record patterns final, and added sequenced collections with methods like <code>getFirst()</code> and <code>getLast()</code>. For server code, it is the most important LTS since Java 8.`,
 
-"Your team is on Java 8 — how would you plan and execute the upgrade?":
+"Your team is on Java 8. How would you plan and execute the upgrade?":
 `Do it in stages. First, run the existing app on the new Java without changing code, and fix what breaks. Second, update libraries and frameworks to versions that support it. Third, switch the build to the new Java level. Only then start using new language features. Test thoroughly at each stage and roll out gradually.`,
 
-"Text blocks, switch expressions and sequenced collections — the smaller features you use daily":
+"Text blocks, switch expressions and sequenced collections. The smaller features you use daily":
 `<b>Text blocks</b> let you write multi-line text (JSON, SQL) between three double quotes, without escape characters. <b>Switch expressions</b> return a value and cannot accidentally fall through. <b>Sequenced collections</b> give ordered collections simple methods like <code>getFirst()</code> and <code>reversed()</code>. Small, but they tidy up everyday code.`,
 
 "What is the module system (JPMS), and does anyone actually use it?":

@@ -1,6 +1,6 @@
 appendTopic("dsa", [
 {
-  q: "Explain the sliding window pattern — and solve 'longest substring without repeating characters'",
+  q: "Explain the sliding window pattern, and solve 'longest substring without repeating characters'",
   level: "advanced", hot: true, tags: ["sliding-window", "strings"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Walmart", "Uber"],
   a: `<figure class="fig">
@@ -54,19 +54,19 @@ for (int right = 0; right &lt; n; right++) {
     best = Math.max(best, right - left + 1);   // longest
     // for SHORTEST: shrink while VALID and record inside that loop
 }</code></pre>
-<p><strong>When it applies:</strong> a contiguous subarray or substring, with a property that can be maintained incrementally as elements enter and leave. It turns the obvious O(n²) — checking every subarray — into O(n), because each pointer only ever moves forward.</p>
-<p><strong>The precondition to state:</strong> for the two-pointer version to be valid, the property must be monotonic — shrinking the window must never make an invalid window more invalid. With negative numbers, "subarray sum ≥ target" loses that property, and you need a prefix-sum plus deque or a map instead. Saying this shows you know <em>why</em> the technique works.</p>`
+<p><strong>When it applies:</strong> a contiguous subarray or substring, with a property that can be maintained incrementally as elements enter and leave. It turns the obvious O(n²), checking every subarray, into O(n), because each pointer only ever moves forward.</p>
+<p>For the two-pointer version to be valid, the property must be monotonic: shrinking the window must never make an invalid window more invalid. With negative numbers, "subarray sum ≥ target" loses that property, and you need a prefix-sum plus deque or a map instead. Saying this shows you know <em>why</em> the technique works.</p>`
 },
 {
   q: "How do you approach a dynamic programming problem from scratch?",
   level: "advanced", hot: true, tags: ["dp", "strategy"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Flipkart", "Uber"],
-  a: `<p><strong>A five-step recipe that works on almost any DP problem</strong> — walk through it out loud, because the interviewer is grading the process:</p>
+  a: `<p><strong>A five-step recipe that works on almost any DP problem</strong>: walk through it out loud, because the interviewer is grading the process:</p>
 <ol>
-<li><strong>Is it DP at all?</strong> Look for "count the ways", "minimum/maximum cost", "is it possible" — with <em>overlapping subproblems</em> and <em>optimal substructure</em>. If greedy provably works, DP is overkill; if subproblems do not repeat, it is plain recursion.</li>
+<li><strong>Is it DP at all?</strong> Look for "count the ways", "minimum/maximum cost", "is it possible", with <em>overlapping subproblems</em> and <em>optimal substructure</em>. If greedy provably works, DP is overkill; if subproblems do not repeat, it is plain recursion.</li>
 <li><strong>Define the state.</strong> What is the smallest set of parameters that fully describes a subproblem? This is the hard step and the one worth spending time on aloud.</li>
 <li><strong>Write the recurrence.</strong> How does the answer at this state build from smaller ones?</li>
-<li><strong>Base cases</strong> and the iteration order (memoised recursion first — it is easier to get right).</li>
+<li><strong>Base cases</strong> and the iteration order (memoised recursion first. It is easier to get right).</li>
 <li><strong>Optimise space</strong> if the recurrence only looks back a row or two.</li>
 </ol>
 <pre><code>// Worked example: coin change — fewest coins to make 'amount'
@@ -103,10 +103,10 @@ for (int w = W; w &gt;= wt[i]; w--) dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[
 // Unbounded (item reusable) -> iterate capacity UPWARD
 for (int w = wt[i]; w &lt;= W; w++) dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);
 // Downward guarantees dp[w - wt] is still from the PREVIOUS item row.</code></pre>
-<p><strong>The interview strategy to state:</strong> "I start with brute-force recursion to establish the recurrence — even if it is exponential — then add memoisation, then convert to a table if I need the space or speed. That way I always have <em>a</em> working solution on the board, and each step is a small verifiable change rather than one leap to a bottom-up table I might get wrong."</p>`
+<p><strong>Something like:</strong> "I start with brute-force recursion to establish the recurrence (even if it is exponential) then add memoisation, then convert to a table if I need the space or speed. That way I always have <em>a</em> working solution on the board, and each step is a small verifiable change rather than one leap to a bottom-up table I might get wrong."</p>`
 },
 {
-  q: "Explain BFS vs DFS — and how do you detect a cycle in a directed graph?",
+  q: "Explain BFS vs DFS, and how do you detect a cycle in a directed graph?",
   level: "advanced", hot: true, tags: ["graphs", "traversal"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Walmart", "Oracle"],
   a: `<figure class="fig">
@@ -127,7 +127,7 @@ for (int w = wt[i]; w &lt;= W; w++) dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[
 <table>
 <tr><th></th><th>BFS</th><th>DFS</th></tr>
 <tr><td>Structure</td><td>Queue</td><td>Stack / recursion</td></tr>
-<tr><td>Space</td><td>O(width) — can be huge on a wide graph</td><td>O(depth) — can stack-overflow on a deep one</td></tr>
+<tr><td>Space</td><td>O(width): can be huge on a wide graph</td><td>O(depth): can stack-overflow on a deep one</td></tr>
 <tr><td>Best for</td><td>Shortest path (unweighted), level order, "minimum steps"</td><td>Cycle detection, topological sort, backtracking, path existence</td></tr>
 </table>
 <pre><code>// Cycle detection in a DIRECTED graph: three colours.
@@ -166,8 +166,8 @@ while (!q.isEmpty()) {
     for (int v : adj.get(u)) if (--indegree[v] == 0) q.add(v);
 }
 return order.size() == n ? order : List.of();   // fewer than n -> a cycle exists</code></pre>
-<p><strong>The distinction to state explicitly:</strong> in an <em>undirected</em> graph you do not need three states — a visited neighbour that is not your parent is a cycle. Two states plus a parent check is enough. Applying the directed algorithm to an undirected graph reports a false cycle on every single edge, which is a favourite trap.</p>
-<p><strong>Where this shows up in real interviews:</strong> course schedule, build dependency order, deadlock detection, and detecting circular imports — all the same algorithm with different names.</p>`
+<p>In an <em>undirected</em> graph you do not need three states. A visited neighbour that is not your parent is a cycle. Two states plus a parent check is enough. Applying the directed algorithm to an undirected graph reports a false cycle on every single edge, which is a favourite trap.</p>
+<p><strong>Where this shows up in real interviews:</strong> course schedule, build dependency order, deadlock detection, and detecting circular imports, all the same algorithm with different names.</p>`
 },
 {
   q: "How do you find the Kth largest element, and when do you use a heap versus sorting?",
@@ -209,9 +209,9 @@ public int quickSelect(int[] a, int k) {
 <ul>
 <li><em>"The data does not fit in memory"</em> → the heap solution already handles it; only k elements are held. This is the real reason to prefer it.</li>
 <li><em>"Top k frequent elements"</em> → count with a HashMap, then the same size-k heap on the counts; or bucket sort by frequency for O(n).</li>
-<li><em>"K closest points to the origin"</em> → identical, with a max-heap on squared distance. Do not take the square root — it is monotonic, so it only costs time.</li>
+<li><em>"K closest points to the origin"</em> → identical, with a max-heap on squared distance. Do not take the square root. It is monotonic, so it only costs time.</li>
 <li><em>"Median of a data stream"</em> → two heaps, a max-heap for the lower half and a min-heap for the upper, kept balanced within one element.</li>
 </ul>
-<p><strong>The answer that lands best:</strong> "In an interview I would give the heap solution first — it is O(n log k), it is short, and it handles streams. Then I would mention quickselect as the O(n) average alternative, with the caveat that its worst case is quadratic unless the pivot is randomised, and that it mutates the input array."</p>`
+<p><strong>A good way to put it:</strong> "In an interview I would give the heap solution first. It is O(n log k), it is short, and it handles streams. Then I would mention quickselect as the O(n) average alternative, with the caveat that its worst case is quadratic unless the pivot is randomised, and that it mutates the input array."</p>`
 }
 ]);

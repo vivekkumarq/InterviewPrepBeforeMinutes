@@ -3,7 +3,7 @@ appendTopic("sql", [
   q: "How do you run a schema migration on a large table without downtime?",
   level: "advanced", hot: true, tags: ["migration", "production", "ddl", "zero-downtime"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Goldman Sachs", "Societe Generale"],
-  a: `<p>During any rolling deploy, the <strong>old and new code run at the same time against one schema</strong>. So every migration must be compatible with both — which is what expand/contract enforces.</p>
+  a: `<p>During any rolling deploy, the <strong>old and new code run at the same time against one schema</strong>. So every migration must be compatible with both, which is what expand/contract enforces.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 145" role="img" aria-label="Expand migrate contract migration phases">
   <rect class="dg-fill" x="12" y="42" width="180" height="52" rx="9"/>
@@ -20,9 +20,9 @@ appendTopic("sql", [
 </figure>
 <table>
 <tr><th>Operation</th><th>Safe on a big table?</th><th>Do instead</th></tr>
-<tr><td>Add a nullable column</td><td><strong>Yes</strong> — metadata only</td><td>—</td></tr>
+<tr><td>Add a nullable column</td><td><strong>Yes</strong>: metadata only</td><td>—</td></tr>
 <tr><td>Add <code>NOT NULL</code> with a default</td><td>Postgres 11+ yes; older versions rewrite the table</td><td>Add nullable, backfill, then add the constraint</td></tr>
-<tr><td><strong>Rename a column</strong></td><td><strong>No</strong> — breaks the running old code instantly</td><td>Add new, dual-write, backfill, migrate reads, drop old</td></tr>
+<tr><td><strong>Rename a column</strong></td><td><strong>No</strong>: breaks the running old code instantly</td><td>Add new, dual-write, backfill, migrate reads, drop old</td></tr>
 <tr><td>Change a column type</td><td>Usually rewrites and locks</td><td>New column + backfill</td></tr>
 <tr><td>Add an index</td><td>Locks writes</td><td><code>CREATE INDEX CONCURRENTLY</code></td></tr>
 <tr><td>Add a foreign key</td><td>Validates the whole table under a lock</td><td><code>NOT VALID</code>, then <code>VALIDATE CONSTRAINT</code></td></tr>
@@ -55,8 +55,8 @@ BEGIN
     PERFORM pg_sleep(0.1);          -- let replicas and autovacuum keep up
   END LOOP;
 END $$;</code></pre>
-<p><strong>Tooling:</strong> Flyway or Liquibase for versioned, repeatable migrations that run on startup or in the pipeline. The rule that matters more than the tool: <strong>migrations are append-only</strong>. Never edit a migration that has run anywhere — write a new one, because the checksum of the old one is recorded and editing it breaks every environment that already applied it.</p>
-<p><strong>Say this:</strong> "I treat a rename as three releases, not one. It feels slow, but it is the only version where I can roll back at any point — and a migration you cannot roll back is the thing that turns a bad deploy into an incident."</p>`
+<p><strong>Tooling:</strong> Flyway or Liquibase for versioned, repeatable migrations that run on startup or in the pipeline. The rule that matters more than the tool: <strong>migrations are append-only</strong>. Never edit a migration that has run anywhere: write a new one, because the checksum of the old one is recorded and editing it breaks every environment that already applied it.</p>
+<p><strong>You could say:</strong> "I treat a rename as three releases, not one. It feels slow, but it is the only version where I can roll back at any point, and a migration you cannot roll back is the thing that turns a bad deploy into an incident."</p>`
 },
 {
   q: "When would you choose NoSQL over a relational database?",
@@ -69,10 +69,10 @@ END $$;</code></pre>
 <tr><td>Document</td><td>MongoDB</td><td>Varying shape per record, read as a whole aggregate</td></tr>
 <tr><td>Wide-column</td><td>Cassandra, ScyllaDB</td><td>Enormous write volume, time series, multi-region writes</td></tr>
 <tr><td>Search</td><td>Elasticsearch, OpenSearch</td><td>Full text, faceting, relevance ranking</td></tr>
-<tr><td>Graph</td><td>Neo4j</td><td>Deep relationship traversal — fraud rings, recommendations</td></tr>
+<tr><td>Graph</td><td>Neo4j</td><td>Deep relationship traversal: fraud rings, recommendations</td></tr>
 <tr><td>Time series</td><td>TimescaleDB, InfluxDB</td><td>Metrics, IoT, downsampling and retention</td></tr>
 </table>
-<p><strong>The real question is never "SQL or NoSQL"</strong> — it is <em>what are the access patterns, and does one machine still fit?</em> Relational databases scale much further than people assume, and Postgres now covers JSONB documents, full text and time series competently.</p>
+<p><strong>The real question is never "SQL or NoSQL"</strong>: it is <em>what are the access patterns, and does one machine still fit?</em> Relational databases scale much further than people assume, and Postgres now covers JSONB documents, full text and time series competently.</p>
 <table>
 <tr><th>Choose NoSQL when</th><th>Stay relational when</th></tr>
 <tr><td>The access pattern is fixed and known up front</td><td>You will query it in ways not yet known</td></tr>
@@ -94,7 +94,7 @@ END $$;</code></pre>
 // "Get a user and their recent orders" is ONE query. But "all orders over
 // 1000 rupees last month" needs a new index — or a full scan. The flexibility
 // you gave up is the price of the speed you bought.</code></pre>
-<p><strong>The polyglot answer, with the caveat:</strong> using the right store per job is reasonable — Postgres for the system of record, Redis for sessions, Elasticsearch for search. The cost is that every store is another thing to back up, monitor, patch and staff, and keeping them in sync is your problem. So each additional store needs to earn its place.</p>
-<p><strong>What to say:</strong> "I would start with Postgres and stay there until a concrete limit forces a move — because the ad-hoc query ability is the thing you miss most, and you only notice it once it is gone. When I do move, it is for a specific access pattern at a specific scale, and usually alongside Postgres rather than instead of it."</p>`
+<p><strong>The polyglot answer, with the caveat:</strong> using the right store per job is reasonable, Postgres for the system of record, Redis for sessions, Elasticsearch for search. The cost is that every store is another thing to back up, monitor, patch and staff, and keeping them in sync is your problem. So each additional store needs to earn its place.</p>
+<p><strong>A good way to put it:</strong> "I would start with Postgres and stay there until a concrete limit forces a move, because the ad-hoc query ability is the thing you miss most, and you only notice it once it is gone. When I do move, it is for a specific access pattern at a specific scale, and usually alongside Postgres rather than instead of it."</p>`
 }
 ]);

@@ -3,7 +3,7 @@ appendTopic("algorithms", [
   q: "Backtracking: the template, and the pruning that makes it viable",
   level: "advanced", hot: true, tags: ["backtracking", "recursion", "pattern", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs"],
-  a: `<p>Backtracking is exhaustive search with the ability to abandon a branch early. The template never changes — only the choices, the constraint and the goal.</p>
+  a: `<p>Backtracking is exhaustive search with the ability to abandon a branch early. The template never changes, only the choices, the constraint and the goal.</p>
 <pre><code>void backtrack(State s, List&lt;Choice&gt; path) {
     if (isGoal(s)) { results.add(new ArrayList&lt;&gt;(path)); return; }  // COPY it
     for (Choice c : choicesFrom(s)) {
@@ -20,10 +20,10 @@ appendTopic("algorithms", [
 //    silently wrong with no exception anywhere.</code></pre>
 <table>
 <tr><th>Problem</th><th>Choices</th><th>The pruning</th></tr>
-<tr><td>Subsets</td><td>Include or exclude each element</td><td>None needed — all 2ⁿ are valid</td></tr>
+<tr><td>Subsets</td><td>Include or exclude each element</td><td>None needed, all 2ⁿ are valid</td></tr>
 <tr><td>Permutations</td><td>Each unused element</td><td>A <code>used[]</code> array</td></tr>
 <tr><td>Combination sum</td><td>Each candidate, reusable</td><td>Stop when the remaining target goes negative</td></tr>
-<tr><td>N-Queens</td><td>A column per row</td><td>Sets of occupied columns and both diagonals — O(1) validity check</td></tr>
+<tr><td>N-Queens</td><td>A column per row</td><td>Sets of occupied columns and both diagonals: O(1) validity check</td></tr>
 <tr><td>Sudoku</td><td>1–9 per empty cell</td><td>Row, column and box sets; fill the <strong>most constrained</strong> cell first</td></tr>
 <tr><td>Word search</td><td>Four neighbours</td><td>Mark the cell, unmark on the way out; a trie prunes whole branches</td></tr>
 <tr><td>Palindrome partitioning</td><td>Every prefix cut</td><td>Precompute the palindrome table</td></tr>
@@ -57,13 +57,13 @@ void place(int row, int n) {
 // it is the insight the question is testing.</code></pre>
 <table>
 <tr><th>Complexity, stated honestly</th></tr>
-<tr><td>Subsets: O(2ⁿ · n) — 2ⁿ results, each up to n long to copy</td></tr>
+<tr><td>Subsets: O(2ⁿ · n), 2ⁿ results, each up to n long to copy</td></tr>
 <tr><td>Permutations: O(n! · n)</td></tr>
 <tr><td>N-Queens: O(n!) worst case, far less in practice thanks to pruning</td></tr>
-<tr><td>Space: O(n) for the recursion and the path — <em>excluding</em> the output</td></tr>
+<tr><td>Space: O(n) for the recursion and the path, <em>excluding</em> the output</td></tr>
 <tr><td>Pruning does not change the worst-case Big-O. It changes the constant by orders of magnitude, which is the only reason these problems are solvable at all</td></tr>
 </table>
-<p><strong>The distinction to draw:</strong> backtracking explores a tree of <em>choices</em> and undoes them; DP caches answers to overlapping <em>subproblems</em>. If the same subproblem recurs, memoise and it becomes DP. If every path is genuinely distinct — as in permutations — there is nothing to cache, and backtracking with hard pruning is the right and final answer.</p>`
+<p>Backtracking explores a tree of <em>choices</em> and undoes them; DP caches answers to overlapping <em>subproblems</em>. If the same subproblem recurs, memoise and it becomes DP. If every path is genuinely distinct, as in permutations, there is nothing to cache, and backtracking with hard pruning is the right and final answer.</p>`
 },
 {
   q: "String algorithms: rolling hash, Z-function and when to reach past brute force",
@@ -71,13 +71,13 @@ void place(int row, int n) {
   companies: ["Google", "Amazon", "Microsoft", "Adobe", "Goldman Sachs", "Uber"],
   a: `<table>
 <tr><th>Problem</th><th>Brute force</th><th>Better</th></tr>
-<tr><td>Find a pattern in a text</td><td>O(n·m)</td><td>KMP or Z-function — O(n+m)</td></tr>
-<tr><td>Find <em>many</em> patterns at once</td><td>O(n·m·k)</td><td>Aho–Corasick — O(n + total pattern length)</td></tr>
-<tr><td>Compare all substrings of one length</td><td>O(n·m)</td><td><strong>Rolling hash</strong> — O(n)</td></tr>
-<tr><td>Longest common substring</td><td>O(n·m) DP</td><td>Binary search on length + rolling hash — O(n log n)</td></tr>
+<tr><td>Find a pattern in a text</td><td>O(n·m)</td><td>KMP or Z-function: O(n+m)</td></tr>
+<tr><td>Find <em>many</em> patterns at once</td><td>O(n·m·k)</td><td>Aho–Corasick: O(n + total pattern length)</td></tr>
+<tr><td>Compare all substrings of one length</td><td>O(n·m)</td><td><strong>Rolling hash</strong>: O(n)</td></tr>
+<tr><td>Longest common substring</td><td>O(n·m) DP</td><td>Binary search on length + rolling hash: O(n log n)</td></tr>
 <tr><td>Longest repeated substring</td><td>O(n²)</td><td>Suffix array or suffix automaton</td></tr>
-<tr><td>Longest palindromic substring</td><td>O(n²)</td><td>Manacher — O(n)</td></tr>
-<tr><td>Autocomplete by prefix</td><td>Scan all keys</td><td>Trie — O(prefix length)</td></tr>
+<tr><td>Longest palindromic substring</td><td>O(n²)</td><td>Manacher: O(n)</td></tr>
+<tr><td>Autocomplete by prefix</td><td>Scan all keys</td><td>Trie: O(prefix length)</td></tr>
 </table>
 <pre><code>// ROLLING HASH (Rabin-Karp) — slide a window, update the hash in O(1)
 // hash(s) = s[0]*B^(m-1) + s[1]*B^(m-2) + ... + s[m-1]   (mod a large prime)
@@ -119,6 +119,6 @@ for (int i = 1, l = 0, r = 0; i &lt; n; i++) {
 //   hash(i..j) = (pre[j+1] - pre[i] * power[j-i+1]) mod p
 // That turns "are these two substrings equal?" into one arithmetic operation,
 // which is what makes the binary-search-on-length trick work.</code></pre>
-<p><strong>What to say when a string question appears:</strong> state the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m); precomputing prefix hashes makes each comparison O(1), so it drops to O(n²) — and if I only need one length, a rolling hash makes it O(n)." Naming the mechanism matters more than writing the whole algorithm from memory.</p>`
+<p><strong>What to say when a string question appears:</strong> state the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m); precomputing prefix hashes makes each comparison O(1), so it drops to O(n²), and if I only need one length, a rolling hash makes it O(n)." Naming the mechanism matters more than writing the whole algorithm from memory.</p>`
 }
 ]);

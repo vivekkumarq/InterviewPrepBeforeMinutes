@@ -17,9 +17,9 @@ appendTopic("angular", [
 &lt;/app-card&gt;</code></pre>
 <table>
 <tr><th>Element</th><th>Purpose</th><th>Renders a DOM element?</th></tr>
-<tr><td><code>&lt;ng-content&gt;</code></td><td>A projection slot — where the parent's content is placed</td><td>No</td></tr>
-<tr><td><code>&lt;ng-template&gt;</code></td><td>A template that is <em>not</em> rendered until instantiated</td><td>No — inert by default</td></tr>
-<tr><td><code>&lt;ng-container&gt;</code></td><td>A logical grouping element for directives</td><td>No — avoids a wrapper <code>div</code></td></tr>
+<tr><td><code>&lt;ng-content&gt;</code></td><td>A projection slot, where the parent's content is placed</td><td>No</td></tr>
+<tr><td><code>&lt;ng-template&gt;</code></td><td>A template that is <em>not</em> rendered until instantiated</td><td>No: inert by default</td></tr>
+<tr><td><code>&lt;ng-container&gt;</code></td><td>A logical grouping element for directives</td><td>No: avoids a wrapper <code>div</code></td></tr>
 </table>
 <pre><code>&lt;!-- ng-container: apply structural logic without polluting the DOM --&gt;
 &lt;ng-container *ngIf="order"&gt;
@@ -74,12 +74,12 @@ export class MoneyPipe implements PipeTransform {
   }
 }
 // {{ order.total | money:'USD' }}</code></pre>
-<p><strong>The performance point about pipes:</strong> a <strong>pure</strong> pipe is memoised — Angular calls <code>transform</code> only when the input reference changes, so it is far cheaper than calling a method in the template (which runs on every change detection cycle). An <strong>impure</strong> pipe (<code>pure: false</code>) runs on <em>every</em> cycle and should be avoided; the built-in <code>async</code> pipe is the notable justified exception.</p>
+<p><strong>The performance point about pipes:</strong> a <strong>pure</strong> pipe is memoised, Angular calls <code>transform</code> only when the input reference changes, so it is far cheaper than calling a method in the template (which runs on every change detection cycle). An <strong>impure</strong> pipe (<code>pure: false</code>) runs on <em>every</em> cycle and should be avoided; the built-in <code>async</code> pipe is the notable justified exception.</p>
 <pre><code>&lt;!-- ✘ runs on every change detection cycle --&gt;
 {{ formatMoney(order.total) }}
 &lt;!-- ✔ memoised --&gt;
 {{ order.total | money }}</code></pre>
-<p><strong>Security note worth raising:</strong> a directive writing to <code>innerHTML</code> bypasses Angular's built-in sanitisation. Use the <code>Renderer2</code> API rather than touching <code>nativeElement</code> directly where possible — it also keeps the directive working with server-side rendering, where the DOM does not exist.</p>`
+<p><strong>Security note worth raising:</strong> a directive writing to <code>innerHTML</code> bypasses Angular's built-in sanitisation. Use the <code>Renderer2</code> API rather than touching <code>nativeElement</code> directly where possible. It also keeps the directive working with server-side rendering, where the DOM does not exist.</p>`
 },
 {
   q: "How does Angular handle server-side rendering and hydration?",
@@ -94,8 +94,8 @@ bootstrapApplication(AppComponent, {
   )]
 });</code></pre>
 <p><strong>What SSR gives you:</strong> the server renders the initial HTML, so the browser paints real content immediately instead of an empty <code>&lt;app-root&gt;</code>. That improves First Contentful Paint and Largest Contentful Paint, and makes the page indexable by crawlers that do not execute JavaScript.</p>
-<p><strong>Hydration</strong> is the follow-up step: Angular reuses the server-rendered DOM rather than destroying and re-creating it. Before hydration existed, SSR caused a visible flicker as Angular threw away the server HTML — which largely negated the benefit.</p>
-<p><strong>The constraints SSR imposes on your code — this is the practical content:</strong></p>
+<p><strong>Hydration</strong> is the follow-up step: Angular reuses the server-rendered DOM rather than destroying and re-creating it. Before hydration existed, SSR caused a visible flicker as Angular threw away the server HTML, which largely negated the benefit.</p>
+<p><strong>The constraints SSR imposes on your code. This is the practical content:</strong></p>
 <ul>
 <li><strong>No direct DOM or browser API access</strong> during rendering — <code>window</code>, <code>document</code>, <code>localStorage</code> do not exist on the server:
 <pre><code>private platformId = inject(PLATFORM_ID);
@@ -104,16 +104,16 @@ ngOnInit() {
     localStorage.getItem('token');           // browser only
   }
 }</code></pre></li>
-<li><strong><code>setTimeout</code> and <code>setInterval</code> keep the server waiting</strong> — clean them up, or the response hangs.</li>
-<li><strong>State transfer</strong> — without it the client re-fetches everything the server already loaded, doubling the API calls. <code>provideClientHydration()</code> includes HTTP transfer cache by default in recent versions.</li>
-<li><strong>Memory and CPU cost on the server</strong> — rendering is per request, so SSR needs capacity planning and caching that a static SPA does not.</li>
+<li><strong><code>setTimeout</code> and <code>setInterval</code> keep the server waiting</strong>: clean them up, or the response hangs.</li>
+<li><strong>State transfer</strong>: without it the client re-fetches everything the server already loaded, doubling the API calls. <code>provideClientHydration()</code> includes HTTP transfer cache by default in recent versions.</li>
+<li><strong>Memory and CPU cost on the server</strong>: rendering is per request, so SSR needs capacity planning and caching that a static SPA does not.</li>
 </ul>
-<p><strong>Also worth naming:</strong> <strong>SSG</strong> (prerendering at build time) is better than SSR for content that does not change per user — it is a static file with zero server cost. Angular supports both, and choosing prerendering where possible is usually the right answer for marketing pages, docs and blogs.</p>`
+<p><strong>Also worth naming:</strong> <strong>SSG</strong> (prerendering at build time) is better than SSR for content that does not change per user. It is a static file with zero server cost. Angular supports both, and choosing prerendering where possible is usually the right answer for marketing pages, docs and blogs.</p>`
 },
 {
   q: "What are the Angular security features you should know?",
   level: "advanced", hot: true, tags: ["security"],
-  a: `<p><strong>Angular sanitises by default</strong> — interpolation escapes HTML, so <code>{{ userInput }}</code> can never inject markup. That covers the majority of XSS risk automatically.</p>
+  a: `<p><strong>Angular sanitises by default</strong>: interpolation escapes HTML, so <code>{{ userInput }}</code> can never inject markup. That covers the majority of XSS risk automatically.</p>
 <pre><code>&lt;!-- Safe: escaped --&gt;
 &lt;div&gt;{{ userComment }}&lt;/div&gt;
 
@@ -123,7 +123,7 @@ ngOnInit() {
 &lt;!-- DANGEROUS: bypasses sanitisation entirely --&gt;
 &lt;div [innerHTML]="trusted"&gt;&lt;/div&gt;
 this.trusted = this.sanitizer.bypassSecurityTrustHtml(userInput);   // review every use</code></pre>
-<p><strong>Security contexts Angular understands:</strong> HTML, style, URL, resource URL and script. <code>bypassSecurityTrust*</code> should be treated as a code-review flag — it is occasionally necessary (rendering a trusted rich-text field), and it is exactly how XSS gets reintroduced.</p>
+<p><strong>Security contexts Angular understands:</strong> HTML, style, URL, resource URL and script. <code>bypassSecurityTrust*</code> should be treated as a code-review flag. It is occasionally necessary (rendering a trusted rich-text field), and it is exactly how XSS gets reintroduced.</p>
 <pre><code>// XSRF protection — built in for cookie-based auth
 provideHttpClient(withXsrfConfiguration({
   cookieName: 'XSRF-TOKEN',
@@ -133,10 +133,10 @@ provideHttpClient(withXsrfConfiguration({
 // the server compares them. Requires the cookie to be readable by JS (not HttpOnly).</code></pre>
 <p><strong>Other practices worth listing:</strong></p>
 <ul>
-<li><strong>Never build templates by string concatenation</strong> — offline template compilation (AOT, the default) prevents template injection entirely.</li>
+<li><strong>Never build templates by string concatenation</strong>: offline template compilation (AOT, the default) prevents template injection entirely.</li>
 <li><strong>Content Security Policy</strong> as defence in depth; Angular supports strict CSP with nonces.</li>
-<li><strong>Do not store JWTs in <code>localStorage</code></strong> if you can avoid it — any XSS reads them. An <code>HttpOnly</code> cookie plus XSRF protection is the safer combination.</li>
-<li><strong>Route guards are UX, not security</strong> — they hide a route, they do not protect data. Every check must be enforced server-side; a user can always call the API directly.</li>
+<li><strong>Do not store JWTs in <code>localStorage</code></strong> if you can avoid it: any XSS reads them. An <code>HttpOnly</code> cookie plus XSRF protection is the safer combination.</li>
+<li><strong>Route guards are UX, not security</strong>: they hide a route, they do not protect data. Every check must be enforced server-side; a user can always call the API directly.</li>
 <li><strong>Never put secrets in the frontend bundle</strong> — <code>environment.ts</code> is shipped to the browser and trivially readable.</li>
 <li><strong>Keep dependencies patched</strong> — <code>npm audit</code> in CI; most frontend vulnerabilities arrive through transitive packages.</li>
 </ul>`
@@ -165,10 +165,10 @@ provideHttpClient(withXsrfConfiguration({
 <li><strong>Group by feature, not by type.</strong> A folder of 200 components is unnavigable; a change to "orders" should touch one folder, not five.</li>
 <li><strong>Lazy load every feature route</strong> — <code>loadChildren</code>/<code>loadComponent</code> — so the initial bundle contains only what the first screen needs. This is the single biggest performance lever in a large Angular app.</li>
 <li><strong>Separate smart from presentational components.</strong> Smart components inject services and hold state; presentational ones take inputs and emit outputs, have no dependencies, and are trivially testable and reusable.</li>
-<li><strong>All HTTP lives in <code>data-access</code>.</strong> Components never call <code>HttpClient</code> directly — that keeps caching, error handling and retries in one place.</li>
+<li><strong>All HTTP lives in <code>data-access</code>.</strong> Components never call <code>HttpClient</code> directly: that keeps caching, error handling and retries in one place.</li>
 <li><strong>Enforce boundaries.</strong> Features must not import from each other; shared code goes to <code>shared</code>, cross-feature communication goes through <code>core</code> or a router navigation. ESLint boundary rules or Nx tags make this a build failure rather than a code-review comment.</li>
 </ol>
-<p><strong>For genuinely large applications</strong>, mention an <strong>Nx monorepo</strong> with libraries per feature and enforced dependency constraints — it gives you affected-project builds, so CI only tests what changed, and the module boundaries are checked automatically.</p>
-<p><strong>The modern additions:</strong> standalone components remove <code>NgModule</code> boilerplate entirely, and signals in a feature-level service are now the simplest state management for most cases — reach for NgRx only when shared state complexity genuinely justifies the ceremony.</p>`
+<p><strong>For genuinely large applications</strong>, mention an <strong>Nx monorepo</strong> with libraries per feature and enforced dependency constraints. It gives you affected-project builds, so CI only tests what changed, and the module boundaries are checked automatically.</p>
+<p><strong>The modern additions:</strong> standalone components remove <code>NgModule</code> boilerplate entirely, and signals in a feature-level service are now the simplest state management for most cases: reach for NgRx only when shared state complexity genuinely justifies the ceremony.</p>`
 }
 ]);

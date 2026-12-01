@@ -37,10 +37,10 @@ public void record(String what, long id) { auditRepo.save(new Audit(what, id)); 
 </figure>
 <table>
 <tr><th>Cost of REQUIRES_NEW</th><th>Detail</th></tr>
-<tr><td><strong>A second connection</strong></td><td>Both are held at once — with a pool of 10, five nested calls can deadlock the pool</td></tr>
+<tr><td><strong>A second connection</strong></td><td>Both are held at once, with a pool of 10, five nested calls can deadlock the pool</td></tr>
 <tr><td>The outer transaction's writes are invisible</td><td>They are uncommitted; the inner transaction cannot see them</td></tr>
 <tr><td>Possible self-deadlock</td><td>Inner waits on a row the outer has locked, and the outer waits on the inner</td></tr>
-<tr><td>Self-invocation still applies</td><td>Calling it via <code>this.</code> bypasses the proxy — no new transaction at all</td></tr>
+<tr><td>Self-invocation still applies</td><td>Calling it via <code>this.</code> bypasses the proxy. No new transaction at all</td></tr>
 </table>
 <pre><code>// Rollback rules — the part that silently surprises people
 @Transactional                                  // rolls back on RuntimeException
@@ -52,7 +52,7 @@ public void record(String what, long id) { auditRepo.save(new Audit(what, id)); 
 //   UnexpectedRollbackException: Transaction silently rolled back
 // That message almost always means an inner REQUIRED transaction failed and
 // the outer one swallowed the exception.</code></pre>
-<p><strong>The publishing pattern to name:</strong> instead of REQUIRES_NEW for side effects, register a callback that runs <em>after</em> the commit — it avoids the second connection entirely and guarantees you never publish an event for work that rolled back.</p>
+<p><strong>The publishing pattern to name:</strong> instead of REQUIRES_NEW for side effects, register a callback that runs <em>after</em> the commit. It avoids the second connection entirely and guarantees you never publish an event for work that rolled back.</p>
 <pre><code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 public void on(OrderPlaced e) { notifier.send(e); }</code></pre>`
 },
@@ -64,7 +64,7 @@ public void on(OrderPlaced e) { notifier.send(e); }</code></pre>`
 <tr><th>Cache</th><th>Scope</th><th>Default</th></tr>
 <tr><td><strong>First level</strong> (persistence context)</td><td>One transaction / <code>EntityManager</code></td><td><strong>Always on</strong>, cannot be disabled</td></tr>
 <tr><td><strong>Second level</strong></td><td>The whole <code>SessionFactory</code>, across transactions</td><td>Off</td></tr>
-<tr><td>Query cache</td><td>Query results — stores <em>ids</em>, not entities</td><td>Off, and needs L2 to be useful</td></tr>
+<tr><td>Query cache</td><td>Query results: stores <em>ids</em>, not entities</td><td>Off, and needs L2 to be useful</td></tr>
 </table>
 <pre><code>// L1 in action — the same entity is returned, not re-queried
 @Transactional
@@ -85,20 +85,20 @@ spring.cache.jcache.provider: org.ehcache.jsr107.EhcacheCachingProvider
 public class Country { }</code></pre>
 <table>
 <tr><th>Strategy</th><th>Use for</th></tr>
-<tr><td><code>READ_ONLY</code></td><td>Reference data that never changes — fastest, no locking</td></tr>
+<tr><td><code>READ_ONLY</code></td><td>Reference data that never changes: fastest, no locking</td></tr>
 <tr><td><code>NONSTRICT_READ_WRITE</code></td><td>Rarely updated; a brief stale window is acceptable</td></tr>
-<tr><td><code>READ_WRITE</code></td><td>Updated data — uses soft locks, the safe default</td></tr>
+<tr><td><code>READ_WRITE</code></td><td>Updated data: uses soft locks, the safe default</td></tr>
 <tr><td><code>TRANSACTIONAL</code></td><td>Full XA semantics; needs a JTA provider</td></tr>
 </table>
-<p><strong>When it is genuinely worth it:</strong> small, hot, rarely-changing reference data — countries, currencies, tax rates, feature configuration. Read-mostly, bounded in size, and read on nearly every request.</p>
+<p><strong>When it is genuinely worth it:</strong> small, hot, rarely-changing reference data, countries, currencies, tax rates, feature configuration. Read-mostly, bounded in size, and read on nearly every request.</p>
 <table>
 <tr><th>When to avoid it</th><th>Why</th></tr>
 <tr><td>Frequently updated entities</td><td>Invalidation churn costs more than the reads save</td></tr>
 <tr><td>Large entities or large result sets</td><td>You are trading heap for database load, and heap is the scarcer resource</td></tr>
-<tr><td><strong>Multiple application instances</strong></td><td>Each has its own L2 — they drift unless you run a distributed cache, which brings its own consistency problems</td></tr>
+<tr><td><strong>Multiple application instances</strong></td><td>Each has its own L2: they drift unless you run a distributed cache, which brings its own consistency problems</td></tr>
 <tr><td>Anything written by another system</td><td>Hibernate cannot see those writes and will serve stale data indefinitely</td></tr>
 </table>
-<p><strong>The recommendation to give:</strong> "I reach for an explicit application-level cache — Caffeine or Redis behind <code>@Cacheable</code> — long before the second-level cache. It is visible in the code, the TTL and eviction policy are mine, and it does not surprise the next developer with stale rows whose cause is invisible. The L2 cache is powerful but it is action at a distance."</p>
+<p><strong>A good way to put it:</strong> "I reach for an explicit application-level cache, Caffeine or Redis behind <code>@Cacheable</code> — long before the second-level cache. It is visible in the code, the TTL and eviction policy are mine, and it does not surprise the next developer with stale rows whose cause is invisible. The L2 cache is powerful but it is action at a distance."</p>
 <pre><code>// The bulk-update trap worth naming
 @Modifying
 @Query("UPDATE Order o SET o.status = 'CLOSED' WHERE o.createdAt &lt; :d")

@@ -26,10 +26,10 @@ registerSimple("rest-api", {
 "How do you handle backwards compatibility when evolving an API?":
 `Adding things is usually safe: new optional fields, new endpoints. Removing or renaming fields, changing their meaning, or making optional input required breaks existing clients. Evolve by adding new things alongside the old, telling clients the old ones are going away, and removing them only once nobody uses them.`,
 
-"Design a REST API for an e-commerce order system — walk through the endpoints":
+"Design a REST API for an e-commerce order system. Walk through the endpoints":
 `Start from the nouns: products, cart, orders, payments. Use standard methods: <code>GET /products</code> to browse, <code>POST /cart/items</code> to add to the cart, <code>POST /orders</code> to check out (with an idempotency key so a retry does not create two orders), <code>GET /orders/{id}</code> to view one, and <code>POST /orders/{id}/cancel</code> to cancel. Plan the error responses too.`,
 
-"What is the difference between 401, 403, 404 and 409 — when do you use each?":
+"What is the difference between 401, 403, 404 and 409. When do you use each?":
 `<b>401</b>: we do not know who you are (no token or a bad one). <b>403</b>: we know who you are, but you are not allowed. <b>404</b>: this thing does not exist, also used to hide things you are not allowed to know about. <b>409</b>: your request clashes with the current state, for example the email is already taken.`,
 
 "How do you design an API that supports both filtering and full-text search?":
@@ -53,7 +53,7 @@ registerSimple("rest-api", {
 "How do you make an API idempotent and safe to retry?":
 `If a request times out, the client does not know whether it worked, so it retries, and a payment might happen twice. The fix: the client sends a unique <b>idempotency key</b> with the request. The server remembers keys it has seen and, on a repeat, returns the original result instead of doing the work again.`,
 
-"REST, gRPC or GraphQL — how do you choose?":
+"REST, gRPC or GraphQL. How do you choose?":
 `<b>REST</b> is simple and works everywhere, best for public APIs. <b>gRPC</b> is fast and strongly typed, best for internal service-to-service calls. <b>GraphQL</b> lets the client ask for exactly the fields it needs in one request, best when many different screens need different shapes of data.`,
 
 "How do you design and document an API contract that survives contact with real clients?":
@@ -98,10 +98,10 @@ registerSimple("rest-api", {
 "What is content negotiation?":
 `Content negotiation is how the client and server agree on a data format. The client says what it can accept in the <code>Accept</code> header (for example <code>application/json</code>), and the server picks a format it supports and states it in <code>Content-Type</code>. If it cannot provide any of them, it replies 406.`,
 
-"How does HTTP caching work — ETag, Cache-Control, Last-Modified?":
+"How does HTTP caching work: ETag, Cache-Control, Last-Modified?":
 `<code>Cache-Control</code> tells browsers and proxies how long they may reuse a response. An <code>ETag</code> is a version tag for a response; next time the client asks "has it changed since this tag?", and if not, the server replies <code>304 Not Modified</code> with no body. <code>Last-Modified</code> does the same job using a timestamp.`,
 
-"REST vs GraphQL vs gRPC — how do you choose?":
+"REST vs GraphQL vs gRPC. How do you choose?":
 `REST: simple and universal, great for public APIs and caching. GraphQL: one endpoint where clients choose exactly the data they need, great for apps with many different screens. gRPC: fast binary calls with strict contracts, great between internal services. Many systems use more than one.`,
 
 "What is the difference between synchronous and asynchronous API design?":

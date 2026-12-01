@@ -32,9 +32,9 @@ boolean isSafe(int[] queens, int row, int col) {
     }
     return true;
 }</code></pre>
-<p><strong>The insight that separates backtracking from brute force is pruning.</strong> N-Queens has 8⁸ ≈ 16 million naive placements; checking safety before recursing cuts it to a few thousand. Always state the pruning condition explicitly — it is the algorithmic content of the answer.</p>
+<p><strong>The insight that separates backtracking from brute force is pruning.</strong> N-Queens has 8⁸ ≈ 16 million naive placements; checking safety before recursing cuts it to a few thousand. Always state the pruning condition explicitly. It is the algorithmic content of the answer.</p>
 <p><strong>The problems in this family:</strong> subsets, subsets with duplicates, permutations, combination sum, palindrome partitioning, word search in a grid, N-Queens, Sudoku solver, and generating balanced parentheses.</p>
-<p><strong>Two implementation details interviewers watch for:</strong> copying the path when adding to the result (<code>new ArrayList&lt;&gt;(path)</code>) — adding the reference means every result mutates together; and handling duplicates by sorting first, then skipping <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
+<p><strong>Two implementation details interviewers watch for:</strong> copying the path when adding to the result (<code>new ArrayList&lt;&gt;(path)</code>): adding the reference means every result mutates together; and handling duplicates by sorting first, then skipping <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
 },
 {
   q: "What are bit manipulation tricks worth knowing?",
@@ -72,9 +72,9 @@ int singleNumber(int[] nums) {
 
 // Swap without a temp (a party trick, not production code)
 a ^= b; b ^= a; a ^= b;</code></pre>
-<p><strong>Where bit manipulation genuinely earns its place</strong> — beyond puzzle questions:</p>
+<p><strong>Where bit manipulation genuinely earns its place</strong>: beyond puzzle questions:</p>
 <ul>
-<li><strong>Bitmask DP</strong> — representing a subset of up to ~20 items as an integer, which is how the travelling salesman DP works.</li>
+<li><strong>Bitmask DP</strong>: representing a subset of up to ~20 items as an integer, which is how the travelling salesman DP works.</li>
 <li><strong>Flags and permissions</strong> — <code>READ | WRITE | DELETE</code> in one integer; Java's <code>EnumSet</code> is a bitset under the hood, which is why it is so fast.</li>
 <li><strong>Bloom filters and bitsets</strong> for compact membership at scale.</li>
 <li><strong>Hash functions</strong> — <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> spreads high bits into the low bits used for the bucket index.</li>
@@ -88,7 +88,7 @@ a ^= b; b ^= a; a ^= b;</code></pre>
 <ol>
 <li><strong>Restate and clarify.</strong> Input size, types, duplicates, negatives, empty input, sorted or not, memory constraints. The problem is usually underspecified on purpose.</li>
 <li><strong>Work a small example by hand.</strong> This is the highest-value step and the one people skip. Solving n=4 on paper usually reveals the pattern, and it exposes misunderstandings before you write code.</li>
-<li><strong>State the brute force and its complexity.</strong> "I could check every pair — that is O(n²)." You now have a working baseline and have shown you can analyse complexity.</li>
+<li><strong>State the brute force and its complexity.</strong> "I could check every pair: that is O(n²)." You now have a working baseline and have shown you can analyse complexity.</li>
 <li><strong>Ask where the waste is.</strong> This is the actual optimisation step:
   <ul>
   <li>Recomputing the same thing → <strong>memoise</strong> (DP).</li>
@@ -100,11 +100,11 @@ a ^= b; b ^= a; a ^= b;</code></pre>
   </ul>
 </li>
 <li><strong>Match to a known pattern.</strong> Most interview problems are a variation of about a dozen patterns. Say which one you think it is and why.</li>
-<li><strong>Confirm the approach before coding.</strong> "I will use a sliding window with a frequency map — does that sound reasonable?" This saves twenty wasted minutes.</li>
+<li><strong>Confirm the approach before coding.</strong> "I will use a sliding window with a frequency map: does that sound reasonable?" This saves twenty wasted minutes.</li>
 <li><strong>Code cleanly, then trace it</strong> with your example.</li>
 <li><strong>Discuss complexity and edge cases</strong> unprompted.</li>
 </ol>
-<p><strong>When you are genuinely stuck, say so productively:</strong> "I do not immediately see the optimal approach. Let me start with the brute force and look for the redundant work." That is a far stronger signal than silence — and interviewers will usually offer a hint once you have shown a direction.</p>
+<p><strong>When you are genuinely stuck, say so productively:</strong> "I do not immediately see the optimal approach. Let me start with the brute force and look for the redundant work." That is a far stronger signal than silence, and interviewers will usually offer a hint once you have shown a direction.</p>
 <blockquote><p><strong>The meta-point:</strong> they are hiring someone to solve problems they have not encountered yet. Demonstrating a repeatable method matters more than producing the optimal solution in silence.</p></blockquote>`
 },
 {
@@ -145,6 +145,6 @@ boolean isPalindrome(String s) {
 // Longest palindromic substring — EXPAND AROUND CENTRE, O(n^2) time, O(1) space
 // (2n-1 centres: n single characters + n-1 gaps between them)</code></pre>
 <p><strong>Algorithms worth naming if the problem calls for them:</strong> <strong>KMP</strong> for substring search in O(n+m) using a prefix table (the JDK's <code>indexOf</code> is naive O(n·m)); <strong>Rabin-Karp</strong> with rolling hashes for multiple-pattern search and plagiarism detection; and a <strong>Trie</strong> for prefix problems, autocomplete and word dictionaries.</p>
-<p><strong>The Java-specific detail that catches people:</strong> <code>String</code> is immutable, so concatenation in a loop is O(n²) — build with <code>StringBuilder</code>. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character: emoji and many CJK characters are surrogate pairs, so <code>length()</code> is not the visible character count. Use <code>s.codePoints()</code> when correctness with real user input matters — that answer stands out.</p>`
+<p><strong>The Java-specific detail that catches people:</strong> <code>String</code> is immutable, so concatenation in a loop is O(n²): build with <code>StringBuilder</code>. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character: emoji and many CJK characters are surrogate pairs, so <code>length()</code> is not the visible character count. Use <code>s.codePoints()</code> when correctness with real user input matters: that answer stands out.</p>`
 }
 ]);

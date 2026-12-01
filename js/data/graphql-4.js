@@ -15,15 +15,15 @@ GET /offers?customer=42      -&gt; 150ms
 
 # After: one query, one round trip, exactly the fields the screen shows
 query HomeScreen { customer(id:"42") { name orders(last:5) { total items { sku } } } }</code></pre>
-<p><strong>What it cost — be specific, this is the half that impresses:</strong></p>
+<p><strong>What it cost, be specific, this is the half that impresses:</strong></p>
 <ul>
 <li><strong>N+1 became the default.</strong> Every nested resolver fires per parent object. Without DataLoader on day one, the GraphQL layer was <em>slower</em> than the REST it replaced. Batching is not an optimisation here, it is a prerequisite.</li>
-<li><strong>We lost HTTP caching.</strong> Everything is a POST to one URL, so CDN and browser caching stopped working. We replaced it with client-side normalised caching and per-resolver caching — both of which we had to build and reason about.</li>
+<li><strong>We lost HTTP caching.</strong> Everything is a POST to one URL, so CDN and browser caching stopped working. We replaced it with client-side normalised caching and per-resolver caching, both of which we had to build and reason about.</li>
 <li><strong>Unbounded query cost.</strong> A client can compose a query nobody anticipated. We had to add depth limiting, complexity analysis and eventually persisted queries.</li>
 <li><strong>Monitoring needed rework.</strong> Every request is <code>POST /graphql</code> returning 200, so per-endpoint dashboards became meaningless until we tagged metrics by operation name.</li>
-<li><strong>Error handling is non-standard</strong> — a 200 response can be entirely errors, so alerting had to read the <code>errors</code> array rather than the status code.</li>
+<li><strong>Error handling is non-standard</strong>: a 200 response can be entirely errors, so alerting had to read the <code>errors</code> array rather than the status code.</li>
 </ul>
-<p><strong>The honest conclusion to give:</strong> "It was the right call for a mobile client with genuinely different data needs from the web app. I would <em>not</em> introduce it for a single frontend consuming a CRUD service — the over-fetching problem there is solved by a well-designed REST endpoint, without taking on schema governance and query-cost analysis as permanent responsibilities."</p>`
+<p><strong>A good way to put it:</strong> "It was the right call for a mobile client with genuinely different data needs from the web app. I would <em>not</em> introduce it for a single frontend consuming a CRUD service. The over-fetching problem there is solved by a well-designed REST endpoint, without taking on schema governance and query-cost analysis as permanent responsibilities."</p>`
 },
 {
   q: "How do you handle authorization at the field level with performance in mind?",
@@ -63,7 +63,7 @@ public List&lt;Order&gt; orders(@AuthenticationPrincipal Jwt jwt) {
 }</code></pre>
 <p><strong>The structural point:</strong> GraphQL's flexibility means a client can reach sensitive data through a path you never designed — <code>order → customer → orders → customer → ssn</code>. So authorization must live <strong>at the field or resolver level</strong>, not only at the entry point. But applying it naively multiplies the cost by the result-set size.</p>
 <p><strong>The three techniques in order of preference:</strong> push filtering into the data source so unauthorised rows are never loaded; authorise per batch inside the DataLoader; and cache decisions per request for anything left over.</p>
-<p><strong>The error-shape detail:</strong> when a field is denied, return <code>null</code> with an entry in the <code>errors</code> array rather than a message naming the resource — "not authorised to view order 42" confirms order 42 exists. And remember that a denied <strong>non-nullable</strong> field nulls its entire parent object through null propagation, so mark sensitive fields nullable in the schema.</p>`
+<p><strong>The error-shape detail:</strong> when a field is denied, return <code>null</code> with an entry in the <code>errors</code> array rather than a message naming the resource: "not authorised to view order 42" confirms order 42 exists. And remember that a denied <strong>non-nullable</strong> field nulls its entire parent object through null propagation, so mark sensitive fields nullable in the schema.</p>`
 },
 {
   q: "How do you migrate a GraphQL schema without breaking mobile clients?",
@@ -99,7 +99,7 @@ graphql.field.usage{field="Order.total", client="android", version="4.8.0"} 0
 # And enforce it in CI so a breaking change fails the build
 rover subgraph check acme@prod --schema ./schema.graphqls
 graphql-inspector diff schema-main.graphql schema-pr.graphql</code></pre>
-<p><strong>The enum problem deserves emphasis</strong> because it catches people: adding <code>REFUNDED</code> to <code>OrderStatus</code> is additive in the schema but breaks a client whose switch has no default branch — it crashes on an unknown value. The mitigation is to document from day one that clients must handle unknown enum values, and to introduce genuinely new states as a separate nullable field first.</p>
+<p><strong>The enum problem deserves emphasis</strong> because it catches people: adding <code>REFUNDED</code> to <code>OrderStatus</code> is additive in the schema but breaks a client whose switch has no default branch. It crashes on an unknown value. The mitigation is to document from day one that clients must handle unknown enum values, and to introduce genuinely new states as a separate nullable field first.</p>
 <p><strong>The mobile-specific safety net:</strong> a minimum-supported-version check. When an app version predates a change you must make, the API returns a "please update" response rather than a broken screen. That gives you a bounded compatibility window instead of an unbounded one.</p>`
 },
 {
@@ -131,13 +131,13 @@ graphql-inspector diff schema-main.graphql schema-pr.graphql</code></pre>
 <table>
 <tr><th></th><th>ORM N+1</th><th>GraphQL N+1</th></tr>
 <tr><td>Cause</td><td>Lazy association accessed in a loop</td><td>A nested resolver invoked per parent</td></tr>
-<tr><td>Visible in code?</td><td>Yes — you can see the loop</td><td><strong>No</strong> — the client's query shape decides it</td></tr>
-<tr><td>Predictable?</td><td>Yes, per method</td><td>No — depends on what the client asks for</td></tr>
+<tr><td>Visible in code?</td><td>Yes: you can see the loop</td><td><strong>No</strong>: the client's query shape decides it</td></tr>
+<tr><td>Predictable?</td><td>Yes, per method</td><td>No: depends on what the client asks for</td></tr>
 <tr><td>Fix</td><td><code>JOIN FETCH</code>, entity graph</td><td>DataLoader batching</td></tr>
 <tr><td>Can amplify across</td><td>One database</td><td>Several downstream <em>services</em></td></tr>
 </table>
-<p><strong>Why the GraphQL version is harder:</strong> with an ORM you can read a method and see the loop. In GraphQL the resolver looks perfectly innocent — it fetches <em>one</em> customer. Whether it runs once or ten thousand times is decided by a query the client writes, possibly months after you shipped the resolver.</p>
-<p><strong>And it compounds:</strong> in a GraphQL-over-microservices gateway, each of those N calls is an HTTP request to another service — so one client query becomes a request storm against your whole estate, not just extra database round trips.</p>
+<p><strong>Why the GraphQL version is harder:</strong> with an ORM you can read a method and see the loop. In GraphQL the resolver looks perfectly innocent. It fetches <em>one</em> customer. Whether it runs once or ten thousand times is decided by a query the client writes, possibly months after you shipped the resolver.</p>
+<p><strong>And it compounds:</strong> in a GraphQL-over-microservices gateway, each of those N calls is an HTTP request to another service, so one client query becomes a request storm against your whole estate, not just extra database round trips.</p>
 <pre><code>// The fix, plus the test that stops it regressing
 @Test
 void fetchingOrdersWithCustomersIssuesTwoQueries() {
@@ -145,6 +145,6 @@ void fetchingOrdersWithCustomersIssuesTwoQueries() {
     tester.document("{ orders(first:100) { customer { name } } }").execute();
     SQLStatementCountValidator.assertSelectCount(2);   // fails the build if batching breaks
 }</code></pre>
-<p><strong>The additional GraphQL-only defences:</strong> query <em>complexity</em> analysis and depth limiting, because unlike an ORM you cannot bound the work by reading your own code — the cost is a function of the incoming query, so it must be measured and capped at request time.</p>`
+<p><strong>The additional GraphQL-only defences:</strong> query <em>complexity</em> analysis and depth limiting, because unlike an ORM you cannot bound the work by reading your own code. The cost is a function of the incoming query, so it must be measured and capped at request time.</p>`
 }
 ]);

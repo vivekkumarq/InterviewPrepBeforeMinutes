@@ -4,7 +4,7 @@ appendTopic("coding-stack-queue", [
   level: "advanced", hot: true, tags: ["two-pointers", "monotonic", "arrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Uber"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>with two pointers</span></div>
-<p><strong>The key insight:</strong> the water above any position is <code>min(tallest on the left, tallest on the right) − own height</code>. Every solution is a different way of knowing those two maxima.</p>
+<p>The water above any position is <code>min(tallest on the left, tallest on the right) − own height</code>. Every solution is a different way of knowing those two maxima.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="Water trapped between bars bounded by the shorter side">
   <rect class="dg-fill" x="30" y="110" width="24" height="24"/>
@@ -46,7 +46,7 @@ public int trap(int[] h) {
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
 <tr><td>For each bar, scan both ways</td><td>O(n²)</td><td>O(1)</td></tr>
 <tr><td>Precompute leftMax and rightMax arrays</td><td>O(n)</td><td>O(n)</td></tr>
-<tr><td>Monotonic stack — fills layer by layer</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Monotonic stack: fills layer by layer</td><td>O(n)</td><td>O(n)</td></tr>
 <tr><td><strong>Two pointers</strong></td><td><strong>O(n)</strong></td><td><strong>O(1)</strong></td></tr>
 </table>
 <pre><code>// MONOTONIC STACK — the same family as next-greater-element.
@@ -62,7 +62,7 @@ for (int i = 0; i &lt; h.length; i++) {
     }
     st.push(i);
 }</code></pre>
-<p><strong>How to present it:</strong> state the <code>min(leftMax, rightMax) − height</code> insight first — that is the actual answer. Then the O(n) space version, which is easy to justify. Then offer the two-pointer refinement and explain <em>why</em> it is valid: when <code>h[left] &lt; h[right]</code> you already know a wall at least that tall exists on the right, so you never need <code>rightMax</code> to decide the left side.</p>`
+<p>State the <code>min(leftMax, rightMax) − height</code> insight first: that is the actual answer. Then the O(n) space version, which is easy to justify. Then offer the two-pointer refinement and explain <em>why</em> it is valid: when <code>h[left] &lt; h[right]</code> you already know a wall at least that tall exists on the right, so you never need <code>rightMax</code> to decide the left side.</p>`
 },
 {
   q: "Implement a rate limiter and an LFU cache",
@@ -107,7 +107,7 @@ class TokenBucket {
 <tr><td>Fixed window</td><td>One counter</td><td>Allows a <strong>2× burst</strong> at the boundary</td></tr>
 <tr><td>Sliding window log</td><td>O(requests)</td><td>Exact</td></tr>
 <tr><td>Sliding window counter</td><td>Two counters</td><td>Near-exact, O(1)</td></tr>
-<tr><td><strong>Token bucket</strong></td><td>Two numbers</td><td><strong>Controlled bursts</strong> — the usual choice</td></tr>
+<tr><td><strong>Token bucket</strong></td><td>Two numbers</td><td><strong>Controlled bursts</strong>: the usual choice</td></tr>
 <tr><td>Leaky bucket</td><td>A queue</td><td>Perfectly smooth output; adds latency</td></tr>
 </table>
 <pre><code>// LFU CACHE — O(1) get and put. The trick is a frequency-bucketed
@@ -123,6 +123,6 @@ class TokenBucket {
 // put(k):  if full, evict the FIRST entry of bucket[minFreq] — least frequent,
 //          and among those the least recently used. Insert with freq 1 and
 //          set minFreq = 1.</code></pre>
-<p><strong>Why LFU is harder than LRU:</strong> LRU needs one ordering, so a HashMap plus one linked list is enough. LFU needs ordering <em>within</em> each frequency class and a way to find the minimum frequency instantly — a heap would make it O(log n). The bucketed-list design is what keeps every operation O(1), and the <code>minFreq</code> counter only ever moves up by one on a get or resets to 1 on a put, which is why maintaining it is cheap.</p>`
+<p><strong>Why LFU is harder than LRU:</strong> LRU needs one ordering, so a HashMap plus one linked list is enough. LFU needs ordering <em>within</em> each frequency class and a way to find the minimum frequency instantly. A heap would make it O(log n). The bucketed-list design is what keeps every operation O(1), and the <code>minFreq</code> counter only ever moves up by one on a get or resets to 1 on a put, which is why maintaining it is cheap.</p>`
 }
 ]);

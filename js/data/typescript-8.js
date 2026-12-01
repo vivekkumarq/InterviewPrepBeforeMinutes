@@ -38,7 +38,7 @@ registerSimple("typescript", {
 "What is the difference between an interface and a type alias, and when do you use each?":
 `Both can describe object shapes. A <code>type</code> can also name unions, tuples and simple types, such as <code>type Status = "on" | "off"</code>. An <code>interface</code> can be extended and reopened to add fields, which libraries use. A common rule: use <code>interface</code> for object shapes and <code>type</code> for everything else; consistency matters more than the choice.`,
 
-"How do you type an API response safely — and why is a type assertion not enough?":
+"How do you type an API response safely, and why is a type assertion not enough?":
 `A type assertion (writing <code>as User</code>) only tells the compiler to trust you; it does not check the real data. If the API changes, the wrong data spreads through your app silently. Validate at the boundary with Zod or a similar library: it checks the actual response at runtime and gives you a matching type.`,
 
 "Explain the JavaScript event loop, microtasks and macrotasks":

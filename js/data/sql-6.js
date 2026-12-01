@@ -13,12 +13,12 @@ WHERE o.created_at &gt;= now() - interval '7 days';
 -- BUFFERS         = how many pages came from cache versus disk</code></pre>
 <table>
 <tr><th>In the plan, look for</th><th>Meaning</th></tr>
-<tr><td><strong>Seq Scan</strong> on a large table</td><td>No usable index — or the planner thinks a scan is cheaper</td></tr>
+<tr><td><strong>Seq Scan</strong> on a large table</td><td>No usable index, or the planner thinks a scan is cheaper</td></tr>
 <tr><td><strong>rows=1000 … actual rows=2000000</strong></td><td>Stale statistics. The plan was chosen on a wrong estimate — <code>ANALYZE</code> the table</td></tr>
 <tr><td><strong>Nested Loop</strong> with a big inner side</td><td>Fine for a few rows, catastrophic for millions</td></tr>
 <tr><td><strong>Hash Join</strong> spilling to disk</td><td><code>work_mem</code> too small</td></tr>
-<tr><td><strong>Sort</strong> with "external merge Disk"</td><td>Same — or index the sort column</td></tr>
-<tr><td><strong>Filter removed N rows</strong></td><td>Rows fetched then discarded — the index is not selective enough</td></tr>
+<tr><td><strong>Sort</strong> with "external merge Disk"</td><td>Same, or index the sort column</td></tr>
+<tr><td><strong>Filter removed N rows</strong></td><td>Rows fetched then discarded: the index is not selective enough</td></tr>
 <tr><td>High <strong>shared read</strong>, low <strong>hit</strong></td><td>Cold cache, or the working set exceeds RAM</td></tr>
 </table>
 <pre><code>-- STEP 2: WHY IS MY INDEX NOT USED? The usual five reasons.
@@ -59,9 +59,9 @@ WHERE created_at &gt; ...                           -- cannot use it: status is
 <tr><td>Fast in dev, slow in production</td><td>Data volume, or statistics never gathered</td></tr>
 <tr><td>Slowed down overnight, no deploy</td><td>Crossed a row threshold and the plan flipped</td></tr>
 <tr><td>Fast alone, slow under load</td><td>Lock contention or connection-pool exhaustion, not the query</td></tr>
-<tr><td>First run slow, later runs fast</td><td>Cold cache — the plan is fine</td></tr>
+<tr><td>First run slow, later runs fast</td><td>Cold cache: the plan is fine</td></tr>
 <tr><td>One customer is slow</td><td>Data skew; the plan suits the average, not that tenant</td></tr>
-<tr><td>Writes got slower</td><td>Too many indexes — every one is maintained on every write</td></tr>
+<tr><td>Writes got slower</td><td>Too many indexes: every one is maintained on every write</td></tr>
 </table>
 <pre><code>-- FINDING the slow queries in the first place
 SELECT query, calls, mean_exec_time, total_exec_time
@@ -69,7 +69,7 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
 -- Sort by TOTAL, not mean: a 5 ms query run a million times costs far more
 -- than a 2-second report run once a day. That framing is the answer to
 -- "which query would you optimise first?"</code></pre>
-<p><strong>The habit to describe:</strong> "I measure before changing anything. <code>pg_stat_statements</code> tells me which query is worth the effort, <code>EXPLAIN ANALYZE</code> tells me where the time goes, and I compare estimated versus actual rows first — because a wrong estimate means the planner was misled, and adding an index will not help until the statistics are right."</p>`
+<p><strong>The habit to describe:</strong> "I measure before changing anything. <code>pg_stat_statements</code> tells me which query is worth the effort, <code>EXPLAIN ANALYZE</code> tells me where the time goes, and I compare estimated versus actual rows first, because a wrong estimate means the planner was misled, and adding an index will not help until the statistics are right."</p>`
 },
 {
   q: "Window functions: what they solve that GROUP BY cannot",
@@ -90,7 +90,7 @@ FROM employees;
 <tr><td><code>DENSE_RANK()</code></td><td>Ties share, <strong>no gap</strong></td><td>1, 2, 2, <strong>3</strong></td></tr>
 <tr><td><code>NTILE(4)</code></td><td>Splits into buckets</td><td>Quartiles</td></tr>
 <tr><td><code>LAG(x, 1)</code> / <code>LEAD(x, 1)</code></td><td>Previous / next row's value</td><td>Month-on-month deltas</td></tr>
-<tr><td><code>FIRST_VALUE</code> / <code>LAST_VALUE</code></td><td>Edge of the frame</td><td>Careful — see the frame note below</td></tr>
+<tr><td><code>FIRST_VALUE</code> / <code>LAST_VALUE</code></td><td>Edge of the frame</td><td>Careful: see the frame note below</td></tr>
 </table>
 <pre><code>-- SECOND HIGHEST SALARY PER DEPARTMENT — the classic, done properly
 SELECT * FROM (
@@ -143,9 +143,9 @@ LAST_VALUE(x) OVER (PARTITION BY g ORDER BY t
 <tr><td>Comparing a row to its group's aggregate</td></tr>
 <tr><td>Period-over-period change</td></tr>
 <tr><td>Deduplication by "newest per key"</td></tr>
-<tr><td>Gaps and islands — consecutive-run detection via <code>ROW_NUMBER</code> arithmetic</td></tr>
+<tr><td>Gaps and islands: consecutive-run detection via <code>ROW_NUMBER</code> arithmetic</td></tr>
 <tr><td>Percentiles and bucketing without a join</td></tr>
 </table>
-<p><strong>Performance note worth adding:</strong> the window is computed after <code>WHERE</code> and usually requires a sort, so an index matching <code>PARTITION BY … ORDER BY …</code> can remove it entirely. And filter as early as you can — filtering after the window means you ranked rows you were always going to discard.</p>`
+<p><strong>Performance note worth adding:</strong> the window is computed after <code>WHERE</code> and usually requires a sort, so an index matching <code>PARTITION BY … ORDER BY …</code> can remove it entirely. And filter as early as you can: filtering after the window means you ranked rows you were always going to discard.</p>`
 }
 ]);

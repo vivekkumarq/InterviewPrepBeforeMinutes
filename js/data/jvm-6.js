@@ -3,7 +3,7 @@ appendTopic("jvm", [
   q: "How does the JIT compiler work, and what is tiered compilation?",
   level: "advanced", hot: true, tags: ["jit", "performance", "internals"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Morgan Stanley", "Flipkart"],
-  a: `<p>Java starts <strong>interpreted</strong> and gets faster as it runs. The JIT watches which methods are hot and compiles those to native code, using the profile it has gathered — which is why a JVM can beat ahead-of-time compilation at steady state.</p>
+  a: `<p>Java starts <strong>interpreted</strong> and gets faster as it runs. The JIT watches which methods are hot and compiles those to native code, using the profile it has gathered, which is why a JVM can beat ahead-of-time compilation at steady state.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Tiered compilation from interpreter through C1 to C2">
   <rect class="dg-box" x="16" y="52" width="120" height="40" rx="8"/>
@@ -22,10 +22,10 @@ appendTopic("jvm", [
 </figure>
 <table>
 <tr><th>Optimisation</th><th>What it does</th></tr>
-<tr><td><strong>Inlining</strong></td><td>Pastes a small method's body into the caller — the enabling optimisation for all the others</td></tr>
+<tr><td><strong>Inlining</strong></td><td>Pastes a small method's body into the caller. The enabling optimisation for all the others</td></tr>
 <tr><td>Escape analysis</td><td>An object that never leaves the method may be scalar-replaced and never allocated at all</td></tr>
 <tr><td>Loop unrolling, vectorisation</td><td>Fewer branches; SIMD where possible</td></tr>
-<tr><td>Dead code elimination</td><td>Removes work whose result is unused — which is why naive benchmarks measure nothing</td></tr>
+<tr><td>Dead code elimination</td><td>Removes work whose result is unused, which is why naive benchmarks measure nothing</td></tr>
 <tr><td>Lock elision / coarsening</td><td>Drops locks on provably thread-local objects</td></tr>
 <tr><td><strong>Speculative</strong> optimisation</td><td>Assumes the branch or type seen so far, with a guard that deoptimises if it is wrong</td></tr>
 </table>
@@ -39,7 +39,7 @@ appendTopic("jvm", [
 #                                          at a call site the JIT had assumed
 #                                          was monomorphic
 # - "My microbenchmark says 0 ns"       -> dead code elimination. Use JMH.</code></pre>
-<p><strong>The practical consequences to name:</strong> benchmark <em>after</em> warm-up or the numbers are meaningless; keep hot methods small so they stay inlinable (the default limit is a few hundred bytecodes); and megamorphic call sites — the same interface call reaching many implementations — block inlining and cost real throughput.</p>
+<p><strong>The practical consequences to name:</strong> benchmark <em>after</em> warm-up or the numbers are meaningless; keep hot methods small so they stay inlinable (the default limit is a few hundred bytecodes); and megamorphic call sites (the same interface call reaching many implementations) block inlining and cost real throughput.</p>
 <p><strong>Modern additions:</strong> Class Data Sharing (<code>-XX:SharedArchiveFile</code>) memory-maps preparsed class metadata to cut startup, and on Java 24+ AOT class loading and linking pushes more of that work to build time. Both attack warm-up without giving up the JIT.</p>`
 },
 {
@@ -60,12 +60,12 @@ jcmd &lt;pid&gt; JFR.dump name=rec filename=/tmp/rec.jfr
 ./profiler.sh -e lock  -d 60 -f lock.html  &lt;pid&gt;    # contention</code></pre>
 <table>
 <tr><th>Symptom</th><th>Look at</th></tr>
-<tr><td>High CPU</td><td>CPU flame graph — one method usually dominates</td></tr>
+<tr><td>High CPU</td><td>CPU flame graph: one method usually dominates</td></tr>
 <tr><td>High latency, low CPU</td><td><strong>Blocking</strong>: locks, IO, pool waits. CPU profiling shows nothing.</td></tr>
 <tr><td>Latency spikes</td><td>GC log first, then JFR pause events</td></tr>
 <tr><td>Memory climbing</td><td>Heap dump + dominator tree in Eclipse MAT</td></tr>
-<tr><td>Throughput fell after a deploy</td><td>Allocation profile — a new allocation in a hot path</td></tr>
-<tr><td>Everything is slow at startup</td><td>JIT warm-up, or class loading — check <code>-Xlog:class+load</code></td></tr>
+<tr><td>Throughput fell after a deploy</td><td>Allocation profile: a new allocation in a hot path</td></tr>
+<tr><td>Everything is slow at startup</td><td>JIT warm-up, or class loading: check <code>-Xlog:class+load</code></td></tr>
 </table>
 <pre><code># The measurement discipline that matters more than the tool
 # 1. Measure BEFORE changing anything, and write the number down.
@@ -79,6 +79,6 @@ jcmd &lt;pid&gt; JFR.dump name=rec filename=/tmp/rec.jfr
 # JMH handles warm-up, forking, and consuming results so the JIT cannot
 # delete the code you are trying to measure.</code></pre>
 <p><strong>The counter-intuitive one to name:</strong> a CPU profiler is silent on the most common production problem. If threads are <em>blocked</em> on a database, a lock or an exhausted connection pool, CPU is near zero and the flame graph shows nothing interesting. That is why I start from JFR or a thread dump, which show blocked states, rather than from a CPU flame graph.</p>
-<p><strong>And the cheapest tool of all:</strong> three thread dumps ten seconds apart (<code>jcmd &lt;pid&gt; Thread.print</code>). If the same stack appears in all three, that is your bottleneck — no profiler required.</p>`
+<p><strong>And the cheapest tool of all:</strong> three thread dumps ten seconds apart (<code>jcmd &lt;pid&gt; Thread.print</code>). If the same stack appears in all three, that is your bottleneck. No profiler required.</p>`
 }
 ]);

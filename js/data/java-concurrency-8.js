@@ -38,7 +38,7 @@ registerSimple("java-concurrency", {
 "What is the difference between CountDownLatch and CyclicBarrier with a real use case?":
 `A <b>CountDownLatch</b> is a one-time countdown: one thread waits until N events have happened, for example until three services have started. A <b>CyclicBarrier</b> is a meeting point that resets: N threads wait for each other, then all continue together, and the same barrier can be used again for the next round.`,
 
-"How do you implement a thread-safe counter — compare four approaches":
+"How do you implement a thread-safe counter. Compare four approaches":
 `Four options: a <code>synchronized</code> method (simple, but threads queue up), an <code>AtomicLong</code> (lock-free and fast when few threads compete), a <code>LongAdder</code> (fastest when many threads increment constantly), or giving each thread its own counter and adding them up at the end. Choose based on how many threads write at once.`,
 
 "What is the difference between submit() and execute() in an ExecutorService?":
@@ -68,7 +68,7 @@ registerSimple("java-concurrency", {
 "What is the difference between synchronized, ReentrantLock, and the Atomic classes?":
 `<code>synchronized</code> is the built-in lock and releases itself automatically. <code>ReentrantLock</code> is a lock object with extra powers, such as trying for a limited time or being interrupted while waiting, but you must unlock it yourself in a <code>finally</code>. Atomic classes like <code>AtomicInteger</code> use no lock at all and are best for single values such as counters.`,
 
-"Explain CompletableFuture — composing, combining and handling failures":
+"Explain CompletableFuture: composing, combining and handling failures":
 `A CompletableFuture is a promise of a result that will arrive later. You chain steps: <code>thenApply</code> transforms the result, <code>thenCompose</code> starts another async call that depends on it, <code>thenCombine</code> joins two independent results, and <code>exceptionally</code> handles errors. Nothing waits until you finally ask for the result.`,
 
 "What causes a deadlock, and how do you detect and prevent one?":
@@ -80,13 +80,13 @@ registerSimple("java-concurrency", {
 "What is structured concurrency, and how does it improve on CompletableFuture?":
 `Structured concurrency treats a group of tasks started together as one unit. If one fails, the others are cancelled, and the method does not return until all of them have finished. With plain CompletableFutures, tasks can keep running in the background after the code that started them has given up, which makes errors and cancellation messy.`,
 
-"Explain the Java Memory Model — happens-before, visibility and reordering":
+"Explain the Java Memory Model: happens-before, visibility and reordering":
 `Each thread may keep its own cached copy of values, and the compiler and CPU may reorder instructions. So without rules, one thread's change might never be seen by another, or be seen in the wrong order. The Java Memory Model says when visibility is guaranteed: through locks, <code>volatile</code> fields, starting and joining threads, and other "happens-before" links.`,
 
 "CompletableFuture: composing async work without blocking":
 `Instead of waiting for a slow call to finish, you describe what to do when it finishes. <code>thenApply</code> changes the result, <code>thenCompose</code> starts the next async call, <code>thenCombine</code> merges two results, and <code>allOf</code> waits for many. Your thread stays free to do other work in the meantime.`,
 
-"Deadlock, livelock and starvation — causes, detection and prevention":
+"Deadlock, livelock and starvation: causes, detection and prevention":
 `<b>Deadlock</b>: threads wait for each other forever. <b>Livelock</b>: threads keep reacting to each other but never make progress. <b>Starvation</b>: one thread never gets a turn. Prevention: take locks in a fixed order, use timeouts with retries and a little randomness, and use fair locks or well-sized pools.`,
 
 "Implement a thread-safe token bucket rate limiter":
@@ -101,7 +101,7 @@ registerSimple("java-concurrency", {
 "What are the states in a thread's lifecycle?":
 `A thread is <b>NEW</b> before it starts, <b>RUNNABLE</b> while it is running or ready to run, <b>BLOCKED</b> while waiting to get a lock, <b>WAITING</b> or <b>TIMED_WAITING</b> while waiting for a signal or a timer, and <b>TERMINATED</b> when it has finished.`,
 
-"start() vs run() — what happens if you call run() directly?":
+"start() vs run(). What happens if you call run() directly?":
 `<code>start()</code> creates a new thread and runs your code on it. Calling <code>run()</code> directly is just a normal method call: the code runs on the current thread and nothing happens in parallel. Always call <code>start()</code>, or better, submit the task to an ExecutorService.`,
 
 "Runnable vs Callable vs Future":
@@ -116,7 +116,7 @@ registerSimple("java-concurrency", {
 "What is a race condition, and what is the difference from a data race?":
 `A <b>race condition</b> is any bug where the result depends on the timing of threads, for example two threads both checking "is the seat free?" and both booking it. A <b>data race</b> is a narrower technical term: two threads touch the same variable, at least one writes, and nothing orders them. Fixing data races does not automatically fix race conditions.`,
 
-"wait(), notify(), notifyAll() — how do they work and why must they be in a loop?":
+"wait(), notify(), notifyAll(). How do they work and why must they be in a loop?":
 `<code>wait()</code> makes a thread release a lock and sleep until another thread calls <code>notify()</code> (wakes one) or <code>notifyAll()</code> (wakes all). A thread can sometimes wake up without a real reason, or wake up after another thread has already used up the condition, so always re-check the condition in a <code>while</code> loop after waking.`,
 
 "What is a deadlock? How do you detect and prevent it?":
@@ -128,13 +128,13 @@ registerSimple("java-concurrency", {
 "What is the Java Memory Model and happens-before?":
 `It is the set of rules for when one thread is guaranteed to see what another thread did. Without them, values can be cached or reordered and a change might never show up elsewhere. "Happens-before" links, such as unlocking then locking the same lock or writing then reading a volatile field, are what give you that guarantee.`,
 
-"Atomic classes and CAS — how does AtomicInteger work without locks?":
+"Atomic classes and CAS. How does AtomicInteger work without locks?":
 `AtomicInteger uses a CPU instruction called compare-and-swap: "if the value is still 5, change it to 6; otherwise tell me it failed". To increment, it reads the value, tries to swap in value plus one, and simply tries again if another thread got there first. No thread ever has to wait on a lock.`,
 
-"ReentrantLock vs synchronized — when do you need the explicit lock?":
+"ReentrantLock vs synchronized. When do you need the explicit lock?":
 `Use plain <code>synchronized</code> by default; it is simple and releases itself even if an error happens. Choose <code>ReentrantLock</code> when you need something extra: try to get the lock and give up after a timeout, stop waiting when interrupted, fair first-come-first-served order, or several separate wait conditions.`,
 
-"CompletableFuture — how do you compose asynchronous calls?":
+"CompletableFuture. How do you compose asynchronous calls?":
 `You link async steps together like a pipeline: <code>thenApply</code> to transform a result, <code>thenCompose</code> when the next step is itself an async call, <code>thenCombine</code> to merge two independent calls, and <code>allOf</code> to wait for many at once. Add timeouts and error handling so one slow call does not hang everything.`,
 
 "What are CountDownLatch, CyclicBarrier, Semaphore and Phaser?":

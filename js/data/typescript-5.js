@@ -51,7 +51,7 @@ console.log('script end');
 <tr><td>Code after <code>await</code></td><td>I/O callbacks</td></tr>
 <tr><td><code>queueMicrotask</code></td><td>DOM events</td></tr>
 <tr><td><code>MutationObserver</code></td><td><code>setImmediate</code> (Node), <code>requestAnimationFrame</code> (before paint)</td></tr>
-<tr><td colspan="2">The whole microtask queue drains before the next macrotask — <strong>and before the browser paints</strong>.</td></tr>
+<tr><td colspan="2">The whole microtask queue drains before the next macrotask, <strong>and before the browser paints</strong>.</td></tr>
 </table>
 <pre><code>// The practical consequence: an infinite microtask chain FREEZES the page.
 // The browser never gets to render, because rendering happens between macrotasks.
@@ -66,8 +66,8 @@ async function processLargeList(items) {
 }
 // setTimeout, not a promise — only a macrotask boundary lets the browser paint.
 // Modern alternative: await scheduler.yield()</code></pre>
-<p><strong>Why this matters beyond trivia:</strong> "JavaScript is single-threaded, so a long synchronous function blocks rendering, input handling and everything else. The event loop is what makes async I/O possible without threads — and understanding that microtasks run <em>before</em> the next paint explains both why promise chains feel instant and why an unbounded one hangs the tab."</p>
-<p><strong>The Node.js addition, if asked:</strong> Node has phases — timers, pending callbacks, poll, check (<code>setImmediate</code>), close — and <code>process.nextTick</code> runs before <em>all</em> promise microtasks. So <code>setTimeout(fn, 0)</code> versus <code>setImmediate(fn)</code> is non-deterministic at the top level, and deterministic inside an I/O callback where <code>setImmediate</code> always wins.</p>`
+<p><strong>Why this matters beyond trivia:</strong> "JavaScript is single-threaded, so a long synchronous function blocks rendering, input handling and everything else. The event loop is what makes async I/O possible without threads, and understanding that microtasks run <em>before</em> the next paint explains both why promise chains feel instant and why an unbounded one hangs the tab."</p>
+<p><strong>The Node.js addition, if asked:</strong> Node has phases, timers, pending callbacks, poll, check (<code>setImmediate</code>), close, and <code>process.nextTick</code> runs before <em>all</em> promise microtasks. So <code>setTimeout(fn, 0)</code> versus <code>setImmediate(fn)</code> is non-deterministic at the top level, and deterministic inside an I/O callback where <code>setImmediate</code> always wins.</p>`
 },
 {
   q: "Explain closures, this binding, and prototypal inheritance",
@@ -92,11 +92,11 @@ for (let i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);   // 0, 1
 // 'let' is block-scoped: a NEW binding per iteration.</code></pre>
 <table>
 <tr><th><code>this</code> is determined by</th><th>Rule</th><th>Value</th></tr>
-<tr><td><code>new Foo()</code></td><td>Construction</td><td>The new object — highest precedence</td></tr>
+<tr><td><code>new Foo()</code></td><td>Construction</td><td>The new object: highest precedence</td></tr>
 <tr><td><code>fn.call/apply/bind(x)</code></td><td>Explicit</td><td><code>x</code></td></tr>
 <tr><td><code>obj.method()</code></td><td>Implicit</td><td><code>obj</code></td></tr>
 <tr><td><code>fn()</code></td><td>Default</td><td><code>undefined</code> in strict mode, <code>globalThis</code> otherwise</td></tr>
-<tr><td><strong>Arrow function</strong></td><td><strong>Lexical</strong></td><td>Inherited from where it was <em>defined</em> — cannot be rebound at all</td></tr>
+<tr><td><strong>Arrow function</strong></td><td><strong>Lexical</strong></td><td>Inherited from where it was <em>defined</em>: cannot be rebound at all</td></tr>
 </table>
 <pre><code>const user = {
   name: 'Vivek',
@@ -155,8 +155,8 @@ d.hasOwnProperty('name');                                 // true  — own prope
 <tr><td>Memoisation</td><td>A cache captured in the enclosing scope</td></tr>
 <tr><td>Partial application</td><td><code>const add5 = x =&gt; y =&gt; x + y</code></td></tr>
 <tr><td>Debounce and throttle</td><td>The timer id lives in the closure</td></tr>
-<tr><td>React hooks</td><td>Every hook is a closure over the component's render — which is exactly why stale-closure bugs happen</td></tr>
+<tr><td>React hooks</td><td>Every hook is a closure over the component's render, which is exactly why stale-closure bugs happen</td></tr>
 </table>
-<p><strong>The memory-leak warning worth adding:</strong> a closure keeps its <em>entire</em> enclosing scope alive, not just the variables it uses. A callback that captures one field of a huge object can retain the whole thing — which is a real cause of leaks in long-lived event listeners.</p>`
+<p><strong>The memory-leak warning worth adding:</strong> a closure keeps its <em>entire</em> enclosing scope alive, not just the variables it uses. A callback that captures one field of a huge object can retain the whole thing, which is a real cause of leaks in long-lived event listeners.</p>`
 }
 ]);

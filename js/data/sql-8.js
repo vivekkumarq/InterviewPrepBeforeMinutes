@@ -5,10 +5,10 @@ registerSimple("sql", {
 "What is the difference between EXISTS, IN and JOIN for filtering?":
 `<b>EXISTS</b> asks "is there at least one matching row?" and stops at the first match; it is usually the clearest choice. <b>IN</b> checks whether a value is in a list, but <code>NOT IN</code> behaves badly when the list contains NULL. A <b>JOIN</b> brings in columns from the other table, but can repeat rows when there are several matches.`,
 
-"How do transactions and locking work in SQL — what is SELECT FOR UPDATE?":
+"How do transactions and locking work in SQL. What is SELECT FOR UPDATE?":
 `A transaction groups changes so they all succeed or all fail. <code>SELECT ... FOR UPDATE</code> reads rows and locks them, so no other transaction can change them until yours finishes. Use it for "read, check, then update" steps, such as checking a balance before deducting, so two people cannot spend the same money at once.`,
 
-"What are database views, materialised views and CTEs — when do you use each?":
+"What are database views, materialised views and CTEs. When do you use each?":
 `A <b>view</b> is a saved query that runs fresh every time you use it. A <b>materialised view</b> saves the query's result, so reading is fast but the data is only as fresh as the last refresh. A <b>CTE</b> (<code>WITH</code>) names a part of one query to make it easier to read, and exists only for that query.`,
 
 "How do you write an efficient pagination query for a large table?":
@@ -23,7 +23,7 @@ registerSimple("sql", {
 "How do you design a schema for a many-to-many relationship with attributes?":
 `For students and courses, where a student takes many courses and a course has many students, create a link table such as <code>enrolment(student_id, course_id, enrolled_on, grade)</code>. Each row is one student in one course, and the extra details about that relationship (date, grade) live on that row.`,
 
-"Find the second highest salary per department — three ways":
+"Find the second highest salary per department, three ways":
 `Number the salaries within each department from highest to lowest using a window function, then keep rank 2. <code>ROW_NUMBER</code> gives every row a unique number, <code>RANK</code> gives ties the same number and skips the next, and <code>DENSE_RANK</code> gives ties the same number without skipping. Ask how ties should be handled.`,
 
 "Write a query to find employees earning more than their manager":
@@ -41,7 +41,7 @@ registerSimple("sql", {
 "How do you write a query to pivot rows into columns?":
 `Pivoting turns values in rows into columns, such as one column per month. Use conditional aggregation: <code>SUM(CASE WHEN month = 'Jan' THEN amount END) AS jan</code>, one line per column, with GROUP BY. SQL needs the column names known in advance, so truly dynamic columns need code to build the query.`,
 
-"Write the queries interviewers ask most — Nth highest, duplicates, running totals":
+"Write the queries interviewers ask most, Nth highest, duplicates, running totals":
 `Most come down to window functions. <b>Nth highest</b>: <code>DENSE_RANK()</code> in a subquery, then filter by rank. <b>Duplicates</b>: <code>GROUP BY</code> the columns with <code>HAVING COUNT(*) &gt; 1</code>, or <code>ROW_NUMBER()</code> to keep one copy. <b>Running totals</b>: <code>SUM(amount) OVER (ORDER BY date)</code>.`,
 
 "How do you read an execution plan and decide what to fix?":

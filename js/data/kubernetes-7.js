@@ -63,12 +63,12 @@ kubectl top pod &lt;name&gt;                           # live CPU and memory
 kubectl rollout undo deployment/&lt;name&gt;           # fastest mitigation
 kubectl describe node &lt;node&gt;                     # pressure, taints, capacity</code></pre>
 <table>
-<tr><th>Requests vs limits — the mental model</th></tr>
+<tr><th>Requests vs limits. The mental model</th></tr>
 <tr><td><strong>Request</strong> is what the scheduler reserves. Too low and the pod lands on a node that cannot really support it</td></tr>
 <tr><td><strong>Limit</strong> is the ceiling. Exceed memory and you are killed; exceed CPU and you are <em>throttled</em>, not killed</td></tr>
-<tr><td>CPU throttling shows up as unexplained latency with no errors — check <code>container_cpu_cfs_throttled_seconds</code></td></tr>
+<tr><td>CPU throttling shows up as unexplained latency with no errors: check <code>container_cpu_cfs_throttled_seconds</code></td></tr>
 <tr><td>Setting requests equal to limits gives a pod the Guaranteed QoS class, so it is evicted last under node pressure</td></tr>
 </table>
-<p><strong>The habit worth stating:</strong> "I read the events before the logs. <code>describe</code> tells me whether the platform failed to place or pull the pod, or whether the application started and then died — and those are completely different investigations. Starting with the application logs when the real problem is an unbound volume claim wastes the first twenty minutes."</p>`
+<p><strong>The habit worth stating:</strong> "I read the events before the logs. <code>describe</code> tells me whether the platform failed to place or pull the pod, or whether the application started and then died, and those are completely different investigations. Starting with the application logs when the real problem is an unbound volume claim wastes the first twenty minutes."</p>`
 }
 ]);
