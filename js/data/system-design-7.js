@@ -44,7 +44,7 @@ Same-DC RTT    ~0.5 ms     Cross-continent  ~150 ms
 <tr><td>Name the trade-off for every choice</td><td>"SQL, because I need transactions here; I would accept the sharding work later"</td></tr>
 <tr><td>Say what you would monitor</td><td>Very few candidates do, and it reads as production experience</td></tr>
 </table>
-<p><strong>The most common losing move</strong> is designing for a billion users when asked for a million — over-engineering is judged as harshly as under-engineering. Start with one service, one database, one cache. Add a component only when you have named the specific bottleneck that forces it. "I'd begin with a single Postgres; at roughly 10k writes per second I'd expect to shard, and here is the key I'd shard on" is a much stronger answer than opening with a distributed everything.</p>`
+<p><strong>The most common losing move</strong> is designing for a billion users when asked for a million: over-engineering is judged as harshly as under-engineering. Start with one service, one database, one cache. Add a component only when you have named the specific bottleneck that forces it. "I'd begin with a single Postgres; at roughly 10k writes per second I'd expect to shard, and here is the key I'd shard on" is a much stronger answer than opening with a distributed everything.</p>`
 },
 {
   q: "Design a URL shortener, end to end",
@@ -100,8 +100,8 @@ base62 = [a-zA-Z0-9] -> 62 characters
 </figure>
 <table>
 <tr><th>Decision</th><th>Choice and reason</th></tr>
-<tr><td>Database</td><td><strong>Key-value</strong> (DynamoDB / Cassandra) — the only access pattern is by primary key, and it shards trivially on the code</td></tr>
-<tr><td>Sharding key</td><td>The short code itself — uniformly distributed, and every read has it</td></tr>
+<tr><td>Database</td><td><strong>Key-value</strong> (DynamoDB / Cassandra): the only access pattern is by primary key, and it shards trivially on the code</td></tr>
+<tr><td>Sharding key</td><td>The short code itself: uniformly distributed, and every read has it</td></tr>
 <tr><td>Cache</td><td>Redis, cache-aside, LRU. Access is heavily Zipfian, so a small cache catches most traffic</td></tr>
 <tr><td><strong>301 or 302?</strong></td><td><strong>302</strong>. A 301 is cached by the browser forever, which kills your analytics and prevents ever changing the target</td></tr>
 <tr><td>Analytics</td><td>Fire an event to Kafka, aggregate offline. <strong>Never</strong> write a counter synchronously on the redirect path</td></tr>
@@ -118,10 +118,10 @@ base62 = [a-zA-Z0-9] -> 62 characters
 //                    every region and keep writes in one. Perfect fit.
 // Hot key?           One viral link overwhelms a shard -> the CDN and local
 //                    in-process caches absorb it before it reaches the store.</code></pre>
-<p><strong>The insight to state explicitly:</strong> the mapping is <em>immutable</em>. That one property removes cache invalidation, makes replicas always correct, and is why this system scales so gracefully compared with anything that supports updates.</p>`
+<p>The mapping is <em>immutable</em>. That one property removes cache invalidation, makes replicas always correct, and is why this system scales so gracefully compared with anything that supports updates.</p>`
 },
 {
-  q: "How do you make a distributed system resilient — timeouts, retries, circuit breakers and backpressure?",
+  q: "How do you make a distributed system resilient: timeouts, retries, circuit breakers and backpressure?",
   level: "advanced", hot: true, tags: ["resilience", "system-design", "microservices", "must-know"],
   companies: ["Amazon", "Netflix", "Uber", "Microsoft", "Goldman Sachs", "Flipkart", "Walmart", "SAP"],
   a: `<p>Every remote call can be slow, fail, or succeed after you gave up. Resilience is the set of defaults that stop one slow dependency from taking down everything upstream.</p>
@@ -179,10 +179,10 @@ gateway 1000ms -> A 800ms -> B 500ms -> C 300ms
 <tr><td>Thundering herd after a cache expiry</td><td>Jittered TTLs, request coalescing, early recomputation</td></tr>
 <tr><td>Cascading failure</td><td>Circuit breakers plus bulkheads at every boundary</td></tr>
 <tr><td>Slow dependency exhausting threads</td><td>Timeouts and a bounded, dedicated pool</td></tr>
-<tr><td>Duplicate side effects from retries</td><td><strong>Idempotency keys</strong> — the client generates one, the server deduplicates</td></tr>
+<tr><td>Duplicate side effects from retries</td><td><strong>Idempotency keys</strong>: the client generates one, the server deduplicates</td></tr>
 <tr><td>Queue growing without limit</td><td>Bounded queue with an explicit rejection policy</td></tr>
 <tr><td>Recovery overwhelms a restarted service</td><td>Gradual ramp-up, health-check-gated traffic</td></tr>
 </table>
-<p><strong>The principle that ties it together:</strong> degrade, do not fail. A product page that shows the item without live stock is far better than a 500. Decide up front which dependencies are <em>critical</em> (no order without payment) and which are <em>optional</em> (recommendations, reviews) — then wire a fallback for every optional one and let the critical ones fail loudly.</p>`
+<p>Degrade, do not fail. A product page that shows the item without live stock is far better than a 500. Decide up front which dependencies are <em>critical</em> (no order without payment) and which are <em>optional</em> (recommendations, reviews), then wire a fallback for every optional one and let the critical ones fail loudly.</p>`
 }
 ]);

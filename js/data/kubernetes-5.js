@@ -34,18 +34,18 @@ spec:
       configMap: { name: api-config }</code></pre>
 <table>
 <tr><th></th><th>Environment variable</th><th>Mounted file</th></tr>
-<tr><td>Updates without a restart</td><td><strong>No</strong> — fixed at container start</td><td><strong>Yes</strong> — the kubelet refreshes it (with a delay of up to ~1 min)</td></tr>
-<tr><td>Visible in <code>/proc</code> and crash dumps</td><td>Yes — a real leak risk for secrets</td><td>No</td></tr>
+<tr><td>Updates without a restart</td><td><strong>No</strong>: fixed at container start</td><td><strong>Yes</strong>: the kubelet refreshes it (with a delay of up to ~1 min)</td></tr>
+<tr><td>Visible in <code>/proc</code> and crash dumps</td><td>Yes: a real leak risk for secrets</td><td>No</td></tr>
 <tr><td>Best for</td><td>Simple scalars, 12-factor config</td><td>Whole config files, certificates, secrets</td></tr>
 </table>
-<p><strong>The point every interviewer probes:</strong> a Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone with <code>get secrets</code> RBAC, or read access to etcd, can decode it instantly. Base64 is there so binary data survives YAML, and for no other reason.</p>
+<p>A Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone with <code>get secrets</code> RBAC, or read access to etcd, can decode it instantly. Base64 is there so binary data survives YAML, and for no other reason.</p>
 <table>
 <tr><th>Hardening step</th><th>What it fixes</th></tr>
 <tr><td>Encryption at rest in etcd (<code>EncryptionConfiguration</code>)</td><td>An etcd backup no longer leaks every secret</td></tr>
-<tr><td>RBAC — very few subjects with <code>get secrets</code></td><td>The most common real exposure</td></tr>
+<tr><td>RBAC: very few subjects with <code>get secrets</code></td><td>The most common real exposure</td></tr>
 <tr><td><strong>External Secrets Operator</strong> or CSI driver</td><td>The real source is Vault / AWS Secrets Manager, with rotation and audit</td></tr>
-<tr><td><strong>Sealed Secrets</strong> or SOPS</td><td>Lets you commit encrypted secrets to git for GitOps — only the cluster can decrypt</td></tr>
-<tr><td>Workload identity (IRSA, Workload Identity)</td><td>No stored credential at all — the pod assumes a cloud role directly</td></tr>
+<tr><td><strong>Sealed Secrets</strong> or SOPS</td><td>Lets you commit encrypted secrets to git for GitOps, only the cluster can decrypt</td></tr>
+<tr><td>Workload identity (IRSA, Workload Identity)</td><td>No stored credential at all: the pod assumes a cloud role directly</td></tr>
 </table>
 <pre><code>apiVersion: external-secrets.io/v1beta1
 kind: ExternalSecret
@@ -73,10 +73,10 @@ spec:
 # Fix 3 — immutable, versioned ConfigMaps (api-config-v2), referenced by name.
 # Best for auditability: you can see exactly which config a rollout used.
 immutable: true      # also reduces API server watch load at scale</code></pre>
-<p><strong>The rule to state:</strong> "Configuration lives outside the image, so one artefact is promoted through every environment. Non-sensitive values go in a ConfigMap; secrets come from a real secret manager through the External Secrets Operator, because Kubernetes Secrets have no rotation, no versioning and no audit trail of their own. And I mount secrets as files rather than environment variables — env vars end up in crash dumps, child processes and <code>kubectl describe</code> output."</p>`
+<p><strong>You could say:</strong> "Configuration lives outside the image, so one artefact is promoted through every environment. Non-sensitive values go in a ConfigMap; secrets come from a real secret manager through the External Secrets Operator, because Kubernetes Secrets have no rotation, no versioning and no audit trail of their own. And I mount secrets as files rather than environment variables: env vars end up in crash dumps, child processes and <code>kubectl describe</code> output."</p>`
 },
 {
-  q: "How does autoscaling work in Kubernetes — HPA, VPA and Cluster Autoscaler?",
+  q: "How does autoscaling work in Kubernetes: HPA, VPA and Cluster Autoscaler?",
   level: "advanced", hot: true, tags: ["scaling", "resources", "production", "cost"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Uber", "Swiggy", "SAP"],
   a: `<figure class="fig">
@@ -127,7 +127,7 @@ spec:
 <tr><td><strong>HPA</strong></td><td>Replica count</td><td>Needs resource requests; useless for a single-replica stateful workload</td></tr>
 <tr><td><strong>VPA</strong></td><td>CPU/memory requests</td><td><strong>Recreates pods</strong> to apply changes (until in-place resize is stable); conflicts with HPA on the same metric</td></tr>
 <tr><td><strong>Cluster Autoscaler</strong></td><td>Nodes</td><td>Only triggers on <em>Pending</em> pods; node provisioning takes minutes</td></tr>
-<tr><td><strong>KEDA</strong></td><td>Replicas, including to zero</td><td>The right answer for queue-driven work — scale on Kafka lag or SQS depth</td></tr>
+<tr><td><strong>KEDA</strong></td><td>Replicas, including to zero</td><td>The right answer for queue-driven work: scale on Kafka lag or SQS depth</td></tr>
 </table>
 <pre><code># KEDA — scale on the metric that actually reflects the backlog
 apiVersion: keda.sh/v1alpha1
@@ -146,11 +146,11 @@ spec:
 <table>
 <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
 <tr><td>Replicas oscillate</td><td>Scale-down too aggressive</td><td>Longer <code>stabilizationWindowSeconds</code> on scaleDown</td></tr>
-<tr><td>Scales too late</td><td>Metric lags real load</td><td>Scale on a leading signal — queue depth or request rate, not CPU</td></tr>
+<tr><td>Scales too late</td><td>Metric lags real load</td><td>Scale on a leading signal: queue depth or request rate, not CPU</td></tr>
 <tr><td>Pods stuck Pending</td><td>No node has room</td><td>Cluster Autoscaler; check quotas and node selectors</td></tr>
 <tr><td>New pods slow to serve</td><td>JVM warm-up during a traffic spike</td><td>Longer <code>minReadySeconds</code>, a startup probe, and scale earlier</td></tr>
-<tr><td>Scaling breaks a downstream</td><td>200 pods × 10 connections exhausts the database</td><td>Cap <code>maxReplicas</code> against downstream capacity — autoscaling has to respect the weakest link</td></tr>
+<tr><td>Scaling breaks a downstream</td><td>200 pods × 10 connections exhausts the database</td><td>Cap <code>maxReplicas</code> against downstream capacity: autoscaling has to respect the weakest link</td></tr>
 </table>
-<p><strong>The point that shows production experience:</strong> "Autoscaling is bounded by whatever you are scaling <em>into</em>. Scaling an API to 200 pods when the database pool tops out at 100 connections just moves the failure — so <code>maxReplicas</code> is a capacity decision about the whole system, not just this deployment. And I scale up fast but down slowly, because being briefly over-provisioned is much cheaper than flapping."</p>`
+<p><strong>A good way to put it:</strong> "Autoscaling is bounded by whatever you are scaling <em>into</em>. Scaling an API to 200 pods when the database pool tops out at 100 connections just moves the failure, so <code>maxReplicas</code> is a capacity decision about the whole system, not just this deployment. And I scale up fast but down slowly, because being briefly over-provisioned is much cheaper than flapping."</p>`
 }
 ]);

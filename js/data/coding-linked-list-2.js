@@ -24,11 +24,11 @@ public ListNode addTwoNumbers(ListNode a, ListNode b) {
 <table>
 <tr><th>Edge case</th><th>Handled by</th></tr>
 <tr><td>Lists of different lengths</td><td>The <code>!= null</code> guards inside the loop</td></tr>
-<tr><td><strong>A final carry</strong> — 99 + 1</td><td><code>|| carry != 0</code> in the condition</td></tr>
+<tr><td><strong>A final carry</strong>: 99 + 1</td><td><code>|| carry != 0</code> in the condition</td></tr>
 <tr><td>One list empty</td><td>Same guards</td></tr>
 <tr><td>Result longer than both inputs</td><td>The loop simply runs one more time</td></tr>
 </table>
-<p><strong>The follow-up that changes everything:</strong> "what if the digits are in <em>forward</em> order?" Now you cannot add left to right, because carries propagate the other way. Three options — reverse both lists, add, reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually cleanest and does not mutate the input.</p>
+<p><strong>The follow-up that changes everything:</strong> "what if the digits are in <em>forward</em> order?" Now you cannot add left to right, because carries propagate the other way. Three options: reverse both lists, add, reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually cleanest and does not mutate the input.</p>
 <pre><code>// FORWARD order, using two stacks
 Deque&lt;Integer&gt; s1 = new ArrayDeque&lt;&gt;(), s2 = new ArrayDeque&lt;&gt;();
 while (a != null) { s1.push(a.val); a = a.next; }
@@ -44,7 +44,7 @@ while (!s1.isEmpty() || !s2.isEmpty() || carry != 0) {
     head = node;
 }
 return head;</code></pre>
-<p><strong>Why not convert to a number?</strong> Because the lists can be thousands of digits long — that is the whole point of the representation. Converting to <code>long</code> overflows; <code>BigInteger</code> works but sidesteps what is being tested. Say that out loud rather than just avoiding it.</p>`
+<p><strong>Why not convert to a number?</strong> Because the lists can be thousands of digits long: that is the whole point of the representation. Converting to <code>long</code> overflows; <code>BigInteger</code> works but sidesteps what is being tested. Say that out loud rather than just avoiding it.</p>`
 },
 {
   q: "Sort a linked list, and flatten a multilevel list",
@@ -84,7 +84,7 @@ private ListNode merge(ListNode a, ListNode b) {
 <tr><th>Why not…</th><th>Reason</th></tr>
 <tr><td>Quicksort</td><td>Needs random access for a good pivot; worst case O(n²) and no cache benefit here</td></tr>
 <tr><td>Heap sort</td><td>Needs indexed access to children</td></tr>
-<tr><td>Copy to an array, sort, rebuild</td><td>Works and is O(n) extra space — say it as the simple option, then give merge sort</td></tr>
+<tr><td>Copy to an array, sort, rebuild</td><td>Works and is O(n) extra space: say it as the simple option, then give merge sort</td></tr>
 </table>
 <pre><code>// FLATTEN A MULTILEVEL DOUBLY LINKED LIST — each node may have a child list
 public Node flatten(Node head) {

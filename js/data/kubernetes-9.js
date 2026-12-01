@@ -38,10 +38,10 @@ registerSimple("kubernetes", {
 "How do you plan and execute a Kubernetes version upgrade?":
 `Kubernetes releases new versions often and old ones lose support, so upgrades are routine work. Read the release notes for removed features, check your manifests for outdated API versions, upgrade a test cluster first, upgrade the control plane, then the nodes gradually, with PodDisruptionBudgets keeping your apps running.`,
 
-"A pod is stuck in CrashLoopBackOff — how do you diagnose it?":
+"A pod is stuck in CrashLoopBackOff. How do you diagnose it?":
 `CrashLoopBackOff means the container keeps starting and then crashing, and Kubernetes waits longer between each retry. Run <code>kubectl logs --previous</code> to see why the last run died, and <code>kubectl describe pod</code> for the exit reason. Common causes: bad configuration, a missing environment variable, an unreachable database, or running out of memory (OOMKilled).`,
 
-"Explain requests, limits and QoS classes — how does Kubernetes decide what to evict?":
+"Explain requests, limits and QoS classes. How does Kubernetes decide what to evict?":
 `<b>Requests</b> are what a pod is guaranteed and are used to choose a node. <b>Limits</b> are the maximum it may use: going over the CPU limit just slows it down, but going over the memory limit kills it. When a node runs short of memory, Kubernetes evicts pods with no requests first, then pods using more than they requested.`,
 
 "How does a Service route traffic, and what is the difference between ClusterIP, NodePort, LoadBalancer and Ingress?":
@@ -56,13 +56,13 @@ registerSimple("kubernetes", {
 "How do you manage configuration and secrets in Kubernetes?":
 `Put ordinary settings in a <b>ConfigMap</b> and passwords and keys in a <b>Secret</b>, and give them to pods as environment variables or as files. Environment variables are fixed when the container starts; mounted files update automatically after a while. Keep the same image for every environment and change only the configuration.`,
 
-"How does autoscaling work in Kubernetes — HPA, VPA and Cluster Autoscaler?":
+"How does autoscaling work in Kubernetes: HPA, VPA and Cluster Autoscaler?":
 `The <b>HPA</b> adds or removes pods based on measurements such as CPU use. The <b>VPA</b> adjusts how much CPU and memory each pod requests. The <b>Cluster Autoscaler</b> adds nodes when pods cannot fit and removes nodes that are empty. HPA and the Cluster Autoscaler together let the whole system grow and shrink with demand.`,
 
-"A pod is not starting — how do you debug it?":
+"A pod is not starting. How do you debug it?":
 `Run <code>kubectl describe pod</code> and read the events at the bottom. <b>Pending</b> means it could not be placed on a node (not enough resources, or rules that no node matches). <b>ImagePullBackOff</b> means the image name or registry access is wrong. <b>CrashLoopBackOff</b> means the app starts and crashes, so check <code>kubectl logs --previous</code>.`,
 
-"How do you manage Kubernetes manifests across environments — Helm, Kustomize or GitOps?":
+"How do you manage Kubernetes manifests across environments: Helm, Kustomize or GitOps?":
 `<b>Helm</b> uses templates and value files and packages apps as charts. <b>Kustomize</b> keeps a plain base set of files and applies small per-environment changes on top. <b>GitOps</b> (Argo CD, Flux) keeps everything in git, and a tool in the cluster continuously applies whatever git says, so git is the single source of truth.`,
 
 "A pod is in CrashLoopBackOff. Walk me through debugging it.":
@@ -101,7 +101,7 @@ registerSimple("kubernetes", {
 "How do rolling updates and rollbacks work?":
 `When you change a Deployment, for example the image version, Kubernetes starts new pods and stops old ones a few at a time, waiting for new pods to be ready. If something goes wrong, <code>kubectl rollout undo</code> switches back to the previous version in the same gradual way.`,
 
-"How does autoscaling work — HPA, VPA and Cluster Autoscaler?":
+"How does autoscaling work: HPA, VPA and Cluster Autoscaler?":
 `The <b>Horizontal Pod Autoscaler</b> changes the number of pods based on load such as CPU. The <b>Vertical Pod Autoscaler</b> changes how much CPU and memory each pod gets. The <b>Cluster Autoscaler</b> adds machines when pods do not fit and removes idle ones. Avoid letting HPA and VPA both react to CPU on the same app.`,
 
 "How do you debug a failing pod?":
@@ -110,7 +110,7 @@ registerSimple("kubernetes", {
 "What is a Namespace, and how do RBAC and network policies work?":
 `A <b>namespace</b> divides one cluster into separate areas, for example per team or environment. <b>RBAC</b> controls who can do what in each namespace, such as letting developers view pods but not delete them. <b>Network policies</b> control which pods may talk to which, like a firewall inside the cluster.`,
 
-"How do you manage Kubernetes manifests — Helm, Kustomize, GitOps?":
+"How do you manage Kubernetes manifests: Helm, Kustomize, GitOps?":
 `<b>Helm</b> packages manifests as reusable templates with settings. <b>Kustomize</b> keeps plain YAML and applies small per-environment changes. <b>GitOps</b> tools such as Argo CD keep the cluster automatically in sync with what is in git, so every change is reviewed in a pull request and can be rolled back.`,
 
 "What are taints, tolerations, affinity and node selectors?":

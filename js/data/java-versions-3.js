@@ -6,12 +6,12 @@ appendTopic("java-versions", [
   a: `<p>This is the question that separates "I read the release notes" from "I have done it". The language features are the easy part; the breakage is in the module system, removed APIs and reflective access.</p>
 <table>
 <tr><th>What breaks</th><th>Symptom</th><th>Fix</th></tr>
-<tr><td><strong>Removed Java EE modules</strong> (Java 11)</td><td><code>NoClassDefFoundError: javax/xml/bind/JAXBException</code></td><td>Add <code>jakarta.xml.bind</code> as an explicit dependency — it is no longer in the JDK</td></tr>
+<tr><td><strong>Removed Java EE modules</strong> (Java 11)</td><td><code>NoClassDefFoundError: javax/xml/bind/JAXBException</code></td><td>Add <code>jakarta.xml.bind</code> as an explicit dependency. It is no longer in the JDK</td></tr>
 <tr><td><strong>Strong encapsulation</strong> (Java 16/17)</td><td><code>InaccessibleObjectException</code> on <code>setAccessible(true)</code></td><td><code>--add-opens java.base/java.lang=ALL-UNNAMED</code>, or upgrade the library that reflects</td></tr>
 <tr><td><strong>Security Manager</strong> removed (17 deprecated, 21+ disabled)</td><td>Startup failure with a policy file</td><td>Replace with OS-level or container isolation</td></tr>
-<tr><td><code>javax.*</code> → <code>jakarta.*</code></td><td>Compile errors across every entity and servlet</td><td>Spring Boot 3 requires it — this is usually the biggest single edit</td></tr>
+<tr><td><code>javax.*</code> → <code>jakarta.*</code></td><td>Compile errors across every entity and servlet</td><td>Spring Boot 3 requires it: this is usually the biggest single edit</td></tr>
 <tr><td><strong>Old bytecode libraries</strong></td><td><code>UnsupportedClassVersionError</code>, ASM/CGLIB failures</td><td>Upgrade Lombok, Mockito, Byte Buddy, Gradle first</td></tr>
-<tr><td><strong>GC flags removed</strong></td><td>JVM refuses to start — CMS is gone in 14+</td><td>Move to G1 (default) or ZGC</td></tr>
+<tr><td><strong>GC flags removed</strong></td><td>JVM refuses to start: CMS is gone in 14+</td><td>Move to G1 (default) or ZGC</td></tr>
 <tr><td><code>Unsafe</code> / internal APIs</td><td>Warnings, then hard failures</td><td><code>jdeps --jdk-internals</code> finds every use</td></tr>
 <tr><td><strong>Date parsing / locale data</strong></td><td>Subtly different formatted output</td><td>CLDR became the default in Java 9; pin with <code>-Djava.locale.providers</code> if needed</td></tr>
 </table>
@@ -25,17 +25,17 @@ appendTopic("java-versions", [
 jdeps --jdk-internals --multi-release 17 target/app.jar   # internal API usage
 java -Xlog:gc*:file=gc.log -jar app.jar                   # -XX:+PrintGCDetails is gone</code></pre>
 <table>
-<tr><th>Why bother — the payoff to quote</th></tr>
+<tr><th>Why bother. The payoff to quote</th></tr>
 <tr><td><strong>G1 by default</strong> with far shorter pauses than Parallel GC on large heaps</td></tr>
-<tr><td><strong>Compact strings</strong> (Java 9) — Latin-1 text stored as <code>byte[]</code>, typically 10–15% less heap on a real service</td></tr>
-<tr><td><strong>Container awareness</strong> — the JVM reads cgroup limits, so it stops sizing the heap from the host's RAM inside Docker</td></tr>
-<tr><td><strong>Virtual threads</strong> (21) — blocking I/O stops costing a platform thread</td></tr>
-<tr><td><strong>Support</strong> — public Java 8 updates ended long ago; 17 and 21 are the current LTS releases</td></tr>
+<tr><td><strong>Compact strings</strong> (Java 9): Latin-1 text stored as <code>byte[]</code>, typically 10–15% less heap on a real service</td></tr>
+<tr><td><strong>Container awareness</strong>: the JVM reads cgroup limits, so it stops sizing the heap from the host's RAM inside Docker</td></tr>
+<tr><td><strong>Virtual threads</strong> (21): blocking I/O stops costing a platform thread</td></tr>
+<tr><td><strong>Support</strong>: public Java 8 updates ended long ago; 17 and 21 are the current LTS releases</td></tr>
 </table>
 <p><strong>The container point is the one worth leading with</strong> in an interview: on Java 8 early builds, a JVM in a 512 MB container read the <em>host</em> memory and sized its heap accordingly, then got OOM-killed. Modern JDKs honour the cgroup limit, and <code>-XX:MaxRAMPercentage</code> replaces hard-coded <code>-Xmx</code> values. That single fix is why many teams upgrade.</p>`
 },
 {
-  q: "Records, sealed classes and pattern matching — what problem does each solve?",
+  q: "Records, sealed classes and pattern matching. What problem does each solve?",
   level: "advanced", hot: true, tags: ["records", "sealed", "pattern-matching", "java-17", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "SAP", "Oracle", "Infosys", "Adobe", "Goldman Sachs"],
   a: `<pre><code>// RECORD (16) — an immutable data carrier. Replaces ~60 lines of boilerplate.
@@ -98,10 +98,10 @@ static String describe(Object o) {
 <tr><td>Switch patterns</td><td>Chains of <code>if/else instanceof</code></td><td>Adding a case becomes a compile error, not a silent gap</td></tr>
 <tr><td>Text blocks (15)</td><td>Escaped multi-line SQL and JSON</td><td>Readable queries; no <code>\\n\\"</code> noise</td></tr>
 </table>
-<p><strong>The design argument to make:</strong> sealed types plus records give Java algebraic data types — "a Shape is exactly one of these three, each carrying exactly this data." That moves a whole class of bug from runtime to compile time, which is the same reason teams reach for Kotlin or Scala. Saying <em>that</em>, rather than listing syntax, is what the question is really probing.</p>`
+<p>Sealed types plus records give Java algebraic data types: "a Shape is exactly one of these three, each carrying exactly this data." That moves a whole class of bug from runtime to compile time, which is the same reason teams reach for Kotlin or Scala. Saying <em>that</em>, rather than listing syntax, is what the question is really probing.</p>`
 },
 {
-  q: "Virtual threads in Java 21 — what changes and what does not",
+  q: "Virtual threads in Java 21: what changes and what does not",
   level: "advanced", hot: true, tags: ["virtual-threads", "loom", "java-21", "concurrency", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Goldman Sachs", "SAP", "Oracle", "Flipkart"],
   a: `<div class="cx"><b>Platform thread</b><span>1:1 with an OS thread · ~1 MB stack · thousands max</span><b>Virtual thread</b><span>scheduled by the JVM · starts at a few hundred bytes · millions</span></div>
@@ -119,7 +119,7 @@ try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
 // carrier immediately runs another virtual thread. Nothing blocks an OS thread.</code></pre>
 <table>
 <tr><th>Helps</th><th>Does not help</th></tr>
-<tr><td><strong>I/O-bound</strong> work: HTTP calls, JDBC, message brokers</td><td><strong>CPU-bound</strong> work — you still have only N cores</td></tr>
+<tr><td><strong>I/O-bound</strong> work: HTTP calls, JDBC, message brokers</td><td><strong>CPU-bound</strong> work: you still have only N cores</td></tr>
 <tr><td>Thread-per-request servers at high concurrency</td><td>Anything already fully non-blocking (WebFlux, Netty)</td></tr>
 <tr><td>Fan-out to many downstream services</td><td>Making a slow query fast</td></tr>
 <tr><td>Replacing reactive code with readable blocking code</td><td>A connection pool that is the real bottleneck</td></tr>
@@ -156,6 +156,6 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 // If one subtask fails, the others are CANCELLED. No leaked threads, and the
 // error propagates like an ordinary exception — which is exactly what
 // CompletableFuture.allOf makes awkward.</code></pre>
-<p><strong>The sentence that lands:</strong> "Virtual threads make the simple blocking style scale, so the reason to write reactive code shrinks to backpressure and streaming. But they move the bottleneck rather than removing it — the database connection pool is usually the next wall, and now nothing upstream is throttling you."</p>`
+<p><strong>Something like:</strong> "Virtual threads make the simple blocking style scale, so the reason to write reactive code shrinks to backpressure and streaming. But they move the bottleneck rather than removing it. The database connection pool is usually the next wall, and now nothing upstream is throttling you."</p>`
 }
 ]);

@@ -1,11 +1,11 @@
 registerCode("greedy", {
-intro: `<p>A greedy algorithm takes the best-looking option right now and never reconsiders. It is the fastest approach when it works — and silently wrong when it does not, which is why every greedy answer needs a justification.</p>
+intro: `<p>A greedy algorithm takes the best-looking option right now and never reconsiders. It is the fastest approach when it works, and silently wrong when it does not, which is why every greedy answer needs a justification.</p>
 <table>
 <tr><th>Property</th><th>Meaning</th></tr>
 <tr><td><strong>Greedy choice property</strong></td><td>Some optimal solution contains the greedy choice, so taking it costs nothing</td></tr>
 <tr><td><strong>Optimal substructure</strong></td><td>After that choice, what remains is the same problem, smaller</td></tr>
 </table>
-<p><strong>Greedy or DP?</strong> Try to build a small counterexample. Coins [1, 3, 4] making 6: greedy takes 4+1+1 for three coins, optimal is 3+3 for two. Found one, greedy is dead — use DP. Fail to find one in a minute and state the exchange argument instead.</p>
+<p><strong>Greedy or DP?</strong> Try to build a small counterexample. Coins [1, 3, 4] making 6: greedy takes 4+1+1 for three coins, optimal is 3+3 for two. Found one, greedy is dead: use DP. Fail to find one in a minute and state the exchange argument instead.</p>
 <p><strong>The exchange argument</strong> is the proof interviewers want, and it is three lines: take any optimal solution, show that swapping its first choice for the greedy one keeps it valid and no worse, conclude that an optimal solution containing the greedy choice exists, then induct on the rest.</p>
 <p><strong>The sort key is usually the whole algorithm.</strong> Sort by end time for activity selection; by start for merging; by ratio for fractional knapsack; by deadline for scheduling. Picking the wrong key gives a confident wrong answer.</p>`,
 questions: [
@@ -14,7 +14,7 @@ questions: [
   statement: `<p>Given meetings with start and end times, schedule the maximum number in a single room.</p>`,
   approaches: [
     { name: "Sort by start time", time: "O(n log n)", space: "O(1)",
-      note: "Intuitive and WRONG. One long meeting starting first blocks several short ones — it wins the sort but loses the count.",
+      note: "Intuitive and WRONG. One long meeting starting first blocks several short ones. It wins the sort but loses the count.",
       java: `// Sorting by start picks a meeting that begins early even if it runs all day,
 // blocking everything behind it. Produces a valid schedule, not a maximal one.`,
       python: `# Sorting by start picks a meeting that begins early even if it runs all day,
@@ -41,7 +41,7 @@ questions: [
             last_end = end
     return count` }
   ],
-  note: `<p><strong>The proof, in three lines:</strong> let g be the earliest-finishing meeting and OPT any optimal schedule. If OPT omits g, swap its first meeting for g — since g finishes no later, everything after still fits. The swapped schedule is the same size and contains g, so an optimal solution containing the greedy choice exists.</p>
+  note: `<p><strong>The proof, in three lines:</strong> let g be the earliest-finishing meeting and OPT any optimal schedule. If OPT omits g, swap its first meeting for g: since g finishes no later, everything after still fits. The swapped schedule is the same size and contains g, so an optimal solution containing the greedy choice exists.</p>
 <p><strong>Ask about boundaries:</strong> does a meeting ending at 10:00 conflict with one starting at 10:00? That decides <code>&gt;=</code> versus <code>&gt;</code>, and it changes the answer.</p>`
 },
 {
@@ -71,7 +71,7 @@ questions: [
                 reachable[i + j] = True
     return reachable[-1]` },
     { name: "Track the furthest reach", time: "O(n)", space: "O(1)", best: true,
-      note: "Only the furthest index reachable so far matters — not which path got there. If the loop reaches an index beyond that, no jump can bridge the gap.",
+      note: "Only the furthest index reachable so far matters, not which path got there. If the loop reaches an index beyond that, no jump can bridge the gap.",
       java: `public static boolean canJump(int[] a) {
     int furthest = 0;
     for (int i = 0; i < a.length; i++) {
@@ -91,7 +91,7 @@ questions: [
             return True
     return True` }
   ],
-  note: `<p>The greedy works because reachability is <strong>monotone</strong> — if you can reach index i you can reach everything before it, so the single furthest value summarises the entire history.</p>
+  note: `<p>The greedy works because reachability is <strong>monotone</strong>: if you can reach index i you can reach everything before it, so the single furthest value summarises the entire history.</p>
 <p><strong>Jump Game II</strong>, the minimum number of jumps, is the same scan with a level counter: track the end of the current jump's range and increment when you cross it. That is BFS in disguise.</p>`
 },
 {
@@ -171,7 +171,7 @@ questions: [
             return start
     return -1` },
     { name: "One pass with a reset", time: "O(n)", space: "O(1)", best: true,
-      note: "Two facts do all the work. If total gas is at least total cost, a solution exists. And if the tank goes negative at station i, no station between the current start and i can work either — so jump the start to i+1.",
+      note: "Two facts do all the work. If total gas is at least total cost, a solution exists. And if the tank goes negative at station i, no station between the current start and i can work either, so jump the start to i+1.",
       java: `public static int canComplete(int[] gas, int[] cost) {
     int total = 0, tank = 0, start = 0;
     for (int i = 0; i < gas.length; i++) {
@@ -196,7 +196,7 @@ questions: [
             tank = 0
     return start if total >= 0 else -1` }
   ],
-  note: `<p><strong>Why skipping the whole prefix is safe:</strong> if the tank ran dry at i starting from s, then every station between s and i was reached with a non-negative tank — so starting from any of them gives you no more fuel at i than you already had. All of them fail too.</p>
+  note: `<p><strong>Why skipping the whole prefix is safe:</strong> if the tank ran dry at i starting from s, then every station between s and i was reached with a non-negative tank, so starting from any of them gives you no more fuel at i than you already had. All of them fail too.</p>
 <p>And the existence check is separate from the search: <code>total &gt;= 0</code> decides <em>whether</em> an answer exists, the scan decides <em>where</em> it is.</p>`
 }
 ]});

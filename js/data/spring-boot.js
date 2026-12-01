@@ -4,11 +4,11 @@ registerTopic("spring-boot", [
   level: "beginner", hot: true, tags: ["basics"],
   a: `<p>Spring Boot is an opinionated layer on top of Spring that removes the configuration burden. What it gives you:</p>
 <ul>
-<li><strong>Auto-configuration</strong> — sensible beans are configured based on what is on the classpath.</li>
-<li><strong>Starter dependencies</strong> — one coordinate pulls a curated, version-compatible set of libraries.</li>
-<li><strong>Embedded server</strong> — Tomcat/Jetty/Undertow inside the jar; <code>java -jar app.jar</code> and you are running. No WAR, no external container.</li>
-<li><strong>Production-ready features</strong> — Actuator health, metrics, info endpoints out of the box.</li>
-<li><strong>Externalised configuration</strong> — YAML/properties/env-var binding with clear precedence.</li>
+<li><strong>Auto-configuration</strong>: sensible beans are configured based on what is on the classpath.</li>
+<li><strong>Starter dependencies</strong>: one coordinate pulls a curated, version-compatible set of libraries.</li>
+<li><strong>Embedded server</strong>: Tomcat/Jetty/Undertow inside the jar; <code>java -jar app.jar</code> and you are running. No WAR, no external container.</li>
+<li><strong>Production-ready features</strong>: Actuator health, metrics, info endpoints out of the box.</li>
+<li><strong>Externalised configuration</strong>: YAML/properties/env-var binding with clear precedence.</li>
 <li><strong>No XML.</strong></li>
 </ul>
 <blockquote><p><strong>One-line answer:</strong> "Spring gives you the framework; Spring Boot gives you a runnable, configured, production-ready application with almost no boilerplate."</p></blockquote>`
@@ -36,7 +36,7 @@ public class Application {
   level: "advanced", hot: true, tags: ["autoconfiguration"],
   a: `<ol>
 <li><code>@EnableAutoConfiguration</code> imports <code>AutoConfigurationImportSelector</code>.</li>
-<li>That selector reads every <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> file on the classpath (before Boot 2.7 it was <code>spring.factories</code>) — a list of candidate configuration classes, over 150 of them.</li>
+<li>That selector reads every <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> file on the classpath (before Boot 2.7 it was <code>spring.factories</code>). A list of candidate configuration classes, over 150 of them.</li>
 <li>Each candidate is filtered by its <strong><code>@Conditional</code></strong> annotations. Only those whose conditions pass get registered.</li>
 <li>Auto-configurations are applied <strong>last</strong>, so any bean you define yourself wins.</li>
 </ol>
@@ -47,7 +47,7 @@ public class Application {
 @EnableConfigurationProperties(DataSourceProperties.class)
 public class DataSourceAutoConfiguration { ... }</code></pre>
 <p><strong>Common conditions:</strong> <code>@ConditionalOnClass</code> / <code>OnMissingClass</code>, <code>@ConditionalOnBean</code> / <code>OnMissingBean</code>, <code>@ConditionalOnProperty</code>, <code>@ConditionalOnWebApplication</code>, <code>@ConditionalOnResource</code>, <code>@ConditionalOnExpression</code>.</p>
-<p><strong>Debugging it:</strong> run with <code>--debug</code> or set <code>debug=true</code> and Boot prints the <em>Conditions Evaluation Report</em> — every auto-configuration that matched, and for each that did not, the exact condition that failed. That report answers "why is this bean not being created?" in seconds.</p>`
+<p><strong>Debugging it:</strong> run with <code>--debug</code> or set <code>debug=true</code> and Boot prints the <em>Conditions Evaluation Report</em>: every auto-configuration that matched, and for each that did not, the exact condition that failed. That report answers "why is this bean not being created?" in seconds.</p>`
 },
 {
   q: "What are starter dependencies?",
@@ -65,7 +65,7 @@ public class DataSourceAutoConfiguration { ... }</code></pre>
   &lt;/dependency&gt;
 &lt;/dependencies&gt;</code></pre>
 <p>Common ones: <code>-web</code>, <code>-data-jpa</code>, <code>-security</code>, <code>-validation</code>, <code>-actuator</code>, <code>-test</code>, <code>-webflux</code>, <code>-cache</code>, <code>-amqp</code>.</p>
-<p>The real value is the <strong>dependency management BOM</strong>: you stop hand-resolving version conflicts between Spring, Jackson, Hibernate and Tomcat. Swapping implementations is an exclusion — exclude <code>spring-boot-starter-tomcat</code> and add <code>-jetty</code>.</p>`
+<p>The real value is the <strong>dependency management BOM</strong>: you stop hand-resolving version conflicts between Spring, Jackson, Hibernate and Tomcat. Swapping implementations is an exclusion: exclude <code>spring-boot-starter-tomcat</code> and add <code>-jetty</code>.</p>`
 },
 {
   q: "How do you handle exceptions globally in a Spring Boot REST API?",
@@ -110,9 +110,9 @@ public class GlobalExceptionHandler {
 <tr><td><code>/actuator/health</code></td><td>Liveness and readiness for Kubernetes probes</td></tr>
 <tr><td><code>/actuator/metrics</code></td><td>Micrometer metrics (JVM, HTTP, datasource, custom)</td></tr>
 <tr><td><code>/actuator/prometheus</code></td><td>Scrape target for Prometheus</td></tr>
-<tr><td><code>/actuator/info</code></td><td>Build version, git commit — invaluable for "what is deployed?"</td></tr>
+<tr><td><code>/actuator/info</code></td><td>Build version, git commit: invaluable for "what is deployed?"</td></tr>
 <tr><td><code>/actuator/loggers</code></td><td><strong>Change log levels at runtime</strong> without a restart</td></tr>
-<tr><td><code>/actuator/env</code>, <code>/configprops</code></td><td>Effective configuration — sensitive, secure it</td></tr>
+<tr><td><code>/actuator/env</code>, <code>/configprops</code></td><td>Effective configuration: sensitive, secure it</td></tr>
 <tr><td><code>/actuator/threaddump</code>, <code>/heapdump</code></td><td>Diagnostics without shell access</td></tr>
 </table>
 <pre><code>management:
@@ -128,7 +128,7 @@ class KafkaHealthIndicator implements HealthIndicator {
                            : Health.down().withDetail("reason", "no brokers").build();
     }
 }</code></pre>
-<p><strong>Say this:</strong> only <code>health</code> and <code>info</code> are exposed over HTTP by default; everything else is opt-in, should sit on a separate management port, and must be secured — <code>/env</code> and <code>/heapdump</code> leak credentials and data.</p>`
+<p>Only <code>health</code> and <code>info</code> are exposed over HTTP by default; everything else is opt-in, should sit on a separate management port, and must be secured — <code>/env</code> and <code>/heapdump</code> leak credentials and data.</p>`
 },
 {
   q: "How does Spring Boot externalised configuration and property precedence work?",
@@ -159,7 +159,7 @@ public record PaymentProperties(
 
 // enable with @EnableConfigurationProperties(PaymentProperties.class)
 // or @ConfigurationPropertiesScan on the main class</code></pre>
-<p>Add <code>spring-boot-configuration-processor</code> and your custom properties get IDE autocompletion. For secrets, bind from environment variables injected by Vault, AWS Secrets Manager or Kubernetes secrets — never commit them to YAML.</p>`
+<p>Add <code>spring-boot-configuration-processor</code> and your custom properties get IDE autocompletion. For secrets, bind from environment variables injected by Vault, AWS Secrets Manager or Kubernetes secrets, never commit them to YAML.</p>`
 },
 {
   q: "What is the embedded server and how do you configure or replace it?",
@@ -181,7 +181,7 @@ spring.lifecycle.timeout-per-shutdown-phase: 30s</code></pre>
   &lt;exclusions&gt;&lt;exclusion&gt;&lt;artifactId&gt;spring-boot-starter-tomcat&lt;/artifactId&gt;&lt;/exclusion&gt;&lt;/exclusions&gt;
 &lt;/dependency&gt;
 &lt;dependency&gt;&lt;artifactId&gt;spring-boot-starter-undertow&lt;/artifactId&gt;&lt;/dependency&gt;</code></pre>
-<p><strong>Graceful shutdown matters in Kubernetes:</strong> without it, a rolling deploy kills pods mid-request and users see 502s. With it — plus a <code>preStop</code> sleep so the load balancer stops routing first — deployments become invisible.</p>`
+<p><strong>Graceful shutdown matters in Kubernetes:</strong> without it, a rolling deploy kills pods mid-request and users see 502s. With it, plus a <code>preStop</code> sleep so the load balancer stops routing first: deployments become invisible.</p>`
 },
 {
   q: "How do you handle validation in Spring Boot?",
@@ -262,11 +262,11 @@ public class OrderController {
   level: "advanced", hot: true, tags: ["testing"],
   a: `<table>
 <tr><th>Annotation</th><th>Loads</th><th>Use for</th></tr>
-<tr><td>Plain JUnit + Mockito</td><td>Nothing</td><td>Business logic — fastest, use most often</td></tr>
+<tr><td>Plain JUnit + Mockito</td><td>Nothing</td><td>Business logic: fastest, use most often</td></tr>
 <tr><td><code>@WebMvcTest</code></td><td>Web layer only</td><td>Controllers, with mocked services</td></tr>
 <tr><td><code>@DataJpaTest</code></td><td>JPA + embedded DB, rolls back</td><td>Repositories and queries</td></tr>
 <tr><td><code>@JsonTest</code></td><td>Jackson only</td><td>Serialisation contracts</td></tr>
-<tr><td><code>@SpringBootTest</code></td><td>The whole context</td><td>End-to-end integration — use sparingly</td></tr>
+<tr><td><code>@SpringBootTest</code></td><td>The whole context</td><td>End-to-end integration: use sparingly</td></tr>
 </table>
 <pre><code>@WebMvcTest(OrderController.class)
 class OrderControllerTest {
@@ -320,11 +320,11 @@ public class ProductService {
   data.redis.host: redis</code></pre>
 <p><strong>Things that show experience:</strong></p>
 <ul>
-<li>It is proxy-based, so the <strong>self-invocation limitation applies</strong> — an internal call is not cached.</li>
+<li>It is proxy-based, so the <strong>self-invocation limitation applies</strong>: an internal call is not cached.</li>
 <li>Always set a <strong>TTL and a maximum size</strong>. An unbounded cache is a memory leak with a friendly name.</li>
-<li>Cache the <em>value object</em>, never a JPA entity attached to a closed session — you will get <code>LazyInitializationException</code> or stale data.</li>
-<li>Local cache (Caffeine) is fast but each instance has its own copy — inconsistent across replicas. Redis is consistent but adds a network hop and serialisation cost. Choose deliberately.</li>
-<li>Name the classic problems: <strong>cache stampede</strong> (many threads miss at once — use <code>sync = true</code>), <strong>stale data</strong>, and <strong>cache penetration</strong> on nulls.</li>
+<li>Cache the <em>value object</em>, never a JPA entity attached to a closed session. You will get <code>LazyInitializationException</code> or stale data.</li>
+<li>Local cache (Caffeine) is fast but each instance has its own copy: inconsistent across replicas. Redis is consistent but adds a network hop and serialisation cost. Choose deliberately.</li>
+<li>Name the classic problems: <strong>cache stampede</strong> (many threads miss at once, use <code>sync = true</code>), <strong>stale data</strong>, and <strong>cache penetration</strong> on nulls.</li>
 </ul>`
 },
 {
@@ -355,12 +355,12 @@ public class ReportService {
 }</code></pre>
 <p><strong>Gotchas that get asked:</strong></p>
 <ul>
-<li>Proxy-based — self-invocation does not go async, and the method must be <code>public</code>.</li>
+<li>Proxy-based: self-invocation does not go async, and the method must be <code>public</code>.</li>
 <li>Return <code>void</code> or <code>CompletableFuture&lt;T&gt;</code>. A plain return value is silently discarded.</li>
 <li>Exceptions from a <code>void</code> <code>@Async</code> method vanish unless you register an <code>AsyncUncaughtExceptionHandler</code>.</li>
 <li><strong>The default executor</strong> was <code>SimpleAsyncTaskExecutor</code>, which creates an unbounded number of threads. Always define your own.</li>
 <li>ThreadLocal context (security, MDC trace IDs, transactions) does <strong>not</strong> propagate. Use <code>DelegatingSecurityContextAsyncTaskExecutor</code> and an MDC-copying task decorator.</li>
-<li>A <code>@Transactional</code> caller's transaction does not extend into the async thread — a very common source of "the entity does not exist yet" bugs.</li>
+<li>A <code>@Transactional</code> caller's transaction does not extend into the async thread. A very common source of "the entity does not exist yet" bugs.</li>
 </ul>
 <p>With Spring Boot 3.2+ on Java 21, <code>spring.threads.virtual.enabled=true</code> makes much of this pool tuning unnecessary.</p>`
 },
@@ -373,7 +373,7 @@ public class ReportService {
 <tr><td>API</td><td>Servlet</td><td>Reactive Streams (<code>Mono</code>, <code>Flux</code>)</td></tr>
 <tr><td>Server</td><td>Tomcat/Jetty/Undertow</td><td>Netty (default)</td></tr>
 <tr><td>Concurrency limit</td><td>Thread pool size (~200)</td><td>Memory and event loop capacity</td></tr>
-<tr><td>Debugging</td><td>Straightforward stack traces</td><td>Hard — fragmented stacks</td></tr>
+<tr><td>Debugging</td><td>Straightforward stack traces</td><td>Hard: fragmented stacks</td></tr>
 <tr><td>Ecosystem</td><td>Mature, JPA works</td><td>Needs reactive drivers (R2DBC); JPA blocks</td></tr>
 </table>
 <pre><code>// MVC
@@ -394,17 +394,17 @@ public class ReportService {
 <li><strong>Lazy initialisation</strong> — <code>spring.main.lazy-initialization=true</code> defers bean creation until first use. Great for dev and tests; risky in production because it moves failures from startup to runtime.</li>
 <li><strong><code>@Configuration(proxyBeanMethods = false)</code></strong> avoids CGLIB proxying of config classes.</li>
 <li><strong>Exclude unneeded auto-configurations</strong> explicitly.</li>
-<li><strong>Class Data Sharing (CDS)</strong> — Spring Boot 3.3+ supports AOT-generated CDS archives that cut startup meaningfully.</li>
-<li><strong>Spring AOT + GraalVM native image</strong> — startup drops from seconds to tens of milliseconds and memory by 5–10×, at the cost of build time and reflection restrictions. The right tool for serverless and scale-to-zero.</li>
+<li><strong>Class Data Sharing (CDS)</strong>: Spring Boot 3.3+ supports AOT-generated CDS archives that cut startup meaningfully.</li>
+<li><strong>Spring AOT + GraalVM native image</strong>: startup drops from seconds to tens of milliseconds and memory by 5–10×, at the cost of build time and reflection restrictions. The right tool for serverless and scale-to-zero.</li>
 <li><strong>Tune the JVM for containers</strong> — <code>-XX:MaxRAMPercentage=75</code>, and consider <code>-XX:TieredStopAtLevel=1</code> for short-lived jobs.</li>
-<li><strong>Defer the expensive work</strong> — do not warm caches or run migrations synchronously in <code>@PostConstruct</code> if a readiness probe can cover it instead.</li>
+<li><strong>Defer the expensive work</strong>: do not warm caches or run migrations synchronously in <code>@PostConstruct</code> if a readiness probe can cover it instead.</li>
 </ol>
 <p>Measure with <code>ApplicationStartup</code>: <code>SpringApplication.setApplicationStartup(new BufferingApplicationStartup(2048))</code> then read <code>/actuator/startup</code> to see exactly which beans cost you.</p>`
 },
 {
   q: "How would you structure a Spring Boot project?",
   level: "advanced", tags: ["architecture"],
-  a: `<p><strong>Package by feature, not by layer</strong> — this is the answer that separates seniors from juniors.</p>
+  a: `<p><strong>Package by feature, not by layer</strong>: this is the answer that separates seniors from juniors.</p>
 <pre><code>com.acme.orders
 ├── OrderController.java          // web adapter
 ├── OrderService.java             // application logic
@@ -419,7 +419,7 @@ com.acme.payments
 com.acme.common                   // shared config, error handling, security
 └── config/</code></pre>
 <p><strong>Why:</strong> a change to "orders" touches one package instead of five. Package-private visibility can then enforce that <code>OrderRepository</code> is not reachable from <code>payments</code> — real encapsulation, which layered packaging (<code>controller/</code>, <code>service/</code>, <code>repository/</code>) makes impossible because everything must be public.</p>
-<p>For bigger systems, mention <strong>hexagonal/clean architecture</strong>: a framework-free <code>domain</code> at the centre, <code>application</code> use cases around it, and <code>adapters</code> (web, persistence, messaging) at the edge, with dependencies pointing inward. Then admit the trade-off honestly — it is worth it for complex domains and overkill for a CRUD service. And mention <strong>ArchUnit</strong> for enforcing the rules in a test rather than in code review.</p>`
+<p>For bigger systems, mention <strong>hexagonal/clean architecture</strong>: a framework-free <code>domain</code> at the centre, <code>application</code> use cases around it, and <code>adapters</code> (web, persistence, messaging) at the edge, with dependencies pointing inward. Then admit the trade-off honestly. It is worth it for complex domains and overkill for a CRUD service. And mention <strong>ArchUnit</strong> for enforcing the rules in a test rather than in code review.</p>`
 },
 {
   q: "How do you implement pagination and sorting?",
@@ -434,14 +434,14 @@ public Page&lt;OrderDto&gt; list(
 
 // Repository
 Page&lt;Order&gt; findByStatus(String status, Pageable pageable);</code></pre>
-<p><code>Page</code> runs a second <code>count</code> query to report <code>totalElements</code> and <code>totalPages</code>. If you do not need the total, return <code>Slice</code> instead — it just fetches one extra row to know whether a next page exists, avoiding the expensive count on large tables.</p>
+<p><code>Page</code> runs a second <code>count</code> query to report <code>totalElements</code> and <code>totalPages</code>. If you do not need the total, return <code>Slice</code> instead. It just fetches one extra row to know whether a next page exists, avoiding the expensive count on large tables.</p>
 <p><strong>Advanced point worth raising:</strong> offset pagination degrades badly — <code>OFFSET 100000</code> makes the database scan and discard 100,000 rows, and rows shift under the user as data changes. For large or real-time datasets use <strong>keyset (cursor) pagination</strong>:</p>
 <pre><code>-- stable and O(log n) regardless of depth
 SELECT * FROM orders
 WHERE (created_at, id) &lt; (:lastCreatedAt, :lastId)
 ORDER BY created_at DESC, id DESC
 LIMIT 20;</code></pre>
-<p>Also cap the page size server-side — otherwise <code>?size=1000000</code> is a free denial-of-service.</p>`
+<p>Also cap the page size server-side: otherwise <code>?size=1000000</code> is a free denial-of-service.</p>`
 },
 {
   q: "How do you version and document a Spring Boot API?",
@@ -472,9 +472,9 @@ OrderDto get(@Parameter(description = "Order id") @PathVariable Long id) { ... }
   q: "What is Spring Boot DevTools and what does it do?",
   level: "beginner", tags: ["tooling"],
   a: `<ul>
-<li><strong>Automatic restart</strong> — two classloaders: a base loader for unchanging jars and a restart loader for your classes. Only the second is discarded and reloaded, so restarts are far faster than a cold boot.</li>
-<li><strong>LiveReload</strong> — a server that refreshes the browser on resource change.</li>
-<li><strong>Sensible dev defaults</strong> — template and static resource caching disabled, more verbose web logging.</li>
+<li><strong>Automatic restart</strong>: two classloaders: a base loader for unchanging jars and a restart loader for your classes. Only the second is discarded and reloaded, so restarts are far faster than a cold boot.</li>
+<li><strong>LiveReload</strong>: a server that refreshes the browser on resource change.</li>
+<li><strong>Sensible dev defaults</strong>: template and static resource caching disabled, more verbose web logging.</li>
 <li><strong>Remote debug/update</strong> support (use with care).</li>
 </ul>
 <pre><code>&lt;dependency&gt;
@@ -487,7 +487,7 @@ OrderDto get(@Parameter(description = "Order id") @PathVariable Long id) { ... }
 {
   q: "How do you handle database migrations in Spring Boot?",
   level: "advanced", hot: true, tags: ["flyway", "database"],
-  a: `<p>Use <strong>Flyway</strong> or <strong>Liquibase</strong>. Never <code>spring.jpa.hibernate.ddl-auto=update</code> in production — it cannot drop or rename safely, it is not reviewable, it is not reproducible, and it will happily diverge between environments.</p>
+  a: `<p>Use <strong>Flyway</strong> or <strong>Liquibase</strong>. Never <code>spring.jpa.hibernate.ddl-auto=update</code> in production. It cannot drop or rename safely, it is not reviewable, it is not reproducible, and it will happily diverge between environments.</p>
 <pre><code>src/main/resources/db/migration/
 ├── V1__create_order_table.sql
 ├── V2__add_status_index.sql
@@ -503,7 +503,7 @@ OrderDto get(@Parameter(description = "Order id") @PathVariable Long id) { ... }
 <ul>
 <li>Migrations are <strong>immutable once merged</strong>. Flyway checksums them; editing an applied script breaks every environment.</li>
 <li>Write <strong>backwards-compatible</strong> migrations so a rolling deploy works while both versions run: add a nullable column → deploy code that writes both → backfill → make it non-null → remove the old column in a later release. Never rename in one step.</li>
-<li>Beware locking DDL on large tables — in PostgreSQL use <code>CREATE INDEX CONCURRENTLY</code> and set a <code>lock_timeout</code>.</li>
+<li>Beware locking DDL on large tables, in PostgreSQL use <code>CREATE INDEX CONCURRENTLY</code> and set a <code>lock_timeout</code>.</li>
 <li>Run migrations as a separate init container or job in Kubernetes so several replicas do not race (Flyway does take a lock, but a dedicated step is cleaner and easier to roll back).</li>
 </ul>`
 }

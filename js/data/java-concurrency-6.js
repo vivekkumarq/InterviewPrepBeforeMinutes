@@ -1,9 +1,9 @@
 appendTopic("java-concurrency", [
 {
-  q: "Explain the Java Memory Model — happens-before, visibility and reordering",
+  q: "Explain the Java Memory Model: happens-before, visibility and reordering",
   level: "advanced", hot: true, tags: ["jmm", "volatile", "memory-model", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Oracle", "Goldman Sachs", "SAP", "Adobe", "Flipkart"],
-  a: `<p>The JMM is not about locks. It answers one question: <strong>when is a write made by one thread guaranteed to be visible to another?</strong> Without a happens-before relationship, the answer is "never guaranteed" — regardless of how much time passes.</p>
+  a: `<p>The JMM is not about locks. It answers one question: <strong>when is a write made by one thread guaranteed to be visible to another?</strong> Without a happens-before relationship, the answer is "never guaranteed", regardless of how much time passes.</p>
 <pre><code>// The bug that runs fine for years and then does not
 class Worker {
     private boolean running = true;              // NOT volatile
@@ -64,7 +64,7 @@ class Holder {
 //
 // The simpler answer in real code: a static holder class, or an enum.
 // Say that too — recognising when NOT to write the clever version counts.</code></pre>
-<p><strong>The framing that shows real understanding:</strong> "Without a happens-before edge, there is no guarantee at all — not a weak one, not a delayed one. The JMM is a <em>contract about legal reorderings</em>, and it exists because CPUs and compilers must reorder to be fast. My job is to place the barriers where correctness actually depends on ordering."</p>`
+<p><strong>A good way to put it:</strong> "Without a happens-before edge, there is no guarantee at all, not a weak one, not a delayed one. The JMM is a <em>contract about legal reorderings</em>, and it exists because CPUs and compilers must reorder to be fast. My job is to place the barriers where correctness actually depends on ordering."</p>`
 },
 {
   q: "CompletableFuture: composing async work without blocking",
@@ -84,8 +84,8 @@ return CompletableFuture.allOf(user, ords, prefs)
 // they have all completed by then, so join() does not block.</code></pre>
 <table>
 <tr><th>Method</th><th>Takes</th><th>Use for</th></tr>
-<tr><td><code>thenApply</code></td><td><code>Function</code></td><td>Transform the value — like <code>map</code></td></tr>
-<tr><td><code>thenCompose</code></td><td><code>Function</code> returning a future</td><td><strong>Chain</strong> a dependent async call — like <code>flatMap</code></td></tr>
+<tr><td><code>thenApply</code></td><td><code>Function</code></td><td>Transform the value, like <code>map</code></td></tr>
+<tr><td><code>thenCompose</code></td><td><code>Function</code> returning a future</td><td><strong>Chain</strong> a dependent async call, like <code>flatMap</code></td></tr>
 <tr><td><code>thenCombine</code></td><td>Another future + <code>BiFunction</code></td><td>Merge two <em>independent</em> results</td></tr>
 <tr><td><code>thenAccept</code> / <code>thenRun</code></td><td>Consumer / Runnable</td><td>Side effects at the end of a chain</td></tr>
 <tr><td><code>allOf</code> / <code>anyOf</code></td><td>Varargs of futures</td><td>Wait for all, or for the first</td></tr>
@@ -124,7 +124,7 @@ CompletableFuture.supplyAsync(() -&gt; inventory.check(sku), io)
 <p><strong>In Java 21, say this:</strong> "Virtual threads plus structured concurrency cover most of what I used <code>CompletableFuture</code> for, and the code reads as ordinary sequential blocking calls. I would still reach for <code>CompletableFuture</code> for callback-style composition and when working with existing async APIs." Knowing when a tool has been superseded is worth as much as knowing the tool.</p>`
 },
 {
-  q: "Deadlock, livelock and starvation — causes, detection and prevention",
+  q: "Deadlock, livelock and starvation: causes, detection and prevention",
   level: "advanced", hot: true, tags: ["deadlock", "locks", "debugging", "must-know"],
   companies: ["Amazon", "Microsoft", "Oracle", "Goldman Sachs", "SAP", "Infosys", "TCS", "Adobe"],
   a: `<pre><code>// A DEADLOCK, in the shape it actually appears — a bank transfer
@@ -152,7 +152,7 @@ void transfer(Account a, Account b, BigDecimal amt) {
 <tr><td>Mutual exclusion</td><td>Immutable data, or lock-free structures</td></tr>
 <tr><td>Hold and wait</td><td>Acquire everything at once, or nothing</td></tr>
 <tr><td>No pre-emption</td><td><code>tryLock(timeout)</code> — back off and retry</td></tr>
-<tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong> — the practical fix, and the one to name</td></tr>
+<tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong>: the practical fix, and the one to name</td></tr>
 </table>
 <pre><code>// tryLock — break the "no pre-emption" condition instead
 if (from.lock.tryLock(100, MILLISECONDS)) {
@@ -184,12 +184,12 @@ jcmd &lt;pid&gt; Thread.print | grep -c "java.lang.Thread.State"   # thread coun
 <table>
 <tr><th>Prevention habit</th><th>Why</th></tr>
 <tr><td>Hold locks for the shortest possible time</td><td>Never do I/O or call unknown code while holding one</td></tr>
-<tr><td><strong>Never call out to foreign code under a lock</strong></td><td>A listener or callback may acquire another lock — this is "lock leakage"</td></tr>
+<tr><td><strong>Never call out to foreign code under a lock</strong></td><td>A listener or callback may acquire another lock. This is "lock leakage"</td></tr>
 <tr><td>Prefer concurrent collections to explicit locks</td><td><code>ConcurrentHashMap</code> is already correct and finer-grained</td></tr>
 <tr><td>Prefer immutability</td><td>No shared mutable state means no lock at all</td></tr>
-<tr><td>Use <code>ReentrantLock(true)</code> when starvation appears</td><td>Fair ordering, at a real throughput cost — measure it</td></tr>
+<tr><td>Use <code>ReentrantLock(true)</code> when starvation appears</td><td>Fair ordering, at a real throughput cost: measure it</td></tr>
 <tr><td>Name your threads</td><td>A dump full of <code>pool-1-thread-7</code> is unreadable at 3am</td></tr>
 </table>
-<p><strong>The answer that stands out:</strong> "The cheapest deadlock fix is not to share mutable state. Where I must, I take locks in a globally consistent order and never hold one across an I/O call or a callback. If contention is the real problem rather than correctness, I reach for a concurrent collection or partitioning before adding fairness, because fair locks trade a lot of throughput for the guarantee."</p>`
+<p><strong>Something like:</strong> "The cheapest deadlock fix is not to share mutable state. Where I must, I take locks in a globally consistent order and never hold one across an I/O call or a callback. If contention is the real problem rather than correctness, I reach for a concurrent collection or partitioning before adding fairness, because fair locks trade a lot of throughput for the guarantee."</p>`
 }
 ]);

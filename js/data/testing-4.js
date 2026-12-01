@@ -23,12 +23,12 @@ appendTopic("testing", [
 <tr><td><strong>Contract</strong></td><td>Producer/consumer API agreement</td><td>Fast</td><td>Pact, Spring Cloud Contract</td></tr>
 <tr><td><strong>E2E</strong></td><td>Whole system through the UI or public API</td><td>10 s – minutes</td><td>Playwright, Cypress, RestAssured</td></tr>
 </table>
-<p><strong>The two anti-patterns to name</strong> — this is what separates a real answer from a textbook one:</p>
+<p><strong>The two anti-patterns to name</strong>: this is what separates a real answer from a textbook one:</p>
 <ul>
-<li><strong>The ice-cream cone</strong> — mostly E2E tests, few unit tests. Every failure takes an hour to diagnose because any of forty things could have caused it, and the suite is so flaky people re-run it until it passes.</li>
-<li><strong>The hourglass</strong> — many unit tests, many E2E tests, nothing in between. Every unit is individually correct and the system still does not work, because the wiring is untested.</li>
+<li><strong>The ice-cream cone</strong>: mostly E2E tests, few unit tests. Every failure takes an hour to diagnose because any of forty things could have caused it, and the suite is so flaky people re-run it until it passes.</li>
+<li><strong>The hourglass</strong>: many unit tests, many E2E tests, nothing in between. Every unit is individually correct and the system still does not work, because the wiring is untested.</li>
 </ul>
-<p><strong>The nuance worth adding:</strong> the pyramid is about <em>cost and feedback speed</em>, not a quota. Modern tooling changed the economics — Testcontainers makes an integration test against a real PostgreSQL take two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now run a "testing trophy" with integration tests as the widest layer, because that is where the bugs actually are.</p>
+<p><strong>The nuance worth adding:</strong> the pyramid is about <em>cost and feedback speed</em>, not a quota. Modern tooling changed the economics: Testcontainers makes an integration test against a real PostgreSQL take two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now run a "testing trophy" with integration tests as the widest layer, because that is where the bugs actually are.</p>
 <pre><code>// The rule I apply to each test: what would break it?
 // If a REFACTOR breaks it, it is testing implementation -> low value, high maintenance.
 // If a BEHAVIOUR CHANGE breaks it, it is testing behaviour   -> that is the one to keep.</code></pre>`
@@ -76,10 +76,10 @@ class OrderApiIT {
         assertThat(repo.findAll()).hasSize(1);
     }
 }</code></pre>
-<p><strong>Why Testcontainers rather than H2</strong> — the strongest single argument in this answer: H2 is a <em>different database</em>. It does not have PostgreSQL's JSONB, window function details, <code>ON CONFLICT</code> semantics, array types, or its locking behaviour. Tests pass against H2 and the same code fails in production. Testcontainers runs the exact image and version production runs, so the test is meaningful.</p>
+<p><strong>Why Testcontainers rather than H2</strong>: the strongest single argument in this answer: H2 is a <em>different database</em>. It does not have PostgreSQL's JSONB, window function details, <code>ON CONFLICT</code> semantics, array types, or its locking behaviour. Tests pass against H2 and the same code fails in production. Testcontainers runs the exact image and version production runs, so the test is meaningful.</p>
 <table>
 <tr><th>Annotation</th><th>Loads</th><th>Use for</th></tr>
-<tr><td><code>@SpringBootTest</code></td><td>The whole context</td><td>Full integration — slowest</td></tr>
+<tr><td><code>@SpringBootTest</code></td><td>The whole context</td><td>Full integration: slowest</td></tr>
 <tr><td><code>@DataJpaTest</code></td><td>JPA layer only + a test DB</td><td>Repository and query tests</td></tr>
 <tr><td><code>@WebMvcTest(X.class)</code></td><td>One controller + MVC infrastructure</td><td>Validation, status codes, JSON shape</td></tr>
 <tr><td><code>@RestClientTest</code></td><td><code>RestTemplate</code>/<code>WebClient</code> only</td><td>Outbound HTTP clients</td></tr>
@@ -97,8 +97,8 @@ class OrderApiIT {
   a: `<table>
 <tr><th>Mock it</th><th>Do NOT mock it</th></tr>
 <tr><td>External HTTP services</td><td>The class under test</td></tr>
-<tr><td>Message brokers in a unit test</td><td>Value objects and DTOs — just construct them</td></tr>
-<tr><td>Slow or non-deterministic things (clock, random, UUID)</td><td>The database — use Testcontainers</td></tr>
+<tr><td>Message brokers in a unit test</td><td>Value objects and DTOs, just construct them</td></tr>
+<tr><td>Slow or non-deterministic things (clock, random, UUID)</td><td>The database: use Testcontainers</td></tr>
 <tr><td>Failure paths you cannot otherwise trigger</td><td>Types you do not own (mock a thin wrapper instead)</td></tr>
 <tr><td>Things that cost money or send email</td><td>Everything, in an integration test</td></tr>
 </table>
@@ -125,12 +125,12 @@ class OrderApiIT {
 }</code></pre>
 <p><strong>The alternatives to reach for first:</strong></p>
 <ul>
-<li><strong>Fakes</strong> — a real working implementation, simplified. An in-memory repository backed by a <code>HashMap</code> is often better than five <code>when(...)</code> lines and survives refactoring.</li>
-<li><strong>Stubs</strong> — canned answers, no verification.</li>
-<li><strong>WireMock</strong> — a real HTTP server returning canned responses. Tests your serialisation, timeouts and error handling, which a mocked client cannot.</li>
-<li><strong>Test doubles you design for</strong> — injecting a <code>Clock</code> or a <code>Supplier&lt;UUID&gt;</code> removes the need to mock static calls entirely.</li>
+<li><strong>Fakes</strong>: a real working implementation, simplified. An in-memory repository backed by a <code>HashMap</code> is often better than five <code>when(...)</code> lines and survives refactoring.</li>
+<li><strong>Stubs</strong>: canned answers, no verification.</li>
+<li><strong>WireMock</strong>: a real HTTP server returning canned responses. Tests your serialisation, timeouts and error handling, which a mocked client cannot.</li>
+<li><strong>Test doubles you design for</strong>: injecting a <code>Clock</code> or a <code>Supplier&lt;UUID&gt;</code> removes the need to mock static calls entirely.</li>
 </ul>
-<p><strong>The signal to mention:</strong> "If a test needs five mocks, that is design feedback, not a testing problem — the class has too many collaborators. I usually extract the logic into something pure that needs no mocks at all, and keep the thin coordinating layer covered by an integration test."</p>`
+<p><strong>The signal to mention:</strong> "If a test needs five mocks, that is design feedback, not a testing problem. The class has too many collaborators. I usually extract the logic into something pure that needs no mocks at all, and keep the thin coordinating layer covered by an integration test."</p>`
 },
 {
   q: "What is contract testing and why does it matter in microservices?",
@@ -174,10 +174,10 @@ class PaymentContractTest {
     @State("customer 42 has a valid card")
     void setup() { /* seed the fixture */ }
 }</code></pre>
-<p><strong>The key property:</strong> contracts are <em>consumer-driven</em> — they encode only the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one that a consumer depends on fails the provider's build immediately, at the cheapest possible point.</p>
+<p><strong>The key property:</strong> contracts are <em>consumer-driven</em>. They encode only the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one that a consumer depends on fails the provider's build immediately, at the cheapest possible point.</p>
 <table>
 <tr><th></th><th>E2E tests</th><th>Contract tests</th></tr>
-<tr><td>Needs all services running</td><td>Yes</td><td>No — each side runs alone</td></tr>
+<tr><td>Needs all services running</td><td>Yes</td><td>No, each side runs alone</td></tr>
 <tr><td>Runtime</td><td>Minutes to hours</td><td>Seconds</td></tr>
 <tr><td>Flakiness</td><td>High</td><td>Low</td></tr>
 <tr><td>Catches</td><td>Anything, eventually</td><td>Interface breakage only</td></tr>

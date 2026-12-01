@@ -107,7 +107,7 @@ appendTopic("coding-stack-queue", [
   companies: ["Google", "Amazon", "Microsoft", "Bloomberg", "Adobe", "Flipkart", "Uber"],
   a: `<div class="cx"><b>O(output) time</b><span>each output character is built once</span><b>O(n) space</b><span>the stacks</span></div>
 <p><code>k[text]</code> means "repeat text k times", and brackets can nest. <code>3[a]2[bc]</code> → <code>aaabcbc</code>, and <code>3[a2[c]]</code> → <code>accaccacc</code>. Nesting is the signal: <strong>use a stack</strong> to remember the unfinished outer part while you work on the inner part.</p>
-<p><strong>The idea:</strong> keep a "current string" being built. On <code>[</code>, push the current string and the repeat count, and start a fresh current string. On <code>]</code>, pop them back, repeat the current string k times, and append it to what was popped.</p>
+<p>Keep a "current string" being built. On <code>[</code>, push the current string and the repeat count, and start a fresh current string. On <code>]</code>, pop them back, repeat the current string k times, and append it to what was popped.</p>
 <pre><code>static String decode(String s) {
     Deque&lt;Integer&gt; counts = new ArrayDeque&lt;&gt;();
     Deque&lt;StringBuilder&gt; outers = new ArrayDeque&lt;&gt;();

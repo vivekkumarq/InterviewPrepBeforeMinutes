@@ -35,13 +35,13 @@ registerSimple("docker", {
 "How do you optimise container startup time?":
 `Use a smaller image so it downloads faster, avoid unnecessary work when the app starts, and for Java consider class data sharing (CDS), lazy initialisation, or a GraalVM native image for very fast startup. Faster startup means quicker scaling and faster deployments.`,
 
-"Your Docker image is 1.2 GB — how do you shrink it?":
+"Your Docker image is 1.2 GB. How do you shrink it?":
 `Most of that is usually build tools and caches. Use a multi-stage build so Maven, the JDK and source code stay in the build stage, use a JRE base instead of a JDK, add a <code>.dockerignore</code> file, and remove package manager caches. Together these often bring a Java image down to around 200 MB.`,
 
-"Explain Docker networking — how do containers talk to each other and to the host?":
+"Explain Docker networking. How do containers talk to each other and to the host?":
 `Containers on the same user-defined network can reach each other by container name, for example <code>http://db:5432</code>. To reach a container from your own machine, publish its port with <code>-p 8080:8080</code>. Inside a container, "localhost" means the container itself, not your machine.`,
 
-"What is the difference between a volume, a bind mount and tmpfs — and how do you not lose data?":
+"What is the difference between a volume, a bind mount and tmpfs, and how do you not lose data?":
 `A <b>named volume</b> is storage managed by Docker that survives container removal; use it for databases. A <b>bind mount</b> links a folder on your machine into the container, handy for live code changes during development. <b>tmpfs</b> is in memory only and disappears when the container stops. Any data you need to keep belongs in a volume.`,
 
 "How do you debug a container that keeps crashing or exits immediately?":

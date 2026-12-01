@@ -53,7 +53,7 @@ public class UrlShortenerService {
     }
 }</code></pre>
 <p><strong>Design points to talk through:</strong> the generator is a <strong>Strategy</strong> because the encoding scheme is exactly what changes (counter-based, hash-based, custom alias); <code>saveIfAbsent</code> maps to an atomic <code>INSERT ... ON CONFLICT DO NOTHING</code> so two concurrent requests cannot claim the same code; the cache is a <strong>Decorator</strong> so caching can be added or removed without touching the service; and the validator exists because a URL shortener is an open redirect and an SSRF vector if you skip it.</p>
-<p><strong>The follow-up to anticipate:</strong> "what about analytics?" — record clicks asynchronously via an event, never on the redirect's critical path, because the redirect must stay fast and must not fail if the analytics store is down.</p>`
+<p><strong>The follow-up to anticipate:</strong> "what about analytics?": record clicks asynchronously via an event, never on the redirect's critical path, because the redirect must stay fast and must not fail if the analytics store is down.</p>`
 },
 {
   q: "What is the Circuit Breaker pattern implemented from scratch?",
@@ -114,8 +114,8 @@ public class UrlShortenerService {
         }
     }
 }</code></pre>
-<p><strong>The design decisions worth explaining:</strong> the <code>HALF_OPEN</code> state exists so recovery is probed with a <em>few</em> calls rather than the full load — reopening immediately on a single failure prevents a struggling service from being hammered again. The clock is injected so the time-based transition is testable without sleeping. And atomics rather than a lock keep the happy path (CLOSED) essentially free, which matters because this wraps every call.</p>
-<p><strong>What a production implementation adds:</strong> a sliding window of the last N calls rather than a raw counter (so old failures age out), counting <em>slow</em> calls as failures, per-state metrics, and event listeners for observability. Which is exactly why you would use <strong>Resilience4j</strong> rather than this — but being able to write it demonstrates you understand what it is doing.</p>`
+<p><strong>The design decisions worth explaining:</strong> the <code>HALF_OPEN</code> state exists so recovery is probed with a <em>few</em> calls rather than the full load: reopening immediately on a single failure prevents a struggling service from being hammered again. The clock is injected so the time-based transition is testable without sleeping. And atomics rather than a lock keep the happy path (CLOSED) essentially free, which matters because this wraps every call.</p>
+<p><strong>What a production implementation adds:</strong> a sliding window of the last N calls rather than a raw counter (so old failures age out), counting <em>slow</em> calls as failures, per-state metrics, and event listeners for observability. Which is exactly why you would use <strong>Resilience4j</strong> rather than this, but being able to write it demonstrates you understand what it is doing.</p>`
 },
 {
   q: "What is the Object Pool pattern and is it still relevant in Java?",
@@ -135,9 +135,9 @@ config.setLeakDetectionThreshold(60_000);</code></pre>
 <tr><td>Threads</td><td>Strings, collections</td></tr>
 <tr><td>Large direct ByteBuffers</td><td>Anything cheap to construct</td></tr>
 </table>
-<p><strong>Why pooling ordinary objects is now counter-productive:</strong> allocation in the JVM is a pointer bump in a thread-local buffer — a few nanoseconds, with no locking. The generational collector's cost is proportional to <em>surviving</em> objects, so short-lived garbage is nearly free to collect. A pool, by contrast, keeps objects alive long enough to be <strong>promoted to the old generation</strong>, where collecting them is far more expensive — so pooling can make GC <em>worse</em>. It also adds synchronisation, and reused objects carry stale state, which is a genuine bug source.</p>
-<p><strong>The rule to state:</strong> pool things that are expensive because of something <em>outside</em> the JVM — a TCP connection, an OS thread, a file handle, native memory. Do not pool things that are merely allocations.</p>
-<p><strong>The related trap:</strong> a pooled resource must be reset before reuse and always returned in a <code>finally</code> block. Connection pool exhaustion caused by a leaked connection on an exception path is one of the most common production incidents in Java services — which is why Hikari's <code>leakDetectionThreshold</code> is worth enabling.</p>`
+<p><strong>Why pooling ordinary objects is now counter-productive:</strong> allocation in the JVM is a pointer bump in a thread-local buffer. A few nanoseconds, with no locking. The generational collector's cost is proportional to <em>surviving</em> objects, so short-lived garbage is nearly free to collect. A pool, by contrast, keeps objects alive long enough to be <strong>promoted to the old generation</strong>, where collecting them is far more expensive, so pooling can make GC <em>worse</em>. It also adds synchronisation, and reused objects carry stale state, which is a genuine bug source.</p>
+<p>Pool things that are expensive because of something <em>outside</em> the JVM. A TCP connection, an OS thread, a file handle, native memory. Do not pool things that are merely allocations.</p>
+<p><strong>The related trap:</strong> a pooled resource must be reset before reuse and always returned in a <code>finally</code> block. Connection pool exhaustion caused by a leaked connection on an exception path is one of the most common production incidents in Java services, which is why Hikari's <code>leakDetectionThreshold</code> is worth enabling.</p>`
 },
 {
   q: "Design an audit logging system (LLD)",
@@ -185,12 +185,12 @@ class OutboxAuditPublisher implements AuditPublisher {
 }</code></pre>
 <p><strong>The design decisions worth defending:</strong></p>
 <ul>
-<li><strong>An aspect, not calls scattered through services</strong> — auditing is the textbook cross-cutting concern, and a developer cannot forget to add it if the annotation is on the method.</li>
-<li><strong>Audit failures must never break the business operation</strong> — but nor should they be silently dropped. Writing to an outbox in the same transaction gives you both: atomic with the change, delivered asynchronously.</li>
-<li><strong>Redact before storing</strong> — arguments will contain passwords, tokens and PII. A central redaction step is far safer than trusting each call site.</li>
+<li><strong>An aspect, not calls scattered through services</strong>: auditing is the textbook cross-cutting concern, and a developer cannot forget to add it if the annotation is on the method.</li>
+<li><strong>Audit failures must never break the business operation</strong>: but nor should they be silently dropped. Writing to an outbox in the same transaction gives you both: atomic with the change, delivered asynchronously.</li>
+<li><strong>Redact before storing</strong>: arguments will contain passwords, tokens and PII. A central redaction step is far safer than trusting each call site.</li>
 <li><strong>Capture failures too.</strong> A failed privilege escalation attempt is more interesting to a security team than a successful read.</li>
-<li><strong>Append-only storage.</strong> An audit log that can be updated or deleted is not evidence — restrict permissions accordingly.</li>
+<li><strong>Append-only storage.</strong> An audit log that can be updated or deleted is not evidence: restrict permissions accordingly.</li>
 </ul>
-<p><strong>The limitation to state:</strong> because this is proxy-based AOP, self-invocation and private methods are not audited. For guaranteed data-level auditing, Hibernate Envers or database triggers catch every change regardless of the code path — worth combining for regulated domains.</p>`
+<p>Because this is proxy-based AOP, self-invocation and private methods are not audited. For guaranteed data-level auditing, Hibernate Envers or database triggers catch every change regardless of the code path: worth combining for regulated domains.</p>`
 }
 ]);

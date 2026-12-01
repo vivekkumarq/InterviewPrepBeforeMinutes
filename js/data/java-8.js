@@ -3,14 +3,14 @@ registerTopic("java-8", [
   q: "What are the major features introduced in Java 8?",
   level: "beginner", hot: true, tags: ["java8"],
   a: `<ul>
-<li><strong>Lambda expressions</strong> — behaviour as a parameter.</li>
+<li><strong>Lambda expressions</strong>: behaviour as a parameter.</li>
 <li><strong>Functional interfaces</strong> and <code>@FunctionalInterface</code>.</li>
-<li><strong>Stream API</strong> — declarative bulk data operations.</li>
-<li><strong>Optional</strong> — a container for "value may be absent".</li>
-<li><strong>Default and static methods on interfaces</strong> — API evolution without breaking implementers.</li>
+<li><strong>Stream API</strong>: declarative bulk data operations.</li>
+<li><strong>Optional</strong>: a container for "value may be absent".</li>
+<li><strong>Default and static methods on interfaces</strong>: API evolution without breaking implementers.</li>
 <li><strong>Method references</strong> — <code>Customer::getName</code>.</li>
-<li><strong>New Date/Time API</strong> (<code>java.time</code>) — immutable and thread-safe, replacing <code>Date</code>/<code>Calendar</code>.</li>
-<li><strong>CompletableFuture</strong> — composable async.</li>
+<li><strong>New Date/Time API</strong> (<code>java.time</code>): immutable and thread-safe, replacing <code>Date</code>/<code>Calendar</code>.</li>
+<li><strong>CompletableFuture</strong>: composable async.</li>
 <li><strong>Nashorn</strong> JS engine (since removed) and <strong>PermGen removal</strong> in favour of Metaspace.</li>
 <li><strong>StringJoiner</strong>, <code>Collectors</code>, <code>ConcurrentHashMap</code> rewrite, <code>LongAdder</code>.</li>
 </ul>
@@ -19,7 +19,7 @@ registerTopic("java-8", [
 {
   q: "What is a lambda expression and what is a functional interface?",
   level: "beginner", hot: true, tags: ["lambda"],
-  a: `<p>A <strong>lambda</strong> is an anonymous function — parameters, an arrow, a body. A <strong>functional interface</strong> is an interface with exactly one abstract method (SAM); it is the <em>type</em> a lambda gets assigned to.</p>
+  a: `<p>A <strong>lambda</strong> is an anonymous function: parameters, an arrow, a body. A <strong>functional interface</strong> is an interface with exactly one abstract method (SAM); it is the <em>type</em> a lambda gets assigned to.</p>
 <pre><code>@FunctionalInterface           // optional, but the compiler then enforces one abstract method
 interface Validator&lt;T&gt; {
     boolean validate(T value);          // the single abstract method
@@ -31,8 +31,8 @@ interface Validator&lt;T&gt; {
 Validator&lt;String&gt; notBlank = s -&gt; s != null &amp;&amp; !s.isBlank();
 Validator&lt;String&gt; maxLen   = s -&gt; s.length() &lt;= 50;
 Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
-<p><strong>Important nuance:</strong> a lambda is <em>not</em> an anonymous inner class. It compiles to an <code>invokedynamic</code> instruction bound by <code>LambdaMetafactory</code> at first use — no extra <code>.class</code> file per lambda, and <code>this</code> inside a lambda refers to the <em>enclosing</em> instance, not the lambda object.</p>
-<p><code>public abstract</code> overrides of <code>Object</code> methods (like <code>equals</code>) do not count towards the SAM rule — that is how <code>Comparator</code> stays functional.</p>`
+<p><strong>Important nuance:</strong> a lambda is <em>not</em> an anonymous inner class. It compiles to an <code>invokedynamic</code> instruction bound by <code>LambdaMetafactory</code> at first use. No extra <code>.class</code> file per lambda, and <code>this</code> inside a lambda refers to the <em>enclosing</em> instance, not the lambda object.</p>
+<p><code>public abstract</code> overrides of <code>Object</code> methods (like <code>equals</code>) do not count towards the SAM rule: that is how <code>Comparator</code> stays functional.</p>`
 },
 {
   q: "Name the built-in functional interfaces in java.util.function",
@@ -47,7 +47,7 @@ Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
 <tr><td><code>BiFunction&lt;T,U,R&gt;</code></td><td><code>R apply(T,U)</code></td><td>Two-arg transform</td><td><code>merge()</code></td></tr>
 <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>T apply(T,T)</code></td><td>Combine two</td><td><code>reduce()</code></td></tr>
 </table>
-<p>Primitive specialisations (<code>IntPredicate</code>, <code>ToIntFunction</code>, <code>IntSupplier</code>…) exist purely to avoid boxing in hot loops — mention them, it shows performance awareness.</p>
+<p>Primitive specialisations (<code>IntPredicate</code>, <code>ToIntFunction</code>, <code>IntSupplier</code>…) exist purely to avoid boxing in hot loops: mention them, it shows performance awareness.</p>
 <p>They compose: <code>f.andThen(g)</code>, <code>f.compose(g)</code>, <code>p.and(q)</code>, <code>p.or(q)</code>, <code>p.negate()</code>, <code>Predicate.not(p)</code> (Java 11).</p>`
 },
 {
@@ -56,9 +56,9 @@ Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
   a: `<table>
 <tr><th></th><th>Collection</th><th>Stream</th></tr>
 <tr><td>Purpose</td><td>Store and manage data</td><td>Compute over data</td></tr>
-<tr><td>Storage</td><td>Holds elements</td><td>Holds none — it is a pipeline</td></tr>
+<tr><td>Storage</td><td>Holds elements</td><td>Holds none: it is a pipeline</td></tr>
 <tr><td>Evaluation</td><td>Eager</td><td><strong>Lazy</strong> until a terminal operation</td></tr>
-<tr><td>Traversal</td><td>Any number of times</td><td>Once — reuse throws <code>IllegalStateException</code></td></tr>
+<tr><td>Traversal</td><td>Any number of times</td><td>Once: reuse throws <code>IllegalStateException</code></td></tr>
 <tr><td>Mutation</td><td>Add/remove allowed</td><td>Source must not be modified during the pipeline</td></tr>
 <tr><td>Iteration</td><td>External (you write the loop)</td><td>Internal (the library loops)</td></tr>
 </table>
@@ -71,7 +71,7 @@ Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
 <p>Laziness matters: with <code>filter().findFirst()</code>, the filter runs only until the first match, not over the whole list. That short-circuiting is a favourite follow-up.</p>`
 },
 {
-  q: "Intermediate vs terminal operations — list the common ones",
+  q: "Intermediate vs terminal operations: list the common ones",
   level: "beginner", hot: true, tags: ["streams"],
   a: `<p><strong>Intermediate</strong> (lazy, return a Stream):</p>
 <ul>
@@ -108,7 +108,7 @@ List&lt;String&gt; words = lines.stream()
 <p>Also applies outside Streams: <code>Optional.flatMap</code> avoids <code>Optional&lt;Optional&lt;T&gt;&gt;</code>, and <code>CompletableFuture.thenCompose</code> is the flatMap of futures. Naming that generalisation is a strong answer.</p>`
 },
 {
-  q: "Explain Collectors — groupingBy, partitioningBy, joining, toMap",
+  q: "Explain Collectors: groupingBy, partitioningBy, joining, toMap",
   level: "advanced", hot: true, tags: ["streams", "collectors"],
   a: `<pre><code>// group into Map&lt;Dept, List&lt;Employee&gt;&gt;
 Map&lt;String, List&lt;Employee&gt;&gt; byDept =
@@ -139,7 +139,7 @@ Map&lt;String, BigDecimal&gt; totals = orders.stream()
 
 // summary statistics in one pass
 IntSummaryStatistics stats = emps.stream().mapToInt(Employee::age).summaryStatistics();</code></pre>
-<p><strong>Two facts they probe:</strong> <code>toMap</code> throws on duplicate keys unless you pass a merge function, and it returns a <code>HashMap</code>, so any ordering you carefully created upstream is lost — pass <code>LinkedHashMap::new</code> as the fourth argument.</p>`
+<p><strong>Two facts they probe:</strong> <code>toMap</code> throws on duplicate keys unless you pass a merge function, and it returns a <code>HashMap</code>, so any ordering you carefully created upstream is lost: pass <code>LinkedHashMap::new</code> as the fourth argument.</p>`
 },
 {
   q: "What is Optional and how should it be used properly?",
@@ -159,10 +159,10 @@ repo.findByEmail(email)
 repo.findByEmail(email).ifPresentOrElse(this::send, this::logMissing);  // Java 9</code></pre>
 <p><strong>Anti-patterns to avoid (and to name in the interview):</strong></p>
 <ul>
-<li><code>opt.get()</code> without checking — you replaced an NPE with a <code>NoSuchElementException</code>. Use <code>orElseThrow()</code>.</li>
+<li><code>opt.get()</code> without checking. You replaced an NPE with a <code>NoSuchElementException</code>. Use <code>orElseThrow()</code>.</li>
 <li><code>if (opt.isPresent()) opt.get()</code> — that is the null check you were trying to remove; use <code>map</code>/<code>ifPresent</code>.</li>
-<li><code>Optional</code> as a <strong>field</strong> — it is not <code>Serializable</code> and adds an object per field.</li>
-<li><code>Optional</code> as a <strong>method parameter</strong> — callers now must wrap; overload instead.</li>
+<li><code>Optional</code> as a <strong>field</strong>: it is not <code>Serializable</code> and adds an object per field.</li>
+<li><code>Optional</code> as a <strong>method parameter</strong>: callers now must wrap; overload instead.</li>
 <li><code>orElse(expensive())</code> — the argument is evaluated <em>always</em>, even when a value is present. Use <code>orElseGet</code>.</li>
 <li>Returning <code>Optional&lt;List&lt;T&gt;&gt;</code> — return an empty list instead.</li>
 </ul>`
@@ -184,16 +184,16 @@ Stream.generate(AtomicInteger::new);
 list.stream().map(String::trim).filter(Predicate.not(String::isEmpty));</code></pre>`
 },
 {
-  q: "When should you use a parallel stream — and when should you not?",
+  q: "When should you use a parallel stream, and when should you not?",
   level: "advanced", hot: true, tags: ["streams", "performance"],
-  a: `<p>A parallel stream splits the source across the <strong>common ForkJoinPool</strong> (size = cores − 1). Use it only when the NQ model favours it: N (element count) × Q (cost per element) must be large — a rough threshold is 10,000+ elements with non-trivial work.</p>
+  a: `<p>A parallel stream splits the source across the <strong>common ForkJoinPool</strong> (size = cores − 1). Use it only when the NQ model favours it: N (element count) × Q (cost per element) must be large. A rough threshold is 10,000+ elements with non-trivial work.</p>
 <p><strong>Do not use it when:</strong></p>
 <ul>
 <li>The source splits poorly — <code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>. Arrays and <code>ArrayList</code> split perfectly.</li>
-<li>The operation is <strong>blocking I/O</strong> — you starve the shared common pool and every parallel stream in the JVM stalls with it.</li>
+<li>The operation is <strong>blocking I/O</strong>: you starve the shared common pool and every parallel stream in the JVM stalls with it.</li>
 <li>You are in a web container. Each request already has a thread; parallelising per-request work multiplies contention and usually reduces total throughput.</li>
 <li>Order matters — <code>forEach</code> is unordered (use <code>forEachOrdered</code>, which throws the benefit away).</li>
-<li>The lambda touches shared mutable state — that is a race, not a speedup.</li>
+<li>The lambda touches shared mutable state: that is a race, not a speedup.</li>
 </ul>
 <pre><code>// Broken: shared mutable state
 List&lt;String&gt; out = new ArrayList&lt;&gt;();
@@ -223,18 +223,18 @@ int totalChars = words.stream()
 <p><strong>Contract requirements</strong> that interviewers test:</p>
 <ul>
 <li>The identity must be a true identity: <code>op(identity, x) == x</code>. Using <code>1</code> as the identity for a sum silently gives wrong answers in parallel, because each split adds its own 1.</li>
-<li>The operator must be <strong>associative</strong> — subtraction and division are not, so their parallel results are non-deterministic.</li>
+<li>The operator must be <strong>associative</strong>: subtraction and division are not, so their parallel results are non-deterministic.</li>
 <li>It should be stateless and side-effect free.</li>
 </ul>
-<p><code>reduce</code> is for immutable accumulation; use <code>collect</code> for mutable accumulation (building a list, a StringBuilder, a map) — reducing into a mutable container is a common performance bug because it copies on every step.</p>`
+<p><code>reduce</code> is for immutable accumulation; use <code>collect</code> for mutable accumulation (building a list, a StringBuilder, a map): reducing into a mutable container is a common performance bug because it copies on every step.</p>`
 },
 {
   q: "What is the difference between reduce() and collect()?",
   level: "advanced", tags: ["streams"],
   a: `<table>
 <tr><th></th><th>reduce</th><th>collect</th></tr>
-<tr><td>Accumulation</td><td>Immutable — creates a new value each step</td><td>Mutable — accumulates into a container</td></tr>
-<tr><td>Parallel cost</td><td>Cheap for primitives, expensive for objects</td><td>Designed for it — one container per thread, then combined</td></tr>
+<tr><td>Accumulation</td><td>Immutable: creates a new value each step</td><td>Mutable: accumulates into a container</td></tr>
+<tr><td>Parallel cost</td><td>Cheap for primitives, expensive for objects</td><td>Designed for it: one container per thread, then combined</td></tr>
 <tr><td>Signature</td><td>identity, accumulator, combiner</td><td>supplier, accumulator, combiner</td></tr>
 <tr><td>Use for</td><td>Sums, min/max, folding values</td><td>Lists, maps, sets, strings, grouping</td></tr>
 </table>
@@ -250,7 +250,7 @@ List&lt;String&gt; list = stream.collect(ArrayList::new, ArrayList::add, ArrayLi
 {
   q: "What is the new java.time API and why replace Date and Calendar?",
   level: "beginner", tags: ["datetime"],
-  a: `<p><code>java.util.Date</code> and <code>Calendar</code> were <strong>mutable</strong> (so not thread-safe), had a zero-based month, mixed date and time concerns, and <code>SimpleDateFormat</code> was famously not thread-safe — a real production bug generator when stored in a static field.</p>
+  a: `<p><code>java.util.Date</code> and <code>Calendar</code> were <strong>mutable</strong> (so not thread-safe), had a zero-based month, mixed date and time concerns, and <code>SimpleDateFormat</code> was famously not thread-safe. A real production bug generator when stored in a static field.</p>
 <table>
 <tr><th>Type</th><th>Represents</th><th>Example</th></tr>
 <tr><td><code>LocalDate</code></td><td>Date, no time, no zone</td><td>Birth date</td></tr>
@@ -274,7 +274,7 @@ boolean expired = Instant.now().isAfter(token.expiresAt());</code></pre>
 <li><code>findFirst()</code> — respects encounter order; in a parallel stream it must coordinate to identify the genuinely first element, which costs something.</li>
 <li><code>findAny()</code> — returns whichever element any thread finds first. Faster in parallel; identical to <code>findFirst</code> in a sequential stream.</li>
 <li><code>anyMatch(p)</code> — true if at least one matches; short-circuits on the first hit.</li>
-<li><code>allMatch(p)</code> — true if every element matches; short-circuits on the first failure. <strong>Returns <code>true</code> for an empty stream</strong> (vacuous truth) — a classic trick question.</li>
+<li><code>allMatch(p)</code> — true if every element matches; short-circuits on the first failure. <strong>Returns <code>true</code> for an empty stream</strong> (vacuous truth). A classic trick question.</li>
 <li><code>noneMatch(p)</code> — the negation of <code>anyMatch</code>; also <code>true</code> on an empty stream.</li>
 </ul>
 <pre><code>Stream.&lt;String&gt;empty().allMatch(s -&gt; false);   // true!
@@ -303,7 +303,7 @@ try (Stream&lt;String&gt; lines = Files.lines(path)) { ... }
 "a,b,c".chars();  Pattern.compile(",").splitAsStream("a,b,c");
 Optional.of(x).stream();          // Java 9
 new Random().ints(10, 0, 100);</code></pre>
-<p><strong>Infinite streams work because of laziness</strong> — elements are produced only as the terminal operation pulls them. <code>Stream.iterate(1, n -&gt; n+1).filter(this::isPrime).limit(5)</code> evaluates only until it finds five primes.</p>
+<p><strong>Infinite streams work because of laziness</strong>: elements are produced only as the terminal operation pulls them. <code>Stream.iterate(1, n -&gt; n+1).filter(this::isPrime).limit(5)</code> evaluates only until it finds five primes.</p>
 <p>The lethal mistake: a stateful or sorted operation on an infinite stream (<code>sorted()</code>, <code>distinct()</code> before a <code>limit</code>) hangs forever, because it must consume everything first.</p>`
 },
 {
@@ -322,7 +322,7 @@ new Random().ints(10, 0, 100);</code></pre>
 }</code></pre>
 <ul>
 <li><code>default</code> methods are inherited and overridable.</li>
-<li><code>static</code> interface methods are <strong>not</strong> inherited — you call them on the interface itself. Good for factories and helpers (<code>Comparator.comparing</code>, <code>Predicate.not</code>).</li>
+<li><code>static</code> interface methods are <strong>not</strong> inherited. You call them on the interface itself. Good for factories and helpers (<code>Comparator.comparing</code>, <code>Predicate.not</code>).</li>
 <li><code>private</code> methods (Java 9) let several defaults share code without exposing it.</li>
 </ul>
 <p><strong>Caveat to state:</strong> defaults are for API evolution, not for turning interfaces into abstract classes. They still cannot hold state, and abusing them recreates the diamond ambiguity.</p>`
@@ -331,14 +331,14 @@ new Random().ints(10, 0, 100);</code></pre>
   q: "What arrived in Java 9 through 21 that you actually use?",
   level: "advanced", hot: true, tags: ["modern-java"],
   a: `<ul>
-<li><strong>9</strong> — Module system (JPMS), <code>List.of/Set.of/Map.of</code>, <code>Stream.takeWhile/dropWhile/ofNullable</code>, private interface methods, <code>Optional.ifPresentOrElse/stream</code>, compact strings, G1 as default GC.</li>
+<li><strong>9</strong>: Module system (JPMS), <code>List.of/Set.of/Map.of</code>, <code>Stream.takeWhile/dropWhile/ofNullable</code>, private interface methods, <code>Optional.ifPresentOrElse/stream</code>, compact strings, G1 as default GC.</li>
 <li><strong>10</strong> — <code>var</code>, <code>Collectors.toUnmodifiableList</code>, container-aware heap sizing (matters in Docker).</li>
-<li><strong>11 (LTS)</strong> — new <code>HttpClient</code> (HTTP/2, async), <code>String.isBlank/lines/strip/repeat</code>, <code>Files.readString/writeString</code>, running a single-file source directly, ZGC (experimental), Flight Recorder open-sourced.</li>
-<li><strong>14</strong> — helpful NullPointerException messages, <code>switch</code> expressions.</li>
-<li><strong>15</strong> — text blocks.</li>
-<li><strong>16</strong> — <strong>records</strong>, pattern matching for <code>instanceof</code>, <code>Stream.toList()</code>.</li>
-<li><strong>17 (LTS)</strong> — <strong>sealed classes</strong>, the finalised versions of the above, strong encapsulation of JDK internals.</li>
-<li><strong>21 (LTS)</strong> — <strong>virtual threads</strong>, <strong>pattern matching for switch</strong>, record patterns, sequenced collections (<code>getFirst()</code>/<code>getLast()</code>), generational ZGC.</li>
+<li><strong>11 (LTS)</strong>: new <code>HttpClient</code> (HTTP/2, async), <code>String.isBlank/lines/strip/repeat</code>, <code>Files.readString/writeString</code>, running a single-file source directly, ZGC (experimental), Flight Recorder open-sourced.</li>
+<li><strong>14</strong>: helpful NullPointerException messages, <code>switch</code> expressions.</li>
+<li><strong>15</strong>: text blocks.</li>
+<li><strong>16</strong>: <strong>records</strong>, pattern matching for <code>instanceof</code>, <code>Stream.toList()</code>.</li>
+<li><strong>17 (LTS)</strong>: <strong>sealed classes</strong>, the finalised versions of the above, strong encapsulation of JDK internals.</li>
+<li><strong>21 (LTS)</strong>: <strong>virtual threads</strong>, <strong>pattern matching for switch</strong>, record patterns, sequenced collections (<code>getFirst()</code>/<code>getLast()</code>), generational ZGC.</li>
 </ul>
 <pre><code>// Java 21 pattern matching for switch + record patterns
 static String describe(Object o) {
@@ -373,7 +373,7 @@ Collectors.mapping(Employee::name, toList());
 Collectors.filtering(e -&gt; e.active(), toList());   // Java 9
 Collectors.flatMapping(o -&gt; o.items().stream(), toList());
 Collectors.teeing(minBy(cmp), maxBy(cmp), Range::new);   // Java 12, two collectors at once</code></pre>
-<p>The honest senior answer: reach for <code>collectingAndThen</code>, <code>mapping</code> and <code>teeing</code> first — a genuinely custom collector is rare, and the combiner must be associative or parallel results will be wrong.</p>`
+<p>The honest senior answer: reach for <code>collectingAndThen</code>, <code>mapping</code> and <code>teeing</code> first. A genuinely custom collector is rare, and the combiner must be associative or parallel results will be wrong.</p>`
 },
 {
   q: "What are records and where do they fit in a Spring service?",
@@ -416,7 +416,7 @@ map sees: beta</code></pre>
 <p>Practical consequence: ordering matters for performance. Put <code>filter</code> before <code>map</code> so you transform fewer elements, and put the cheapest, most selective filter first.</p>`
 },
 {
-  q: "Convert this imperative code to streams — and say when you would not",
+  q: "Convert this imperative code to streams, and say when you would not",
   level: "advanced", tags: ["streams", "practice"],
   a: `<pre><code>// Imperative
 Map&lt;String, List&lt;String&gt;&gt; result = new HashMap&lt;&gt;();
@@ -430,13 +430,13 @@ for (Employee e : employees) {
 Map&lt;String, List&lt;String&gt;&gt; result = employees.stream()
     .filter(e -&gt; e.salary().compareTo(THRESHOLD) &gt; 0)
     .collect(groupingBy(Employee::dept, mapping(Employee::name, toList())));</code></pre>
-<p><strong>When to stay imperative</strong> — a genuinely valuable thing to volunteer:</p>
+<p><strong>When to stay imperative</strong>: a genuinely valuable thing to volunteer:</p>
 <ul>
 <li>You need to <code>break</code> out early on a complex condition, or use indices across two collections.</li>
-<li>The lambda must throw checked exceptions — streams force you into ugly wrappers.</li>
+<li>The lambda must throw checked exceptions: streams force you into ugly wrappers.</li>
 <li>Debugging matters: stepping through a stream in a debugger is painful compared to a loop.</li>
-<li>It is a hot loop over primitives — a plain <code>for</code> avoids all pipeline overhead.</li>
-<li>The stream version needs three <code>flatMap</code>s and a custom collector — at that point the loop is more readable, and readability is the point.</li>
+<li>It is a hot loop over primitives: a plain <code>for</code> avoids all pipeline overhead.</li>
+<li>The stream version needs three <code>flatMap</code>s and a custom collector, at that point the loop is more readable, and readability is the point.</li>
 </ul>`
 }
 ]);

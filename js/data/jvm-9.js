@@ -44,7 +44,7 @@ registerSimple("jvm", {
 "What is GraalVM native image and what are the trade-offs?":
 `It compiles your Java program ahead of time into a standalone executable that starts almost instantly and uses much less memory. The trade-offs: builds are slow, long-running speed can be lower than the normal JVM, and libraries that use reflection need extra configuration. It suits serverless functions and command-line tools.`,
 
-"Your production service throws OutOfMemoryError at 3am — walk me through your response":
+"Your production service throws OutOfMemoryError at 3am. Walk me through your response":
 `First restore service: restart the affected instance (or take it out of rotation) and make sure a heap dump was saved. Then diagnose calmly: check if memory grew slowly over hours (a leak) or jumped suddenly (one huge request), open the heap dump to find what filled memory, fix it, and add monitoring so you get warned earlier next time.`,
 
 "What is the difference between a memory leak and high memory usage?":
@@ -71,10 +71,10 @@ registerSimple("jvm", {
 "Explain the Java memory model in terms of what a developer must actually know":
 `Three facts cover most of it. Without synchronisation, one thread's change may never be seen by another. Locks, <code>volatile</code> fields and thread start or join are what make changes visible. And objects that never change (immutable) are always safe to share once created.`,
 
-"Your service throws OutOfMemoryError in production — walk me through the diagnosis":
+"Your service throws OutOfMemoryError in production. Walk me through the diagnosis":
 `Read the exact error message first: "Java heap space", "Metaspace" and "unable to create native thread" point to different causes. Then get a heap dump (ideally saved automatically on the error), find which objects take up the memory and what is holding on to them, and compare memory over time to tell a leak from a heap that is simply too small.`,
 
-"Compare the garbage collectors — Serial, Parallel, G1, ZGC and Shenandoah":
+"Compare the garbage collectors: Serial, Parallel, G1, ZGC and Shenandoah":
 `<b>Serial</b>: one thread, for tiny programs. <b>Parallel</b>: fastest total throughput, but long pauses; good for batch jobs. <b>G1</b>: the default, balancing speed and pause time. <b>ZGC</b> and <b>Shenandoah</b>: very short pauses even with huge heaps, by doing most work while the program runs.`,
 
 "What happens when a Java class is loaded, and what is the delegation model?":
@@ -140,7 +140,7 @@ registerSimple("jvm", {
 "What is a memory leak in Java if there is a garbage collector?":
 `The garbage collector only frees objects that nothing can reach. A leak happens when your code keeps a reference to objects it no longer needs, so the collector is not allowed to free them. Common causes: static maps or caches that only grow, listeners that are never removed, and ThreadLocal values that are never cleared.`,
 
-"How does the JVM handle method invocation — what are the invoke bytecodes?":
+"How does the JVM handle method invocation. What are the invoke bytecodes?":
 `Bytecode has different instructions for different kinds of method calls: one for static methods, one for constructors and private methods, one for normal instance methods (which chooses the right override at run time), one for interface methods, and <code>invokedynamic</code>, which is how lambdas are linked. They tell the JVM how to find the method to run.`,
 
 "What is escape analysis and scalar replacement?":

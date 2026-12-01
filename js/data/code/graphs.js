@@ -3,12 +3,12 @@ intro: `<p>A graph is nodes joined by edges. Almost every graph question reduces
 <table>
 <tr><th>Algorithm</th><th>Use when</th><th>Time</th><th>Breaks on</th></tr>
 <tr><td><strong>BFS</strong></td><td>Shortest path, <strong>unweighted</strong></td><td>O(V+E)</td><td>Weighted edges</td></tr>
-<tr><td><strong>DFS</strong></td><td>Connectivity, cycles, topological order</td><td>O(V+E)</td><td>Shortest path — it finds <em>a</em> path</td></tr>
+<tr><td><strong>DFS</strong></td><td>Connectivity, cycles, topological order</td><td>O(V+E)</td><td>Shortest path: it finds <em>a</em> path</td></tr>
 <tr><td><strong>Dijkstra</strong></td><td>Shortest path, <strong>non-negative</strong> weights</td><td>O((V+E) log V)</td><td><strong>Negative edges</strong></td></tr>
 <tr><td><strong>Bellman–Ford</strong></td><td>Negative edges; detecting negative cycles</td><td>O(V·E)</td><td>Just slow</td></tr>
 <tr><td><strong>Floyd–Warshall</strong></td><td><strong>All</strong> pairs, dense, small V</td><td>O(V³)</td><td>V beyond a few hundred</td></tr>
 <tr><td><strong>Union-Find</strong></td><td>"Same component?", edges arriving online</td><td>≈O(1) amortised</td><td>Cannot undo a union</td></tr>
-<tr><td><strong>Topological sort</strong></td><td>Dependency ordering on a DAG</td><td>O(V+E)</td><td>Any cycle — which is the detection signal</td></tr>
+<tr><td><strong>Topological sort</strong></td><td>Dependency ordering on a DAG</td><td>O(V+E)</td><td>Any cycle, which is the detection signal</td></tr>
 </table>
 <p><strong>Representation matters:</strong> adjacency list is O(V+E) space and O(degree) to iterate a node's neighbours; a matrix is O(V²) space and O(V) to iterate, even for an isolated node. Real graphs are sparse, so the list nearly always wins.</p>
 <p><strong>The tell for an implicit graph:</strong> "shortest number of steps", "can you reach", "in how many moves". Word ladder, open the lock, sliding puzzle and course schedule are all graphs that never use the word.</p>`,
@@ -152,7 +152,7 @@ def dfs(adj: list[list[int]], u: int, seen: list[bool], order: list[int]) -> Non
   statement: `<p>Find the shortest route between two nodes in an unweighted graph, and return the path itself.</p>`,
   approaches: [
     { name: "BFS with a parent map", time: "O(V+E)", space: "O(V)", best: true,
-      note: "Record who discovered each node, then walk the parents back from the goal and reverse. DFS cannot do this — it finds a path, not the shortest one.",
+      note: "Record who discovered each node, then walk the parents back from the goal and reverse. DFS cannot do this. It finds a path, not the shortest one.",
       java: `public static List<Integer> shortestPath(List<List<Integer>> adj,
                                          int start, int goal) {
     int[] parent = new int[adj.size()];
@@ -205,7 +205,7 @@ def shortest_path(adj: list[list[int]], start: int, goal: int) -> list[int]:
   statement: `<p>Count connected groups of land cells in a grid of '1' and '0'.</p>`,
   approaches: [
     { name: "Flood fill each unvisited land cell", time: "O(m·n)", space: "O(m·n)", best: true,
-      note: "Scan the grid; every time you meet unvisited land, that is a new island — sink the whole thing so it is never counted again. The answer is how many times you STARTED a fill.",
+      note: "Scan the grid; every time you meet unvisited land, that is a new island, sink the whole thing so it is never counted again. The answer is how many times you STARTED a fill.",
       java: `public static int numIslands(char[][] grid) {
     int count = 0;
     for (int r = 0; r < grid.length; r++)
@@ -345,7 +345,7 @@ def oranges_rotting(grid: list[list[int]]) -> int:
   statement: `<p>Decide whether a directed graph contains a cycle.</p>`,
   approaches: [
     { name: "Three-colour DFS", time: "O(V+E)", space: "O(V)", best: true,
-      note: "WHITE unvisited, GREY on the current recursion stack, BLACK finished. An edge to a GREY node is a back edge, which means a cycle. A plain visited boolean is WRONG here — it also flags cross edges, which are harmless.",
+      note: "WHITE unvisited, GREY on the current recursion stack, BLACK finished. An edge to a GREY node is a back edge, which means a cycle. A plain visited boolean is WRONG here. It also flags cross edges, which are harmless.",
       java: `private static final int WHITE = 0, GREY = 1, BLACK = 2;
 
 public static boolean hasCycle(List<List<Integer>> adj) {
@@ -524,7 +524,7 @@ def is_bipartite(adj: list[list[int]]) -> bool:
   statement: `<p>Find the shortest distance from a source to every node, with non-negative edge weights.</p>`,
   approaches: [
     { name: "Priority queue with stale-entry skipping", time: "O((V+E) log V)", space: "O(V)", best: true,
-      note: "Always expand the closest unsettled node. The JDK heap has no decrease-key, so push duplicates and skip the stale ones on pop — that guard replaces decrease-key entirely.",
+      note: "Always expand the closest unsettled node. The JDK heap has no decrease-key, so push duplicates and skip the stale ones on pop: that guard replaces decrease-key entirely.",
       java: `public static int[] dijkstra(List<List<int[]>> adj, int src) {
     int[] dist = new int[adj.size()];
     Arrays.fill(dist, Integer.MAX_VALUE);
@@ -618,7 +618,7 @@ def dijkstra(adj: list[list[tuple[int, int]]], src: int) -> list[float]:
     return dist` }
   ],
   note: `<p>Using <code>Long.MAX_VALUE / 4</code> rather than <code>MAX_VALUE</code> is deliberate: adding a weight to a true infinity overflows to a negative number and the algorithm silently reports impossible distances.</p>
-<p>This is the basis of distance-vector routing protocols, and of currency arbitrage detection — where a negative cycle means free money.</p>`
+<p>This is the basis of distance-vector routing protocols, and of currency arbitrage detection, where a negative cycle means free money.</p>`
 },
 {
   slug: "floyd-warshall", n: 122, title: "Floyd–Warshall (All Pairs)", difficulty: "hard",
@@ -649,7 +649,7 @@ def floyd_warshall(dist: list[list[float]]) -> list[list[float]]:
                     dist[i][j] = dist[i][k] + dist[k][j]
     return dist` }
   ],
-  note: `<p>Putting <code>k</code> anywhere but outermost gives wrong answers with no error — it reads cells that have not yet accounted for earlier intermediates. It is the single most common Floyd–Warshall bug.</p>
+  note: `<p>Putting <code>k</code> anywhere but outermost gives wrong answers with no error. It reads cells that have not yet accounted for earlier intermediates. It is the single most common Floyd–Warshall bug.</p>
 <p>A negative value on the diagonal afterwards means a negative cycle. And V³ means V of a few hundred at most; beyond that run Dijkstra from each source instead.</p>`
 },
 {
@@ -663,7 +663,7 @@ def floyd_warshall(dist: list[list[float]]) -> list[list[float]]:
       python: `# Loop over nodes; each unvisited node starts a DFS and counts one component.
 # O(V+E) but must be redone from scratch when a new edge arrives.` },
     { name: "Union-Find with compression and rank", time: "O(α(n)) amortised", space: "O(n)", best: true,
-      note: "Path compression flattens the tree on every find; union by rank keeps it shallow. Together they give inverse-Ackermann time — below 5 for any n you will ever see, so effectively constant.",
+      note: "Path compression flattens the tree on every find; union by rank keeps it shallow. Together they give inverse-Ackermann time: below 5 for any n you will ever see, so effectively constant.",
       java: `public class DSU {
     private final int[] parent, rank;
     private int components;
@@ -717,14 +717,14 @@ def floyd_warshall(dist: list[list[float]]) -> list[list[float]]:
         return True` }
   ],
   note: `<p>Without both optimisations the structure degenerates into a linked list and <code>find</code> becomes O(n). With only one it is O(log n). You need both for the near-constant bound.</p>
-<p><strong>Union-Find cannot undo a union.</strong> If the problem deletes edges, process the events <em>backwards</em> in time so deletions become additions — that reversal is the standard escape.</p>`
+<p><strong>Union-Find cannot undo a union.</strong> If the problem deletes edges, process the events <em>backwards</em> in time so deletions become additions: that reversal is the standard escape.</p>`
 },
 {
   slug: "minimum-spanning-tree", n: 124, title: "Minimum Spanning Tree", difficulty: "hard",
   statement: `<p>Connect every node with the cheapest possible total edge weight.</p>`,
   approaches: [
     { name: "Kruskal with Union-Find", time: "O(E log E)", space: "O(V)", best: true,
-      note: "Sort the edges and add each one unless it would close a cycle. union() returning false IS the cycle check — that is the entire algorithm.",
+      note: "Sort the edges and add each one unless it would close a cycle. union() returning false IS the cycle check: that is the entire algorithm.",
       java: `public static int kruskal(int n, int[][] edges) {
     Arrays.sort(edges, (a, b) -> Integer.compare(a[2], b[2]));  // by weight
     DSU dsu = new DSU(n);
@@ -787,6 +787,6 @@ def prim(adj: list[list[tuple[int, int]]]) -> int:
     return total if count == len(adj) else -1` }
   ],
   note: `<p>Both are greedy and both are provably optimal, by the cut property: for any split of the nodes, the lightest edge crossing it belongs to some MST. That is the justification to state rather than just asserting "greedy works here".</p>
-<p>Check the edge count at the end. Fewer than V−1 edges means the graph was disconnected and no spanning tree exists — returning the partial sum silently would be wrong.</p>`
+<p>Check the edge count at the end. Fewer than V−1 edges means the graph was disconnected and no spanning tree exists: returning the partial sum silently would be wrong.</p>`
 }
 ]});

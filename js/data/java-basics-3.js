@@ -36,7 +36,7 @@ System.out.println(s1 == s6.intern()); // true</code></pre>
 </svg>
 <figcaption>Only compile-time constants reach the pool automatically.</figcaption>
 </figure>
-<p><strong>The rule to state:</strong> the compiler folds constant expressions — literals and <code>final</code> variables initialised with literals — so those end up pooled. Anything assembled at <em>runtime</em> produces a fresh object. This is why <code>==</code> on Strings is unreliable and <code>equals()</code> is mandatory.</p>`
+<p>The compiler folds constant expressions: literals and <code>final</code> variables initialised with literals, so those end up pooled. Anything assembled at <em>runtime</em> produces a fresh object. This is why <code>==</code> on Strings is unreliable and <code>equals()</code> is mandatory.</p>`
 },
 {
   q: "What happens if you don't override hashCode but override equals? Show the impact",
@@ -60,12 +60,12 @@ Set&lt;Employee&gt; set = new HashSet&lt;&gt;();
 set.add(new Employee(1));
 set.add(new Employee(1));
 set.size();                       // 2 — logical duplicates in a Set</code></pre>
-<p><strong>Why:</strong> <code>HashMap</code> locates the bucket from <code>hashCode()</code> <em>before</em> it ever calls <code>equals()</code>. Two equal objects with different hashes land in different buckets, so <code>equals</code> is never consulted. The entry is present but unreachable — a real memory leak in a long-lived cache.</p>
+<p><strong>Why:</strong> <code>HashMap</code> locates the bucket from <code>hashCode()</code> <em>before</em> it ever calls <code>equals()</code>. Two equal objects with different hashes land in different buckets, so <code>equals</code> is never consulted. The entry is present but unreachable. A real memory leak in a long-lived cache.</p>
 <pre><code>// Correct
 @Override public int hashCode() { return Objects.hash(id); }
 // Or just use a record, which generates both correctly
 public record Employee(int id, String name) { }</code></pre>
-<p><strong>The follow-up they ask:</strong> "Can two unequal objects have the same hashCode?" — Yes, that is a legal collision; the contract only runs one way. "Can two equal objects have different hashCodes?" — No, that breaks the contract and produces exactly the bug above.</p>`
+<p><strong>The follow-up they ask:</strong> "Can two unequal objects have the same hashCode?": Yes, that is a legal collision; the contract only runs one way. "Can two equal objects have different hashCodes?": No, that breaks the contract and produces exactly the bug above.</p>`
 },
 {
   q: "Why is Java not 100% object oriented?",
@@ -79,7 +79,7 @@ Integer y = 5;         // wrapper IS an object
 y.toString();          // ✔</code></pre>
 <p><strong>Why the language kept them:</strong> performance. An <code>int[1_000_000]</code> is 4 MB of contiguous memory; an <code>Integer[1_000_000]</code> is roughly 20 MB of pointers plus a million heap objects with far worse cache behaviour. Forcing everything to be an object would have made Java unusable for numeric work in 1995.</p>
 <p><strong>Other arguments that get raised:</strong> <code>static</code> members belong to a class rather than an object, and operators like <code>+</code> are not method calls. But primitives are the answer the interviewer is looking for.</p>
-<p><strong>The modern footnote worth adding:</strong> <strong>Project Valhalla</strong> is working on value classes that behave like primitives while being real types — which would largely close this gap. Mentioning it shows you follow where the language is going.</p>`
+<p><strong>The modern footnote worth adding:</strong> <strong>Project Valhalla</strong> is working on value classes that behave like primitives while being real types, which would largely close this gap. Mentioning it shows you follow where the language is going.</p>`
 },
 {
   q: "Explain the output of this integer caching and ternary puzzle",
@@ -104,9 +104,9 @@ System.out.println(o);                 // 1.0  — binary numeric promotion to d
 <ol>
 <li><strong>Integer cache</strong> — <code>Integer.valueOf</code> returns shared instances for −128..127, so <code>==</code> works accidentally in that range and fails outside it.</li>
 <li><strong><code>equals</code> is type-sensitive</strong> — <code>Integer(127).equals(Long(127L))</code> is <code>false</code> because <code>Integer.equals</code> first checks <code>instanceof Integer</code>.</li>
-<li><strong>The conditional operator promotes numerically.</strong> When the two branches are different numeric types, both are promoted to the wider one — so an <code>Integer</code> branch becomes <code>1.0</code>, and a <code>null</code> Integer branch throws an NPE on unboxing.</li>
+<li><strong>The conditional operator promotes numerically.</strong> When the two branches are different numeric types, both are promoted to the wider one, so an <code>Integer</code> branch becomes <code>1.0</code>, and a <code>null</code> Integer branch throws an NPE on unboxing.</li>
 </ol>
-<p><strong>The takeaway to give:</strong> always compare wrappers with <code>equals</code>, keep both ternary branches the same type, and prefer primitives where <code>null</code> is not meaningful.</p>`
+<p>Always compare wrappers with <code>equals</code>, keep both ternary branches the same type, and prefer primitives where <code>null</code> is not meaningful.</p>`
 },
 {
   q: "What is the difference between transient, volatile and static?",
@@ -115,7 +115,7 @@ System.out.println(o);                 // 1.0  — binary numeric promotion to d
   a: `<table>
 <tr><th>Keyword</th><th>Applies to</th><th>Effect</th></tr>
 <tr><td><code>transient</code></td><td>Instance field</td><td>Excluded from Java serialization; restored as the default value</td></tr>
-<tr><td><code>volatile</code></td><td>Field</td><td>Guarantees visibility across threads and prevents reordering — <em>not</em> atomicity</td></tr>
+<tr><td><code>volatile</code></td><td>Field</td><td>Guarantees visibility across threads and prevents reordering, <em>not</em> atomicity</td></tr>
 <tr><td><code>static</code></td><td>Field, method, block, nested class</td><td>Belongs to the class, not an instance; one copy per class loader</td></tr>
 </table>
 <pre><code>class Session implements Serializable {
@@ -125,14 +125,14 @@ System.out.println(o);                 // 1.0  — binary numeric promotion to d
     private static int activeCount;         // static is never serialised either
     private volatile boolean active;        // visible immediately to other threads
 }</code></pre>
-<p><strong>The distinction that gets probed:</strong> both <code>transient</code> and <code>static</code> fields are skipped during serialization, but for different reasons — <code>transient</code> is a deliberate opt-out for <em>instance</em> state, while <code>static</code> is skipped because it belongs to the class rather than the object being serialised. A common trap question is "will a static field survive deserialization?" — it keeps whatever value the class currently has in that JVM, which may not be what was serialised.</p>
+<p>Both <code>transient</code> and <code>static</code> fields are skipped during serialization, but for different reasons — <code>transient</code> is a deliberate opt-out for <em>instance</em> state, while <code>static</code> is skipped because it belongs to the class rather than the object being serialised. A common trap question is "will a static field survive deserialization?": it keeps whatever value the class currently has in that JVM, which may not be what was serialised.</p>
 <p><strong>Use <code>transient</code> for:</strong> passwords and secrets, derived or cacheable values, and anything non-serialisable (connections, threads, streams) that would otherwise throw <code>NotSerializableException</code>.</p>`
 },
 {
   q: "Can you override a method to throw a different exception?",
   level: "advanced", tags: ["exceptions", "oop"],
   companies: ["Infosys", "Wipro", "Mindtree", "Accenture"],
-  a: `<p>The rule concerns <strong>checked</strong> exceptions only: an overriding method may throw the same checked exception, a <em>narrower</em> one, or none at all — but never a broader or new checked exception.</p>
+  a: `<p>The rule concerns <strong>checked</strong> exceptions only: an overriding method may throw the same checked exception, a <em>narrower</em> one, or none at all, but never a broader or new checked exception.</p>
 <pre><code>class Parent {
     void save() throws IOException { }
 }
@@ -152,7 +152,7 @@ class Child4 extends Parent {
 class Child5 extends Parent {
     void save() throws RuntimeException { }         // ✔ UNCHECKED — always allowed
 }</code></pre>
-<p><strong>Why the rule exists — Liskov substitution.</strong> Code written against <code>Parent</code> handles <code>IOException</code>. If a subclass could throw <code>SQLException</code>, that caller would face an exception it never declared or handled, breaking the contract it compiled against.</p>
+<p><strong>Why the rule exists: Liskov substitution.</strong> Code written against <code>Parent</code> handles <code>IOException</code>. If a subclass could throw <code>SQLException</code>, that caller would face an exception it never declared or handled, breaking the contract it compiled against.</p>
 <p><strong>The related rules for overriding</strong>, worth listing together since they are often asked as one question: the return type must be the same or <em>covariant</em>; access cannot be <em>more</em> restrictive (public cannot become protected); the signature must match exactly; and <code>static</code>, <code>final</code> and <code>private</code> methods cannot be overridden at all.</p>`
 },
 {
@@ -180,7 +180,7 @@ for (var e : chm.entrySet()) chm.put("c", 3);  // safe — weakly consistent</co
 <tr><td>On modification</td><td>Throws <code>ConcurrentModificationException</code></td><td>Continues; may not see the newest data</td></tr>
 <tr><td>Memory</td><td>No copy</td><td>May copy the whole array</td></tr>
 </table>
-<p><strong>The nuance interviewers reward:</strong> fail-fast is <em>best effort</em>, not a guarantee — removing the second-to-last element does not throw, because <code>hasNext()</code> returns false and the loop exits quietly. So never rely on CME to detect a bug; it is a debugging aid, not a contract.</p>`
+<p><strong>The nuance interviewers reward:</strong> fail-fast is <em>best effort</em>, not a guarantee, removing the second-to-last element does not throw, because <code>hasNext()</code> returns false and the loop exits quietly. So never rely on CME to detect a bug; it is a debugging aid, not a contract.</p>`
 },
 {
   q: "Explain the difference between an abstract class with all abstract methods and an interface",
@@ -204,7 +204,7 @@ for (var e : chm.entrySet()) chm.put("c", 3);  // safe — weakly consistent</co
 
 interface Drawable { void draw(); }         // a capability any type can adopt</code></pre>
 <p><strong>The design answer:</strong> an abstract class expresses "is-a" with shared state and a controlled construction path; an interface expresses a <em>capability</em> that unrelated hierarchies can adopt. A <code>Circle</code> <em>is a</em> <code>Shape</code> but is also <code>Drawable</code>, <code>Serializable</code> and <code>Comparable</code> — only interfaces let you express all four.</p>
-<p><strong>Since Java 8</strong> interfaces gained <code>default</code> and <code>static</code> methods, and <code>private</code> methods in Java 9 — so the "interfaces cannot have implementations" answer is outdated. The line that still holds absolutely is <strong>interfaces cannot hold instance state</strong>, which is exactly why the diamond problem stays resolvable.</p>`
+<p><strong>Since Java 8</strong> interfaces gained <code>default</code> and <code>static</code> methods, and <code>private</code> methods in Java 9, so the "interfaces cannot have implementations" answer is outdated. The line that still holds absolutely is <strong>interfaces cannot hold instance state</strong>, which is exactly why the diamond problem stays resolvable.</p>`
 },
 {
   q: "What is the output of this inheritance and initialisation order puzzle?",
@@ -237,7 +237,7 @@ new Child();</code></pre>
 6 child instance
 7 child constructor value=42</code></pre>
 <p><strong>The order:</strong> static blocks run once at class initialisation, parent before child. Then for each instance: parent's instance initialisers → parent's constructor → child's instance initialisers and field initialisers → child's constructor.</p>
-<p><strong>The bug this demonstrates</strong> is the important part: calling an <strong>overridable method from a constructor</strong>. <code>print()</code> dispatches to <code>Child.print()</code>, but <code>Child</code>'s fields have not been initialised yet, so <code>value</code> is still <code>0</code>. This is why Effective Java says never call an overridable method from a constructor — and it is a favourite senior-level question because the code looks perfectly reasonable.</p>`
+<p><strong>The bug this demonstrates</strong> is the important part: calling an <strong>overridable method from a constructor</strong>. <code>print()</code> dispatches to <code>Child.print()</code>, but <code>Child</code>'s fields have not been initialised yet, so <code>value</code> is still <code>0</code>. This is why Effective Java says never call an overridable method from a constructor, and it is a favourite senior-level question because the code looks perfectly reasonable.</p>`
 },
 {
   q: "How does try-with-resources handle multiple resources and suppressed exceptions?",
@@ -262,14 +262,14 @@ try (Resource r = new Resource()) {
         System.out.println("suppressed: " + s.getMessage());   // "close failed"
     }
 }</code></pre>
-<p><strong>Why this matters:</strong> with a manual <code>finally { r.close(); }</code>, an exception thrown by <code>close()</code> <em>replaces</em> the original one — so you lose the real cause and debug the wrong problem. try-with-resources keeps the primary exception and attaches the close failure as suppressed.</p>
+<p><strong>Why this matters:</strong> with a manual <code>finally { r.close(); }</code>, an exception thrown by <code>close()</code> <em>replaces</em> the original one, so you lose the real cause and debug the wrong problem. try-with-resources keeps the primary exception and attaches the close failure as suppressed.</p>
 <p><strong>Two more details worth knowing:</strong> since Java 9 you can use an existing <code>final</code> or effectively-final variable directly in the resource list (<code>try (existingResource) { }</code>), and the resource only needs to implement <code>AutoCloseable</code> — <code>Closeable</code> is the narrower, <code>IOException</code>-specific subinterface.</p>`
 },
 {
   q: "What is the difference between Comparable and Comparator with a real sorting requirement?",
   level: "beginner", hot: true, tags: ["sorting", "collections"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Publicis Sapient"],
-  a: `<p><strong>Scenario they give you:</strong> sort employees by department ascending, then salary descending, then name — and also support a separate "sort by joining date" elsewhere.</p>
+  a: `<p><strong>Scenario they give you:</strong> sort employees by department ascending, then salary descending, then name, and also support a separate "sort by joining date" elsewhere.</p>
 <pre><code>// Comparable — the ONE natural ordering, baked into the class
 record Employee(String name, String dept, BigDecimal salary, LocalDate joined)
         implements Comparable&lt;Employee&gt; {
@@ -292,7 +292,7 @@ list.sort(Comparator.comparing(Employee::joined));    // a different ordering en
 <tr><td>Modifies the class</td><td>Yes</td><td>No</td></tr>
 <tr><td>Count</td><td>One</td><td>Unlimited</td></tr>
 </table>
-<p><strong>The follow-up:</strong> "What if you cannot modify the class?" — then <code>Comparator</code> is your only option, which is exactly why it exists for third-party and JDK types.</p>
+<p><strong>The follow-up:</strong> "What if you cannot modify the class?": then <code>Comparator</code> is your only option, which is exactly why it exists for third-party and JDK types.</p>
 <p><strong>The contract trap:</strong> never implement <code>compare</code> as <code>a.value - b.value</code> — it overflows for large values and can violate transitivity. Use <code>Integer.compare(a, b)</code>. A comparator that returns inconsistent results throws <code>IllegalArgumentException: Comparison method violates its general contract!</code> from TimSort, usually only on large inputs in production.</p>`
 }
 ]);

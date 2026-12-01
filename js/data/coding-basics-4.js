@@ -106,7 +106,7 @@ appendTopic("coding-basics", [
   companies: ["Amazon", "Microsoft", "Infosys", "TCS", "Wipro", "Accenture", "Goldman Sachs", "Adobe"],
   a: `<div class="cx"><b>O(n · k) time</b><span>n words of length k</span><b>O(n · k) space</b><span>the groups</span></div>
 <p>The single-pair check is in the primer above: count letters, compare counts. The follow-up is almost always "now group these words": <code>["eat","tea","tan","ate","nat","bat"]</code> becomes <code>[["eat","tea","ate"], ["tan","nat"], ["bat"]]</code>.</p>
-<p><strong>The key idea:</strong> give every word a <em>signature</em> that is identical for all its anagrams, then group by signature in a map.</p>
+<p>Give every word a <em>signature</em> that is identical for all its anagrams, then group by signature in a map.</p>
 <pre><code>// Signature 1: the sorted letters. "eat", "tea", "ate" all become "aet".
 static List&lt;List&lt;String&gt;&gt; groupAnagramsSorted(String[] words) {
     Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();

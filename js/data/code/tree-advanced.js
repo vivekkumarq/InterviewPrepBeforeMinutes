@@ -2,8 +2,8 @@ registerCode("tree-advanced", {
 intro: `<p>Three structures that come up once you are past the standard tree questions. Each exists because a plain tree or array is the wrong shape for one specific access pattern.</p>
 <table>
 <tr><th>Structure</th><th>Solves</th><th>Cost</th></tr>
-<tr><td><strong>Trie</strong></td><td>Prefix queries — a hash map cannot answer "all words starting with pre"</td><td>O(length) per operation</td></tr>
-<tr><td><strong>Fenwick / segment tree</strong></td><td>Range queries <em>with</em> updates — a prefix-sum array breaks on every write</td><td>O(log n) both</td></tr>
+<tr><td><strong>Trie</strong></td><td>Prefix queries: a hash map cannot answer "all words starting with pre"</td><td>O(length) per operation</td></tr>
+<tr><td><strong>Fenwick / segment tree</strong></td><td>Range queries <em>with</em> updates: a prefix-sum array breaks on every write</td><td>O(log n) both</td></tr>
 <tr><td><strong>AVL / red-black</strong></td><td>Keeping a BST from degenerating into a linked list</td><td>O(log n) guaranteed</td></tr>
 </table>
 <p>You are rarely asked to write these from memory. You <em>are</em> asked which one you would reach for and why, so lead with the trade-off and write code only if pushed.</p>`,
@@ -72,7 +72,7 @@ questions: [
                 return None
         return node` }
   ],
-  note: `<p><strong>The <code>isWord</code> flag is not optional.</strong> Without it, inserting "apple" would make "app" report as a stored word, because the path exists. That distinction — path exists versus word ends here — is the whole structure.</p>
+  note: `<p><strong>The <code>isWord</code> flag is not optional.</strong> Without it, inserting "apple" would make "app" report as a stored word, because the path exists. That distinction (path exists versus word ends here) is the whole structure.</p>
 <p>A hash map gives O(1) exact lookup but cannot answer prefix queries without scanning every key. That is the reason tries exist, and the answer to "why not just use a map?"</p>
 <p>The Java version costs 26 references per node even when most are null. For a sparse alphabet use a map per node, as the Python version does.</p>`
 },
@@ -135,7 +135,7 @@ questions: [
     def range(self, i: int, j: int) -> int:
         return self.prefix(j) - (self.prefix(i - 1) if i else 0)` },
     { name: "Segment tree", time: "O(log n) both", space: "O(4n)",
-      note: "More code, but it generalises beyond sums — min, max, gcd, and lazy range updates. Reach for it when Fenwick cannot express the operation.",
+      note: "More code, but it generalises beyond sums, min, max, gcd, and lazy range updates. Reach for it when Fenwick cannot express the operation.",
       java: `public class SegmentTree {
     private final int[] tree, source;
     private final int n;
@@ -224,7 +224,7 @@ questions: [
   statement: `<p>Implement a BST that rebalances on insert so height stays O(log n).</p>`,
   approaches: [
     { name: "Height tracking with four rotations", time: "O(log n)", space: "O(n)", best: true,
-      note: "After each insert, walk back up checking the balance factor. Four cases — left-left, right-right, left-right, right-left — and the last two are just the first two after one extra rotation.",
+      note: "After each insert, walk back up checking the balance factor. Four cases (left-left, right-right, left-right, right-left) and the last two are just the first two after one extra rotation.",
       java: `public class AVL {
     private static class Node {
         int value, height = 1;
@@ -335,7 +335,7 @@ def insert(node, value: int) -> AVLNode:
         return _rotate_left(node)
     return node` }
   ],
-  note: `<p>Refresh the heights <strong>bottom-up</strong> inside each rotation — the node that moved down must be updated before the one that moved up, or its height is computed from stale children.</p>
+  note: `<p>Refresh the heights <strong>bottom-up</strong> inside each rotation. The node that moved down must be updated before the one that moved up, or its height is computed from stale children.</p>
 <p><strong>AVL vs red-black, the question actually asked:</strong> AVL is more strictly balanced, so lookups are slightly faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java chose red-black for <code>TreeMap</code> and for treeified <code>HashMap</code> buckets because mixed read/write workloads are the common case.</p>`
 }
 ]});

@@ -38,13 +38,13 @@ registerSimple("system-design", {
 "How do you design a multi-region system, and what breaks?":
 `Running in several regions keeps you online if one goes down and puts servers closer to users. Either one region is active and another waits as a backup, or several are active. What gets hard: keeping data in sync across long distances, deciding which region owns which data, and handling the same record being changed in two places.`,
 
-"Design a URL shortener like bit.ly — walk through the whole design":
+"Design a URL shortener like bit.ly. Walk through the whole design":
 `Users submit a long URL and get a short code; visiting the code redirects to the long URL. Generate unique short codes (for example a counter turned into letters and digits), store code to URL in a fast key-value store, and cache popular codes, because there are far more redirects than new links.`,
 
 "How do you design a rate limiter, and which algorithm would you choose?":
 `A rate limiter caps how many requests a user can make in a period, to prevent abuse. The token bucket is the usual choice: it allows short bursts while capping the average rate. Keep the counters in a shared fast store such as Redis so every server agrees, and return 429 when the limit is reached.`,
 
-"How do you scale a database — replication, sharding and caching?":
+"How do you scale a database: replication, sharding and caching?":
 `Go step by step. First add indexes and tune slow queries. Then add a cache for popular reads, and read replicas to spread reading. Only when writes or data size outgrow one machine, shard the data across several databases. Each step adds complexity, so stop as soon as you have enough.`,
 
 "Design a news feed like Twitter or Instagram":
@@ -53,7 +53,7 @@ registerSimple("system-design", {
 "Design a distributed unique ID generator":
 `Options: database auto-increment (simple but a single bottleneck), random UUIDs (no coordination but long and unordered), or a Snowflake-style scheme that combines time, machine number and a counter into a 64-bit number. Snowflake ids are unique, compact and sort by time, so they are the usual choice at scale.`,
 
-"Back-of-the-envelope estimation — the numbers every design round expects":
+"Back-of-the-envelope estimation: the numbers every design round expects":
 `Quick rough maths that tells you the scale: users × actions per day ÷ 86,400 seconds gives requests per second; multiply by data per action to get storage per day. You also need a feel for key speeds: memory is about 1,000 times faster than a network call across the world. Round freely; the method matters more than precision.`,
 
 "Design a chat system like WhatsApp or Slack":
@@ -74,7 +74,7 @@ registerSimple("system-design", {
 "Design a URL shortener, end to end":
 `Create a short unique code for each long URL, store the mapping, and redirect when someone visits the code. The main choices: how to generate codes (a counter turned into short text is simplest and never collides), where to store them (a key-value store), and caching, because links are read far more often than created.`,
 
-"How do you make a distributed system resilient — timeouts, retries, circuit breakers and backpressure?":
+"How do you make a distributed system resilient: timeouts, retries, circuit breakers and backpressure?":
 `Every network call can be slow or fail. Use <b>timeouts</b> so you never wait forever, <b>retries</b> with growing waits for temporary errors, <b>circuit breakers</b> to stop calling a broken service, and <b>backpressure</b> to slow down or refuse work when you are overloaded, rather than collapsing.`,
 
 "Design a web crawler":
@@ -110,7 +110,7 @@ registerSimple("system-design", {
 "How do you scale a database?":
 `In order: tune queries and add indexes, add a cache, add read replicas for read-heavy loads, split data by feature into separate databases, and only then shard (split rows across many databases). Each step adds complexity, so most systems never need the last one.`,
 
-"SQL vs NoSQL — how do you choose?":
+"SQL vs NoSQL. How do you choose?":
 `Choose <b>SQL</b> (PostgreSQL, MySQL) when your data has clear relationships and you need transactions and flexible queries; it is the safe default. Choose <b>NoSQL</b> when you need huge scale on simple access patterns, flexible document shapes, or very high write volumes, accepting fewer guarantees and fewer query options.`,
 
 "Design a URL shortener (like bit.ly)":

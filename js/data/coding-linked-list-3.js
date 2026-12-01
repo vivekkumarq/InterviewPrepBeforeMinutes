@@ -1,9 +1,9 @@
 appendTopic("coding-linked-list", [
 {
-  q: "The fast and slow pointer family — cycles, middles, and the k-th from the end",
+  q: "The fast and slow pointer family: cycles, middles, and the k-th from the end",
   level: "beginner", hot: true, tags: ["linked-list", "two-pointers", "floyd", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "TCS", "Flipkart", "Oracle", "Walmart"],
-  a: `<p>One idea — two pointers moving at different speeds — answers most linked-list questions in one pass with O(1) space.</p>
+  a: `<p>One idea (two pointers moving at different speeds) answers most linked-list questions in one pass with O(1) space.</p>
 <pre><code>// DETECT A CYCLE — Floyd's tortoise and hare
 boolean hasCycle(ListNode head) {
     ListNode slow = head, fast = head;
@@ -58,7 +58,7 @@ return slow;
 <tr><td>Palindrome list</td><td>Middle, reverse the second half, compare</td></tr>
 <tr><td>Reorder list (L0→Ln→L1…)</td><td>Middle, reverse, then interleave</td></tr>
 <tr><td>N-th from the end</td><td>Gap of n, plus a dummy head</td></tr>
-<tr><td>Intersection of two lists</td><td>Switch to the other head at the end — both walk a+b+c</td></tr>
+<tr><td>Intersection of two lists</td><td>Switch to the other head at the end, both walk a+b+c</td></tr>
 <tr><td>Happy number</td><td>Same Floyd cycle detection, on numbers rather than nodes</td></tr>
 </table>
 <figure class="fig">
@@ -72,7 +72,7 @@ return slow;
   <text class="dg-s" x="380" y="70">so it must reach 0 — they cannot cross</text>
 </svg>
 </figure>
-<p><strong>Why not just use a HashSet of visited nodes?</strong> It works and it is O(n) time — but it is O(n) space. Floyd is O(1). Offer the set first if it gets you moving, then say "the O(1)-space version uses two pointers at different speeds" — showing both, and knowing which is better, is the full answer.</p>`
+<p><strong>Why not just use a HashSet of visited nodes?</strong> It works and it is O(n) time, but it is O(n) space. Floyd is O(1). Offer the set first if it gets you moving, then say "the O(1)-space version uses two pointers at different speeds": showing both, and knowing which is better, is the full answer.</p>`
 },
 {
   q: "Reversal patterns: whole list, in groups of k, and between two positions",
@@ -118,7 +118,7 @@ ListNode reverseKGroup(ListNode head, int k) {
 <tr><td><strong>Dummy head node</strong></td><td>Deleting or inserting at position 0 stops being a special case</td></tr>
 <tr><td>Draw three nodes on paper first</td><td>Every pointer bug is visible in a three-node example</td></tr>
 <tr><td>Save <code>next</code> before reassigning</td><td>The one mistake that loses the list</td></tr>
-<tr><td>Check <code>fast != null &amp;&amp; fast.next != null</code></td><td>Order matters — the reverse throws NPE</td></tr>
+<tr><td>Check <code>fast != null &amp;&amp; fast.next != null</code></td><td>Order matters: the reverse throws NPE</td></tr>
 <tr><td>Null the old tail</td><td>Splitting a list without this leaves a dangling link</td></tr>
 </table>
 <pre><code>// REVERSE BETWEEN positions left..right — one pass, head-insertion
@@ -136,14 +136,14 @@ return dummy.next;</code></pre>
 <tr><th>Built on reversal</th><th>Composition</th></tr>
 <tr><td>Palindrome linked list</td><td>Find the middle → reverse the second half → compare → (restore)</td></tr>
 <tr><td>Reorder list</td><td>Middle → reverse the second half → interleave</td></tr>
-<tr><td>Add two numbers II (most significant first)</td><td>Reverse both, add, reverse the result — or use two stacks</td></tr>
+<tr><td>Add two numbers II (most significant first)</td><td>Reverse both, add, reverse the result, or use two stacks</td></tr>
 <tr><td>Swap nodes in pairs</td><td>Reverse in groups of k with k = 2</td></tr>
 <tr><td>Rotate list by k</td><td>Close it into a ring, walk <code>n − k%n</code>, then break</td></tr>
 </table>
-<p><strong>The recursive reversal</strong> is four lines and worth knowing — but it is O(n) stack space, so on a million-node list it overflows. If you write it, say that. "Recursive is cleaner, iterative is O(1) space and will not blow the stack" is the kind of trade-off sentence interviewers are listening for.</p>`
+<p><strong>The recursive reversal</strong> is four lines and worth knowing, but it is O(n) stack space, so on a million-node list it overflows. If you write it, say that. "Recursive is cleaner, iterative is O(1) space and will not blow the stack" is the kind of trade-off sentence interviewers are listening for.</p>`
 },
 {
-  q: "Designing an LRU cache — and why the doubly linked list is mandatory",
+  q: "Designing an LRU cache, and why the doubly linked list is mandatory",
   level: "advanced", hot: true, tags: ["lru", "design", "linked-list", "hashmap", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Goldman Sachs"],
   a: `<p>The requirement is <strong>O(1) get and O(1) put</strong>. That single constraint forces the structure: a hash map for lookup, plus a doubly linked list for recency ordering.</p>
@@ -187,7 +187,7 @@ return dummy.next;</code></pre>
 <table>
 <tr><th>Design decision</th><th>Reason</th></tr>
 <tr><td><strong>Doubly</strong> linked, not singly</td><td>Unlinking a node needs its predecessor. Singly means an O(n) scan, breaking the contract</td></tr>
-<tr><td>Head and tail <strong>sentinels</strong></td><td>Removes every null check from the pointer code — the source of most bugs here</td></tr>
+<tr><td>Head and tail <strong>sentinels</strong></td><td>Removes every null check from the pointer code. The source of most bugs here</td></tr>
 <tr><td>The node stores its <strong>key</strong></td><td>On eviction you have the node and need to delete the map entry</td></tr>
 <tr><td>Map holds the <strong>node</strong>, not the value</td><td>You must reach the list position in O(1)</td></tr>
 </table>
@@ -219,6 +219,6 @@ new LinkedHashMap&lt;K,V&gt;(capacity, 0.75f, true) {          // true = ACCESS 
 // - Distributed? Redis with maxmemory-policy allkeys-lru; per-node LRU
 //   otherwise means each node caches a different working set.
 // - TTL as well? A second index by expiry, or lazy expiry checked on read.</code></pre>
-<p><strong>The framing that lands:</strong> "Neither structure can do this alone. A hash map has no order, a list has no O(1) lookup. Combining them is the point — and that pattern, an index plus an ordered structure, is the same one behind a database index over a heap file."</p>`
+<p><strong>A good way to put it:</strong> "Neither structure can do this alone. A hash map has no order, a list has no O(1) lookup. Combining them is the point, and that pattern, an index plus an ordered structure, is the same one behind a database index over a heap file."</p>`
 }
 ]);

@@ -34,13 +34,13 @@ public class TokenBucketRateLimiter implements RateLimiter {
 }</code></pre>
 <p><strong>Design decisions to talk through:</strong></p>
 <ul>
-<li><strong>Interface first</strong>, so the algorithm is swappable — token bucket, sliding window, leaky bucket all satisfy the same contract (Strategy pattern).</li>
-<li><strong>Lazy refill</strong> — compute tokens from elapsed time on access rather than running a background thread per key. That is the trick that makes this scale to millions of keys.</li>
-<li><strong>Inject the clock</strong> — otherwise the class is untestable without <code>Thread.sleep</code>.</li>
+<li><strong>Interface first</strong>, so the algorithm is swappable: token bucket, sliding window, leaky bucket all satisfy the same contract (Strategy pattern).</li>
+<li><strong>Lazy refill</strong>: compute tokens from elapsed time on access rather than running a background thread per key. That is the trick that makes this scale to millions of keys.</li>
+<li><strong>Inject the clock</strong>: otherwise the class is untestable without <code>Thread.sleep</code>.</li>
 <li><strong>Atomicity</strong> — <code>compute</code> holds the bucket lock, so concurrent requests for the same key cannot both consume the last token.</li>
-<li><strong>Eviction</strong> — this map grows forever. Bound it with an LRU or a TTL, or you have built a memory leak.</li>
+<li><strong>Eviction</strong>: this map grows forever. Bound it with an LRU or a TTL, or you have built a memory leak.</li>
 </ul>
-<p><strong>The follow-up to anticipate:</strong> "now make it work across ten instances." The answer is a shared store — Redis with a Lua script so check-and-consume stays atomic in one round trip — plus a decision about the failure mode when Redis is unavailable (fail open for availability, fail closed for protection).</p>`
+<p><strong>The follow-up to anticipate:</strong> "now make it work across ten instances." The answer is a shared store (Redis with a Lua script so check-and-consume stays atomic in one round trip) plus a decision about the failure mode when Redis is unavailable (fail open for availability, fail closed for protection).</p>`
 },
 {
   q: "Design a notification service with multiple channels (LLD)",
@@ -87,7 +87,7 @@ public class RetryingChannel implements NotificationChannel {
     }
 }</code></pre>
 <p><strong>Patterns used, and why:</strong> <strong>Strategy</strong> for channels (adding WhatsApp is a new class, nothing else changes), <strong>Factory/registry</strong> for lookup, <strong>Decorator</strong> for retry, circuit breaking and metrics, <strong>Template Method</strong> for the render-then-send skeleton, and <strong>Observer</strong> for delivery-status events.</p>
-<p><strong>The design points that separate a good answer:</strong> never call a third-party provider inside the request transaction — enqueue and let workers deliver; deduplicate so a retry upstream does not send five emails; check user preferences and quiet hours <em>centrally</em> rather than in each producer, or compliance becomes unenforceable; and abstract the provider behind the channel so a vendor outage is a configuration change rather than an incident.</p>`
+<p><strong>The design points that separate a good answer:</strong> never call a third-party provider inside the request transaction, enqueue and let workers deliver; deduplicate so a retry upstream does not send five emails; check user preferences and quiet hours <em>centrally</em> rather than in each producer, or compliance becomes unenforceable; and abstract the provider behind the channel so a vendor outage is a configuration change rather than an incident.</p>`
 },
 {
   q: "What is the Adapter pattern and how do you use it for third-party integrations?",
@@ -123,16 +123,16 @@ class StripePaymentGateway implements PaymentGateway {
 <p><strong>Why this matters more than it looks:</strong></p>
 <ul>
 <li><strong>Your domain never imports a vendor class.</strong> Switching provider, or running two in parallel for failover, is adding one class.</li>
-<li><strong>Testability</strong> — unit tests use a fake <code>PaymentGateway</code>; only the adapter needs integration tests against the real API.</li>
+<li><strong>Testability</strong>: unit tests use a fake <code>PaymentGateway</code>; only the adapter needs integration tests against the real API.</li>
 <li><strong>Error translation happens in one place.</strong> Vendor error codes, retry semantics and exception types are mapped at the boundary, so business code deals with <code>PaymentResult.declined(INSUFFICIENT_FUNDS)</code> rather than a vendor string.</li>
-<li><strong>It contains breaking changes</strong> — a vendor SDK upgrade touches one file.</li>
+<li><strong>It contains breaking changes</strong>: a vendor SDK upgrade touches one file.</li>
 </ul>
-<p>This is the <strong>ports and adapters</strong> (hexagonal) idea in miniature: the interface is the port, the vendor-specific class is the adapter, and the dependency points inward. It is the single highest-value structural pattern for any system that integrates with external services — which is most systems.</p>`
+<p>This is the <strong>ports and adapters</strong> (hexagonal) idea in miniature: the interface is the port, the vendor-specific class is the adapter, and the dependency points inward. It is the single highest-value structural pattern for any system that integrates with external services, which is most systems.</p>`
 },
 {
   q: "Design an LRU cache from scratch (LLD)",
   level: "advanced", hot: true, tags: ["lld", "data-structures"],
-  a: `<p><strong>Requirement:</strong> O(1) <code>get</code> and <code>put</code>, evicting the least recently used entry when full. The key insight is that no single data structure gives you both — you need <strong>a hash map for lookup plus a doubly linked list for ordering</strong>.</p>
+  a: `<p><strong>Requirement:</strong> O(1) <code>get</code> and <code>put</code>, evicting the least recently used entry when full. The key insight is that no single data structure gives you both. You need <strong>a hash map for lookup plus a doubly linked list for ordering</strong>.</p>
 <pre><code>public class LRUCache&lt;K, V&gt; {
     private static class Node&lt;K, V&gt; { K key; V value; Node&lt;K,V&gt; prev, next; }
 
@@ -172,13 +172,13 @@ class StripePaymentGateway implements PaymentGateway {
     private void addFirst(Node&lt;K,V&gt; n)    { n.next = head.next; n.prev = head;
                                             head.next.prev = n; head.next = n; }
 }</code></pre>
-<p><strong>Points that earn marks:</strong> the sentinel head and tail nodes eliminate every null check in the pointer surgery — the most common source of bugs in this problem. Remembering to remove the evicted key from the <em>map</em> as well as the list is the second. And the doubly linked list is required because removing a node in O(1) needs its predecessor.</p>
-<p><strong>Follow-ups:</strong> thread safety (wrap in a lock, or use <code>ConcurrentHashMap</code> plus a concurrent ordering structure — genuinely hard, which is why real implementations use sampling); TTL support; and the practical answer that <code>LinkedHashMap</code> with <code>accessOrder=true</code> and <code>removeEldestEntry</code> gives you this in six lines, while <strong>Caffeine</strong> is what you would actually use in production.</p>`
+<p><strong>Points that earn marks:</strong> the sentinel head and tail nodes eliminate every null check in the pointer surgery. The most common source of bugs in this problem. Remembering to remove the evicted key from the <em>map</em> as well as the list is the second. And the doubly linked list is required because removing a node in O(1) needs its predecessor.</p>
+<p><strong>Follow-ups:</strong> thread safety (wrap in a lock, or use <code>ConcurrentHashMap</code> plus a concurrent ordering structure: genuinely hard, which is why real implementations use sampling); TTL support; and the practical answer that <code>LinkedHashMap</code> with <code>accessOrder=true</code> and <code>removeEldestEntry</code> gives you this in six lines, while <strong>Caffeine</strong> is what you would actually use in production.</p>`
 },
 {
   q: "What is the Specification pattern and when is it useful?",
   level: "advanced", tags: ["patterns", "design"],
-  a: `<p>Encapsulate a business rule as an object that can be evaluated, combined and reused — instead of scattering the same condition across services, validators and queries.</p>
+  a: `<p>Encapsulate a business rule as an object that can be evaluated, combined and reused, instead of scattering the same condition across services, validators and queries.</p>
 <pre><code>public interface Specification&lt;T&gt; {
     boolean isSatisfiedBy(T candidate);
 
@@ -201,13 +201,13 @@ class InGoodStanding implements Specification&lt;Customer&gt; {
 
 var eligibleForCredit = new PremiumCustomer().and(new InGoodStanding());
 if (eligibleForCredit.isSatisfiedBy(customer)) { ... }</code></pre>
-<p><strong>Why this is more than a fancy predicate:</strong> the rule gets a <em>name</em> from the business domain, it lives in one place, it is unit-testable in isolation, and it can be composed without modification. When the definition of "premium" changes, you change one class — not the seven services that each reimplemented the check slightly differently.</p>
-<p><strong>The version you have probably used:</strong> Spring Data's <code>Specification</code> applies the same idea to queries, translating the composed rule into a JPA Criteria predicate — so the same composition mechanism builds dynamic SQL for a search screen:</p>
+<p><strong>Why this is more than a fancy predicate:</strong> the rule gets a <em>name</em> from the business domain, it lives in one place, it is unit-testable in isolation, and it can be composed without modification. When the definition of "premium" changes, you change one class, not the seven services that each reimplemented the check slightly differently.</p>
+<p><strong>The version you have probably used:</strong> Spring Data's <code>Specification</code> applies the same idea to queries, translating the composed rule into a JPA Criteria predicate, so the same composition mechanism builds dynamic SQL for a search screen:</p>
 <pre><code>public static Specification&lt;Order&gt; hasStatus(OrderStatus s) {
     return (root, q, cb) -&gt; s == null ? null : cb.equal(root.get("status"), s);
 }
 repo.findAll(hasStatus(status).and(createdAfter(from)).and(totalAbove(min)), pageable);</code></pre>
-<p><strong>The limitation to acknowledge:</strong> an in-memory specification cannot be pushed into the database, so filtering a million rows in Java is wrong. That is exactly why Spring Data has a query-building variant — and knowing when you need the query version rather than the predicate version is the real skill.</p>`
+<p>An in-memory specification cannot be pushed into the database, so filtering a million rows in Java is wrong. That is exactly why Spring Data has a query-building variant, and knowing when you need the query version rather than the predicate version is the real skill.</p>`
 },
 {
   q: "Design a parking lot's pricing and reservation module (LLD follow-up)",
@@ -259,7 +259,7 @@ WHERE id = (SELECT id FROM parking_spot
             ORDER BY level, id
             LIMIT 1 FOR UPDATE SKIP LOCKED)      -- SKIP LOCKED avoids contention
 RETURNING id;</code></pre>
-<p><strong>The details interviewers probe:</strong> money as <code>BigDecimal</code> or minor units with explicit rounding (<code>Math.ceil</code> on billable hours is a business decision — state it); a grace period and daily cap because real car parks have them; <code>FOR UPDATE SKIP LOCKED</code> so concurrent allocations do not queue behind each other; and a background sweeper, because a reservation that is never confirmed must return the spot to inventory or the car park slowly fills with phantom holds.</p>`
+<p><strong>The details interviewers probe:</strong> money as <code>BigDecimal</code> or minor units with explicit rounding (<code>Math.ceil</code> on billable hours is a business decision: state it); a grace period and daily cap because real car parks have them; <code>FOR UPDATE SKIP LOCKED</code> so concurrent allocations do not queue behind each other; and a background sweeper, because a reservation that is never confirmed must return the spot to inventory or the car park slowly fills with phantom holds.</p>`
 },
 {
   q: "What is the Null Object pattern and other ways to avoid null checks?",
@@ -283,14 +283,14 @@ class NoOpAuditLogger implements AuditLogger {
 auditLogger.record("ORDER_PLACED", order);</code></pre>
 <p><strong>The other techniques, and when each fits:</strong></p>
 <ul>
-<li><strong><code>Optional&lt;T&gt;</code> as a return type</strong> — for "this may legitimately not exist". Not for fields or parameters.</li>
+<li><strong><code>Optional&lt;T&gt;</code> as a return type</strong>: for "this may legitimately not exist". Not for fields or parameters.</li>
 <li><strong>Empty collections, never null</strong> — <code>return List.of()</code>. Removes an entire class of NPE at the source.</li>
-<li><strong><code>Objects.requireNonNull</code> at constructors and public boundaries</strong> — fail immediately at the point of the mistake rather than three layers deeper with no context.</li>
+<li><strong><code>Objects.requireNonNull</code> at constructors and public boundaries</strong>: fail immediately at the point of the mistake rather than three layers deeper with no context.</li>
 <li><strong>Default values in the domain</strong> — <code>Money.ZERO</code>, <code>Address.UNKNOWN</code>, <code>Period.EMPTY</code>.</li>
-<li><strong>Records and immutability</strong> — validate once in the compact constructor and the object can never be in a half-null state.</li>
+<li><strong>Records and immutability</strong>: validate once in the compact constructor and the object can never be in a half-null state.</li>
 <li><strong>Bean validation at the API boundary</strong> — <code>@NotNull</code> on request DTOs, so nulls never enter the system.</li>
 </ul>
-<p><strong>The framing worth giving:</strong> "The goal is not to check for null everywhere — it is to design so null cannot occur. Null checks scattered through business logic are a symptom that the boundaries are not validating. I push validation to the edges and keep the core working with objects that are always valid."</p>
+<p><strong>You could say:</strong> "The goal is not to check for null everywhere. It is to design so null cannot occur. Null checks scattered through business logic are a symptom that the boundaries are not validating. I push validation to the edges and keep the core working with objects that are always valid."</p>
 <p>Also worth noting: Java 14's helpful NullPointerException messages make the remaining nulls far easier to diagnose, naming the exact expression that was null.</p>`
 }
 ]);

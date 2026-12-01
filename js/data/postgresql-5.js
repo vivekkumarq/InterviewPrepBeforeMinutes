@@ -36,11 +36,11 @@ CREATE TABLE events_default PARTITION OF events DEFAULT;</code></pre>
 </figure>
 <table>
 <tr><th>Strategy</th><th>Use for</th></tr>
-<tr><td><strong>RANGE</strong></td><td>Time-series data — the overwhelmingly common case</td></tr>
+<tr><td><strong>RANGE</strong></td><td>Time-series data: the overwhelmingly common case</td></tr>
 <tr><td><strong>LIST</strong></td><td>Discrete values: region, tenant, country</td></tr>
 <tr><td><strong>HASH</strong></td><td>Even spread when there is no natural range key</td></tr>
 </table>
-<p><strong>The benefit that actually justifies it</strong> is usually not query speed — it is maintenance:</p>
+<p><strong>The benefit that actually justifies it</strong> is usually not query speed. It is maintenance:</p>
 <pre><code>-- Deleting a month of data from a 2 TB table
 DELETE FROM events WHERE occurred_at &lt; '2026-08-01';
 -- Hours of work, writes a huge amount of WAL, leaves massive bloat,
@@ -51,7 +51,7 @@ DROP TABLE events_2026_07;              -- or DETACH first, then drop
 <table>
 <tr><th>Partitioning helps</th><th>Partitioning hurts</th></tr>
 <tr><td>Bulk deletion by dropping partitions</td><td>Queries that do not filter on the partition key scan <em>every</em> partition</td></tr>
-<tr><td>Smaller indexes per partition, better cache use</td><td>The primary key must include the partition key — so a global unique constraint on another column is impossible</td></tr>
+<tr><td>Smaller indexes per partition, better cache use</td><td>The primary key must include the partition key, so a global unique constraint on another column is impossible</td></tr>
 <tr><td>Vacuum and reindex run per partition</td><td>Hundreds of partitions slow down <em>planning</em> noticeably</td></tr>
 <tr><td>Old partitions can move to cheaper storage</td><td>You must create future partitions ahead of time (pg_partman, or a cron job)</td></tr>
 </table>
@@ -67,7 +67,7 @@ ALTER TABLE events_archive ADD CONSTRAINT ck
 ALTER TABLE events_archive VALIDATE CONSTRAINT ck;
 ALTER TABLE events ATTACH PARTITION events_archive
     FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');</code></pre>
-<p><strong>The honest threshold to give:</strong> "Partitioning earns its complexity somewhere above a few hundred million rows, or when there is a retention policy that means deleting large slices regularly. Below that, a good index usually beats partitioning — and I have seen teams partition a 10 million row table and make it slower, because every query that missed the partition key now scans forty tables instead of one."</p>`
+<p><strong>Something like:</strong> "Partitioning earns its complexity somewhere above a few hundred million rows, or when there is a retention policy that means deleting large slices regularly. Below that, a good index usually beats partitioning, and I have seen teams partition a 10 million row table and make it slower, because every query that missed the partition key now scans forty tables instead of one."</p>`
 },
 {
   q: "Explain PostgreSQL replication and how you achieve high availability",
@@ -111,10 +111,10 @@ SELECT now() - pg_last_xact_replay_timestamp() AS replication_delay;
 -- bound it: max_slot_wal_keep_size = '50GB'</code></pre>
 <table>
 <tr><th></th><th>Physical (streaming)</th><th>Logical</th></tr>
-<tr><td>Replicates</td><td>Byte-level WAL — the entire cluster</td><td>Row changes for selected tables</td></tr>
-<tr><td>Replica writable</td><td>No — read-only</td><td>Yes</td></tr>
-<tr><td>Version differences</td><td>Must match</td><td>Allowed — this is how you do a <strong>major-version upgrade with near-zero downtime</strong></td></tr>
-<tr><td>Selective</td><td>No</td><td>Yes — per table, per publication</td></tr>
+<tr><td>Replicates</td><td>Byte-level WAL: the entire cluster</td><td>Row changes for selected tables</td></tr>
+<tr><td>Replica writable</td><td>No: read-only</td><td>Yes</td></tr>
+<tr><td>Version differences</td><td>Must match</td><td>Allowed: this is how you do a <strong>major-version upgrade with near-zero downtime</strong></td></tr>
+<tr><td>Selective</td><td>No</td><td>Yes: per table, per publication</td></tr>
 <tr><td>Use for</td><td>HA and read replicas</td><td>Upgrades, CDC, feeding a data warehouse</td></tr>
 </table>
 <pre><code>-- Logical replication for a zero-downtime major upgrade
@@ -125,7 +125,7 @@ CREATE SUBSCRIPTION allsub
   CONNECTION 'host=old dbname=app' PUBLICATION allpub;
 -- Let it catch up, verify row counts, then flip the application's connection
 -- string and stop writes to the old server for a few seconds.</code></pre>
-<p><strong>Failover is the part that must be automated:</strong> Patroni (with etcd or Consul) or repmgr handles leader election and promotion; a managed service such as RDS or Cloud SQL does it for you. The two dangers are <strong>split brain</strong> — two primaries accepting writes, which needs fencing or STONITH — and promoting a replica that was lagging, which silently loses committed transactions.</p>
+<p><strong>Failover is the part that must be automated:</strong> Patroni (with etcd or Consul) or repmgr handles leader election and promotion; a managed service such as RDS or Cloud SQL does it for you. The two dangers are <strong>split brain</strong> (two primaries accepting writes, which needs fencing or STONITH) and promoting a replica that was lagging, which silently loses committed transactions.</p>
 <p><strong>The read-replica caveat to raise unprompted:</strong> replicas are eventually consistent. A user submits a form and immediately reads their own change from a replica that has not caught up, so it looks like the save failed. The fix is to route a user's reads to the primary for a few seconds after their write, or to track the LSN they wrote at and wait for it. Routing all reads to replicas without thinking about this is one of the most common production regressions.</p>`
 }
 ]);

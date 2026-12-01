@@ -1,6 +1,6 @@
 appendTopic("angular", [
 {
-  q: "Reactive forms vs template-driven — and how do you build a dynamic form with custom validation?",
+  q: "Reactive forms vs template-driven, and how do you build a dynamic form with custom validation?",
   level: "advanced", hot: true, tags: ["forms", "validation", "rxjs"],
   companies: ["Optum", "Cognizant", "Infosys", "Capgemini", "EPAM", "Accenture", "Wipro", "Deloitte"],
   a: `<table>
@@ -9,7 +9,7 @@ appendTopic("angular", [
 <tr><td>Validation</td><td>Functions, composable and unit-testable</td><td>Directives in the markup</td></tr>
 <tr><td>Dynamic fields</td><td><strong>Natural</strong> — <code>FormArray</code></td><td>Awkward</td></tr>
 <tr><td>Testable without the DOM</td><td><strong>Yes</strong></td><td>No</td></tr>
-<tr><td>Synchronous access to values</td><td>Yes</td><td>No — updates are async</td></tr>
+<tr><td>Synchronous access to values</td><td>Yes</td><td>No: updates are async</td></tr>
 <tr><td>Use for</td><td>Anything beyond trivial</td><td>A two-field login box</td></tr>
 </table>
 <pre><code>// Typed reactive forms (Angular 14+) — the type flows all the way through
@@ -78,9 +78,9 @@ emailTaken(): AsyncValidatorFn {
 <tr><td><code>disable()</code> removes the value from <code>form.value</code></td><td>Use <code>form.getRawValue()</code> when you need disabled fields too</td></tr>
 <tr><td><code>setValue</code> requires every control</td><td><code>patchValue</code> for partial updates</td></tr>
 <tr><td>Double submission</td><td>Disable on submit, or <code>exhaustMap</code> on the click stream</td></tr>
-<tr><td>Client validation treated as security</td><td>It is UX only — <strong>always re-validate on the server</strong></td></tr>
+<tr><td>Client validation treated as security</td><td>It is UX only, <strong>always re-validate on the server</strong></td></tr>
 </table>
-<p><strong>The point to close on:</strong> "Reactive forms make validation a set of pure functions I can unit test without rendering anything, and <code>FormArray</code> makes dynamic sections straightforward. Template-driven forms push all of that into markup, where it cannot be tested or reused — so I only use them for something genuinely trivial."</p>`
+<p><strong>A good way to put it:</strong> "Reactive forms make validation a set of pure functions I can unit test without rendering anything, and <code>FormArray</code> makes dynamic sections straightforward. Template-driven forms push all of that into markup, where it cannot be tested or reused, so I only use them for something genuinely trivial."</p>`
 },
 {
   q: "How do you optimise Angular bundle size and initial load performance?",
@@ -100,14 +100,14 @@ export const routes: Routes = [
 // and THEN rejects, so an unauthorised user still pays the download.</code></pre>
 <table>
 <tr><th>Technique</th><th>Typical impact</th></tr>
-<tr><td><strong>Route-level lazy loading</strong></td><td>The biggest single win — initial bundle drops to what the first screen needs</td></tr>
+<tr><td><strong>Route-level lazy loading</strong></td><td>The biggest single win: initial bundle drops to what the first screen needs</td></tr>
 <tr><td>Standalone components</td><td>Real tree-shaking; no NgModule dragging in unused declarations</td></tr>
-<tr><td><code>&#64;defer</code> blocks (v17+)</td><td>Defer heavy below-the-fold widgets — charts, maps, editors</td></tr>
+<tr><td><code>&#64;defer</code> blocks (v17+)</td><td>Defer heavy below-the-fold widgets: charts, maps, editors</td></tr>
 <tr><td>Drop heavy dependencies</td><td>Moment.js → date-fns or <code>Intl</code>; lodash → per-function imports</td></tr>
-<tr><td>OnPush + signals</td><td>Runtime, not size — far fewer change-detection cycles</td></tr>
+<tr><td>OnPush + signals</td><td>Runtime, not size: far fewer change-detection cycles</td></tr>
 <tr><td>SSR / prerender</td><td>Much better LCP and FCP; the user sees content before hydration</td></tr>
 <tr><td>Image directive <code>NgOptimizedImage</code></td><td>Lazy loading, correct sizing, priority hints for the LCP image</td></tr>
-<tr><td>Budgets in <code>angular.json</code></td><td>The build FAILS when a bundle grows — prevention, not archaeology</td></tr>
+<tr><td>Budgets in <code>angular.json</code></td><td>The build FAILS when a bundle grows: prevention, not archaeology</td></tr>
 </table>
 <pre><code>&lt;!-- @defer — declarative code splitting at the template level --&gt;
 &#64;defer (on viewport; prefetch on idle) {
@@ -144,7 +144,7 @@ npx webpack-bundle-analyzer dist/app/stats.json
   <text class="dg-s" x="16" y="142">measure with Lighthouse and real-user metrics, not with a local build on a fast laptop</text>
 </svg>
 </figure>
-<p><strong>What to measure, and in which order:</strong> LCP (does content appear?), then INP (does interaction respond?), then CLS (does the layout jump?). Bundle size matters because it drives LCP on a slow connection — it is a proxy, not the goal. A 300 kB bundle that blocks rendering on a synchronous API call is worse than a 600 kB one that paints immediately.</p>
-<p><strong>The framing:</strong> "I start from a Lighthouse trace on a throttled connection rather than from a bundle size target, because the fix depends on the bottleneck. If it is download size, I split routes and defer heavy widgets; if it is time-to-first-byte, SSR helps; if it is a slow API, no amount of bundling work will fix it."</p>`
+<p><strong>What to measure, and in which order:</strong> LCP (does content appear?), then INP (does interaction respond?), then CLS (does the layout jump?). Bundle size matters because it drives LCP on a slow connection. It is a proxy, not the goal. A 300 kB bundle that blocks rendering on a synchronous API call is worse than a 600 kB one that paints immediately.</p>
+<p><strong>Something like:</strong> "I start from a Lighthouse trace on a throttled connection rather than from a bundle size target, because the fix depends on the bottleneck. If it is download size, I split routes and defer heavy widgets; if it is time-to-first-byte, SSR helps; if it is a slow API, no amount of bundling work will fix it."</p>`
 }
 ]);

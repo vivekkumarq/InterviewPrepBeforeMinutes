@@ -25,9 +25,9 @@ String       charAt O(1)  concat O(n)  substring O(n)  indexOf O(n·m)
 // * amortised   † average; O(log n) worst case since Java 8 treeified buckets</code></pre>
 <table>
 <tr><th>Big-O notation</th><th>Means</th></tr>
-<tr><td><strong>O(f)</strong></td><td>Upper bound — "grows no faster than"</td></tr>
-<tr><td><strong>Ω(f)</strong></td><td>Lower bound — "grows at least as fast as"</td></tr>
-<tr><td><strong>Θ(f)</strong></td><td>Tight — both bounds match</td></tr>
+<tr><td><strong>O(f)</strong></td><td>Upper bound: "grows no faster than"</td></tr>
+<tr><td><strong>Ω(f)</strong></td><td>Lower bound: "grows at least as fast as"</td></tr>
+<tr><td><strong>Θ(f)</strong></td><td>Tight, both bounds match</td></tr>
 <tr><td colspan="2">Comparison sorting is <strong>Ω(n log n)</strong>: distinguishing n! orderings needs log₂(n!) ≈ n log n comparisons. That is a proof about <em>every possible</em> comparison sort, not a statement about one algorithm.</td></tr>
 </table>
 <pre><code>// Rules for simplifying
@@ -40,7 +40,7 @@ O(log2 n)       -> O(log n)      the base is a constant factor
 // Careful: sorting strings is O(n log n · k), not O(n log n) — each of the
 // n log n comparisons costs O(k) to compare k characters. Interviewers ask
 // this one specifically because the k is easy to drop.</code></pre>
-<p><strong>Where asymptotics lie:</strong> O(n) with a huge constant loses to O(n log n) with a small one at real sizes. Insertion sort beats quicksort under ~30 elements, which is exactly why every production sort switches to it for small partitions. Big-O describes <em>growth</em>, not speed — and on modern hardware cache locality often matters more than the exponent.</p>`
+<p><strong>Where asymptotics lie:</strong> O(n) with a huge constant loses to O(n log n) with a small one at real sizes. Insertion sort beats quicksort under ~30 elements, which is exactly why every production sort switches to it for small partitions. Big-O describes <em>growth</em>, not speed, and on modern hardware cache locality often matters more than the exponent.</p>`
 },
 {
   q: "Prefix sums, difference arrays and the two-pointer family",
@@ -94,19 +94,19 @@ for (int i = 1; i < n; i++) diff[i] += diff[i - 1];
 <tr><td>Sliding window</td><td>Contiguous, <strong>non-negative</strong> values</td><td>O(n)</td></tr>
 <tr><td>Two pointers</td><td>Sorted input, or a monotone condition</td><td>O(n)</td></tr>
 </table>
-<p><strong>The decision that catches people:</strong> sliding window only works when growing the window moves the metric in one direction. Add negative numbers and "shrink until valid" is no longer sound — the answer may lie in a window you already shrank past. That is precisely when you switch to prefix sums plus a hash map.</p>`
+<p><strong>The decision that catches people:</strong> sliding window only works when growing the window moves the metric in one direction. Add negative numbers and "shrink until valid" is no longer sound. The answer may lie in a window you already shrank past. That is precisely when you switch to prefix sums plus a hash map.</p>`
 },
 {
   q: "How do you choose an algorithm when the input does not fit in memory?",
   level: "advanced", tags: ["algorithms", "scaling", "external", "design"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Goldman Sachs", "Walmart"],
-  a: `<p>A favourite follow-up: "now the file is 100 GB and you have 4 GB of RAM." The answer is always one of three shapes — <strong>stream it, chunk it, or approximate it.</strong></p>
+  a: `<p>A favourite follow-up: "now the file is 100 GB and you have 4 GB of RAM." The answer is always one of three shapes, <strong>stream it, chunk it, or approximate it.</strong></p>
 <table>
 <tr><th>Problem</th><th>In memory</th><th>Out of memory</th></tr>
-<tr><td>Sort</td><td><code>Arrays.sort</code></td><td><strong>External merge sort</strong> — sort chunks to disk, k-way merge with a heap</td></tr>
-<tr><td>Top K</td><td>Heap of size k</td><td>Same — the heap is O(k), the data streams past</td></tr>
-<tr><td>Count distinct</td><td><code>HashSet</code></td><td><strong>HyperLogLog</strong> — ~2% error in kilobytes</td></tr>
-<tr><td>Membership</td><td><code>HashSet</code></td><td><strong>Bloom filter</strong> — a few bits per key, no false negatives</td></tr>
+<tr><td>Sort</td><td><code>Arrays.sort</code></td><td><strong>External merge sort</strong>: sort chunks to disk, k-way merge with a heap</td></tr>
+<tr><td>Top K</td><td>Heap of size k</td><td>Same: the heap is O(k), the data streams past</td></tr>
+<tr><td>Count distinct</td><td><code>HashSet</code></td><td><strong>HyperLogLog</strong>: ~2% error in kilobytes</td></tr>
+<tr><td>Membership</td><td><code>HashSet</code></td><td><strong>Bloom filter</strong>: a few bits per key, no false negatives</td></tr>
 <tr><td>Find duplicates</td><td><code>HashSet</code></td><td>Hash-partition into files by <code>hash(x) % N</code>, then process each</td></tr>
 <tr><td>Frequency / heavy hitters</td><td><code>HashMap</code></td><td>Count-Min Sketch</td></tr>
 <tr><td>Median</td><td>Quickselect</td><td>Two heaps over a stream, or t-digest for quantiles</td></tr>
@@ -136,11 +136,11 @@ while (!heap.isEmpty()) {
 // for exactly this reason.</code></pre>
 <table>
 <tr><th>Ask before choosing</th></tr>
-<tr><td>Is an <strong>approximate</strong> answer acceptable? That single question unlocks HyperLogLog, Bloom and Count-Min — orders of magnitude less memory.</td></tr>
+<tr><td>Is an <strong>approximate</strong> answer acceptable? That single question unlocks HyperLogLog, Bloom and Count-Min: orders of magnitude less memory.</td></tr>
 <tr><td>Can it be processed as a <strong>stream</strong>, one pass, bounded state?</td></tr>
-<tr><td>Can it be <strong>partitioned</strong> so each piece fits — and does the key let you partition without cross-talk?</td></tr>
+<tr><td>Can it be <strong>partitioned</strong> so each piece fits: and does the key let you partition without cross-talk?</td></tr>
 <tr><td>Is it already sorted, or cheaply sortable? Sorted input makes merge-based algorithms trivial.</td></tr>
 </table>
-<p><strong>The framing:</strong> "In-memory algorithms optimise comparisons. Out-of-core algorithms optimise <em>passes over the data</em>, because the disk or network read dominates everything else. That is the same reason databases use B+trees rather than binary trees — identical asymptotics, completely different real cost."</p>`
+<p><strong>A good way to put it:</strong> "In-memory algorithms optimise comparisons. Out-of-core algorithms optimise <em>passes over the data</em>, because the disk or network read dominates everything else. That is the same reason databases use B+trees rather than binary trees: identical asymptotics, completely different real cost."</p>`
 }
 ]);

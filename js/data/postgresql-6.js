@@ -3,7 +3,7 @@ appendTopic("postgresql", [
   q: "How do you use JSONB, full-text search and other Postgres features instead of adding a new datastore?",
   level: "advanced", tags: ["postgresql", "jsonb", "search", "architecture"],
   companies: ["Amazon", "Flipkart", "Optum", "SAP", "Adobe", "Persistent", "Maersk"],
-  a: `<p>Reaching for Elasticsearch, Redis and Mongo alongside Postgres means four systems to back up, monitor and keep in sync. Postgres covers a surprising amount of that — often well enough to defer the decision for years.</p>
+  a: `<p>Reaching for Elasticsearch, Redis and Mongo alongside Postgres means four systems to back up, monitor and keep in sync. Postgres covers a surprising amount of that, often well enough to defer the decision for years.</p>
 <pre><code>-- FULL-TEXT SEARCH, no Elasticsearch required
 ALTER TABLE article ADD COLUMN tsv tsvector
   GENERATED ALWAYS AS (
@@ -49,17 +49,17 @@ NOTIFY cache_invalidate, 'product:42';
 -- ⚠ Fire-and-forget: a disconnected listener misses the message entirely,
 -- and the payload is capped at 8000 bytes. Fine for cache invalidation,
 -- wrong for anything that must not be lost.</code></pre>
-<p><strong>The judgement to show:</strong> "Every additional datastore is a permanent operational commitment — backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured requirement forces it, not in anticipation."</p>`
+<p><strong>You could say:</strong> "Every additional datastore is a permanent operational commitment, backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured requirement forces it, not in anticipation."</p>`
 },
 {
   q: "Explain VACUUM, autovacuum and transaction ID wraparound",
   level: "advanced", hot: true, tags: ["vacuum", "mvcc", "production", "postgresql"],
   companies: ["Amazon", "Optum", "Goldman Sachs", "Barclays", "Maersk", "Walmart", "SAP"],
-  a: `<p>Because MVCC never updates in place, every <code>UPDATE</code> and <code>DELETE</code> leaves a dead tuple. <code>VACUUM</code> is what reclaims them — and if it falls behind, two separate things go wrong.</p>
+  a: `<p>Because MVCC never updates in place, every <code>UPDATE</code> and <code>DELETE</code> leaves a dead tuple. <code>VACUUM</code> is what reclaims them, and if it falls behind, two separate things go wrong.</p>
 <table>
 <tr><th>VACUUM does</th><th>Why it matters</th></tr>
 <tr><td>Marks dead tuple space reusable</td><td>Stops the table growing without bound</td></tr>
-<tr><td>Updates the <strong>visibility map</strong></td><td>Enables index-only scans — a large read win</td></tr>
+<tr><td>Updates the <strong>visibility map</strong></td><td>Enables index-only scans: a large read win</td></tr>
 <tr><td><strong>Freezes old transaction ids</strong></td><td>Prevents wraparound, which will otherwise stop writes entirely</td></tr>
 <tr><td>Updates statistics (with ANALYZE)</td><td>The planner chooses badly on stale stats</td></tr>
 </table>
@@ -110,6 +110,6 @@ ALTER TABLE orders SET (
   autovacuum_vacuum_cost_limit = 2000,
   fillfactor = 85                             -- leave room for HOT updates
 );</code></pre>
-<p><strong>What to say:</strong> "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound — and it is entirely preventable. I monitor <code>age(datfrozenxid)</code> and the dead-tuple ratio, and the first thing I check when either climbs is whether something is holding a transaction open, because that is nearly always the cause."</p>`
+<p><strong>A good way to put it:</strong> "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound, and it is entirely preventable. I monitor <code>age(datfrozenxid)</code> and the dead-tuple ratio, and the first thing I check when either climbs is whether something is holding a transaction open, because that is nearly always the cause."</p>`
 }
 ]);

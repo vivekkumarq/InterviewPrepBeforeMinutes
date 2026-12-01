@@ -30,8 +30,8 @@ List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
 <tr><td>Right side view</td><td>Take the <strong>last</strong> node of each level (<code>i == size - 1</code>)</td></tr>
 <tr><td>Level averages / maximums</td><td>Aggregate within the inner loop</td></tr>
 <tr><td>Zigzag (spiral) order</td><td>A flag per level; <code>Collections.reverse</code>, or <code>addFirst</code> on a deque</td></tr>
-<tr><td><strong>Minimum depth</strong></td><td>Return as soon as a leaf is dequeued — BFS finds it first, DFS explores the whole tree</td></tr>
-<tr><td>Bottom-up level order</td><td>Build normally, then reverse — or insert at index 0</td></tr>
+<tr><td><strong>Minimum depth</strong></td><td>Return as soon as a leaf is dequeued: BFS finds it first, DFS explores the whole tree</td></tr>
+<tr><td>Bottom-up level order</td><td>Build normally, then reverse, or insert at index 0</td></tr>
 <tr><td>Connect next right pointers</td><td>Link each node to the next in the same level pass</td></tr>
 <tr><td>Vertical order traversal</td><td>BFS carrying <code>(node, column)</code>; group by column, tie-break by row then value</td></tr>
 <tr><td>Cousins / same level check</td><td>Track depth and parent together</td></tr>
@@ -69,7 +69,7 @@ int minDepth(TreeNode n) {
 // Correct: if one side is null, take the OTHER side's depth.
 // Or use BFS and return at the first leaf, which sidesteps the trap entirely
 // and is faster on a skewed tree.</code></pre>
-<p><strong>When to prefer BFS over DFS on a tree:</strong> anything expressed in terms of levels or of "the shallowest" — minimum depth, level order, right side view. DFS is the default for anything that combines results from children upward. Choosing the traversal by what the question measures, rather than by habit, is the signal.</p>`
+<p><strong>When to prefer BFS over DFS on a tree:</strong> anything expressed in terms of levels or of "the shallowest", minimum depth, level order, right side view. DFS is the default for anything that combines results from children upward. Choosing the traversal by what the question measures, rather than by habit, is the signal.</p>`
 },
 {
   q: "How do you build a tree from traversals, and reason about tree DP?",
@@ -95,11 +95,11 @@ TreeNode build(int[] preorder, int inLeft, int inRight) {
 // pre-order is root, left, right.</code></pre>
 <table>
 <tr><th>Given</th><th>Can you rebuild it?</th></tr>
-<tr><td>Pre-order + in-order</td><td><strong>Yes</strong> — assuming distinct values</td></tr>
-<tr><td>Post-order + in-order</td><td><strong>Yes</strong> — consume post-order from the END, right subtree first</td></tr>
+<tr><td>Pre-order + in-order</td><td><strong>Yes</strong>: assuming distinct values</td></tr>
+<tr><td>Post-order + in-order</td><td><strong>Yes</strong>: consume post-order from the END, right subtree first</td></tr>
 <tr><td>Pre-order + post-order</td><td>Only for a <em>full</em> binary tree; otherwise ambiguous</td></tr>
-<tr><td>Pre-order alone, for a <strong>BST</strong></td><td>Yes — the value ranges disambiguate</td></tr>
-<tr><td>In-order alone</td><td><strong>No</strong> — every BST with the same keys has the same in-order</td></tr>
+<tr><td>Pre-order alone, for a <strong>BST</strong></td><td>Yes: the value ranges disambiguate</td></tr>
+<tr><td>In-order alone</td><td><strong>No</strong>: every BST with the same keys has the same in-order</td></tr>
 <tr><td>Level-order + in-order</td><td>Yes</td></tr>
 </table>
 <pre><code>// TREE DP — one post-order pass, returning a value while updating a global
@@ -132,6 +132,6 @@ int gain(TreeNode n) {                    // MAXIMUM PATH SUM
 //   height, diameter, subtree sums, LCA
 // Some problems need BOTH, which is when you pass a parameter down AND
 // return a value up in the same function.</code></pre>
-<p><strong>The habit that makes tree problems easy:</strong> before writing anything, answer one question — "what does this function return, in one English sentence, and what does it update on the side?" Nearly every wrong tree solution comes from conflating those two, and the maximum-path-sum problem exists specifically to test whether you separate them.</p>`
+<p><strong>The habit that makes tree problems easy:</strong> before writing anything, answer one question, "what does this function return, in one English sentence, and what does it update on the side?" Nearly every wrong tree solution comes from conflating those two, and the maximum-path-sum problem exists specifically to test whether you separate them.</p>`
 }
 ]);

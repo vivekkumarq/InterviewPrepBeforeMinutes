@@ -74,7 +74,7 @@ registerSimple("graphql", {
 "What is the N+1 problem in GraphQL and how does DataLoader solve it?":
 `When a list of 100 items each needs related data, the related field's resolver runs 100 times, causing 100 separate database calls. DataLoader collects all those requests and loads them in one batched call, so it becomes 2 queries instead of 101.`,
 
-"GraphQL vs REST — trade-offs and when would you choose each?":
+"GraphQL vs REST: trade-offs and when would you choose each?":
 `REST is simpler, works with normal web caching, and is ideal for public APIs and simple data. GraphQL lets clients get exactly what they need in one call, which suits apps with many different screens or mobile clients, but makes caching, security limits and performance tuning harder.`,
 
 "How do you handle errors in GraphQL?":

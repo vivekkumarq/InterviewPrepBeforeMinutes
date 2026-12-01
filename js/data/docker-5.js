@@ -22,9 +22,9 @@ appendTopic("docker", [
 </figure>
 <table>
 <tr><th></th><th>Image</th><th>Container</th></tr>
-<tr><td>What it is</td><td>An immutable template — a stack of read-only layers plus metadata</td><td>A running (or stopped) instance of an image</td></tr>
+<tr><td>What it is</td><td>An immutable template: a stack of read-only layers plus metadata</td><td>A running (or stopped) instance of an image</td></tr>
 <tr><td>Analogy</td><td>A class</td><td>An object</td></tr>
-<tr><td>Mutable</td><td>No</td><td>Yes — a thin writable layer on top</td></tr>
+<tr><td>Mutable</td><td>No</td><td>Yes: a thin writable layer on top</td></tr>
 <tr><td>Count</td><td>One image</td><td>Many containers from it</td></tr>
 <tr><td>Storage</td><td>Layers are shared and deduplicated across images</td><td>Only the diff, deleted with the container</td></tr>
 </table>
@@ -52,14 +52,14 @@ docker run --rm -v pgdata:/var/lib/postgresql/data postgres:16
 <tr><th>Command</th><th>Does</th></tr>
 <tr><td><code>docker build</code></td><td>Dockerfile → image</td></tr>
 <tr><td><code>docker run</code></td><td>Image → new container, started</td></tr>
-<tr><td><code>docker start / stop</code></td><td>Restarts or stops an existing container — data in its writable layer survives</td></tr>
+<tr><td><code>docker start / stop</code></td><td>Restarts or stops an existing container: data in its writable layer survives</td></tr>
 <tr><td><code>docker rm</code></td><td>Deletes the container <strong>and its writable layer</strong></td></tr>
 <tr><td><code>docker rmi</code></td><td>Deletes the image (only if no container references it)</td></tr>
-<tr><td><code>docker commit</code></td><td>Container → image. Works, but it is a snapshot nobody can reproduce — use a Dockerfile.</td></tr>
-<tr><td><code>docker system prune -a</code></td><td>Reclaims everything unused — careful, it removes volumes with <code>--volumes</code></td></tr>
+<tr><td><code>docker commit</code></td><td>Container → image. Works, but it is a snapshot nobody can reproduce: use a Dockerfile.</td></tr>
+<tr><td><code>docker system prune -a</code></td><td>Reclaims everything unused: careful, it removes volumes with <code>--volumes</code></td></tr>
 </table>
-<p><strong>The layer-caching consequence that matters most:</strong> changing any instruction invalidates that layer <em>and every layer after it</em>. So copy your dependency manifest and resolve dependencies before copying source — a one-line code change then rebuilds only the last layer instead of re-downloading every dependency.</p>
-<p><strong>The container-vs-VM distinction, if asked:</strong> containers share the host kernel and isolate with namespaces (what a process can see) and cgroups (how much it can use). A VM runs its own kernel on a hypervisor. That is why a container starts in milliseconds and a VM in tens of seconds — and also why a container is a weaker security boundary, since a kernel vulnerability is shared by everything on the host.</p>`
+<p><strong>The layer-caching consequence that matters most:</strong> changing any instruction invalidates that layer <em>and every layer after it</em>. So copy your dependency manifest and resolve dependencies before copying source. A one-line code change then rebuilds only the last layer instead of re-downloading every dependency.</p>
+<p><strong>The container-vs-VM distinction, if asked:</strong> containers share the host kernel and isolate with namespaces (what a process can see) and cgroups (how much it can use). A VM runs its own kernel on a hypervisor. That is why a container starts in milliseconds and a VM in tens of seconds, and also why a container is a weaker security boundary, since a kernel vulnerability is shared by everything on the host.</p>`
 },
 {
   q: "How do you keep image builds fast in CI, and what is BuildKit?",
@@ -121,7 +121,7 @@ docker buildx build \\
 </figure>
 <table>
 <tr><th>Speed-up</th><th>Typical effect</th></tr>
-<tr><td>Order instructions least- to most-volatile</td><td>The largest single win — dependencies stop re-downloading</td></tr>
+<tr><td>Order instructions least- to most-volatile</td><td>The largest single win: dependencies stop re-downloading</td></tr>
 <tr><td><code>.dockerignore</code> (target/, .git, node_modules)</td><td>Smaller build context, so the upload to the daemon is faster</td></tr>
 <tr><td>Registry or GHA cache import</td><td>Makes the layer cache work at all on ephemeral CI runners</td></tr>
 <tr><td>Multi-stage with a slim runtime</td><td>Smaller image → faster push and faster pull on every node</td></tr>
@@ -139,6 +139,6 @@ COPY --from=extract spring-boot-loader/    ./
 COPY --from=extract snapshot-dependencies/ ./
 COPY --from=extract application/           ./     # only THIS changes per build
 ENTRYPOINT ["java","org.springframework.boot.loader.launch.JarLauncher"]</code></pre>
-<p><strong>The measurement point:</strong> "I would time the build first and find which step dominates. Usually it is dependency resolution, and the fix is instruction ordering plus a cache mount — not a bigger runner. Build time is a team-productivity number, so I treat it as something with a budget rather than something that just grows."</p>`
+<p><strong>The measurement point:</strong> "I would time the build first and find which step dominates. Usually it is dependency resolution, and the fix is instruction ordering plus a cache mount, not a bigger runner. Build time is a team-productivity number, so I treat it as something with a budget rather than something that just grows."</p>`
 }
 ]);

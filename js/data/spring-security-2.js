@@ -36,7 +36,7 @@ public class TokenService {
         return new TokenPair(access, refresh);
     }
 }</code></pre>
-<p><strong>The reuse-detection idea is the core of the answer:</strong> because each refresh token is single-use, seeing an already-used one means either the legitimate client replayed it or an attacker stole it. You cannot tell which, so you revoke the entire family and force re-authentication — the safe choice.</p>
+<p><strong>The reuse-detection idea is the core of the answer:</strong> because each refresh token is single-use, seeing an already-used one means either the legitimate client replayed it or an attacker stole it. You cannot tell which, so you revoke the entire family and force re-authentication. The safe choice.</p>
 <p><strong>Other details worth stating:</strong> store only a hash of the refresh token, so a database leak is not immediately usable; make refresh tokens opaque random strings rather than JWTs (there is no benefit to self-contained here, and you need server state anyway); send them in an <code>HttpOnly; Secure; SameSite=Strict</code> cookie scoped to the refresh endpoint; and handle concurrent refreshes from a client (a short grace window, or a single-flight lock) so parallel tabs do not trigger false theft alarms.</p>`
 },
 {
@@ -78,10 +78,10 @@ public class ApiKeyAuthenticationProvider implements AuthenticationProvider {
     }
     public boolean supports(Class&lt;?&gt; type) { return ApiKeyAuthenticationToken.class.isAssignableFrom(type); }
 }</code></pre>
-<p><strong>The security detail interviewers look for:</strong> <code>UsernameNotFoundException</code> is deliberately converted to <code>BadCredentialsException</code> so the response cannot distinguish "no such user" from "wrong password" — otherwise the login endpoint becomes a user enumeration oracle. For the same reason, still run the password encoder when the user does not exist, or the timing difference leaks the same information.</p>`
+<p><strong>The security detail interviewers look for:</strong> <code>UsernameNotFoundException</code> is deliberately converted to <code>BadCredentialsException</code> so the response cannot distinguish "no such user" from "wrong password": otherwise the login endpoint becomes a user enumeration oracle. For the same reason, still run the password encoder when the user does not exist, or the timing difference leaks the same information.</p>`
 },
 {
-  q: "How do you prevent common attacks — brute force, session fixation, clickjacking?",
+  q: "How do you prevent common attacks: brute force, session fixation, clickjacking?",
   level: "advanced", hot: true, tags: ["security", "production"],
   a: `<pre><code>@Bean
 SecurityFilterChain chain(HttpSecurity http) throws Exception {
@@ -101,10 +101,10 @@ SecurityFilterChain chain(HttpSecurity http) throws Exception {
 <table>
 <tr><th>Attack</th><th>Defence</th></tr>
 <tr><td><strong>Brute force / credential stuffing</strong></td><td>Rate limit per IP <em>and</em> per account, exponential lockout after N failures, CAPTCHA after a threshold, MFA, and check passwords against the Have I Been Pwned list</td></tr>
-<tr><td><strong>Session fixation</strong></td><td>Rotate the session ID on authentication — Spring Security does this by default; do not disable it</td></tr>
+<tr><td><strong>Session fixation</strong></td><td>Rotate the session ID on authentication: Spring Security does this by default; do not disable it</td></tr>
 <tr><td><strong>Clickjacking</strong></td><td><code>X-Frame-Options: DENY</code> plus CSP <code>frame-ancestors 'none'</code></td></tr>
 <tr><td><strong>User enumeration</strong></td><td>Identical response and timing for unknown user vs wrong password; same for password reset ("if that address exists we sent a link")</td></tr>
-<tr><td><strong>Timing attacks</strong></td><td>Constant-time comparison (<code>MessageDigest.isEqual</code>) for tokens and signatures — never <code>String.equals</code></td></tr>
+<tr><td><strong>Timing attacks</strong></td><td>Constant-time comparison (<code>MessageDigest.isEqual</code>) for tokens and signatures, never <code>String.equals</code></td></tr>
 <tr><td><strong>Open redirect</strong></td><td>Validate <code>returnUrl</code> against an allowlist; never redirect to arbitrary user input</td></tr>
 <tr><td><strong>Insecure cookies</strong></td><td><code>HttpOnly; Secure; SameSite=Strict</code></td></tr>
 </table>
@@ -141,7 +141,7 @@ public void onLogin(AuthenticationSuccessEvent e) {
         repo.save(user);
     }
 }</code></pre>
-<p><strong>Spring Security also supports this natively</strong> via <code>UserDetailsPasswordService</code>, which is called automatically after a successful authentication when <code>encoder.upgradeEncoding(hash)</code> returns true — a cleaner hook than an event listener.</p>
+<p><strong>Spring Security also supports this natively</strong> via <code>UserDetailsPasswordService</code>, which is called automatically after a successful authentication when <code>encoder.upgradeEncoding(hash)</code> returns true. A cleaner hook than an event listener.</p>
 <p><strong>Points to close with:</strong> Argon2id is the current OWASP recommendation; bcrypt remains perfectly acceptable with a cost factor around 10–12, tuned so hashing takes roughly 250 ms on your hardware. Never store the raw password anywhere, including logs, and never use <code>NoOpPasswordEncoder</code> outside a test.</p>`
 },
 {
@@ -152,8 +152,8 @@ public void onLogin(AuthenticationSuccessEvent e) {
 <tr><td>Where</td><td>Filter chain, before the controller</td><td>AOP proxy around the bean</td></tr>
 <tr><td>Granularity</td><td>Path + HTTP method</td><td>Any method, with arguments and return value</td></tr>
 <tr><td>Sees business objects</td><td>No</td><td>Yes — <code>#order.customerId</code></td></tr>
-<tr><td>Protects non-web entry points</td><td>No</td><td><strong>Yes</strong> — schedulers, Kafka consumers, other services</td></tr>
-<tr><td>Cost</td><td>Cheap — rejects before controller work</td><td>Proxy indirection</td></tr>
+<tr><td>Protects non-web entry points</td><td>No</td><td><strong>Yes</strong>: schedulers, Kafka consumers, other services</td></tr>
+<tr><td>Cost</td><td>Cheap: rejects before controller work</td><td>Proxy indirection</td></tr>
 </table>
 <pre><code>// URL level — coarse gate, cheap, applies to everything on that path
 .authorizeHttpRequests(a -&gt; a
@@ -165,15 +165,15 @@ public void onLogin(AuthenticationSuccessEvent e) {
 @PreAuthorize("hasAuthority('orders:read') and " +
               "@orderSecurity.isOwner(#orderId, authentication)")
 public Order get(Long orderId) { ... }</code></pre>
-<p><strong>Use both — defence in depth.</strong> URL rules reject obviously unauthorised traffic before any application code runs; method rules enforce the rules that depend on data, which the filter chain cannot see.</p>
-<p><strong>The vulnerability that method security exists to prevent</strong> is broken object-level authorization: <code>GET /api/orders/42</code> passes the URL check because the caller is authenticated, but nothing verifies order 42 <em>belongs</em> to them. This is number one in the OWASP API Security Top 10, and the check must live where the data is — the service layer. Return <strong>404 rather than 403</strong> for another user's resource, so the API does not confirm that the ID exists.</p>`
+<p><strong>Use both: defence in depth.</strong> URL rules reject obviously unauthorised traffic before any application code runs; method rules enforce the rules that depend on data, which the filter chain cannot see.</p>
+<p><strong>The vulnerability that method security exists to prevent</strong> is broken object-level authorization: <code>GET /api/orders/42</code> passes the URL check because the caller is authenticated, but nothing verifies order 42 <em>belongs</em> to them. This is number one in the OWASP API Security Top 10, and the check must live where the data is. The service layer. Return <strong>404 rather than 403</strong> for another user's resource, so the API does not confirm that the ID exists.</p>`
 },
 {
   q: "How do you secure service-to-service communication?",
   level: "advanced", hot: true, tags: ["microservices"],
   a: `<p>Four mechanisms, usually layered:</p>
 <ol>
-<li><strong>OAuth2 client credentials</strong> — each service has its own identity and requests a token from the IdP. Standard, auditable, and works across networks.
+<li><strong>OAuth2 client credentials</strong>: each service has its own identity and requests a token from the IdP. Standard, auditable, and works across networks.
 <pre><code>spring.security.oauth2.client:
   registration.billing:
     client-id: billing-service
@@ -187,12 +187,12 @@ public Order get(Long orderId) { ... }</code></pre>
     oauth.setDefaultClientRegistrationId("billing");
     return WebClient.builder().apply(oauth.oauth2Configuration()).build();
 }</code></pre></li>
-<li><strong>Mutual TLS (mTLS)</strong> — both sides present certificates, so identity is established at the transport layer. A service mesh (Istio, Linkerd) can do this transparently with automatic certificate rotation, which is why it is the common choice inside a cluster.</li>
-<li><strong>Token propagation</strong> — when acting <em>on behalf of a user</em>, forward the user's token (or exchange it) so downstream services can apply user-level authorization and the audit trail stays intact.</li>
-<li><strong>Network policy</strong> — Kubernetes <code>NetworkPolicy</code> so only the services that should talk to each other can even open a connection.</li>
+<li><strong>Mutual TLS (mTLS)</strong>: both sides present certificates, so identity is established at the transport layer. A service mesh (Istio, Linkerd) can do this transparently with automatic certificate rotation, which is why it is the common choice inside a cluster.</li>
+<li><strong>Token propagation</strong>: when acting <em>on behalf of a user</em>, forward the user's token (or exchange it) so downstream services can apply user-level authorization and the audit trail stays intact.</li>
+<li><strong>Network policy</strong>: Kubernetes <code>NetworkPolicy</code> so only the services that should talk to each other can even open a connection.</li>
 </ol>
-<p><strong>The principle to state:</strong> <strong>zero trust</strong> — the network is not a security boundary. Every service verifies the caller's identity independently rather than assuming "it came from inside the cluster, so it is fine". Otherwise one compromised pod can reach everything.</p>
-<p><strong>Practical details:</strong> cache tokens until shortly before expiry rather than fetching per request; propagate the trace and tenant context alongside; and never put a long-lived static shared secret in an environment variable across many services — that is the pattern that turns one leak into total compromise.</p>`
+<p><strong>The principle to state:</strong> <strong>zero trust</strong>. The network is not a security boundary. Every service verifies the caller's identity independently rather than assuming "it came from inside the cluster, so it is fine". Otherwise one compromised pod can reach everything.</p>
+<p><strong>Practical details:</strong> cache tokens until shortly before expiry rather than fetching per request; propagate the trace and tenant context alongside; and never put a long-lived static shared secret in an environment variable across many services, that is the pattern that turns one leak into total compromise.</p>`
 },
 {
   q: "What are the security considerations for a REST API's error responses and logging?",
@@ -221,10 +221,10 @@ ProblemDetail unexpected(Exception ex) {
 <p><strong>Logging rules:</strong></p>
 <ul>
 <li><strong>Never log</strong> passwords, tokens, API keys, full card numbers, OTPs, session IDs, or full request bodies on auth endpoints.</li>
-<li>Beware <code>toString()</code> on entities and DTOs — Lombok's <code>@Data</code> will print every field, including the password hash.</li>
-<li><strong>Do log</strong> security events: authentication success and failure, access denied, privilege changes, token issuance and revocation — with user, IP and correlation ID.</li>
+<li>Beware <code>toString()</code> on entities and DTOs: Lombok's <code>@Data</code> will print every field, including the password hash.</li>
+<li><strong>Do log</strong> security events: authentication success and failure, access denied, privilege changes, token issuance and revocation, with user, IP and correlation ID.</li>
 <li><strong>Mask consistently</strong> at the logging layer (a Logback converter or masking pattern) rather than relying on every developer remembering.</li>
-<li>Consider log <strong>injection</strong> — user input containing newlines can forge log entries. Encode or strip control characters.</li>
+<li>Consider log <strong>injection</strong>: user input containing newlines can forge log entries. Encode or strip control characters.</li>
 </ul>
 <p>And remember GDPR: logs containing personal data are subject to retention limits and deletion requests, which is another reason to log identifiers rather than payloads.</p>`
 }

@@ -6,13 +6,13 @@ appendTopic("coding-graphs", [
   a: `<table>
 <tr><th>Algorithm</th><th>Use when</th><th>Time</th><th>Fails on</th></tr>
 <tr><td><strong>BFS</strong></td><td>Shortest path, <strong>unweighted</strong></td><td>O(V+E)</td><td>Weighted edges</td></tr>
-<tr><td><strong>DFS</strong></td><td>Connectivity, cycles, topological order, "any path"</td><td>O(V+E)</td><td>Shortest path — it finds <em>a</em> path, not the shortest</td></tr>
+<tr><td><strong>DFS</strong></td><td>Connectivity, cycles, topological order, "any path"</td><td>O(V+E)</td><td>Shortest path: it finds <em>a</em> path, not the shortest</td></tr>
 <tr><td><strong>Dijkstra</strong></td><td>Shortest path, <strong>non-negative</strong> weights</td><td>O((V+E) log V)</td><td><strong>Negative edges</strong></td></tr>
 <tr><td><strong>Bellman-Ford</strong></td><td>Negative edges; detecting negative cycles</td><td>O(V·E)</td><td>Just slow</td></tr>
 <tr><td><strong>Floyd-Warshall</strong></td><td><strong>All</strong> pairs, dense, small V</td><td>O(V³)</td><td>V beyond a few hundred</td></tr>
 <tr><td><strong>0-1 BFS</strong></td><td>Weights are only 0 or 1</td><td>O(V+E)</td><td>Other weights</td></tr>
 <tr><td><strong>A*</strong></td><td>One target, a good admissible heuristic exists</td><td>Depends</td><td>A heuristic that overestimates → wrong answer</td></tr>
-<tr><td><strong>Topological sort</strong></td><td>DAG ordering, dependency resolution</td><td>O(V+E)</td><td>Any cycle — that is the detection signal</td></tr>
+<tr><td><strong>Topological sort</strong></td><td>DAG ordering, dependency resolution</td><td>O(V+E)</td><td>Any cycle: that is the detection signal</td></tr>
 </table>
 <pre><code>// DIJKSTRA — lazy version, the one to write under pressure
 int[] dist = new int[n];
@@ -31,7 +31,7 @@ while (!pq.isEmpty()) {
 // The stale-entry guard replaces a decrease-key operation the JDK heap lacks.
 // Without it the algorithm still terminates but does redundant work — and if
 // you also "mark visited on push" instead of on pop, it becomes WRONG.</code></pre>
-<p><strong>Why Dijkstra breaks on negative edges:</strong> it assumes that once a node is popped, its distance is final — nothing later can improve it. A negative edge violates exactly that assumption. Bellman-Ford makes no such assumption: it relaxes every edge V−1 times, and a further relaxation on pass V proves a negative cycle exists.</p>
+<p><strong>Why Dijkstra breaks on negative edges:</strong> it assumes that once a node is popped, its distance is final. Nothing later can improve it. A negative edge violates exactly that assumption. Bellman-Ford makes no such assumption: it relaxes every edge V−1 times, and a further relaxation on pass V proves a negative cycle exists.</p>
 <pre><code>// TOPOLOGICAL SORT — Kahn's algorithm, and cycle detection for free
 int[] indeg = new int[n];
 for (int u = 0; u &lt; n; u++) for (int v : adj.get(u)) indeg[v]++;
@@ -104,7 +104,7 @@ if (order.size() != n) throw new IllegalStateException("cycle — no valid order
 <tr><td>Edges arrive <strong>incrementally</strong> (streaming, online)</td><td>The whole graph is known up front</td></tr>
 <tr><td>You only need "same component?"</td><td>You need the actual path, or distances</td></tr>
 <tr><td>Counting components as you merge</td><td>Traversal order matters</td></tr>
-<tr><td>Kruskal's MST — cycle check per edge</td><td>Shortest path, level order</td></tr>
+<tr><td>Kruskal's MST: cycle check per edge</td><td>Shortest path, level order</td></tr>
 <tr><td>Detecting a redundant connection</td><td>Bipartite checking with colours</td></tr>
 </table>
 <pre><code>// KRUSKAL'S MST is just "sort the edges, union the ones that don't cycle"
@@ -121,7 +121,7 @@ for (int[] e : edges) if (dsu.union(e[0], e[1])) cost += e[2];
 // - Number of islands II (islands appear one at a time)
 // - Satisfiability of equality equations (union the ==, then verify the !=)
 // - Most stones removed with same row or column</code></pre>
-<p><strong>DSU cannot undo a union.</strong> If the problem deletes edges, run it <em>backwards</em> in time so deletions become additions — that reversal trick is the standard escape, and worth naming even if you do not code it.</p>`
+<p><strong>DSU cannot undo a union.</strong> If the problem deletes edges, run it <em>backwards</em> in time so deletions become additions: that reversal trick is the standard escape, and worth naming even if you do not code it.</p>`
 },
 {
   q: "Grid problems: the traversal template and the variations built on it",
@@ -163,7 +163,7 @@ while (!q.isEmpty()) {
 <tr><td>Rotting oranges</td><td>Multi-source BFS</td><td>Level count = elapsed minutes</td></tr>
 <tr><td>Surrounded regions</td><td>DFS <strong>from the border inward</strong></td><td>Invert it: mark what is safe, flip the rest</td></tr>
 <tr><td>Pacific–Atlantic water flow</td><td>Two BFS from the edges</td><td>Reverse the flow direction, then intersect</td></tr>
-<tr><td>Word search</td><td>DFS + backtracking</td><td><strong>Unmark on the way out</strong> — the difference from flood fill</td></tr>
+<tr><td>Word search</td><td>DFS + backtracking</td><td><strong>Unmark on the way out</strong>: the difference from flood fill</td></tr>
 <tr><td>Shortest path in a binary matrix</td><td>BFS, 8 directions</td><td>DFS gives a path, never the shortest</td></tr>
 <tr><td>Path with minimum effort</td><td>Dijkstra on the grid</td><td>Cost is <code>max</code> of steps, not the sum</td></tr>
 <tr><td>Unique paths / min path sum</td><td>DP, not traversal</td><td>Monotone movement means no revisits</td></tr>

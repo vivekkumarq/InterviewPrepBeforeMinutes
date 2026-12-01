@@ -1,9 +1,9 @@
 appendTopic("design-patterns", [
 {
-  q: "Design a parking lot — the classic low-level design round",
+  q: "Design a parking lot: the classic low-level design round",
   level: "advanced", hot: true, tags: ["design", "oop", "solid", "must-know"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Walmart", "Uber", "Oracle", "Optum"],
-  a: `<p><strong>Start by clarifying, not coding.</strong> Multiple floors? Vehicle types? Pricing model? Multiple entry and exit gates? Then state your assumptions and move — a candidate who designs in silence for ten minutes scores worse than one who asks three questions and commits.</p>
+  a: `<p><strong>Start by clarifying, not coding.</strong> Multiple floors? Vehicle types? Pricing model? Multiple entry and exit gates? Then state your assumptions and move. A candidate who designs in silence for ten minutes scores worse than one who asks three questions and commits.</p>
 <pre><code>// 1. MODEL THE DOMAIN — nouns first
 public enum VehicleType { MOTORCYCLE, CAR, TRUCK }
 
@@ -80,14 +80,14 @@ public class ParkingLotService {
 }</code></pre>
 <table>
 <tr><th>Pattern used</th><th>Where</th><th>Why</th></tr>
-<tr><td><strong>Strategy</strong></td><td>Allocation, pricing</td><td>New rules are new classes, not edits — open/closed</td></tr>
+<tr><td><strong>Strategy</strong></td><td>Allocation, pricing</td><td>New rules are new classes, not edits: open/closed</td></tr>
 <tr><td><strong>Factory</strong></td><td><code>VehicleFactory</code></td><td>Creation logic in one place</td></tr>
-<tr><td><strong>Singleton</strong></td><td><code>ParkingLot</code></td><td>Mention it, but prefer DI — a hard-coded singleton is untestable</td></tr>
+<tr><td><strong>Singleton</strong></td><td><code>ParkingLot</code></td><td>Mention it, but prefer DI. A hard-coded singleton is untestable</td></tr>
 <tr><td><strong>Observer</strong></td><td>Display boards, notifications</td><td>Availability changes fan out without the service knowing the listeners</td></tr>
 <tr><td><strong>State</strong></td><td>Ticket lifecycle</td><td>ISSUED → PAID → EXITED with legal transitions enforced</td></tr>
 </table>
-<p><strong>The follow-up they will ask:</strong> "two cars arrive at different gates and are assigned the same spot." That is a concurrency question, and the answer is that spot assignment must be atomic — a synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that works from one that only reads well.</p>
-<p><strong>How to be graded well:</strong> talk while you draw, name the patterns as you apply them, and explain <em>why</em> each abstraction exists. An interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones — that is the real test.</p>`
+<p><strong>The follow-up they will ask:</strong> "two cars arrive at different gates and are assigned the same spot." That is a concurrency question, and the answer is that spot assignment must be atomic. A synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that works from one that only reads well.</p>
+<p><strong>How to be graded well:</strong> talk while you draw, name the patterns as you apply them, and explain <em>why</em> each abstraction exists. An interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones: that is the real test.</p>`
 },
 {
   q: "Explain the Builder pattern and when it beats a constructor",
@@ -140,7 +140,7 @@ public final class Pizza {
 Pizza p = Pizza.builder(LARGE).topping(PEPPERONI).topping(OLIVE).extraCheese().build();</code></pre>
 <table>
 <tr><th>Use a builder when</th><th>Do not bother when</th></tr>
-<tr><td>More than about 4 parameters</td><td>2–3 parameters — a constructor is clearer</td></tr>
+<tr><td>More than about 4 parameters</td><td>2–3 parameters: a constructor is clearer</td></tr>
 <tr><td>Many are optional</td><td>All are required</td></tr>
 <tr><td>Several have the same type (easy to swap by accident)</td><td>Types are distinct, so the compiler catches mistakes</td></tr>
 <tr><td>You want immutability plus validation</td><td>It is a mutable entity anyway (a JPA <code>@Entity</code>)</td></tr>
@@ -163,13 +163,13 @@ record Pizza(Size size, List&lt;Topping&gt; toppings, boolean extraCheese) {
 // Pizza.builder().size(LARGE).crust(THIN).build()
 // Each method returns a different interface, so the compiler enforces the order.</code></pre>
 <p><strong>Where you have already used it:</strong> <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code>, <code>Calendar.Builder</code>, and almost every AWS SDK v2 client. Naming a JDK example rather than a textbook one makes the answer concrete.</p>
-<p><strong>The distinction to draw if pushed:</strong> the Gang of Four Builder separates construction from representation so the same steps can build different products (a document exported as HTML or PDF). What most developers call a builder is really Effective Java's <em>fluent construction</em> idiom for readability and immutability. Both are legitimate; knowing they are different is the point.</p>`
+<p>The Gang of Four Builder separates construction from representation so the same steps can build different products (a document exported as HTML or PDF). What most developers call a builder is really Effective Java's <em>fluent construction</em> idiom for readability and immutability. Both are legitimate; knowing they are different is the point.</p>`
 },
 {
-  q: "Design a rate-limited notification service — combining patterns",
+  q: "Design a rate-limited notification service by combining patterns",
   level: "advanced", tags: ["design", "patterns", "scenario"],
   companies: ["Amazon", "Flipkart", "Swiggy", "Uber", "Walmart", "Optum", "Paytm", "Adobe"],
-  a: `<p>This is a favourite because it needs several patterns to combine cleanly — and it exposes anyone who has memorised patterns without knowing when to apply them.</p>
+  a: `<p>This is a favourite because it needs several patterns to combine cleanly, and it exposes anyone who has memorised patterns without knowing when to apply them.</p>
 <pre><code>// STRATEGY — one per channel, chosen at runtime
 public interface NotificationChannel {
     ChannelType type();
@@ -259,12 +259,12 @@ Notification n = Notification.builder(userId, TEMPLATE_ORDER_SHIPPED)
 <table>
 <tr><th>Requirement</th><th>Pattern</th></tr>
 <tr><td>Multiple delivery channels</td><td>Strategy + registry factory</td></tr>
-<tr><td>Rate limiting, retry, metrics</td><td><strong>Decorator</strong> — stackable, order configurable</td></tr>
+<tr><td>Rate limiting, retry, metrics</td><td><strong>Decorator</strong>: stackable, order configurable</td></tr>
 <tr><td>Fixed processing order, varying steps</td><td>Template method</td></tr>
 <tr><td>Downstream reactions to delivery</td><td>Observer / domain events</td></tr>
 <tr><td>Complex optional payloads</td><td>Builder</td></tr>
-<tr><td>Channel fails and must fall back</td><td>Chain of responsibility — try push, then SMS, then email</td></tr>
+<tr><td>Channel fails and must fall back</td><td>Chain of responsibility: try push, then SMS, then email</td></tr>
 </table>
-<p><strong>The judgement to show:</strong> "I would not apply all of these on day one. Strategy and the registry are worth it immediately because channels genuinely vary. Decorators earn their place once there are two or three cross-cutting concerns — before that, a couple of if-statements is clearer. Patterns are a response to change that has actually happened, not a checklist to satisfy up front."</p>`
+<p><strong>Something like:</strong> "I would not apply all of these on day one. Strategy and the registry are worth it immediately because channels genuinely vary. Decorators earn their place once there are two or three cross-cutting concerns: before that, a couple of if-statements is clearer. Patterns are a response to change that has actually happened, not a checklist to satisfy up front."</p>`
 }
 ]);

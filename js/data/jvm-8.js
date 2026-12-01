@@ -204,6 +204,6 @@ double area(Shape s) {
 java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -jar app.jar
 #   @ 12  Circle::area (10 bytes)   inline (hot)
 #   @ 12  Shape::area               not inlineable: megamorphic call site</code></pre>
-<p><strong>The honest caveat to add:</strong> this matters in tight loops that run millions of times: parsers, pricing engines, serialisers. In a normal web service the database call is thousands of times slower than any of this. "Measure first with a profiler, and only then restructure for inlining" is the answer interviewers want to hear.</p>`
+<p>This matters in tight loops that run millions of times: parsers, pricing engines, serialisers. In a normal web service the database call is thousands of times slower than any of this. "Measure first with a profiler, and only then restructure for inlining" is the answer interviewers want to hear.</p>`
 }
 ]);

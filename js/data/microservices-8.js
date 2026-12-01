@@ -147,7 +147,7 @@ static &lt;T&gt; List&lt;T&gt; orEmpty(Future&lt;List&lt;T&gt;&gt; f, long ms) {
 <tr><td>Local read models</td><td>Keep a copy of the data you need, updated from events, so the read needs no call at all</td></tr>
 </table>
 <p><strong>What to measure first:</strong> a distributed trace of a slow request. It shows at a glance whether calls run in sequence that could run in parallel, and which single dependency dominates the tail. Guessing without a trace usually optimises the wrong call.</p>
-<p><strong>The summary:</strong> "Parallelise independent calls, time-box optional ones with fallbacks, propagate a deadline budget, cache stable data, and reduce the call count with batching or a read model. Fan-out turns other services' p99 into your median, so the tail is what you design for."</p>`
+<p><strong>Something like:</strong> "Parallelise independent calls, time-box optional ones with fallbacks, propagate a deadline budget, cache stable data, and reduce the call count with batching or a read model. Fan-out turns other services' p99 into your median, so the tail is what you design for."</p>`
 },
 {
   q: "Two services need the same data. Share the database, call an API, or replicate with events?",
@@ -189,6 +189,6 @@ void on(CustomerUpdated e) {
 // Shipping now reads its own table: fast, and unaffected by Customer outages.
 // The Customer service still OWNS the data; Shipping's copy is read-only.</code></pre>
 <p><strong>The detail that decides correctness:</strong> for an order, you often do not want the <em>current</em> address at all. You want the address <strong>at the time the order was placed</strong>. Copy it into the order when it is created. That is not duplication, it is a historical fact, and it removes the dependency entirely.</p>
-<p><strong>What to say:</strong> "Never share tables across services: that couples their schemas. If I need the data rarely and it must be current, I call the owner's API. If I need it often, or must survive the owner being down, I replicate the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
+<p><strong>You could say:</strong> "Never share tables across services: that couples their schemas. If I need the data rarely and it must be current, I call the owner's API. If I need it often, or must survive the owner being down, I replicate the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
 }
 ]);

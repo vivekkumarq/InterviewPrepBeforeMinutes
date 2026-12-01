@@ -55,7 +55,7 @@ public class Game {
 }</code></pre>
 <p><strong>The patterns and why each is there:</strong> <strong>Strategy</strong> for piece movement (adding a piece is a new class, no existing file edited); <strong>Command</strong> for move history, enabling undo and replay; <strong>Observer</strong> so the UI, a logger and an AI can all react without <code>Game</code> knowing about them; <strong>State</strong> for the game status; and a <strong>Factory</strong> for board setup.</p>
 <p><strong>The separation to articulate:</strong> <code>Board</code> holds state, <code>Piece</code> holds movement rules, <code>Game</code> holds game rules. That is why "does this move leave my king in check?" belongs in <code>Game</code> and not in <code>Piece</code> — it is a game rule, not a movement rule.</p>
-<p><strong>Extensions to volunteer:</strong> castling and en passant need move history (which the Command stack already gives you); a timer per player; and an AI opponent that plugs in as another <code>Player</code> implementation — which is only possible because the rules engine is independent of the UI.</p>`
+<p><strong>Extensions to volunteer:</strong> castling and en passant need move history (which the Command stack already gives you); a timer per player; and an AI opponent that plugs in as another <code>Player</code> implementation, which is only possible because the rules engine is independent of the UI.</p>`
 },
 {
   q: "Design a library management system (LLD round)",
@@ -118,14 +118,14 @@ WHERE barcode = (SELECT barcode FROM book_copy
                  WHERE isbn = :isbn AND status = 'AVAILABLE'
                  LIMIT 1 FOR UPDATE SKIP LOCKED)
 RETURNING barcode;</code></pre>
-<p><strong>The modelling point that earns marks:</strong> separating <code>Book</code> (the title) from <code>BookCopy</code> (the physical item). A library owns five copies of one book; loans, reservations and status attach to <em>copies</em>, searches and the catalogue to <em>books</em>. Candidates who conflate them cannot express "two copies available, three on loan".</p>
+<p>Separating <code>Book</code> (the title) from <code>BookCopy</code> (the physical item). A library owns five copies of one book; loans, reservations and status attach to <em>copies</em>, searches and the catalogue to <em>books</em>. Candidates who conflate them cannot express "two copies available, three on loan".</p>
 <p><strong>Extensions to raise:</strong> a reservation queue with notification when a copy is returned (Observer); membership types as a strategy for limits; and a scheduled job for overdue reminders and fine accrual.</p>`
 },
 {
   q: "Design a vending machine (LLD round)",
   level: "advanced", hot: true, tags: ["lld", "patterns"],
   companies: ["Amazon", "Microsoft", "Adobe", "Zoho", "Nagarro", "Persistent"],
-  a: `<p>The classic <strong>State pattern</strong> question — the interviewer wants to see you model the states explicitly rather than with a pile of booleans.</p>
+  a: `<p>The classic <strong>State pattern</strong> question. The interviewer wants to see you model the states explicitly rather than with a pile of booleans.</p>
 <pre><code>public interface VendingState {
     VendingState insertCoin(VendingMachine m, Coin coin);
     VendingState selectProduct(VendingMachine m, String code);
@@ -182,8 +182,8 @@ public class VendingMachine {
   <defs><marker id="vm1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Why State beats a boolean soup:</strong> the alternative is <code>if (hasMoney &amp;&amp; !dispensing &amp;&amp; selected != null)</code> repeated in every method — which permits nonsensical combinations and grows unreadable. With State, illegal transitions are simply not implemented, and adding a <code>MaintenanceState</code> touches no existing state class.</p>
-<p><strong>The details interviewers probe:</strong> use integer <em>minor units</em> (paise/cents) for money, never <code>double</code>; the coin-change problem is a greedy algorithm that fails for some denomination sets, so mention DP for correctness; and concurrency — a real machine is single-user, but a networked one needs an atomic stock decrement exactly like an inventory system.</p>`
+<p><strong>Why State beats a boolean soup:</strong> the alternative is <code>if (hasMoney &amp;&amp; !dispensing &amp;&amp; selected != null)</code> repeated in every method, which permits nonsensical combinations and grows unreadable. With State, illegal transitions are simply not implemented, and adding a <code>MaintenanceState</code> touches no existing state class.</p>
+<p><strong>The details interviewers probe:</strong> use integer <em>minor units</em> (paise/cents) for money, never <code>double</code>; the coin-change problem is a greedy algorithm that fails for some denomination sets, so mention DP for correctness; and concurrency. A real machine is single-user, but a networked one needs an atomic stock decrement exactly like an inventory system.</p>`
 },
 {
   q: "What is the difference between a Facade and a Mediator?",
@@ -194,7 +194,7 @@ public class VendingMachine {
 <tr><td>Intent</td><td><strong>Simplify</strong> access to a subsystem</td><td><strong>Decouple</strong> peers from each other</td></tr>
 <tr><td>Direction</td><td>One-way: client → subsystem</td><td>Two-way: colleagues ↔ mediator</td></tr>
 <tr><td>Subsystem awareness</td><td>Components do not know the facade exists</td><td>Colleagues <em>do</em> know the mediator</td></tr>
-<tr><td>Bypassable</td><td>Yes — you can still use the subsystem directly</td><td>No — that is the point</td></tr>
+<tr><td>Bypassable</td><td>Yes: you can still use the subsystem directly</td><td>No: that is the point</td></tr>
 </table>
 <pre><code>// FACADE — the subsystem is unaware of it; it just makes the common path easy
 @Service
@@ -242,7 +242,7 @@ public class EventBus {
     // No unregister, or callers forget it -> every listener ever registered
     // stays reachable, along with everything IT references.
 }</code></pre>
-<p><strong>Why it leaks so badly:</strong> a listener is usually an inner class or lambda capturing <code>this</code>, so the subject transitively retains the whole component — its fields, its injected services, sometimes an entire UI subtree. In a long-lived singleton bus, nothing is ever collected.</p>
+<p><strong>Why it leaks so badly:</strong> a listener is usually an inner class or lambda capturing <code>this</code>, so the subject transitively retains the whole component. Its fields, its injected services, sometimes an entire UI subtree. In a long-lived singleton bus, nothing is ever collected.</p>
 <pre><code>// ✔ 1. Explicit lifecycle — the simplest correct answer
 @Component
 public class OrderListener implements Listener {
@@ -270,8 +270,8 @@ private final Set&lt;Listener&gt; listeners =
 // ✔ 4. Let the framework own it — usually the right answer
 @EventListener                       // Spring manages registration AND removal
 public void onOrderPlaced(OrderPlacedEvent e) { ... }</code></pre>
-<p><strong>The trap in option 3</strong> is worth stating, because it is a common "clever" answer that backfires: with a <code>WeakHashMap</code>, <code>bus.register(e -&gt; log.info(e))</code> registers a lambda nothing else references, so the next GC removes it and events stop arriving intermittently — a far worse bug than the leak it was meant to fix.</p>
-<p><strong>Other Observer pitfalls to name:</strong> a listener that throws should not break the notification loop (catch per listener); notification order is unspecified, so never depend on it; and re-entrant modification — a listener that unregisters itself during iteration causes <code>ConcurrentModificationException</code>, which is why <code>CopyOnWriteArrayList</code> is the usual choice for listener registries.</p>`
+<p><strong>The trap in option 3</strong> is worth stating, because it is a common "clever" answer that backfires: with a <code>WeakHashMap</code>, <code>bus.register(e -&gt; log.info(e))</code> registers a lambda nothing else references, so the next GC removes it and events stop arriving intermittently. A far worse bug than the leak it was meant to fix.</p>
+<p><strong>Other Observer pitfalls to name:</strong> a listener that throws should not break the notification loop (catch per listener); notification order is unspecified, so never depend on it; and re-entrant modification. A listener that unregisters itself during iteration causes <code>ConcurrentModificationException</code>, which is why <code>CopyOnWriteArrayList</code> is the usual choice for listener registries.</p>`
 },
 {
   q: "Design a logging framework (LLD round)",
@@ -328,10 +328,10 @@ public final class LoggerFactory {
 }</code></pre>
 <p><strong>The design points that matter most:</strong></p>
 <ul>
-<li><strong>Check the level before formatting.</strong> <code>log.debug("value " + expensive())</code> builds the string even when DEBUG is off — which is why parameterised logging (<code>log.debug("value {}", x)</code>) exists and why the level check must come first.</li>
-<li><strong>Asynchronous appending with a bounded queue.</strong> Logging must never block the application thread, and must never OOM when the disk is slow — so drop and count rather than grow unbounded.</li>
+<li><strong>Check the level before formatting.</strong> <code>log.debug("value " + expensive())</code> builds the string even when DEBUG is off, which is why parameterised logging (<code>log.debug("value {}", x)</code>) exists and why the level check must come first.</li>
+<li><strong>Asynchronous appending with a bounded queue.</strong> Logging must never block the application thread, and must never OOM when the disk is slow, so drop and count rather than grow unbounded.</li>
 <li><strong>Hierarchy by logger name</strong> so <code>com.acme</code> configures everything beneath it, with per-package overrides.</li>
-<li><strong>MDC captured at event creation</strong>, not at write time — by the time the async appender runs, the thread has moved on to another request.</li>
+<li><strong>MDC captured at event creation</strong>, not at write time, by the time the async appender runs, the thread has moved on to another request.</li>
 </ul>
 <p><strong>Patterns used:</strong> Strategy (appenders, formatters), Decorator (async, filtering), Chain of Responsibility (hierarchy), Factory + Flyweight (logger cache), Facade (the SLF4J API over an implementation).</p>`
 }

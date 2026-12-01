@@ -8,10 +8,10 @@ registerSimple("coding-trees", {
 "Which traversal do you pick, and why does in-order matter for a BST?":
 `<b>In-order</b> (left, node, right) visits a BST's values in sorted order, which is how you validate a BST or find the kth smallest. <b>Pre-order</b> (node first) suits copying or saving a tree. <b>Post-order</b> (children first) suits answers that need the children's results, such as height. <b>Level-order</b> suits anything per level.`,
 
-"Lowest common ancestor — the three versions you should know":
+"Lowest common ancestor: the three versions you should know":
 `The lowest common ancestor is the deepest node that has both target nodes below it. <b>In a BST</b>: walk down from the root; the first node whose value lies between the two targets is the answer. <b>In a binary tree</b>: ask both children; if each side finds one target, the current node is the answer. <b>With parent links</b>: it works like finding where two linked lists meet.`,
 
-"Tries, heaps and balanced trees — which structure for which requirement?":
+"Tries, heaps and balanced trees. Which structure for which requirement?":
 `Exact lookups: <code>HashMap</code>. Prefix search or autocomplete: a <b>trie</b>. Repeatedly taking the smallest or largest item: a <b>heap</b> (<code>PriorityQueue</code>). Sorted data with range queries such as "all keys between 10 and 20": a <b>balanced tree</b> (<code>TreeMap</code>). Choose by which operation must be fast.`,
 
 "Level-order traversal and the problems that need the level boundary":
@@ -26,7 +26,7 @@ registerSimple("coding-trees", {
 "Print the boundary of a binary tree anticlockwise":
 `Print it in three parts without repeating any node: the root, then the left edge from top to bottom (excluding leaves), then all the leaves from left to right, then the right edge from bottom to top (excluding leaves). Each part is a simple walk, and together they trace the outline of the tree.`,
 
-"Tree traversals — inorder, preorder, postorder and level order":
+"Tree traversals: inorder, preorder, postorder and level order":
 `They differ only in when you visit the node. <b>Inorder</b>: left, node, right (sorted order for a BST). <b>Preorder</b>: node, left, right (copying a tree). <b>Postorder</b>: left, right, node (deleting a tree or calculating sizes). <b>Level order</b>: level by level using a queue. All visit every node once, in O(n).`,
 
 "Validate a binary search tree":

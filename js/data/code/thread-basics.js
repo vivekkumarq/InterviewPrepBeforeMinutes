@@ -6,17 +6,17 @@ intro: `<p>A thread is an independent path of execution inside one process. Thre
 <tr><td>Pool</td><td><code>ExecutorService</code></td><td><code>ThreadPoolExecutor</code></td></tr>
 <tr><td>Wait for one</td><td><code>t.join()</code></td><td><code>t.join()</code></td></tr>
 <tr><td>Cheap threads</td><td><strong>Virtual threads</strong> (21+)</td><td><code>asyncio</code> tasks</td></tr>
-<tr><td>True CPU parallelism</td><td>Yes</td><td><strong>No — the GIL.</strong> Use <code>multiprocessing</code></td></tr>
+<tr><td>True CPU parallelism</td><td>Yes</td><td><strong>No: the GIL.</strong> Use <code>multiprocessing</code></td></tr>
 </table>
-<p><strong>Python's Global Interpreter Lock</strong> allows only one thread to execute bytecode at a time. Threads still help for I/O, because the lock is released while waiting on the network or disk — but they will not use more than one core for computation. That is the single most important difference between the two languages here, and it decides which tool you reach for.</p>
-<p><strong>Threads are expensive in Java</strong> — roughly 1 MB of stack each — so you pool them. Java 21's virtual threads change that: they start at a few hundred bytes and you create one per task without a pool.</p>`,
+<p><strong>Python's Global Interpreter Lock</strong> allows only one thread to execute bytecode at a time. Threads still help for I/O, because the lock is released while waiting on the network or disk, but they will not use more than one core for computation. That is the single most important difference between the two languages here, and it decides which tool you reach for.</p>
+<p><strong>Threads are expensive in Java</strong> (roughly 1 MB of stack each) so you pool them. Java 21's virtual threads change that: they start at a few hundred bytes and you create one per task without a pool.</p>`,
 questions: [
 {
   slug: "first-threads", n: 157, title: "Your First Threads", difficulty: "easy",
   statement: `<p>Start several threads, have each do some work, and wait for all of them to finish.</p>`,
   approaches: [
     { name: "Raw threads with join", time: "—", space: "O(threads)",
-      note: "Fine for a handful of long-lived threads. Creating one per task does not scale — each carries an OS thread and about a megabyte of stack.",
+      note: "Fine for a handful of long-lived threads. Creating one per task does not scale, each carries an OS thread and about a megabyte of stack.",
       java: `public static void main(String[] args) throws InterruptedException {
     List<Thread> threads = new ArrayList<>();
     for (int i = 0; i < 5; i++) {
@@ -64,7 +64,7 @@ async def main() -> None:
 
 asyncio.run(main())` }
   ],
-  note: `<p><strong>Call <code>start()</code>, never <code>run()</code>.</strong> <code>run()</code> executes the body on the current thread — the code works, produces the right output, and is completely single-threaded. It is the most common beginner bug precisely because nothing looks wrong.</p>
+  note: `<p><strong>Call <code>start()</code>, never <code>run()</code>.</strong> <code>run()</code> executes the body on the current thread. The code works, produces the right output, and is completely single-threaded. It is the most common beginner bug precisely because nothing looks wrong.</p>
 <p>Name your threads. A dump full of <code>Thread-7</code> tells you nothing when you are debugging a hang at 3am.</p>`
 },
 {
@@ -72,7 +72,7 @@ asyncio.run(main())` }
   statement: `<p>Run many short tasks without creating a thread for each one.</p>`,
   approaches: [
     { name: "Fixed pool", time: "—", space: "O(pool size)", best: true,
-      note: "Reuses a fixed set of threads and queues the rest. Always shut it down — pool threads are non-daemon in Java and will keep the JVM alive forever.",
+      note: "Reuses a fixed set of threads and queues the rest. Always shut it down: pool threads are non-daemon in Java and will keep the JVM alive forever.",
       java: `ExecutorService pool = Executors.newFixedThreadPool(8);
 try {
     List<Future<Integer>> futures = new ArrayList<>();
@@ -126,7 +126,7 @@ io = ThreadPoolExecutor(max_workers=32)` }
   statement: `<p>Two threads each increment a shared counter a million times. Why is the total not two million?</p>`,
   approaches: [
     { name: "Unsynchronised counter", time: "—", space: "O(1)",
-      note: "BROKEN. count++ is three operations — read, add, write. Two threads can read the same value, both add one, and both write back the same result. One increment vanishes.",
+      note: "BROKEN. count++ is three operations: read, add, write. Two threads can read the same value, both add one, and both write back the same result. One increment vanishes.",
       java: `class Counter {
     private int count = 0;
 
@@ -144,7 +144,7 @@ io = ThreadPoolExecutor(max_workers=32)` }
     def increment(self) -> None:
         self.count += 1   # also read-modify-write, also not atomic` },
     { name: "volatile alone", time: "—", space: "O(1)",
-      note: "STILL BROKEN, and this is the trap. volatile fixes VISIBILITY — other threads see the latest value — but does nothing for ATOMICITY. The read-add-write can still interleave.",
+      note: "STILL BROKEN, and this is the trap. volatile fixes VISIBILITY (other threads see the latest value) but does nothing for ATOMICITY. The read-add-write can still interleave.",
       java: `private volatile int count = 0;
 
 public void increment() {
@@ -155,7 +155,7 @@ public void increment() {
       python: `# Python has no volatile. The GIL makes individual bytecodes atomic,
 # but += compiles to several, so the same interleaving happens.` },
     { name: "Atomic or lock", time: "—", space: "O(1)", best: true,
-      note: "An atomic uses a compare-and-swap loop in hardware — no lock, no blocking. A lock is the general answer when several fields must change together.",
+      note: "An atomic uses a compare-and-swap loop in hardware. No lock, no blocking. A lock is the general answer when several fields must change together.",
       java: `// Lock-free, and the right choice for a single counter
 AtomicInteger count = new AtomicInteger();
 count.incrementAndGet();

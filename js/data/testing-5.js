@@ -34,7 +34,7 @@ appendTopic("testing", [
 <tr><th>Property</th><th>Meaning</th></tr>
 <tr><td><strong>F</strong>ast</td><td>Milliseconds. A slow suite stops being run.</td></tr>
 <tr><td><strong>I</strong>solated</td><td>No shared state; any order, any subset, same result</td></tr>
-<tr><td><strong>R</strong>epeatable</td><td>No clock, no randomness, no network — inject a <code>Clock</code> and a seed</td></tr>
+<tr><td><strong>R</strong>epeatable</td><td>No clock, no randomness, no network: inject a <code>Clock</code> and a seed</td></tr>
 <tr><td><strong>S</strong>elf-validating</td><td>Passes or fails; nobody reads the output to decide</td></tr>
 <tr><td><strong>T</strong>imely</td><td>Written with the code, not months later</td></tr>
 </table>
@@ -59,9 +59,9 @@ assertAll(
 <table>
 <tr><th>Smell</th><th>Fix</th></tr>
 <tr><td>Test name says <code>test1</code></td><td>Name the <em>behaviour</em>: <code>rejectsWithdrawalAboveBalance</code></td></tr>
-<tr><td>Several unrelated assertions</td><td>One behaviour per test — a failure should name the cause</td></tr>
+<tr><td>Several unrelated assertions</td><td>One behaviour per test: a failure should name the cause</td></tr>
 <tr><td><code>Thread.sleep</code></td><td><code>Awaitility.await().atMost(2, SECONDS).until(...)</code></td></tr>
-<tr><td>Logic in the test (loops, ifs)</td><td>Use a parameterised test — a bug in the test is invisible</td></tr>
+<tr><td>Logic in the test (loops, ifs)</td><td>Use a parameterised test: a bug in the test is invisible</td></tr>
 <tr><td>Tests depend on execution order</td><td>Real isolation. Randomise the order to expose it.</td></tr>
 <tr><td>Asserting on log output</td><td>Assert on the return value or a collaborator interaction</td></tr>
 <tr><td>Copy-pasted setup everywhere</td><td>Test data builders — <code>anOrder().withTotal(...)</code></td></tr>
@@ -73,7 +73,7 @@ assertAll(
 //
 // This is why over-mocking is a design smell: a test that verifies which
 // private methods were called fails on every refactor and catches no bugs.</code></pre>
-<p><strong>On coverage, be precise:</strong> "Coverage tells me what is <em>not</em> tested; it says nothing about whether what is tested is tested well. A test with no assertions gives full coverage. I use it to find untested branches in critical code, and I do not chase a percentage target — teams that do end up writing tests for getters."</p>`
+<p><strong>On coverage, be precise:</strong> "Coverage tells me what is <em>not</em> tested; it says nothing about whether what is tested is tested well. A test with no assertions gives full coverage. I use it to find untested branches in critical code, and I do not chase a percentage target: teams that do end up writing tests for getters."</p>`
 },
 {
   q: "How do you test asynchronous, time-dependent and concurrent code?",
@@ -161,8 +161,8 @@ public class SubscriptionService {
 <tr><td>Race conditions</td><td><code>CountDownLatch</code> to align threads; run the test many times</td></tr>
 <tr><td>Scheduled jobs</td><td>Test the method directly; test the schedule with one wiring test</td></tr>
 <tr><td>Message consumers</td><td>Testcontainers Kafka + Awaitility on the outcome</td></tr>
-<tr><td>Deep concurrency correctness</td><td>jcstress or a Lincheck-style linearizability test — name it, do not write it live</td></tr>
+<tr><td>Deep concurrency correctness</td><td>jcstress or a Lincheck-style linearizability test: name it, do not write it live</td></tr>
 </table>
-<p><strong>The honest limitation to state:</strong> "A passing concurrency test proves nothing about the absence of a race — it only failed to trigger one this time. So I lean on design instead: immutable objects, confining state to one thread, and letting the database enforce the invariant with a constraint or a conditional update. The test is a smoke check on top of a design that does not depend on timing."</p>`
+<p><strong>Something like:</strong> "A passing concurrency test proves nothing about the absence of a race. It only failed to trigger one this time. So I lean on design instead: immutable objects, confining state to one thread, and letting the database enforce the invariant with a constraint or a conditional update. The test is a smoke check on top of a design that does not depend on timing."</p>`
 }
 ]);

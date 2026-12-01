@@ -1,6 +1,6 @@
 registerTopic("coding-linked-list", [
 {
-  q: "Reverse a linked list — iteratively, recursively, and in groups of k",
+  q: "Reverse a linked list: iteratively, recursively, and in groups of k",
   level: "beginner", hot: true, tags: ["linked-list", "in-place", "interview-favourite"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Uber", "Walmart", "Zoho"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>iterative version</span></div>
@@ -123,11 +123,11 @@ public ListNode detectCycle(ListNode head) {
     }
     return null;
 }</code></pre>
-<p><strong>The proof, in two lines</strong> — worth being able to state, because it is the whole reason phase 2 works:</p>
+<p><strong>The proof, in two lines</strong>: worth being able to state, because it is the whole reason phase 2 works:</p>
 <blockquote><p>Let <code>a</code> be the distance from head to the loop entry, <code>b</code> the distance from the entry to the meeting point, and <code>c</code> the rest of the loop. Slow travelled <code>a + b</code>; fast travelled <code>a + b + (b + c)</code> for one extra lap. Since fast moved twice as far: <code>2(a + b) = a + 2b + c</code>, so <strong><code>a = c</code></strong>. Walking <code>a</code> steps from the head and <code>c</code> steps from the meeting point lands on the same node.</p></blockquote>
 <table>
 <tr><th>Problem</th><th>Same two-pointer trick</th></tr>
-<tr><td>Middle of the list</td><td>Fast moves 2, slow moves 1 — slow ends at the middle in one pass</td></tr>
+<tr><td>Middle of the list</td><td>Fast moves 2, slow moves 1: slow ends at the middle in one pass</td></tr>
 <tr><td>Nth node from the end</td><td>Advance fast by n, then move both until fast hits null</td></tr>
 <tr><td>Palindrome list</td><td>Find the middle, reverse the second half, compare</td></tr>
 <tr><td>Cycle length</td><td>After they meet, keep one still and walk the other until it returns</td></tr>
@@ -197,12 +197,12 @@ public ListNode mergeKLists2(ListNode[] lists) {
 </figure>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
-<tr><td>Merge one at a time into an accumulator</td><td>O(N·k)</td><td>O(1) — the naive answer, do not stop here</td></tr>
-<tr><td>Collect all values, sort, rebuild</td><td>O(N log N)</td><td>O(N) — works, but throws away the sortedness</td></tr>
+<tr><td>Merge one at a time into an accumulator</td><td>O(N·k)</td><td>O(1): the naive answer, do not stop here</td></tr>
+<tr><td>Collect all values, sort, rebuild</td><td>O(N log N)</td><td>O(N): works, but throws away the sortedness</td></tr>
 <tr><td><strong>Min-heap</strong></td><td>O(N log k)</td><td>O(k)</td></tr>
 <tr><td><strong>Divide and conquer</strong></td><td>O(N log k)</td><td>O(1)</td></tr>
 </table>
-<p><strong>The real-world hook:</strong> this is exactly how an external merge sort combines sorted runs from disk, and how a log aggregator merges timestamped streams from k servers. The heap version is what you use when the lists are streams you cannot hold in memory — worth saying, because it turns a puzzle into engineering.</p>`
+<p><strong>The real-world hook:</strong> this is exactly how an external merge sort combines sorted runs from disk, and how a log aggregator merges timestamped streams from k servers. The heap version is what you use when the lists are streams you cannot hold in memory: worth saying, because it turns a puzzle into engineering.</p>`
 },
 {
   q: "Design an LRU cache",
@@ -277,12 +277,12 @@ public ListNode mergeKLists2(ListNode[] lists) {
     }
     private void moveToFront(Node n) { unlink(n); insertAfterHead(n); }
 }</code></pre>
-<p><strong>The detail interviewers probe:</strong> why does the node store its <code>key</code> as well as its value? Because on eviction you have the <em>node</em> and must remove the corresponding <em>map entry</em> — without the key you would have to scan the map, and the O(1) guarantee collapses.</p>
+<p><strong>The detail interviewers probe:</strong> why does the node store its <code>key</code> as well as its value? Because on eviction you have the <em>node</em> and must remove the corresponding <em>map entry</em>, without the key you would have to scan the map, and the O(1) guarantee collapses.</p>
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
 <tr><td>Make it thread-safe</td><td>A single lock around both structures is correct but serialises everything; production caches shard the map and use per-segment locks</td></tr>
 <tr><td>Java has this built in</td><td><code>LinkedHashMap</code> with <code>accessOrder=true</code> and an overridden <code>removeEldestEntry</code> — say this, then write the manual version</td></tr>
-<tr><td>LFU instead of LRU</td><td>Frequency buckets, each a doubly linked list, plus a pointer to the minimum frequency — still O(1)</td></tr>
+<tr><td>LFU instead of LRU</td><td>Frequency buckets, each a doubly linked list, plus a pointer to the minimum frequency: still O(1)</td></tr>
 <tr><td>Add TTL expiry</td><td>Store a deadline per node; evict lazily on access plus a background sweep</td></tr>
 <tr><td>Distributed</td><td>Redis with <code>maxmemory-policy allkeys-lru</code> — do not build it yourself</td></tr>
 </table>
@@ -306,7 +306,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
     }
     return p;    // either the intersection node, or null if they never meet
 }</code></pre>
-<p><strong>Why it terminates and why it is correct:</strong> after the switch, both pointers have travelled exactly <code>lenA + lenB</code> steps, so they arrive at the same position simultaneously. If the lists intersect, that position is the intersection node. If they do not, both reach <code>null</code> at the same time and the loop exits — which is why the <code>null</code> case needs no special handling.</p>
+<p><strong>Why it terminates and why it is correct:</strong> after the switch, both pointers have travelled exactly <code>lenA + lenB</code> steps, so they arrive at the same position simultaneously. If the lists intersect, that position is the intersection node. If they do not, both reach <code>null</code> at the same time and the loop exits, which is why the <code>null</code> case needs no special handling.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Two lists converging at a shared tail">
   <rect class="dg-fill" x="16" y="34" width="44" height="28" rx="6"/><text class="dg-t" x="38" y="53" text-anchor="middle">4</text>
@@ -377,7 +377,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
 <tr><th>Edge case</th><th>Behaviour</th></tr>
 <tr><td>Remove the only node</td><td>Returns <code>null</code> — the dummy makes this work with no extra code</td></tr>
 <tr><td>Remove the head</td><td><code>slow</code> stays on the dummy; <code>dummy.next</code> is rewired</td></tr>
-<tr><td>n &gt; length</td><td><code>fast</code> goes null during the first loop — guard and return unchanged</td></tr>
+<tr><td>n &gt; length</td><td><code>fast</code> goes null during the first loop: guard and return unchanged</td></tr>
 <tr><td>n == 0</td><td>Ask what it should mean; usually invalid input</td></tr>
 </table>
 <pre><code>// Related one-pass patterns using the same fixed-gap idea
@@ -409,7 +409,7 @@ public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
     return dummy.next;
 }</code></pre>
 <div class="cx"><b>O(max(n,m)) time</b><span>one pass</span><b>O(max(n,m)) space</b><span>the result list</span></div>
-<p><strong>The three-condition loop is the elegant part.</strong> Writing separate loops for "both lists", "remaining list" and "final carry" is three times the code and the usual place bugs appear — most often forgetting the trailing carry, so <code>5 + 5</code> returns <code>0</code> instead of <code>0 → 1</code>.</p>
+<p><strong>The three-condition loop is the elegant part.</strong> Writing separate loops for "both lists", "remaining list" and "final carry" is three times the code and the usual place bugs appear. Most often forgetting the trailing carry, so <code>5 + 5</code> returns <code>0</code> instead of <code>0 → 1</code>.</p>
 <pre><code>// FORWARD order (most significant digit first) — the harder variant.
 // You cannot add left to right, because the carry propagates backwards.
 public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
@@ -437,7 +437,7 @@ public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
 <tr><td><code>[1,2,3] + [4]</code></td><td>Different lengths</td></tr>
 <tr><td><code>[0] + [0]</code></td><td>Must return <code>[0]</code>, not an empty list</td></tr>
 </table>
-<p><strong>Why the problem exists at all:</strong> this is arbitrary-precision arithmetic — exactly what <code>BigInteger</code> does internally, and why bank balances are never stored as <code>double</code>. Mentioning that connection shows you understand the point rather than just the puzzle.</p>`
+<p><strong>Why the problem exists at all:</strong> this is arbitrary-precision arithmetic, exactly what <code>BigInteger</code> does internally, and why bank balances are never stored as <code>double</code>. Mentioning that connection shows you understand the point rather than just the puzzle.</p>`
 },
 {
   q: "Flatten a multilevel doubly linked list and copy a list with random pointers",
@@ -518,17 +518,17 @@ public Node flatten(Node head) {
 // but uses O(depth) — mention the trade-off rather than assuming one.</code></pre>
 <table>
 <tr><th>Point</th><th>Why it matters</th></tr>
-<tr><td>Step 3 restores the original</td><td>Callers usually expect their input untouched — a mutation that survives is a real bug</td></tr>
+<tr><td>Step 3 restores the original</td><td>Callers usually expect their input untouched. A mutation that survives is a real bug</td></tr>
 <tr><td><code>n.child = null</code></td><td>Leaving it set means the flattened list still claims to be multilevel</td></tr>
-<tr><td>The map version maps null to null</td><td>That is why it needs no null checks — worth pointing out, it is not an accident</td></tr>
+<tr><td>The map version maps null to null</td><td>That is why it needs no null checks: worth pointing out, it is not an accident</td></tr>
 </table>
-<p><strong>How to present it:</strong> give the hash-map solution first — it is obviously correct and takes a minute. Then offer the interleaving version as the O(1)-space refinement. Leading with the clever one and getting a pointer wrong is a much worse outcome than shipping the simple one and improving it.</p>`
+<p>Give the hash-map solution first. It is obviously correct and takes a minute. Then offer the interleaving version as the O(1)-space refinement. Leading with the clever one and getting a pointer wrong is a much worse outcome than shipping the simple one and improving it.</p>`
 },
 {
-  q: "Sort a linked list in O(n log n) — why merge sort and not quicksort?",
+  q: "Sort a linked list in O(n log n). Why merge sort and not quicksort?",
   level: "advanced", tags: ["linked-list", "sorting", "divide-conquer"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Goldman Sachs", "Oracle"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>guaranteed, not just average</span><b>O(log n) space</b><span>recursion only — no array copies</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>guaranteed, not just average</span><b>O(log n) space</b><span>recursion only. No array copies</span></div>
 <pre><code>public ListNode sortList(ListNode head) {
     if (head == null || head.next == null) return head;
 
@@ -559,13 +559,13 @@ private ListNode merge(ListNode a, ListNode b) {
     tail.next = (a != null) ? a : b;
     return dummy.next;
 }</code></pre>
-<p><strong>Why merge sort is the right answer for a linked list</strong> — this comparison <em>is</em> the question:</p>
+<p><strong>Why merge sort is the right answer for a linked list</strong>: this comparison <em>is</em> the question:</p>
 <table>
 <tr><th></th><th>Array</th><th>Linked list</th></tr>
-<tr><td>Random access</td><td>O(1)</td><td><strong>O(n)</strong> — quicksort's partition needs it</td></tr>
-<tr><td>Merge extra space</td><td>O(n) — must allocate</td><td><strong>O(1)</strong> — just relink pointers</td></tr>
+<tr><td>Random access</td><td>O(1)</td><td><strong>O(n)</strong>: quicksort's partition needs it</td></tr>
+<tr><td>Merge extra space</td><td>O(n): must allocate</td><td><strong>O(1)</strong>: just relink pointers</td></tr>
 <tr><td>Quicksort worst case</td><td>O(n²) on bad pivots</td><td>O(n²), and picking a good pivot needs a traversal</td></tr>
-<tr><td>Cache locality</td><td>Excellent</td><td>Poor either way — so quicksort loses its main advantage</td></tr>
+<tr><td>Cache locality</td><td>Excellent</td><td>Poor either way, so quicksort loses its main advantage</td></tr>
 <tr><td>Verdict</td><td>Quicksort (or TimSort for objects)</td><td><strong>Merge sort</strong></td></tr>
 </table>
 <p>So the trade-offs invert. On an array, merge sort's O(n) auxiliary space is its weakness and quicksort's in-place partition is its strength. On a list, merging costs nothing extra and partitioning is what becomes expensive.</p>
@@ -587,7 +587,7 @@ public ListNode sortListBottomUp(ListNode head) {
     }
     return dummy.next;
 }</code></pre>
-<p><strong>The bugs to guard against:</strong> forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list and the recursion never terminates. And a two-node list must split into 1+1 — if your midpoint logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
+<p><strong>The bugs to guard against:</strong> forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list and the recursion never terminates. And a two-node list must split into 1+1: if your midpoint logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
 },
 {
   q: "Detect and remove a loop, and check whether a list is a palindrome",
@@ -661,11 +661,11 @@ private ListNode reverse(ListNode head) {
 </figure>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
-<tr><td>Copy values into an <code>ArrayList</code>, two pointers</td><td>O(n)</td><td>O(n) — perfectly fine, say it first</td></tr>
+<tr><td>Copy values into an <code>ArrayList</code>, two pointers</td><td>O(n)</td><td>O(n): perfectly fine, say it first</td></tr>
 <tr><td>Push the first half onto a stack</td><td>O(n)</td><td>O(n/2)</td></tr>
 <tr><td>Recursion comparing head and tail</td><td>O(n)</td><td>O(n) stack</td></tr>
 <tr><td><strong>Reverse the second half in place</strong></td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
 </table>
-<p><strong>The step candidates skip is restoration.</strong> Mutating the caller's list and leaving it reversed is a side effect nobody asked for — and in a concurrent reader it is a genuine correctness bug. Restoring costs one more reversal and is the difference between a working answer and a good one.</p>`
+<p><strong>The step candidates skip is restoration.</strong> Mutating the caller's list and leaving it reversed is a side effect nobody asked for, and in a concurrent reader it is a genuine correctness bug. Restoring costs one more reversal and is the difference between a working answer and a good one.</p>`
 }
 ]);

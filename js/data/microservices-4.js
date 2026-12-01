@@ -1,23 +1,23 @@
 appendTopic("microservices", [
 {
-  q: "How would you split a monolith into microservices — walk me through your first 90 days",
+  q: "How would you split a monolith into microservices. Walk me through your first 90 days",
   level: "advanced", hot: true, tags: ["migration", "architecture"],
   companies: ["Amazon", "Infosys", "TCS", "Accenture", "Deloitte", "ThoughtWorks", "EPAM"],
-  a: `<p><strong>Days 1–30 — understand and prepare. Do not extract anything yet.</strong></p>
+  a: `<p><strong>Days 1–30: understand and prepare. Do not extract anything yet.</strong></p>
 <ol>
 <li><strong>Map the domain.</strong> Event storming with the business to find bounded contexts. The boundaries come from the <em>business</em>, not from the package structure.</li>
 <li><strong>Measure change coupling.</strong> Analyse git history: which files change together? Files that always change in the same commit belong in the same service.</li>
 <li><strong>Build the platform first.</strong> CI/CD, centralised logging, metrics, distributed tracing. <strong>Extracting a service before you have tracing is how teams end up unable to debug anything.</strong></li>
 <li><strong>Add the facade.</strong> Route all traffic through a gateway that currently forwards everything to the monolith. Nothing changes yet, but the seam now exists.</li>
 </ol>
-<p><strong>Days 30–60 — extract the first service.</strong></p>
+<p><strong>Days 30–60: extract the first service.</strong></p>
 <pre><code>Choose the FIRST slice deliberately:
   ✔ Clear boundary, few dependencies
   ✔ Read-heavy or independently scaling
   ✔ Real business value in separating it
   ✘ NOT the core domain — that is the hardest and highest risk
 // Notifications, reporting, or search are typical good first candidates.</code></pre>
-<p><strong>Days 60–90 — the data, which is the actual hard part.</strong></p>
+<p><strong>Days 60–90. The data, which is the actual hard part.</strong></p>
 <pre><code>1. Stop cross-service WRITES first (more dangerous than reads)
 2. Move the tables to a separate schema, still in the same database
 3. Replace cross-schema joins with an API call, or a local read model fed by events
@@ -36,14 +36,14 @@ appendTopic("microservices", [
   <defs><marker id="sf1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>What to say about pitfalls:</strong> the two failure modes are extracting by <em>technical layer</em> (producing a distributed monolith where every feature needs three deployments) and doing a big-bang rewrite. Also: <strong>delete the monolith's code as each slice retires</strong> — the step teams skip, leaving them running both forever.</p>
-<p><strong>And the honest framing:</strong> "I would also challenge whether we need this. If the driver is 'the codebase is messy', a modular monolith fixes that with none of the distributed-systems cost. Microservices solve an organisational scaling problem — independent deployment by independent teams."</p>`
+<p><strong>What to say about pitfalls:</strong> the two failure modes are extracting by <em>technical layer</em> (producing a distributed monolith where every feature needs three deployments) and doing a big-bang rewrite. Also: <strong>delete the monolith's code as each slice retires</strong>. The step teams skip, leaving them running both forever.</p>
+<p><strong>And the honest framing:</strong> "I would also challenge whether we need this. If the driver is 'the codebase is messy', a modular monolith fixes that with none of the distributed-systems cost. Microservices solve an organisational scaling problem: independent deployment by independent teams."</p>`
 },
 {
   q: "How do you handle a downstream service being slow rather than down?",
   level: "advanced", hot: true, tags: ["resilience", "production"],
   companies: ["Amazon", "Flipkart", "PayPal", "Walmart", "Netflix", "Maersk"],
-  a: `<p><strong>A slow dependency is more dangerous than a dead one</strong>, and that framing is the answer. A dead service fails fast and you move on. A slow one holds your threads, and once every thread is waiting, <em>your</em> service is down too — for every endpoint, not just the one that calls it.</p>
+  a: `<p><strong>A slow dependency is more dangerous than a dead one</strong>, and that framing is the answer. A dead service fails fast and you move on. A slow one holds your threads, and once every thread is waiting, <em>your</em> service is down too, for every endpoint, not just the one that calls it.</p>
 <pre><code>Request thread pool = 200
 Downstream takes 30s instead of 200ms
 -&gt; after ~7 seconds of normal traffic, all 200 threads are blocked
@@ -76,9 +76,9 @@ private Stock cachedStock(String sku, Throwable t) {
     return cache.getIfPresent(sku)          // stale data beats no data
             .orElse(Stock.unknown(sku));     // let the UI say "checking availability"
 }</code></pre>
-<p><strong>The setting that matters most and is most often missed:</strong> <code>slowCallDurationThreshold</code>. A breaker configured only on <em>errors</em> never opens for a slow dependency — the calls are succeeding, just taking 30 seconds. Counting slow calls as failures is what actually protects you.</p>
+<p><strong>The setting that matters most and is most often missed:</strong> <code>slowCallDurationThreshold</code>. A breaker configured only on <em>errors</em> never opens for a slow dependency. The calls are succeeding, just taking 30 seconds. Counting slow calls as failures is what actually protects you.</p>
 <p><strong>The bulkhead is the second-most-missed:</strong> without it, a timeout still lets 200 threads wait 2 seconds each. With <code>maxConcurrentCalls: 20</code>, at most 20 threads are ever tied up and the other 180 keep serving unrelated endpoints.</p>
-<p><strong>What to monitor:</strong> p99 latency <em>per downstream dependency</em>, breaker state transitions, and bulkhead rejections. Rising p99 on a dependency is the leading indicator — it appears long before your own error rate does.</p>`
+<p><strong>What to monitor:</strong> p99 latency <em>per downstream dependency</em>, breaker state transitions, and bulkhead rejections. Rising p99 on a dependency is the leading indicator. It appears long before your own error rate does.</p>`
 },
 {
   q: "How do you test a microservice in isolation when it depends on five others?",
@@ -126,8 +126,8 @@ pact-broker can-i-deploy --pacticipant order-service --version $GIT_SHA \\
 <tr><td><strong>Contract</strong></td><td>The stubs match reality</td><td>seconds</td></tr>
 <tr><td>End-to-end</td><td>The real system, a few journeys only</td><td>minutes, flaky</td></tr>
 </table>
-<p><strong>The insight to state:</strong> component tests are fast but only prove your service works <em>against your assumptions</em>. Contract tests prove those assumptions match the provider. Together they give you most of the confidence of end-to-end testing at unit-test speed — which is what makes independent deployment safe.</p>
-<p><strong>What to stub that people forget:</strong> not just the happy path. Stub a 500, a timeout, a 429, and a malformed response — those are the behaviours that actually break in production, and they are trivial to simulate with WireMock and nearly impossible to trigger against a real sandbox.</p>`
+<p>Component tests are fast but only prove your service works <em>against your assumptions</em>. Contract tests prove those assumptions match the provider. Together they give you most of the confidence of end-to-end testing at unit-test speed, which is what makes independent deployment safe.</p>
+<p><strong>What to stub that people forget:</strong> not just the happy path. Stub a 500, a timeout, a 429, and a malformed response. Those are the behaviours that actually break in production, and they are trivial to simulate with WireMock and nearly impossible to trigger against a real sandbox.</p>`
 },
 {
   q: "What is the difference between choreography and orchestration for a checkout flow?",
@@ -177,13 +177,13 @@ public class CheckoutSaga {
 }</code></pre>
 <table>
 <tr><th></th><th>Choreography</th><th>Orchestration</th></tr>
-<tr><td>Coupling</td><td>Loosest — services know only event contracts</td><td>Orchestrator knows all participants</td></tr>
+<tr><td>Coupling</td><td>Loosest: services know only event contracts</td><td>Orchestrator knows all participants</td></tr>
 <tr><td>Visibility</td><td>The flow exists only in people's heads</td><td>One readable state machine</td></tr>
 <tr><td>Adding a step</td><td>New subscriber, nothing else changes</td><td>Edit the orchestrator</td></tr>
 <tr><td>Debugging "where is order 42?"</td><td>Trace across five services</td><td>Query the saga state</td></tr>
 <tr><td>Risk</td><td>Cyclic event chains nobody understands</td><td>Orchestrator becomes a god service</td></tr>
 </table>
-<p><strong>The decision rule to give:</strong> choreography for two or three steps and for genuinely independent reactions (send an email, update analytics). <strong>Orchestration once there are branches, compensations, timeouts or an SLA</strong> — because someone will eventually ask "why has this order been pending for two hours?", and only a coordinator can answer that.</p>
+<p>Choreography for two or three steps and for genuinely independent reactions (send an email, update analytics). <strong>Orchestration once there are branches, compensations, timeouts or an SLA</strong>, because someone will eventually ask "why has this order been pending for two hours?", and only a coordinator can answer that.</p>
 <p><strong>What both require regardless:</strong> idempotent handlers (delivery is at-least-once), compensations that tolerate "the thing I am undoing never happened", and a timeout sweeper for stuck instances. Tools: Temporal, Camunda, AWS Step Functions, or a hand-rolled state machine with a scheduled reconciler.</p>`
 },
 {
@@ -233,7 +233,7 @@ public void consume(OrderEvent e, @Header("X-Correlation-Id") String correlation
 // 5. Put it in EVERY log line
 logging.pattern.level: "%5p [\${spring.application.name},%X{correlationId:-},%X{tenantId:-}]"</code></pre>
 <p><strong>Prefer the W3C standard over a bespoke header:</strong> <code>traceparent</code> interoperates automatically with OpenTelemetry, service meshes, cloud load balancers and APM vendors. Micrometer Tracing populates the MDC for you, so most of the above becomes configuration rather than code.</p>
-<p><strong>The three failures this prevents:</strong> being unable to answer "why was <em>this user's</em> request slow at 14:32?"; losing the trail the moment a request crosses into Kafka (async is where most tracing setups break); and support tickets with no way to find the corresponding logs — which is why returning the ID in the response header matters.</p>
-<p><strong>The bug to warn about:</strong> forgetting <code>MDC.clear()</code> in a <code>finally</code> block. Request threads are pooled and reused, so a leaked value attaches the previous request's correlation ID — or worse, its <em>tenant</em> ID — to the next one. That is a data-isolation bug, not just a logging annoyance. The same applies to <code>@Async</code> and executor tasks, which need a task decorator to copy the MDC across.</p>`
+<p><strong>The three failures this prevents:</strong> being unable to answer "why was <em>this user's</em> request slow at 14:32?"; losing the trail the moment a request crosses into Kafka (async is where most tracing setups break); and support tickets with no way to find the corresponding logs, which is why returning the ID in the response header matters.</p>
+<p><strong>The bug to warn about:</strong> forgetting <code>MDC.clear()</code> in a <code>finally</code> block. Request threads are pooled and reused, so a leaked value attaches the previous request's correlation ID, or worse, its <em>tenant</em> ID, to the next one. That is a data-isolation bug, not just a logging annoyance. The same applies to <code>@Async</code> and executor tasks, which need a task decorator to copy the MDC across.</p>`
 }
 ]);

@@ -128,7 +128,7 @@ appendTopic("java-concurrency", [
   level: "advanced", hot: true, tags: ["rate-limiting", "synchronization", "lld", "must-know"],
   companies: ["Amazon", "Uber", "Google", "Flipkart", "Razorpay", "Microsoft", "Swiggy"],
   a: `<p>A token bucket is the most common rate limiter, and a favourite machine-coding question because it tests concurrency, time handling and design in about forty lines.</p>
-<p><strong>The idea:</strong> a bucket holds up to <em>capacity</em> tokens and refills at a steady rate. Each request takes one token. If the bucket is empty, the request is rejected. A full bucket allows a short <strong>burst</strong> up to the capacity, while the refill rate caps the <strong>long-run average</strong>.</p>
+<p>A bucket holds up to <em>capacity</em> tokens and refills at a steady rate. Each request takes one token. If the bucket is empty, the request is rejected. A full bucket allows a short <strong>burst</strong> up to the capacity, while the refill rate caps the <strong>long-run average</strong>.</p>
 <pre><code>public final class TokenBucket {
     private final long capacity;
     private final double refillPerNano;
@@ -236,6 +236,6 @@ grep -A 12 "http-nio" dump1.txt | grep "at com.shop" | sort | uniq -c | sort -rn
 # something is holding them: a slow query, or a connection leaked by code
 # that opens one outside a transaction and never closes it.</code></pre>
 <p><strong>Fixing the deadlock above:</strong> make every code path take the two locks in the <strong>same order</strong> (say, always Order before Stock), or use <code>ReentrantLock.tryLock(timeout)</code> so a thread gives up and retries instead of waiting forever. Better still, shrink the synchronised sections so that no code holds one lock while asking for another.</p>
-<p><strong>How to say it in an interview:</strong> "Three dumps a few seconds apart, then look for the deadlock banner, then count thread states, then group request threads by the frame of our own code they are stuck in. The pattern is almost always one of: a deadlock, everyone waiting on a pool, or everyone waiting on one slow downstream call."</p>`
+<p><strong>A good way to put it:</strong> "Three dumps a few seconds apart, then look for the deadlock banner, then count thread states, then group request threads by the frame of our own code they are stuck in. The pattern is almost always one of: a deadlock, everyone waiting on a pool, or everyone waiting on one slow downstream call."</p>`
 }
 ]);

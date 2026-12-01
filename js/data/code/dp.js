@@ -1,18 +1,18 @@
 registerCode("dp", {
-intro: `<p>Dynamic programming applies when a problem has <strong>overlapping subproblems</strong> — the brute force computes the same thing repeatedly — and <strong>optimal substructure</strong>, meaning the best answer is built from best answers to smaller pieces.</p>
+intro: `<p>Dynamic programming applies when a problem has <strong>overlapping subproblems</strong> (the brute force computes the same thing repeatedly) and <strong>optimal substructure</strong>, meaning the best answer is built from best answers to smaller pieces.</p>
 <p><strong>Three questions define every DP, in order:</strong></p>
 <table>
 <tr><td><strong>1. State</strong></td><td>What does <code>dp[...]</code> mean? One sentence, in English.</td></tr>
 <tr><td><strong>2. Transition</strong></td><td>How does it build from smaller states?</td></tr>
 <tr><td><strong>3. Base case</strong></td><td>What is trivially known?</td></tr>
 </table>
-<p>If you cannot say the state in one English sentence, the state is wrong. "<em>dp[i][j] is the length of the longest common subsequence of the first i and first j characters</em>" — that sentence <em>is</em> the solution; the code follows from it.</p>
+<p>If you cannot say the state in one English sentence, the state is wrong. "<em>dp[i][j] is the length of the longest common subsequence of the first i and first j characters</em>": that sentence <em>is</em> the solution; the code follows from it.</p>
 <table>
 <tr><th></th><th>Top-down (memoised)</th><th>Bottom-up (tabulated)</th></tr>
 <tr><td>Shape</td><td>Recursion plus a cache</td><td>Loops filling a table</td></tr>
 <tr><td>Computes</td><td>Only states you actually need</td><td>Every state</td></tr>
 <tr><td>Risk</td><td>Stack depth</td><td>None</td></tr>
-<tr><td>Space rolling</td><td>Hard</td><td>Easy — usually the point</td></tr>
+<tr><td>Space rolling</td><td>Hard</td><td>Easy, usually the point</td></tr>
 </table>
 <p><strong>Greedy or DP?</strong> If a locally best choice can make a later choice worse, greedy fails and you need DP. Coins [1,3,4] for 6 is the standard proof.</p>`,
 questions: [
@@ -166,7 +166,7 @@ def climb(n: int) -> int:
                                dp[i - 1][w - weight[i - 1]] + value[i - 1])
     return dp[n][W]` },
     { name: "1D table, looping backwards", time: "O(n·W)", space: "O(W)", best: true,
-      note: "The loop DIRECTION encodes the rule. Backwards means dp[w - weight] still holds the PREVIOUS item's row, so each item is used at most once. Forwards would allow reuse — that is unbounded knapsack.",
+      note: "The loop DIRECTION encodes the rule. Backwards means dp[w - weight] still holds the PREVIOUS item's row, so each item is used at most once. Forwards would allow reuse: that is unbounded knapsack.",
       java: `public static int knapsack(int[] weight, int[] value, int W) {
     int[] dp = new int[W + 1];
     for (int i = 0; i < weight.length; i++)
@@ -234,7 +234,7 @@ def length_of_lis(a: list[int]) -> int:
             tails[pos] = x
     return len(tails)` }
   ],
-  note: `<p><strong>tails is not the answer</strong> — only its <em>length</em> is correct. The array itself is usually not a real subsequence of the input. To recover the actual sequence you must record predecessor indices as you go. Claiming otherwise is easy to catch and a common slip.</p>
+  note: `<p><strong>tails is not the answer</strong>: only its <em>length</em> is correct. The array itself is usually not a real subsequence of the input. To recover the actual sequence you must record predecessor indices as you go. Claiming otherwise is easy to catch and a common slip.</p>
 <p>For <em>non-decreasing</em>, switch to an upper-bound search (<code>bisect_right</code>).</p>`
 },
 {
@@ -328,14 +328,14 @@ def length_of_lis(a: list[int]) -> int:
     return dp[n][m]` }
   ],
   note: `<p>Know which neighbour is which operation: diagonal is replace, up is delete from the first string, left is insert into it. Mixing them up still produces a number, just not the right one.</p>
-<p>This is Levenshtein distance — the algorithm behind spell checkers, fuzzy search and DNA alignment.</p>`
+<p>This is Levenshtein distance. The algorithm behind spell checkers, fuzzy search and DNA alignment.</p>`
 },
 {
   slug: "unique-paths", n: 108, title: "Unique Paths in a Grid", difficulty: "medium",
   statement: `<p>Count the paths from the top-left to the bottom-right of an m×n grid, moving only right or down.</p>`,
   approaches: [
     { name: "2D table", time: "O(m·n)", space: "O(m·n)",
-      note: "Each cell is the sum of the cell above and the cell to its left. The first row and column are all 1 — only one way to walk a straight line.",
+      note: "Each cell is the sum of the cell above and the cell to its left. The first row and column are all 1, only one way to walk a straight line.",
       java: `public static int uniquePaths(int m, int n) {
     int[][] dp = new int[m][n];
     for (int[] row : dp) Arrays.fill(row, 1);
@@ -351,7 +351,7 @@ def length_of_lis(a: list[int]) -> int:
             dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
     return dp[m - 1][n - 1]` },
     { name: "One row", time: "O(m·n)", space: "O(n)", best: true,
-      note: "Updating in place means row[c] still holds the value from the row above until you overwrite it — exactly the addition you need.",
+      note: "Updating in place means row[c] still holds the value from the row above until you overwrite it, exactly the addition you need.",
       java: `public static int uniquePaths(int m, int n) {
     int[] row = new int[n];
     Arrays.fill(row, 1);
@@ -423,14 +423,14 @@ def unique_paths(m: int, n: int) -> int:
     return dp[len(s)]` }
   ],
   note: `<p>The k in the complexity is the substring cost — <code>substring</code> copies, so it is not free. A trie over the dictionary removes it, and is the right answer when the dictionary is large.</p>
-<p><strong>Word Break II</strong>, returning every valid sentence, is backtracking with memoisation on the suffix — the count can be exponential, so no DP table can shortcut it.</p>`
+<p><strong>Word Break II</strong>, returning every valid sentence, is backtracking with memoisation on the suffix. The count can be exponential, so no DP table can shortcut it.</p>`
 },
 {
   slug: "partition-equal-subset", n: 110, title: "Split Into Two Equal Halves", difficulty: "medium",
   statement: `<p>Decide whether an array can be split into two subsets with equal sums.</p>`,
   approaches: [
     { name: "Subset sum DP", time: "O(n·sum)", space: "O(sum)", best: true,
-      note: "If the total is odd, stop immediately. Otherwise the question is just: can any subset reach total/2? That is 0/1 knapsack with booleans — hence the backward loop.",
+      note: "If the total is odd, stop immediately. Otherwise the question is just: can any subset reach total/2? That is 0/1 knapsack with booleans: hence the backward loop.",
       java: `public static boolean canPartition(int[] a) {
     int total = 0;
     for (int x : a) total += x;
@@ -457,7 +457,7 @@ def unique_paths(m: int, n: int) -> int:
             dp[s] = dp[s] or dp[s - x]
     return dp[target]` }
   ],
-  note: `<p>The odd-total check is not an optimisation, it is a correctness shortcut — and forgetting it just makes the DP return false anyway, so it is free either way. Mention it because it shows you reasoned about the problem before reaching for a table.</p>
+  note: `<p>The odd-total check is not an optimisation, it is a correctness shortcut, and forgetting it just makes the DP return false anyway, so it is free either way. Mention it because it shows you reasoned about the problem before reaching for a table.</p>
 <p>Same table answers <strong>last stone weight II</strong> (minimise the difference between two subsets) and <strong>target sum</strong> (assign + and − signs).</p>`
 },
 {

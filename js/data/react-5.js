@@ -1,6 +1,6 @@
 appendTopic("react", [
 {
-  q: "Controlled vs uncontrolled inputs — how do you handle forms in React?",
+  q: "Controlled vs uncontrolled inputs. How do you handle forms in React?",
   level: "beginner", hot: true, tags: ["forms", "hooks", "performance"],
   companies: ["Amazon", "Meta", "Adobe", "Flipkart", "Walmart", "Optum", "EPAM", "Cognizant"],
   a: `<table>
@@ -66,7 +66,7 @@ const [v, setV] = useState();          // undefined -> UNCONTROLLED
 <tr><th>Situation</th><th>Approach</th></tr>
 <tr><td>Search box with live filtering</td><td>Controlled + <code>useDeferredValue</code> or a debounce</td></tr>
 <tr><td>Large form, validate on submit</td><td>Uncontrolled, or React Hook Form</td></tr>
-<tr><td><code>&lt;input type="file"&gt;</code></td><td><strong>Always uncontrolled</strong> — its value cannot be set programmatically</td></tr>
+<tr><td><code>&lt;input type="file"&gt;</code></td><td><strong>Always uncontrolled</strong>: its value cannot be set programmatically</td></tr>
 <tr><td>Third-party widget (a date picker, a rich text editor)</td><td>Uncontrolled with a ref</td></tr>
 <tr><td>Multi-step wizard</td><td>Controlled, state lifted to the wizard</td></tr>
 </table>
@@ -80,7 +80,7 @@ const { register, handleSubmit, formState: { errors } } = useForm&lt;Signup&gt;(
   &lt;input {...register('email')} /&gt;
   {errors.email &amp;&amp; &lt;span&gt;{errors.email.message}&lt;/span&gt;}
 &lt;/form&gt;</code></pre>
-<p><strong>The rule to state:</strong> "Controlled by default, because it is simpler to reason about and makes derived UI trivial. I switch to uncontrolled — usually via React Hook Form — when a form is large enough that per-keystroke re-renders show up in the profiler. And client validation is always UX only; the server validates independently."</p>`
+<p><strong>Something like:</strong> "Controlled by default, because it is simpler to reason about and makes derived UI trivial. I switch to uncontrolled (usually via React Hook Form) when a form is large enough that per-keystroke re-renders show up in the profiler. And client validation is always UX only; the server validates independently."</p>`
 },
 {
   q: "What are Server Components, and how do they change how you build a React app?",
@@ -156,12 +156,12 @@ function Form() {
 }</code></pre>
 <table>
 <tr><th>Rule</th><th>Why</th></tr>
-<tr><td>Server by default; add <code>'use client'</code> at the leaves</td><td>The boundary is viral downward — everything imported by a client component becomes client code</td></tr>
+<tr><td>Server by default; add <code>'use client'</code> at the leaves</td><td>The boundary is viral downward: everything imported by a client component becomes client code</td></tr>
 <tr><td>Push <code>'use client'</code> as deep as possible</td><td>A <code>'use client'</code> on the layout makes the entire tree client-side</td></tr>
-<tr><td>Pass server data down as props</td><td>Server components can render client ones, not the reverse — but they can pass them as <code>children</code></td></tr>
+<tr><td>Pass server data down as props</td><td>Server components can render client ones, not the reverse, but they can pass them as <code>children</code></td></tr>
 <tr><td>Validate every server action input</td><td>It is a public endpoint, whatever the call site looks like</td></tr>
 <tr><td>Never put a secret in a client component</td><td>It ships to the browser, even if it looks like server code</td></tr>
 </table>
-<p><strong>The honest assessment:</strong> "Server Components genuinely remove the client fetch waterfall and a lot of bundle weight, and for content-heavy pages they are a large win. The cost is a mental model with a real learning curve — the server/client boundary is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, and I would not rewrite a working SPA to get them."</p>`
+<p><strong>The honest assessment:</strong> "Server Components genuinely remove the client fetch waterfall and a lot of bundle weight, and for content-heavy pages they are a large win. The cost is a mental model with a real learning curve. The server/client boundary is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, and I would not rewrite a working SPA to get them."</p>`
 }
 ]);

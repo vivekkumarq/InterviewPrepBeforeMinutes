@@ -31,11 +31,11 @@ jobs:
 </table>
 <table>
 <tr><th>Speed-up</th><th>Effect</th></tr>
-<tr><td><strong>Cache dependencies</strong></td><td>Usually the single biggest win — a cold Maven resolve dominates everything</td></tr>
+<tr><td><strong>Cache dependencies</strong></td><td>Usually the single biggest win: a cold Maven resolve dominates everything</td></tr>
 <tr><td>Docker layer cache (<code>type=gha</code>, or a registry)</td><td>A fresh runner has an empty layer cache unless you import one</td></tr>
 <tr><td>Run independent jobs in parallel</td><td>Lint, unit and integration need not be sequential</td></tr>
 <tr><td><code>cancel-in-progress</code></td><td>Stops three pushes queueing three full runs</td></tr>
-<tr><td>Fail fast — cheapest checks first</td><td>A compile error should not wait behind a 5-minute test suite</td></tr>
+<tr><td>Fail fast: cheapest checks first</td><td>A compile error should not wait behind a 5-minute test suite</td></tr>
 <tr><td>Split slow tests by tag</td><td>Full suite on main, fast subset on every push</td></tr>
 </table>
 <pre><code># Build ONCE, promote the SAME artefact through environments.
@@ -45,8 +45,8 @@ build -> image:$SHA -> deploy staging -> deploy prod    # one image, three deplo
 
 # Tag by commit SHA, never by "latest" — latest is not a version, it is a
 # race condition with a friendly name.</code></pre>
-<p><strong>The hygiene rules that matter more than the tool:</strong> the pipeline must be <strong>green on main at all times</strong> — a persistently red build trains everyone to ignore it. A flaky test is a bug: quarantine it with a ticket, never retry it into passing. And CI should need no cluster credentials if you deploy with GitOps, because the agent pulls rather than CI pushing.</p>
-<p><strong>Say this:</strong> "I treat build time as a product metric, because it sets the team's feedback loop. Past about ten minutes people stop waiting for it and start context-switching, and the value of CI collapses — so I budget each stage and cache aggressively."</p>`
+<p><strong>The hygiene rules that matter more than the tool:</strong> the pipeline must be <strong>green on main at all times</strong>. A persistently red build trains everyone to ignore it. A flaky test is a bug: quarantine it with a ticket, never retry it into passing. And CI should need no cluster credentials if you deploy with GitOps, because the agent pulls rather than CI pushing.</p>
+<p><strong>You could say:</strong> "I treat build time as a product metric, because it sets the team's feedback loop. Past about ten minutes people stop waiting for it and start context-switching, and the value of CI collapses, so I budget each stage and cache aggressively."</p>`
 },
 {
   q: "How do you handle a bad deploy in production?",
@@ -73,7 +73,7 @@ git revert &lt;sha&gt; &amp;&amp; git push                     # the GitOps roll
 # turn the flag off. No deploy, seconds not minutes, and it is reversible.</code></pre>
 <table>
 <tr><th>What makes rollback impossible</th><th>Prevention</th></tr>
-<tr><td><strong>A destructive migration</strong> — a dropped column</td><td>Expand/contract; never drop in the same release that stops using it</td></tr>
+<tr><td><strong>A destructive migration</strong>: a dropped column</td><td>Expand/contract; never drop in the same release that stops using it</td></tr>
 <tr><td>New code wrote data the old code cannot read</td><td>Forward- and backward-compatible schemas</td></tr>
 <tr><td>A published event with a new shape</td><td>Additive schema changes only</td></tr>
 <tr><td>A one-way external call already made</td><td>Idempotency keys and compensating actions</td></tr>
@@ -87,7 +87,7 @@ git revert &lt;sha&gt; &amp;&amp; git push                     # the GitOps roll
 // release N+1: read new, still write both        <- safe to roll back to N
 // release N+2: stop writing old
 // release N+3: drop the column</code></pre>
-<p><strong>The postmortem stance to state explicitly:</strong> blameless, and focused on the system rather than the person. "Someone pushed a bad config" is not a root cause — the question is why the config could reach production unvalidated, why the canary did not catch it, and why the alert fired after customers noticed rather than before. Actions that are just "be more careful" are not actions.</p>
-<p><strong>And the number that matters:</strong> teams optimise for not failing, but MTTR — how quickly you recover — is the more useful target. Fast, boring, rehearsed rollbacks are what make frequent deploys safe, and that is the actual argument for deploying often rather than rarely.</p>`
+<p><strong>The postmortem stance to state explicitly:</strong> blameless, and focused on the system rather than the person. "Someone pushed a bad config" is not a root cause. The question is why the config could reach production unvalidated, why the canary did not catch it, and why the alert fired after customers noticed rather than before. Actions that are just "be more careful" are not actions.</p>
+<p><strong>And the number that matters:</strong> teams optimise for not failing, but MTTR, how quickly you recover, is the more useful target. Fast, boring, rehearsed rollbacks are what make frequent deploys safe, and that is the actual argument for deploying often rather than rarely.</p>`
 }
 ]);

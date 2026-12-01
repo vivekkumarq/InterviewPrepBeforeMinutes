@@ -137,7 +137,7 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
             change that mattered was a test that asserts the query COUNT
             for that endpoint. It would have failed in CI, and it has
             caught two more N+1s since."</code></pre>
-<p><strong>The last sentence is the whole answer.</strong> Fixing the bug is expected. Adding the thing that makes the class of bug impossible to reship is what gets remembered — and "it has caught two more since" is evidence rather than a claim.</p>
+<p><strong>The last sentence is the whole answer.</strong> Fixing the bug is expected. Adding the thing that makes the class of bug impossible to reship is what gets remembered, and "it has caught two more since" is evidence rather than a claim.</p>
 <p><strong>Avoid:</strong> blaming a teammate or "the requirements changed"; claiming you found it instantly; and an incident with no permanent fix, which reads as "this will happen again".</p>`
 },
 {
@@ -149,8 +149,8 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
 <tr><th>Instead of</th><th>Say</th></tr>
 <tr><td>"My manager was difficult"</td><td>"I want to work somewhere decisions are made closer to the engineers"</td></tr>
 <tr><td>"The work was boring"</td><td>"I've taken our service about as far as it goes at this scale and want a harder problem"</td></tr>
-<tr><td>"The pay was low"</td><td>Fine to say, but not <em>first</em> — lead with the work, mention compensation as one factor among several</td></tr>
-<tr><td>"There was no growth"</td><td>"I'm the most senior person on my stack, so I'm learning slower than I'd like — I want people to learn from"</td></tr>
+<tr><td>"The pay was low"</td><td>Fine to say, but not <em>first</em>: lead with the work, mention compensation as one factor among several</td></tr>
+<tr><td>"There was no growth"</td><td>"I'm the most senior person on my stack, so I'm learning slower than I'd like. I want people to learn from"</td></tr>
 </table>
 <p><strong>Never criticise your current employer.</strong> Not because it is always unfair, but because the interviewer has no way to verify it and every way to imagine you saying the same about them in a year. Say the true thing in its forward-looking form.</p>
 <pre><code>A WORKED ANSWER
@@ -164,7 +164,7 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
  engineers ahead of me on that path. When I read your [specific thing —
  an engineering blog post, the scale they operate at, a product decision],
  that's the work I want to be doing."</code></pre>
-<p><strong>"Why this company" is where most candidates lose it.</strong> A generic answer — "you're a great company with great culture" — is worse than saying nothing, because it proves you did not look. One specific, verifiable detail beats three paragraphs of enthusiasm:</p>
+<p><strong>"Why this company" is where most candidates lose it.</strong> A generic answer ("you're a great company with great culture") is worse than saying nothing, because it proves you did not look. One specific, verifiable detail beats three paragraphs of enthusiasm:</p>
 <table>
 <tr><th>Look for</th><th>Where</th></tr>
 <tr><td>An engineering blog post about a real problem</td><td>Their tech blog</td></tr>
@@ -172,13 +172,13 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
 <tr><td>The specific stack overlapping with yours</td><td>The posting itself</td></tr>
 <tr><td>Something they open-sourced</td><td>Their GitHub</td></tr>
 </table>
-<p><strong>If you were laid off, say so plainly</strong> — "my team was cut in a reorg in March" — and move straight on to what you are looking for. It is common, it is not a mark against you, and hedging around it invites more questions than the plain fact does.</p>`
+<p><strong>If you were laid off, say so plainly</strong> ("my team was cut in a reorg in March") and move straight on to what you are looking for. It is common, it is not a mark against you, and hedging around it invites more questions than the plain fact does.</p>`
 },
 {
   q: "Do you have any questions for us?",
   level: "beginner", hot: true, tags: ["behavioural", "closing", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Infosys", "TCS", "Flipkart", "Uber", "SAP"],
-  a: `<p>Saying "no, I think you covered everything" reads as indifference. This is also the only part of the interview where <strong>you</strong> are gathering evidence about whether to accept — treat it as such.</p>
+  a: `<p>Saying "no, I think you covered everything" reads as indifference. This is also the only part of the interview where <strong>you</strong> are gathering evidence about whether to accept: treat it as such.</p>
 <p><strong>Ask the person in front of you.</strong> An engineer, a manager and a director can each answer different things well, and asking the wrong one wastes the slot.</p>
 <table>
 <tr><th>Ask an engineer</th><th>What it tells you</th></tr>
@@ -196,6 +196,6 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
 </table>
 <p><strong>Listen for hesitation more than content.</strong> "What broke recently and what changed?" answered with a pause and "nothing really breaks" means either they are not being straight or they are not looking. Both are worth knowing before you sign.</p>
 <p><strong>Do not ask:</strong> anything answered on the careers page; salary in a first technical round; or "what does a typical day look like", which is filler and sounds like it.</p>
-<p><strong>Close with intent.</strong> "This sounds like the kind of problem I want to work on — what are the next steps and what's your timeline?" It confirms you are interested, and it gets you a date rather than a wait.</p>`
+<p><strong>Close with intent.</strong> "This sounds like the kind of problem I want to work on: what are the next steps and what's your timeline?" It confirms you are interested, and it gets you a date rather than a wait.</p>`
 }
 ]);

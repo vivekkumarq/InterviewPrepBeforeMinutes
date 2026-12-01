@@ -10,7 +10,7 @@ System.out.println(1.03 - 0.42);   // 0.6100000000000001
 // binary representation, exactly as 1/3 has no exact decimal one.</code></pre>
 <table>
 <tr><th>Use</th><th>For</th><th>Why</th></tr>
-<tr><td><strong><code>long</code> of minor units</strong></td><td>Money — 4999 = ₹49.99</td><td>Exact, fast, no rounding surprises. What most payment systems actually do.</td></tr>
+<tr><td><strong><code>long</code> of minor units</strong></td><td>Money: 4999 = ₹49.99</td><td>Exact, fast, no rounding surprises. What most payment systems actually do.</td></tr>
 <tr><td><strong><code>BigDecimal</code></strong></td><td>Money with division or percentages</td><td>Exact decimal arithmetic with an explicit rounding policy</td></tr>
 <tr><td><code>double</code></td><td>Physics, graphics, statistics</td><td>Fast, and a tiny relative error is acceptable there</td></tr>
 <tr><td>❌ <code>float</code></td><td>Almost nothing</td><td>~7 digits of precision; you will exceed it</td></tr>
@@ -54,7 +54,7 @@ RoundingMode.FLOOR / CEILING / DOWN / UP
 // In JPA, always pin precision and scale or the column becomes a plain NUMERIC
 @Column(precision = 19, scale = 4)
 private BigDecimal amount;</code></pre>
-<p><strong>The answer to give:</strong> "Never <code>double</code> for money. I default to storing minor units in a <code>long</code> — it is exact, cheap, and dodges the scale and rounding questions entirely. Where the domain needs percentages or division I use <code>BigDecimal</code> built from a <code>String</code>, with an explicit <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code> rather than <code>equals</code>."</p>`
+<p><strong>Something like:</strong> "Never <code>double</code> for money. I default to storing minor units in a <code>long</code> — it is exact, cheap, and dodges the scale and rounding questions entirely. Where the domain needs percentages or division I use <code>BigDecimal</code> built from a <code>String</code>, with an explicit <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code> rather than <code>equals</code>."</p>`
 },
 {
   q: "How do you work with dates, times and time zones correctly?",
@@ -62,10 +62,10 @@ private BigDecimal amount;</code></pre>
   companies: ["Amazon", "Optum", "SAP", "Maersk", "TCS", "Infosys", "Walmart", "Societe Generale"],
   a: `<table>
 <tr><th>Type</th><th>Represents</th><th>Use for</th></tr>
-<tr><td><strong><code>Instant</code></strong></td><td>A point on the UTC timeline</td><td><strong>Timestamps</strong> — created_at, events, logs</td></tr>
+<tr><td><strong><code>Instant</code></strong></td><td>A point on the UTC timeline</td><td><strong>Timestamps</strong>: created_at, events, logs</td></tr>
 <tr><td><code>LocalDate</code></td><td>A date, no time, no zone</td><td>Birthday, invoice date</td></tr>
 <tr><td><code>LocalTime</code></td><td>A time, no date, no zone</td><td>Shop opening hours</td></tr>
-<tr><td><code>LocalDateTime</code></td><td>Date + time, <strong>no zone</strong></td><td>Rarely what you want — it is ambiguous</td></tr>
+<tr><td><code>LocalDateTime</code></td><td>Date + time, <strong>no zone</strong></td><td>Rarely what you want: it is ambiguous</td></tr>
 <tr><td><code>ZonedDateTime</code></td><td>Date + time + zone, DST-aware</td><td>Future appointments in a place</td></tr>
 <tr><td><code>OffsetDateTime</code></td><td>Date + time + fixed offset</td><td>What JDBC and JSON usually map to</td></tr>
 <tr><td><code>Duration</code> / <code>Period</code></td><td>Time-based / date-based amount</td><td>Timeouts / "3 months"</td></tr>
@@ -122,7 +122,7 @@ zdt.plus(Duration.ofDays(1));    // ✗ exactly 24 hours — off by an hour twic
 <tr><td>Means</td><td>The JVM is in trouble</td><td>A bug in your code</td><td>An expected, recoverable condition</td></tr>
 <tr><td>Catch it?</td><td><strong>Almost never</strong></td><td>At a boundary, to translate it</td><td>Where you can act on it</td></tr>
 <tr><td>Examples</td><td><code>OutOfMemoryError</code>, <code>StackOverflowError</code></td><td>NPE, <code>IllegalArgumentException</code></td><td><code>IOException</code>, <code>SQLException</code></td></tr>
-<tr><td>Spring rollback</td><td>Yes</td><td>Yes</td><td><strong>No</strong> — needs <code>rollbackFor</code></td></tr>
+<tr><td>Spring rollback</td><td>Yes</td><td>Yes</td><td><strong>No</strong>: needs <code>rollbackFor</code></td></tr>
 </table>
 <pre><code>// The pattern that matters in a service: translate at the boundary, once.
 public Order fetch(long id) {
@@ -148,9 +148,9 @@ try { ... } catch (Throwable t) { }         // ✗ swallows OOM and StackOverflo
 catch (Throwable t) { log.error("task {} died", id, t); throw t; }</code></pre>
 <table>
 <tr><th>Anti-pattern</th><th>Why it hurts</th></tr>
-<tr><td><code>catch (Exception e) { }</code></td><td>Silent failure — the worst possible outcome</td></tr>
+<tr><td><code>catch (Exception e) { }</code></td><td>Silent failure: the worst possible outcome</td></tr>
 <tr><td><code>e.printStackTrace()</code></td><td>Bypasses logging config; no correlation id, no level, no structure</td></tr>
-<tr><td><code>throw new RuntimeException()</code></td><td><b>Cause lost</b> — the stack trace becomes useless</td></tr>
+<tr><td><code>throw new RuntimeException()</code></td><td><b>Cause lost</b>: the stack trace becomes useless</td></tr>
 <tr><td>Exceptions as control flow</td><td>Filling a stack trace is expensive, and the reader must now follow a jump</td></tr>
 <tr><td><code>return null</code> on failure</td><td>Moves the failure to a distant NPE. Throw, or return <code>Optional</code>.</td></tr>
 <tr><td>Logging <em>and</em> rethrowing</td><td>The same error appears three times in the log</td></tr>
@@ -161,6 +161,6 @@ class NotFound extends RuntimeException {
 }                                                          // NO stack trace
 // Filling in the stack trace is the expensive part — this makes throwing
 // roughly as cheap as returning. Only do it where the trace adds nothing.</code></pre>
-<p><strong>The rule to state:</strong> "Throw early, catch late. I validate arguments at the boundary and let everything else propagate to one place that knows how to respond — a <code>@RestControllerAdvice</code>, or the message listener's error handler. Catching in the middle to log and rethrow just produces duplicate log lines and hides where the failure was actually handled."</p>`
+<p><strong>You could say:</strong> "Throw early, catch late. I validate arguments at the boundary and let everything else propagate to one place that knows how to respond. A <code>@RestControllerAdvice</code>, or the message listener's error handler. Catching in the middle to log and rethrow just produces duplicate log lines and hides where the failure was actually handled."</p>`
 }
 ]);

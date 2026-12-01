@@ -51,25 +51,25 @@ set.add(new User("a@x.com"));        // adds a DUPLICATE
 record User(String email, String name) { }</code></pre>
 <table>
 <tr><th>Mistake</th><th>Effect</th></tr>
-<tr><td><code>equals(User o)</code> instead of <code>equals(Object o)</code></td><td>It <strong>overloads</strong> rather than overrides — collections never call it. Always add <code>@Override</code>.</td></tr>
+<tr><td><code>equals(User o)</code> instead of <code>equals(Object o)</code></td><td>It <strong>overloads</strong> rather than overrides: collections never call it. Always add <code>@Override</code>.</td></tr>
 <tr><td>Using a <strong>mutable</strong> field in <code>hashCode</code></td><td>Change the field after insertion and the object is lost in its old bucket — <code>contains</code> returns false for an object that is in the set</td></tr>
-<tr><td>Using <code>getClass()</code> vs <code>instanceof</code></td><td><code>getClass()</code> breaks symmetry with subclasses; <code>instanceof</code> can break transitivity. There is no perfect answer for inheritable classes — which is an argument for records and final classes.</td></tr>
+<tr><td>Using <code>getClass()</code> vs <code>instanceof</code></td><td><code>getClass()</code> breaks symmetry with subclasses; <code>instanceof</code> can break transitivity. There is no perfect answer for inheritable classes, which is an argument for records and final classes.</td></tr>
 <tr><td>Returning a constant from <code>hashCode</code></td><td>Technically legal, but every entry collides and the map degrades to a list</td></tr>
 </table>
-<p><strong>The mutable-key trap is the strongest thing to raise unprompted:</strong> keys in a <code>HashMap</code> should be immutable. Mutating a field used in <code>hashCode</code> after insertion strands the entry — it is in the map, but no lookup will ever find it, and it is not garbage collected either. That is a genuine memory leak with no visible cause.</p>`
+<p><strong>The mutable-key trap is the strongest thing to raise unprompted:</strong> keys in a <code>HashMap</code> should be immutable. Mutating a field used in <code>hashCode</code> after insertion strands the entry. It is in the map, but no lookup will ever find it, and it is not garbage collected either. That is a genuine memory leak with no visible cause.</p>`
 },
 {
-  q: "Abstract class or interface — how do you choose, and what changed in Java 8+?",
+  q: "Abstract class or interface. How do you choose, and what changed in Java 8+?",
   level: "beginner", hot: true, tags: ["oop", "design", "modern-java"],
   companies: ["TCS", "Infosys", "Wipro", "Amazon", "Cognizant", "Accenture", "Oracle", "SAP"],
   a: `<table>
 <tr><th></th><th>Abstract class</th><th>Interface</th></tr>
-<tr><td>Multiple inheritance</td><td>No — one superclass only</td><td><strong>Yes</strong> — implement many</td></tr>
-<tr><td>Instance fields / state</td><td><strong>Yes</strong></td><td>No — only <code>public static final</code> constants</td></tr>
+<tr><td>Multiple inheritance</td><td>No: one superclass only</td><td><strong>Yes</strong>: implement many</td></tr>
+<tr><td>Instance fields / state</td><td><strong>Yes</strong></td><td>No, only <code>public static final</code> constants</td></tr>
 <tr><td>Constructors</td><td>Yes</td><td>No</td></tr>
 <tr><td>Method bodies</td><td>Yes</td><td>Yes, since Java 8 (<code>default</code>, <code>static</code>); <code>private</code> since 9</td></tr>
 <tr><td>Access modifiers</td><td>Any</td><td>Public (and private helpers since 9)</td></tr>
-<tr><td>Models</td><td>"IS-A" with shared implementation</td><td>"CAN-DO" — a capability</td></tr>
+<tr><td>Models</td><td>"IS-A" with shared implementation</td><td>"CAN-DO": a capability</td></tr>
 </table>
 <pre><code>// Interface — a capability, and a default that new implementers inherit for free
 public interface Payable {
@@ -94,7 +94,7 @@ public abstract class Report {
     protected abstract String body();                  // subclasses must supply this
     protected String footer() { return ""; }
 }</code></pre>
-<p><strong>Why <code>default</code> methods were added</strong> — the real answer is API evolution: Java 8 needed to add <code>stream()</code> and <code>forEach()</code> to <code>Collection</code>, and adding an abstract method to an interface would have broken every implementation in existence. Defaults let an interface grow without breaking source or binary compatibility.</p>
+<p><strong>Why <code>default</code> methods were added</strong>: the real answer is API evolution: Java 8 needed to add <code>stream()</code> and <code>forEach()</code> to <code>Collection</code>, and adding an abstract method to an interface would have broken every implementation in existence. Defaults let an interface grow without breaking source or binary compatibility.</p>
 <pre><code>// The diamond problem, and how Java resolves it
 interface A { default String hi() { return "A"; } }
 interface B { default String hi() { return "B"; } }
@@ -110,9 +110,9 @@ class C implements A, B {
 <tr><td><strong>Interface</strong></td><td>Defining a contract, needing multiple inheritance, wanting a lambda target, or writing to something you do not own</td></tr>
 <tr><td><strong>Abstract class</strong></td><td>Sharing state or constructor logic, or fixing an algorithm's skeleton while letting subclasses fill in steps</td></tr>
 <tr><td><strong>Both</strong></td><td>Common in libraries: <code>List</code> (contract) + <code>AbstractList</code> (skeleton) so implementers only write a few methods</td></tr>
-<tr><td><strong>Neither — composition</strong></td><td>Usually the better default. "Favour composition over inheritance" exists because inheritance couples you to a superclass you do not control.</td></tr>
+<tr><td><strong>Neither: composition</strong></td><td>Usually the better default. "Favour composition over inheritance" exists because inheritance couples you to a superclass you do not control.</td></tr>
 </table>
-<p><strong>The modern additions worth naming:</strong> <code>sealed</code> interfaces (Java 17) let you enumerate the permitted implementations, which gives exhaustive <code>switch</code> pattern matching — the closest Java has to an algebraic data type. And a <code>@FunctionalInterface</code> with a single abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces rather than abstract classes.</p>`
+<p><strong>The modern additions worth naming:</strong> <code>sealed</code> interfaces (Java 17) let you enumerate the permitted implementations, which gives exhaustive <code>switch</code> pattern matching. The closest Java has to an algebraic data type. And a <code>@FunctionalInterface</code> with a single abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces rather than abstract classes.</p>`
 },
 {
   q: "What is composition over inheritance, and when does inheritance genuinely break?",
@@ -130,7 +130,7 @@ public class CountingSet&lt;E&gt; extends HashSet&lt;E&gt; {
     public int getAddCount() { return addCount; }
 }
 new CountingSet&lt;&gt;().addAll(List.of("a","b","c"));   // getAddCount() == 6, not 3</code></pre>
-<p>The subclass is broken by an implementation detail of the superclass that is not part of its documented contract — and a future version of <code>HashSet</code> could change it again. This is the fragile base class problem.</p>
+<p>The subclass is broken by an implementation detail of the superclass that is not part of its documented contract, and a future version of <code>HashSet</code> could change it again. This is the fragile base class problem.</p>
 <pre><code>// ✔ COMPOSITION — the subclass owns a Set instead of being one
 public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
     private final Set&lt;E&gt; delegate;
@@ -169,10 +169,10 @@ public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <tr><td>Exposes the whole superclass API</td><td>You expose only what you choose</td></tr>
 <tr><td>Breaks when the superclass changes internally</td><td>Depends only on the public contract</td></tr>
 <tr><td>One parent</td><td>Any number of collaborators</td></tr>
-<tr><td>Harder to test — the parent comes along</td><td>Inject a fake collaborator</td></tr>
+<tr><td>Harder to test: the parent comes along</td><td>Inject a fake collaborator</td></tr>
 </table>
 <p><strong>The Liskov test for when inheritance <em>is</em> right:</strong> a subclass must be usable anywhere the superclass is, without the caller noticing. The classic violation is <code>Square extends Rectangle</code> — <code>setWidth(5); setHeight(4);</code> then asserting area is 20 fails for a square, so a square is not substitutable for a rectangle even though it is one mathematically.</p>
-<p><strong>What to say:</strong> "I use inheritance when there is a genuine IS-A relationship <em>and</em> the base class was designed for extension — documented, with <code>protected</code> hooks, as in Spring's <code>AbstractController</code>. Otherwise I compose. Effective Java's rule is 'design for inheritance or prohibit it', which is why I make classes <code>final</code> by default and open them deliberately."</p>`
+<p><strong>Something like:</strong> "I use inheritance when there is a genuine IS-A relationship <em>and</em> the base class was designed for extension, documented, with <code>protected</code> hooks, as in Spring's <code>AbstractController</code>. Otherwise I compose. Effective Java's rule is 'design for inheritance or prohibit it', which is why I make classes <code>final</code> by default and open them deliberately."</p>`
 },
 {
   q: "Explain method overloading versus overriding, and the rules Java uses to resolve them",
@@ -183,7 +183,7 @@ public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <tr><td>Where</td><td>Same class (or inherited)</td><td>Subclass</td></tr>
 <tr><td>Signature</td><td>Same name, <strong>different parameters</strong></td><td><strong>Identical</strong> signature</td></tr>
 <tr><td>Return type</td><td>May differ</td><td>Same, or covariant (a subtype)</td></tr>
-<tr><td>Resolved</td><td><strong>Compile time</strong> — static binding, by the declared type</td><td><strong>Runtime</strong> — dynamic dispatch, by the actual object</td></tr>
+<tr><td>Resolved</td><td><strong>Compile time</strong>: static binding, by the declared type</td><td><strong>Runtime</strong>: dynamic dispatch, by the actual object</td></tr>
 <tr><td>Access</td><td>Anything</td><td>Cannot be more restrictive</td></tr>
 <tr><td>Exceptions</td><td>Anything</td><td>No new or broader <em>checked</em> exceptions</td></tr>
 <tr><td><code>static</code> / <code>private</code> / <code>final</code></td><td>Can be overloaded</td><td><strong>Cannot</strong> be overridden</td></tr>
@@ -237,9 +237,9 @@ a.s();   // "A" — static calls bind to the declared type. Call it as A.s() ins
 <tr><td>Overloading <code>equals(MyType o)</code></td><td>Does not override <code>equals(Object)</code> — collections ignore it entirely</td></tr>
 <tr><td>Overriding with a weaker access modifier</td><td>Compile error</td></tr>
 <tr><td>Overriding and adding a checked exception</td><td>Compile error</td></tr>
-<tr><td>Calling an overridable method from a constructor</td><td>The subclass override runs <em>before</em> its fields are initialised — a real and nasty bug</td></tr>
+<tr><td>Calling an overridable method from a constructor</td><td>The subclass override runs <em>before</em> its fields are initialised. A real and nasty bug</td></tr>
 <tr><td>Omitting <code>@Override</code></td><td>A typo silently becomes an overload instead of a compile error</td></tr>
 </table>
-<p><strong>The one habit that prevents most of these:</strong> always write <code>@Override</code>. It is not decoration — it makes the compiler verify that you are actually overriding something, and it catches the <code>equals</code> and typo cases immediately instead of at runtime.</p>`
+<p><strong>The one habit that prevents most of these:</strong> always write <code>@Override</code>. It is not decoration. It makes the compiler verify that you are actually overriding something, and it catches the <code>equals</code> and typo cases immediately instead of at runtime.</p>`
 }
 ]);

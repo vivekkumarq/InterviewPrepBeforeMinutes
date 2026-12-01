@@ -3,7 +3,7 @@ appendTopic("coding-stack-queue", [
   q: "What is a monotonic stack, and which problems collapse to it?",
   level: "advanced", hot: true, tags: ["stack", "monotonic", "pattern", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Goldman Sachs"],
-  a: `<p>A stack you keep sorted — increasing or decreasing — by popping anything that would break the order <em>before</em> pushing. Every element is pushed once and popped once, so the whole pass is <strong>O(n)</strong> despite the inner while loop.</p>
+  a: `<p>A stack you keep sorted, increasing or decreasing, by popping anything that would break the order <em>before</em> pushing. Every element is pushed once and popped once, so the whole pass is <strong>O(n)</strong> despite the inner while loop.</p>
 <pre><code>// NEXT GREATER ELEMENT — the template. Learn this shape, not the problem.
 public int[] nextGreater(int[] a) {
     int n = a.length;
@@ -40,17 +40,17 @@ public int[] nextGreater(int[] a) {
 </figure>
 <table>
 <tr><th>Problem</th><th>What the stack is monotone on</th></tr>
-<tr><td>Daily temperatures</td><td>Decreasing — the distance to the next warmer day</td></tr>
-<tr><td>Largest rectangle in a histogram</td><td>Increasing — pop gives the bar whose span just ended</td></tr>
+<tr><td>Daily temperatures</td><td>Decreasing: the distance to the next warmer day</td></tr>
+<tr><td>Largest rectangle in a histogram</td><td>Increasing: pop gives the bar whose span just ended</td></tr>
 <tr><td>Maximal rectangle in a binary matrix</td><td>Histogram per row, then the same routine</td></tr>
-<tr><td>Trapping rain water</td><td>Decreasing — each pop is a basin between two walls</td></tr>
-<tr><td>Sum of subarray minimums</td><td>Increasing — count how many subarrays each element dominates</td></tr>
-<tr><td>Remove K digits / smallest subsequence</td><td>Increasing — pop bigger digits while budget remains</td></tr>
+<tr><td>Trapping rain water</td><td>Decreasing, each pop is a basin between two walls</td></tr>
+<tr><td>Sum of subarray minimums</td><td>Increasing: count how many subarrays each element dominates</td></tr>
+<tr><td>Remove K digits / smallest subsequence</td><td>Increasing: pop bigger digits while budget remains</td></tr>
 </table>
 <p><strong>The complexity argument to say out loud:</strong> "There is a while loop inside a for loop, so it looks quadratic. But every index is pushed once and popped at most once, so total work across the whole run is bounded by 2n. That is amortised O(n)." Interviewers ask exactly this as the follow-up.</p>`
 },
 {
-  q: "Sliding window maximum — why a deque and not a heap?",
+  q: "Sliding window maximum. Why a deque and not a heap?",
   level: "advanced", hot: true, tags: ["deque", "sliding-window", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Flipkart", "Adobe", "Oracle"],
   a: `<div class="cx"><b>Heap: O(n log k)</b><span>works, and is accepted</span><b>Deque: O(n)</b><span>the answer they want</span></div>
@@ -69,7 +69,7 @@ public int[] maxSlidingWindow(int[] a, int k) {
     }
     return res;
 }</code></pre>
-<p><strong>The insight, in one sentence:</strong> if <code>a[j] &lt;= a[i]</code> and <code>j &lt; i</code>, then <code>a[j]</code> is useless forever — it leaves the window earlier <em>and</em> it is smaller. So it can be discarded, permanently. That is what makes the deque O(n) rather than O(n log k): elements are never revisited, only dropped.</p>
+<p>If <code>a[j] &lt;= a[i]</code> and <code>j &lt; i</code>, then <code>a[j]</code> is useless forever. It leaves the window earlier <em>and</em> it is smaller. So it can be discarded, permanently. That is what makes the deque O(n) rather than O(n log k): elements are never revisited, only dropped.</p>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Why it loses</th></tr>
 <tr><td>Recompute max per window</td><td>O(n·k)</td><td>Re-reads the same values</td></tr>
@@ -144,6 +144,6 @@ class CircularQueue {
 <tr><td><code>ArrayBlockingQueue</code></td><td>Hand-rolled locking</td><td>Bounded, blocking, correct under contention</td></tr>
 <tr><td><code>PriorityQueue</code></td><td>Sorting repeatedly</td><td>O(log n) insert versus O(n log n) re-sort</td></tr>
 </table>
-<p><strong>Balanced brackets</strong> is the other guaranteed one: push openers, and on a closer check the popped character matches. Two details decide the answer — an empty stack on a closer means <em>unbalanced</em>, and a non-empty stack at the end means <em>unclosed</em>. Candidates routinely forget the second.</p>`
+<p><strong>Balanced brackets</strong> is the other guaranteed one: push openers, and on a closer check the popped character matches. Two details decide the answer. An empty stack on a closer means <em>unbalanced</em>, and a non-empty stack at the end means <em>unclosed</em>. Candidates routinely forget the second.</p>`
 }
 ]);

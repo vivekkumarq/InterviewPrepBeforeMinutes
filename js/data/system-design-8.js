@@ -38,13 +38,13 @@ Scale:          1B/month ≈ 400 pages/s sustained; 500 KB/page ≈ 500 TB/month
 // denial-of-service attack, and gets you blocked.</code></pre>
 <table>
 <tr><th>Problem</th><th>Solution</th></tr>
-<tr><td>Same URL seen many times</td><td><strong>Bloom filter</strong> over visited URLs — a false positive only skips a page, which is acceptable</td></tr>
+<tr><td>Same URL seen many times</td><td><strong>Bloom filter</strong> over visited URLs: a false positive only skips a page, which is acceptable</td></tr>
 <tr><td>Same <em>content</em> at different URLs</td><td>Hash the content; near-duplicates via <strong>SimHash</strong> or MinHash</td></tr>
-<tr><td>URL variants (<code>?utm_source</code>, trailing slash, case)</td><td>Canonicalise before hashing — this alone removes a large fraction of work</td></tr>
+<tr><td>URL variants (<code>?utm_source</code>, trailing slash, case)</td><td>Canonicalise before hashing: this alone removes a large fraction of work</td></tr>
 <tr><td>Spider traps (infinite calendars, generated links)</td><td>Depth limit, per-domain page cap, URL-length cap</td></tr>
 <tr><td><code>robots.txt</code></td><td>Fetch and cache per host; honour <code>Crawl-delay</code>. Non-negotiable</td></tr>
 <tr><td>Slow or hanging servers</td><td>Aggressive timeouts; a dead host must not stall its whole queue</td></tr>
-<tr><td>JavaScript-rendered pages</td><td>A separate, far more expensive headless-browser pipeline — only for pages worth it</td></tr>
+<tr><td>JavaScript-rendered pages</td><td>A separate, far more expensive headless-browser pipeline, only for pages worth it</td></tr>
 <tr><td>Freshness</td><td>Re-crawl interval derived from observed change rate, not a fixed schedule</td></tr>
 </table>
 <pre><code>// DISTRIBUTING IT
@@ -57,7 +57,7 @@ Scale:          1B/month ≈ 400 pages/s sustained; 500 KB/page ≈ 500 TB/month
 // Storage: raw HTML to object storage (S3) keyed by content hash; metadata
 // (url, fetch time, status, content hash) in a wide-column store.
 // Dedup by content hash means storing one copy of identical pages.</code></pre>
-<p><strong>The point that separates a good answer:</strong> politeness is not a feature you bolt on — it dictates the entire queue architecture. Once you say "one worker per host queue", the two-level frontier, the host-based partitioning and the per-host <code>robots.txt</code> cache all follow from it. Starting with "a queue and some workers" and being asked "what stops you DDoSing a site?" is the failure path.</p>`
+<p>Politeness is not a feature you bolt on. It dictates the entire queue architecture. Once you say "one worker per host queue", the two-level frontier, the host-based partitioning and the per-host <code>robots.txt</code> cache all follow from it. Starting with "a queue and some workers" and being asked "what stops you DDoSing a site?" is the failure path.</p>`
 },
 {
   q: "Design a video streaming service like YouTube or Netflix",
@@ -104,7 +104,7 @@ Scale:          read-dominated by orders of magnitude — 1 upload per ~1M views
 <table>
 <tr><th>Concern</th><th>Design decision</th></tr>
 <tr><td>Bandwidth cost</td><td><strong>CDN</strong> serves ~95%+ of bytes. Popular titles are pushed to edge caches proactively</td></tr>
-<tr><td>Long-tail content</td><td>Not worth pre-pushing — pull through the CDN on first request</td></tr>
+<tr><td>Long-tail content</td><td>Not worth pre-pushing: pull through the CDN on first request</td></tr>
 <tr><td>Storage cost</td><td>Multiple renditions per video multiplies storage; tier cold content to cheaper classes</td></tr>
 <tr><td>Metadata</td><td>Relational or wide-column: video id, owner, title, status, renditions</td></tr>
 <tr><td>View count</td><td>Kafka events → stream aggregation. <strong>Never</strong> a synchronous counter update</td></tr>
@@ -120,7 +120,7 @@ Scale:          read-dominated by orders of magnitude — 1 upload per ~1M views
 // The general principle: at video scale, the design problem is not compute or
 // database — it is moving bytes as close to the user as possible. Everything
 // else is secondary.</code></pre>
-<p><strong>The framing to open with:</strong> "This is really two systems. Upload and transcode is an asynchronous batch pipeline where latency does not matter and cost does. Playback is a CDN problem where latency is everything and the origin should almost never be touched. I would design them separately and connect them with an event." That split, stated early, structures the whole rest of the discussion.</p>`
+<p><strong>You could say:</strong> "This is really two systems. Upload and transcode is an asynchronous batch pipeline where latency does not matter and cost does. Playback is a CDN problem where latency is everything and the origin should almost never be touched. I would design them separately and connect them with an event." That split, stated early, structures the whole rest of the discussion.</p>`
 },
 {
   q: "Design a real-time leaderboard for 100 million players",
@@ -151,13 +151,13 @@ ZCARD leaderboard                            // total players — O(1)
 <table>
 <tr><th>Problem</th><th>Approach</th></tr>
 <tr><td>10 GB in one Redis instance</td><td><strong>Shard by score range</strong> or by region/game mode. Cross-shard global rank then needs aggregation</td></tr>
-<tr><td>Durability — Redis is a cache</td><td>Scores are also written to a durable store; Redis is a rebuildable index</td></tr>
+<tr><td>Durability: Redis is a cache</td><td>Scores are also written to a durable store; Redis is a rebuildable index</td></tr>
 <tr><td>Rebuilding after a Redis loss</td><td>Replay from the durable store, or from the Kafka score topic</td></tr>
-<tr><td>Ties</td><td>Encode the timestamp into the low bits of the score so earlier achievers rank higher — deterministic ordering</td></tr>
+<tr><td>Ties</td><td>Encode the timestamp into the low bits of the score so earlier achievers rank higher: deterministic ordering</td></tr>
 <tr><td>Hot read on the top 10</td><td>Cache it in the application for 1–2 seconds. It barely changes and it is 99% of the reads</td></tr>
 <tr><td>Time-windowed boards (daily, weekly)</td><td>A separate ZSET per window with a TTL — <code>leaderboard:2026-09-18</code></td></tr>
 <tr><td>Cheating</td><td>Validate server-side. Never trust a client-submitted score. Anomaly detection on impossible jumps</td></tr>
-<tr><td>Absolute global rank across shards</td><td>Approximate it: per-shard histograms of score distribution give a rank estimate. Exact global rank for 100M players is rarely a real requirement — <strong>ask</strong></td></tr>
+<tr><td>Absolute global rank across shards</td><td>Approximate it: per-shard histograms of score distribution give a rank estimate. Exact global rank for 100M players is rarely a real requirement: <strong>ask</strong></td></tr>
 </table>
 <pre><code>// THE WRITE PATH at 10M updates/day (~120/s average, much higher at peak)
 game server -> Kafka "score.submitted"
@@ -168,6 +168,6 @@ game server -> Kafka "score.submitted"
 // Kafka in the middle buys you replay, backpressure, and a rebuild path for
 // Redis. Without it, a Redis failure means reconstructing 100M ranks from
 // the database under load.</code></pre>
-<p><strong>The trade-off to raise unprompted:</strong> "Exact real-time rank for every one of 100 million players is the expensive requirement, not the top-10. I would check whether players below the top few thousand need an exact rank or just a percentile — an approximation from score histograms is orders of magnitude cheaper, and in most products nobody notices." Finding the requirement that can be relaxed is the strongest move available in a design round.</p>`
+<p><strong>A good way to put it:</strong> "Exact real-time rank for every one of 100 million players is the expensive requirement, not the top-10. I would check whether players below the top few thousand need an exact rank or just a percentile. An approximation from score histograms is orders of magnitude cheaper, and in most products nobody notices." Finding the requirement that can be relaxed is the strongest move available in a design round.</p>`
 }
 ]);

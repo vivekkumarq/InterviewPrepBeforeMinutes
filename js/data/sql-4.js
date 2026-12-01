@@ -1,6 +1,6 @@
 appendTopic("sql", [
 {
-  q: "Write the queries interviewers ask most — Nth highest, duplicates, running totals",
+  q: "Write the queries interviewers ask most, Nth highest, duplicates, running totals",
   level: "advanced", hot: true, tags: ["queries", "window-functions", "must-know"],
   companies: ["Amazon", "TCS", "Infosys", "Cognizant", "Goldman Sachs", "Oracle", "Accenture", "Walmart"],
   a: `<pre><code>-- 1. Nth HIGHEST SALARY (handles ties correctly)
@@ -79,7 +79,7 @@ SELECT * FROM department WHERE id NOT IN (SELECT dept_id FROM employee);
 <tr><td>"Not present in the other table"</td><td><code>NOT EXISTS</code> or a <code>LEFT JOIN ... IS NULL</code>, never <code>NOT IN</code></td></tr>
 <tr><td>Hierarchies (org chart, categories)</td><td><code>WITH RECURSIVE</code></td></tr>
 </table>
-<p><strong>The habit that scores:</strong> say what the query returns before writing it, and name the edge case you are handling — ties, NULLs, empty groups, division by zero. Interviewers ask these questions precisely because the naive answer is nearly right, and the difference is in the edges.</p>`
+<p>Say what the query returns before writing it, and name the edge case you are handling: ties, NULLs, empty groups, division by zero. Interviewers ask these questions precisely because the naive answer is nearly right, and the difference is in the edges.</p>`
 },
 {
   q: "How do you read an execution plan and decide what to fix?",
@@ -102,12 +102,12 @@ Planning Time: 0.4 ms
 Execution Time: 2150.3 ms</code></pre>
 <table>
 <tr><th>What to look at</th><th>What it tells you</th></tr>
-<tr><td><strong>estimated vs actual rows</strong></td><td>1,200 estimated, 98,450 actual — an <strong>80× misestimate</strong>. The planner chose a bad plan on bad information. Run <code>ANALYZE</code>.</td></tr>
-<tr><td><strong>Rows Removed by Filter</strong></td><td>4.9M rows read and thrown away — a missing index, screaming</td></tr>
+<tr><td><strong>estimated vs actual rows</strong></td><td>1,200 estimated, 98,450 actual. An <strong>80× misestimate</strong>. The planner chose a bad plan on bad information. Run <code>ANALYZE</code>.</td></tr>
+<tr><td><strong>Rows Removed by Filter</strong></td><td>4.9M rows read and thrown away. A missing index, screaming</td></tr>
 <tr><td><strong>Seq Scan on a large table</strong></td><td>Fine for small tables or when returning most rows; a problem for a selective filter</td></tr>
 <tr><td><strong><code>loops=N</code></strong></td><td>Multiply the per-loop cost by N. A nested loop with 50,000 iterations is where time hides.</td></tr>
 <tr><td><strong>Buffers: read vs hit</strong></td><td><code>read</code> means disk. High reads means the working set does not fit in cache.</td></tr>
-<tr><td><strong>Sort with external merge</strong></td><td>Spilled to disk — raise <code>work_mem</code> or add an index that provides the order</td></tr>
+<tr><td><strong>Sort with external merge</strong></td><td>Spilled to disk: raise <code>work_mem</code> or add an index that provides the order</td></tr>
 <tr><td>Planning ≫ Execution</td><td>Over-partitioned table, or too many joins; consider a prepared statement</td></tr>
 </table>
 <figure class="fig">
@@ -145,8 +145,8 @@ WHERE status::text = 'PENDING'       -- ✗ a cast can also defeat the index</co
 <tr><td>Index exists but is not used</td><td>Non-sargable predicate, type mismatch, or stale statistics</td></tr>
 <tr><td>Estimates far from actuals</td><td><code>ANALYZE</code>; raise the statistics target; consider extended statistics for correlated columns</td></tr>
 <tr><td>Sort in the plan</td><td>Add an index that already provides the order (including <code>DESC</code>)</td></tr>
-<tr><td>Slow only for some parameters</td><td>Parameter sniffing / skewed data — the plan suits one value and not another</td></tr>
+<tr><td>Slow only for some parameters</td><td>Parameter sniffing / skewed data: the plan suits one value and not another</td></tr>
 </table>
-<p><strong>The discipline to state:</strong> "I use <code>EXPLAIN ANALYZE</code>, not plain <code>EXPLAIN</code>, because the estimates are the thing I am checking. The first question is always whether the planner's row counts match reality — if they do not, the plan is a symptom and the statistics are the cause. Adding an index to fix a misestimate usually just moves the problem."</p>`
+<p><strong>Something like:</strong> "I use <code>EXPLAIN ANALYZE</code>, not plain <code>EXPLAIN</code>, because the estimates are the thing I am checking. The first question is always whether the planner's row counts match reality: if they do not, the plan is a symptom and the statistics are the cause. Adding an index to fix a misestimate usually just moves the problem."</p>`
 }
 ]);

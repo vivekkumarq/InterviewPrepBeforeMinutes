@@ -1,4 +1,4 @@
-/* Cheatsheets — the condensed recall layer. One screen per topic, built for
+/* Cheatsheets. The condensed recall layer. One screen per topic, built for
    the fifteen minutes before you walk in, not for learning from scratch. */
 registerSheet("java-basics", [
   { h: "Primitives & defaults", t: "table", rows: [
@@ -14,7 +14,7 @@ registerSheet("java-basics", [
   ]},
   { h: "The equality rules", t: "list", items: [
     "<code>==</code> compares <b>references</b> for objects, <b>values</b> for primitives.",
-    "<code>equals()</code> compares content — but only if the class overrides it.",
+    "<code>equals()</code> compares content, but only if the class overrides it.",
     "Integer cache covers <b>−128 … 127</b>; outside it <code>==</code> on wrappers is false.",
     "Mixing a wrapper with a primitive <b>unboxes</b>, so it becomes a value comparison.",
     "Unboxing a <code>null</code> wrapper throws NPE with no visible dereference.",
@@ -32,7 +32,7 @@ registerSheet("java-basics", [
   ]},
   { h: "Pass-by-value, always", t: "code", lang: "java", code:
 "void mutate(List<String> l) { l.add(\"x\"); }    // caller SEES this\nvoid reassign(List<String> l) { l = new ArrayList<>(); }  // caller does NOT\n\n// Java copies the reference. You can change what the object CONTAINS,\n// never what the caller's variable POINTS AT. swap() is impossible." },
-  { h: "Say this", t: "quote", text: "Java passes references by value — there is no pass-by-reference. That single sentence explains why mutation is visible to the caller and reassignment is not." }
+  { h: "Say this", t: "quote", text: "Java passes references by value. There is no pass-by-reference. That single sentence explains why mutation is visible to the caller and reassignment is not." }
 ]);
 
 registerSheet("java-oop", [
@@ -53,7 +53,7 @@ registerSheet("java-oop", [
   ]},
   { h: "equals / hashCode contract", t: "list", items: [
     "Equal objects <b>must</b> have equal hash codes. The reverse is not required.",
-    "Override both, or neither — a HashSet will hold duplicates otherwise.",
+    "Override both, or neither. A HashSet will hold duplicates otherwise.",
     "Never use a <b>mutable</b> field in <code>hashCode</code>: the entry is stranded in its old bucket.",
     "<code>equals(MyType)</code> <b>overloads</b>, it does not override. Always write <code>@Override</code>.",
     "A <code>record</code> generates both correctly for free."
@@ -65,7 +65,7 @@ registerSheet("java-oop", [
     ["I", "Interface segregation", "Many small interfaces beat one fat one"],
     ["D", "Dependency inversion", "Depend on abstractions, inject them"]
   ]},
-  { h: "Say this", t: "quote", text: "I use inheritance when there is a genuine IS-A relationship and the base class was designed for extension. Otherwise I compose — design for inheritance or prohibit it." }
+  { h: "Say this", t: "quote", text: "I use inheritance when there is a genuine IS-A relationship and the base class was designed for extension. Otherwise I compose: design for inheritance or prohibit it." }
 ]);
 
 registerSheet("java-collections", [
@@ -86,7 +86,7 @@ registerSheet("java-collections", [
     "Default capacity 16, load factor 0.75 → resizes at 12 entries, doubling each time.",
     "Java 8+: a bucket becomes a <b>red-black tree</b> at 8 entries (table ≥ 64), back to a list at 6.",
     "Treeifying caps hash-collision DoS at O(log n) instead of O(n).",
-    "Java 7's head-insert resize could form a cycle and spin a CPU at 100%; fixed in 8 — still not thread-safe."
+    "Java 7's head-insert resize could form a cycle and spin a CPU at 100%; fixed in 8: still not thread-safe."
   ]},
   { h: "Null tolerance", t: "table", rows: [
     ["Collection", "Null key", "Null value"],
@@ -100,7 +100,7 @@ registerSheet("java-collections", [
   { h: "Removing while iterating", t: "code", lang: "java", code:
 "list.removeIf(s -> s.isBlank());        // best: one pass, no CME\n\nIterator<String> it = list.iterator();  // classic\nwhile (it.hasNext()) if (bad(it.next())) it.remove();\n\n// for (String s : list) list.remove(s);  -> ConcurrentModificationException\n// ...except when removing the SECOND-TO-LAST element, where it silently\n// exits early instead. A missing exception is worse than a thrown one." },
   { h: "Comparator", t: "code", lang: "java", code:
-"list.sort(Comparator.comparing(Employee::dept)\n        .thenComparing(Employee::salary, Comparator.reverseOrder())\n        .thenComparing(Employee::name));\n\nComparator.comparingInt(E::salary)     // no boxing\nComparator.nullsLast(naturalOrder())\n\n// NEVER (a, b) -> a.salary() - b.salary()  — int overflow breaks TimSort\n// with \"Comparison method violates its general contract!\"" }
+"list.sort(Comparator.comparing(Employee::dept)\n        .thenComparing(Employee::salary, Comparator.reverseOrder())\n        .thenComparing(Employee::name));\n\nComparator.comparingInt(E::salary)     // no boxing\nComparator.nullsLast(naturalOrder())\n\n// NEVER (a, b) -> a.salary() - b.salary(), int overflow breaks TimSort\n// with \"Comparison method violates its general contract!\"" }
 ]);
 
 registerSheet("java-concurrency", [
@@ -124,7 +124,7 @@ registerSheet("java-concurrency", [
     ["Bound concurrency", "<code>Semaphore</code>"]
   ]},
   { h: "volatile vs synchronized", t: "list", items: [
-    "<code>volatile</code> gives <b>visibility</b> and ordering — not atomicity. <code>count++</code> is still a race.",
+    "<code>volatile</code> gives <b>visibility</b> and ordering, not atomicity. <code>count++</code> is still a race.",
     "<code>synchronized</code> gives visibility <b>and</b> mutual exclusion.",
     "happens-before: unlock → lock, volatile write → volatile read, thread start → run, run → join.",
     "Double-checked locking <b>requires</b> <code>volatile</code>, or you can see a partly-built object."
@@ -142,7 +142,7 @@ registerSheet("java-concurrency", [
 
 registerSheet("java-8", [
   { h: "Stream pipeline", t: "code", lang: "java", code:
-"list.stream()                       // source\n    .filter(x -> x.active())        // intermediate — LAZY\n    .map(X::name)\n    .sorted()\n    .distinct()\n    .limit(10)\n    .collect(toList());             // terminal — runs the pipeline\n\n// Nothing executes until the terminal op. A stream is single-use." },
+"list.stream()                       // source\n    .filter(x -> x.active())        // intermediate, LAZY\n    .map(X::name)\n    .sorted()\n    .distinct()\n    .limit(10)\n    .collect(toList());             // terminal, runs the pipeline\n\n// Nothing executes until the terminal op. A stream is single-use." },
   { h: "Collectors worth knowing", t: "code", lang: "java", code:
 "groupingBy(E::dept)                                  // Map<K, List<E>>\ngroupingBy(E::dept, counting())                       // Map<K, Long>\ngroupingBy(E::dept, averagingInt(E::salary))\ngroupingBy(E::dept, mapping(E::name, toList()))\ngroupingBy(E::dept, TreeMap::new, counting())         // sorted result\npartitioningBy(e -> e.salary() > 100_000)             // always BOTH keys\njoining(\", \", \"[\", \"]\")\nsummarizingInt(E::salary)                             // count/sum/min/max/avg\ntoMap(E::id, e -> e, (a, b) -> a, LinkedHashMap::new) // merge fn avoids throw" },
   { h: "Functional interfaces", t: "table", rows: [
@@ -156,16 +156,16 @@ registerSheet("java-8", [
     ["<code>BinaryOperator&lt;T&gt;</code>", "T,T → T", "apply"]
   ]},
   { h: "Optional rules", t: "list", items: [
-    "Return type only — never a field, never a parameter.",
+    "Return type only, never a field, never a parameter.",
     "<code>orElse</code> always evaluates its argument; <code>orElseGet</code> is lazy.",
     "<code>map</code> / <code>flatMap</code> / <code>filter</code> chain and short-circuit on empty.",
     "<code>orElseThrow(() -> new NotFound(id))</code> is the service-layer idiom.",
     "Return an <b>empty list</b>, not <code>Optional&lt;List&gt;</code>."
   ]},
-  { h: "Parallel streams — the checklist", t: "list", items: [
+  { h: "Parallel streams. The checklist", t: "list", items: [
     "Large data, CPU-bound, splittable source (ArrayList / array / IntStream.range).",
     "Stateless, side-effect-free lambda; associative reduction.",
-    "Uses the <b>shared</b> common ForkJoinPool — blocking IO there starves the whole JVM.",
+    "Uses the <b>shared</b> common ForkJoinPool: blocking IO there starves the whole JVM.",
     "Below ~10,000 elements the coordination usually costs more than it saves.",
     "Measure. Otherwise use an executor with its own pool."
   ]}
@@ -198,13 +198,13 @@ registerSheet("java-versions", [
     "Breaks: removed <code>javax.xml.bind</code>/CORBA, strong encapsulation (no <code>--illegal-access</code>), CMS removed, CLDR locale data.",
     "Tools: <code>jdeps --jdk-internals</code>, <code>jdeprscan</code>, OpenRewrite migration recipes."
   ]},
-  { h: "Preview features", t: "quote", text: "A class file compiled with --enable-preview refuses to load on any other JDK release. String templates previewed in 21 and 22 then were withdrawn — that is why previews never ship to production." }
+  { h: "Preview features", t: "quote", text: "A class file compiled with --enable-preview refuses to load on any other JDK release. String templates previewed in 21 and 22 then were withdrawn: that is why previews never ship to production." }
 ]);
 
 registerSheet("jvm", [
   { h: "Runtime memory areas", t: "table", rows: [
     ["Area", "Shared?", "Holds"],
-    ["Heap", "Shared", "Objects, arrays — where GC works"],
+    ["Heap", "Shared", "Objects, arrays, where GC works"],
     ["Metaspace", "Shared", "Class metadata (native memory, not heap)"],
     ["JVM stack", "Per thread", "Frames, locals, partial results"],
     ["PC register", "Per thread", "Current instruction"],
@@ -214,7 +214,7 @@ registerSheet("jvm", [
   { h: "Garbage collectors", t: "table", rows: [
     ["GC", "Pause", "Use for"],
     ["Serial", "High", "Tiny heaps, single core"],
-    ["Parallel", "High", "Batch jobs — best throughput"],
+    ["Parallel", "High", "Batch jobs: best throughput"],
     ["<b>G1</b> (default)", "~50–200 ms", "Almost every service"],
     ["ZGC", "&lt; 1 ms", "Latency-critical, huge heaps"],
     ["Shenandoah", "&lt; 10 ms", "Same niche, OpenJDK"]
@@ -225,7 +225,7 @@ registerSheet("jvm", [
     ["Message", "Means"],
     ["Java heap space", "Leak, or genuinely undersized"],
     ["GC overhead limit exceeded", "98% of time in GC recovering &lt;2%"],
-    ["Metaspace", "Classloader leak — redeploys, proxies"],
+    ["Metaspace", "Classloader leak: redeploys, proxies"],
     ["unable to create native thread", "Thread leak or OS limit"],
     ["Direct buffer memory", "Off-heap NIO buffers not released"]
   ]},

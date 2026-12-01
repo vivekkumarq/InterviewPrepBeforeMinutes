@@ -11,7 +11,7 @@ appendTopic("testing", [
 <tr><td><strong>Order dependence</strong></td><td>Test B only passes after A ran. Each test must set up its own world.</td></tr>
 <tr><td>Real clock / time zone</td><td>Inject a <code>Clock</code>; pin the zone and locale in the build</td></tr>
 <tr><td>Randomness</td><td>Fixed seed, logged on failure so you can reproduce it</td></tr>
-<tr><td>Network or a real external service</td><td>WireMock or Testcontainers — never the live system</td></tr>
+<tr><td>Network or a real external service</td><td>WireMock or Testcontainers, never the live system</td></tr>
 <tr><td>Unordered collections asserted in order</td><td><code>containsExactlyInAnyOrder</code></td></tr>
 <tr><td>Leaked ports, files, containers</td><td>Random ports; temp directories; proper teardown</td></tr>
 </table>
@@ -31,11 +31,11 @@ void order() { }                   // and the real bug ships
 <table>
 <tr><th>Policy</th><th>Why</th></tr>
 <tr><td><strong>Quarantine, do not delete</strong></td><td>Move it out of the blocking suite with a ticket and an owner, so it is still visible</td></tr>
-<tr><td>Time-box the quarantine</td><td>Fix or delete within a sprint — a permanent quarantine is a deletion with extra steps</td></tr>
+<tr><td>Time-box the quarantine</td><td>Fix or delete within a sprint: a permanent quarantine is a deletion with extra steps</td></tr>
 <tr><td>Track flake rate as a metric</td><td>It is a health indicator for the whole suite</td></tr>
 <tr><td>Never retry to green in CI</td><td>It converts a signal into noise</td></tr>
 </table>
-<p><strong>The point to make:</strong> "I treat a flaky test as a bug with the same severity as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising share of them are not test bugs at all — they are genuine race conditions that the test happened to expose and production will expose later, less conveniently."</p>`
+<p><strong>You could say:</strong> "I treat a flaky test as a bug with the same severity as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising share of them are not test bugs at all. They are genuine race conditions that the test happened to expose and production will expose later, less conveniently."</p>`
 },
 {
   q: "What is Test-Driven Development, and do you actually use it?",
@@ -55,7 +55,7 @@ void order() { }                   // and the real bug ships
 </figure>
 <table>
 <tr><th>What TDD actually buys</th></tr>
-<tr><td>You must <strong>design the API before the implementation</strong>, from the caller's side — which is the real benefit</td></tr>
+<tr><td>You must <strong>design the API before the implementation</strong>, from the caller's side, which is the real benefit</td></tr>
 <tr><td>The test is proven to fail, so you know it tests something</td></tr>
 <tr><td>Hard-to-test code is a design smell you feel <em>immediately</em>, not three months later</td></tr>
 <tr><td>Refactoring becomes safe, because the net exists first</td></tr>
@@ -64,9 +64,9 @@ void order() { }                   // and the real bug ships
 <table>
 <tr><th>Where it fits well</th><th>Where it does not</th></tr>
 <tr><td>Business logic with clear rules</td><td>Exploratory spikes where the design is unknown</td></tr>
-<tr><td>Bug fixes — write the failing test first</td><td>UI layout and visual work</td></tr>
+<tr><td>Bug fixes: write the failing test first</td><td>UI layout and visual work</td></tr>
 <tr><td>Algorithms and parsers</td><td>Thin glue with no logic of its own</td></tr>
-<tr><td>Refactoring legacy code — pin behaviour first</td><td>Throwaway prototypes</td></tr>
+<tr><td>Refactoring legacy code: pin behaviour first</td><td>Throwaway prototypes</td></tr>
 </table>
 <pre><code>// The one place I would insist on it: a BUG FIX.
 // 1. Write a test that reproduces the bug. Watch it FAIL.
@@ -75,7 +75,7 @@ void order() { }                   // and the real bug ships
 //
 // Skipping step 1 means you never proved you fixed the reported problem —
 // only that the symptom you imagined went away.</code></pre>
-<p><strong>An honest answer beats a dogmatic one.</strong> Claiming strict TDD on everything is not credible, and interviewers know it. Something like: "I use it where the behaviour is clear enough to express as a test first — business rules, bug fixes, anything algorithmic. For exploratory work I spike first, then throw the spike away and rebuild it test-first. What I do not do is skip tests and promise to add them later, because that never happens."</p>
-<p><strong>The related idea to name:</strong> BDD moves the same cycle up a level — tests written in the language of the business (<code>Given/When/Then</code>), readable by a product owner. Useful where the requirements <em>are</em> the hard part; overhead where they are not.</p>`
+<p><strong>An honest answer beats a dogmatic one.</strong> Claiming strict TDD on everything is not credible, and interviewers know it. Something like: "I use it where the behaviour is clear enough to express as a test first, business rules, bug fixes, anything algorithmic. For exploratory work I spike first, then throw the spike away and rebuild it test-first. What I do not do is skip tests and promise to add them later, because that never happens."</p>
+<p><strong>The related idea to name:</strong> BDD moves the same cycle up a level, tests written in the language of the business (<code>Given/When/Then</code>), readable by a product owner. Useful where the requirements <em>are</em> the hard part; overhead where they are not.</p>`
 }
 ]);

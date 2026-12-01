@@ -23,13 +23,13 @@ registerSimple("coding-graphs", {
 "Work out an alien alphabet from a sorted list of words (topological sort)":
 `Compare each pair of neighbouring words: the first position where they differ tells you one letter comes before another, which becomes an edge. Then topologically sort the letters to get an order that respects every edge. If there is a cycle, or a longer word comes before its own prefix, no valid alphabet exists.`,
 
-"Number of islands — the grid DFS/BFS template":
+"Number of islands: the grid DFS/BFS template":
 `Scan every cell of the grid. Each time you find land that has not been explored yet, add one island and explore all connected land from it with DFS or BFS, marking those cells as visited (or turning them to water). Each cell is processed a constant number of times, so it runs in O(rows × columns).`,
 
-"Course schedule — topological sort and cycle detection":
+"Course schedule: topological sort and cycle detection":
 `Courses are nodes, and "A must come before B" is an edge. Count how many prerequisites each course has. Start with courses that have none, and as each is "taken", reduce the count for the courses that depend on it, adding any that reach zero. If some courses are never reached, there is a cycle and the schedule is impossible.`,
 
-"Dijkstra's algorithm — shortest path in a weighted graph":
+"Dijkstra's algorithm: shortest path in a weighted graph":
 `Keep a priority queue ordered by the distance found so far, starting with the source at 0. Repeatedly take the closest unfinished node, and for each neighbour check whether going through this node gives a shorter distance; if so, update it and add it to the queue. It only works when no edge cost is negative.`,
 
 "Union-Find (disjoint set union) with path compression":

@@ -30,12 +30,12 @@ registerTopic("jvm", [
 <figcaption>Heap and Metaspace are shared; stacks and PC are per thread.</figcaption>
 </figure>
 <ul>
-<li><strong>Heap</strong> — all objects and arrays. Split into Young (Eden + two Survivor spaces) and Old. Garbage collected. <code>OutOfMemoryError: Java heap space</code>.</li>
-<li><strong>Metaspace</strong> (replaced PermGen in Java 8) — class metadata, in <em>native</em> memory, so it grows until the OS runs out unless you set <code>-XX:MaxMetaspaceSize</code>.</li>
-<li><strong>JVM Stack</strong> — one per thread; a frame per method call holding local variables and the operand stack. Deep recursion → <code>StackOverflowError</code>.</li>
-<li><strong>PC register</strong> — address of the current instruction, per thread.</li>
-<li><strong>Native method stack</strong> — for JNI calls.</li>
-<li><strong>Code cache</strong> — JIT-compiled native code. If it fills, the JVM falls back to the interpreter and gets dramatically slower.</li>
+<li><strong>Heap</strong>: all objects and arrays. Split into Young (Eden + two Survivor spaces) and Old. Garbage collected. <code>OutOfMemoryError: Java heap space</code>.</li>
+<li><strong>Metaspace</strong> (replaced PermGen in Java 8): class metadata, in <em>native</em> memory, so it grows until the OS runs out unless you set <code>-XX:MaxMetaspaceSize</code>.</li>
+<li><strong>JVM Stack</strong>: one per thread; a frame per method call holding local variables and the operand stack. Deep recursion → <code>StackOverflowError</code>.</li>
+<li><strong>PC register</strong>: address of the current instruction, per thread.</li>
+<li><strong>Native method stack</strong>: for JNI calls.</li>
+<li><strong>Code cache</strong>: JIT-compiled native code. If it fills, the JVM falls back to the interpreter and gets dramatically slower.</li>
 </ul>`
 },
 {
@@ -43,15 +43,15 @@ registerTopic("jvm", [
   level: "beginner", hot: true, tags: ["classloading"],
   a: `<p>Three phases, the middle one with three sub-steps:</p>
 <ol>
-<li><strong>Loading</strong> — a ClassLoader reads the <code>.class</code> bytes and creates a <code>Class</code> object in the heap.</li>
+<li><strong>Loading</strong>: a ClassLoader reads the <code>.class</code> bytes and creates a <code>Class</code> object in the heap.</li>
 <li><strong>Linking</strong>
   <ul>
-  <li><em>Verification</em> — bytecode is checked for safety (valid stack usage, type correctness). This is why you cannot forge bytecode to bypass the type system.</li>
-  <li><em>Preparation</em> — static fields get <strong>default</strong> values (0/null), memory allocated.</li>
-  <li><em>Resolution</em> — symbolic references to other classes are resolved (may be lazy).</li>
+  <li><em>Verification</em>: bytecode is checked for safety (valid stack usage, type correctness). This is why you cannot forge bytecode to bypass the type system.</li>
+  <li><em>Preparation</em>: static fields get <strong>default</strong> values (0/null), memory allocated.</li>
+  <li><em>Resolution</em>: symbolic references to other classes are resolved (may be lazy).</li>
   </ul>
 </li>
-<li><strong>Initialization</strong> — static initialisers and static field assignments run, in source order, exactly once, thread-safely (the JVM holds an init lock).</li>
+<li><strong>Initialization</strong>: static initialisers and static field assignments run, in source order, exactly once, thread-safely (the JVM holds an init lock).</li>
 </ol>
 <p><strong>Triggers for initialisation:</strong> <code>new</code>, accessing a static field (except a compile-time constant, which is inlined), calling a static method, reflection, or initialising a subclass.</p>
 <pre><code>class Config {
@@ -65,13 +65,13 @@ registerTopic("jvm", [
   level: "advanced", hot: true, tags: ["classloading"],
   a: `<p>Before loading a class itself, a class loader <strong>asks its parent first</strong>, recursively to the top. Only if every ancestor fails does it try to load the class itself.</p>
 <ol>
-<li><strong>Bootstrap</strong> (native, no Java object) — core JDK classes from <code>java.base</code>.</li>
-<li><strong>Platform</strong> (formerly Extension) — JDK modules beyond the core.</li>
-<li><strong>Application/System</strong> — your classpath.</li>
-<li><strong>Custom loaders</strong> — web containers, plugin systems, hot reload.</li>
+<li><strong>Bootstrap</strong> (native, no Java object): core JDK classes from <code>java.base</code>.</li>
+<li><strong>Platform</strong> (formerly Extension): JDK modules beyond the core.</li>
+<li><strong>Application/System</strong>: your classpath.</li>
+<li><strong>Custom loaders</strong>: web containers, plugin systems, hot reload.</li>
 </ol>
 <p><strong>Why it exists:</strong> security and consistency. If you write your own <code>java.lang.String</code>, delegation means the bootstrap loader's real String always wins, so you cannot substitute core classes. It also guarantees one class identity per name per loader chain.</p>
-<p><strong>Key consequence:</strong> a class's identity is <em>(fully qualified name + classloader)</em>. The same class loaded by two loaders is two different types — which is exactly the source of the maddening <code>ClassCastException: com.x.Foo cannot be cast to com.x.Foo</code> in application servers and hot-reload setups.</p>
+<p><strong>Key consequence:</strong> a class's identity is <em>(fully qualified name + classloader)</em>. The same class loaded by two loaders is two different types, which is exactly the source of the maddening <code>ClassCastException: com.x.Foo cannot be cast to com.x.Foo</code> in application servers and hot-reload setups.</p>
 <p>Frameworks that deliberately break delegation (Tomcat loads webapp classes first, OSGi uses a graph rather than a tree) do it for isolation between deployed applications.</p>`
 },
 {
@@ -96,8 +96,8 @@ registerTopic("jvm", [
 </svg>
 <figcaption>Allocation in Eden, copying between survivors, promotion to Old.</figcaption>
 </figure>
-<p><strong>The cycle:</strong> objects are allocated in Eden. When Eden fills, a <strong>minor GC</strong> runs: live objects are copied to a survivor space and their age incremented; everything else is discarded wholesale (copying collectors cost time proportional to the <em>live</em> set, not the garbage). After surviving <code>-XX:MaxTenuringThreshold</code> (default 15) cycles, or if survivor space overflows, objects are <strong>promoted</strong> to Old. When Old fills, a <strong>major/full GC</strong> runs — much more expensive.</p>
-<p><strong>Reachability:</strong> collection starts from <em>GC roots</em> — stack local variables, static fields, JNI references, active threads — and marks everything reachable. Unreachable objects are garbage, which is how Java handles cyclic references correctly (unlike naive reference counting).</p>`
+<p><strong>The cycle:</strong> objects are allocated in Eden. When Eden fills, a <strong>minor GC</strong> runs: live objects are copied to a survivor space and their age incremented; everything else is discarded wholesale (copying collectors cost time proportional to the <em>live</em> set, not the garbage). After surviving <code>-XX:MaxTenuringThreshold</code> (default 15) cycles, or if survivor space overflows, objects are <strong>promoted</strong> to Old. When Old fills, a <strong>major/full GC</strong> runs: much more expensive.</p>
+<p><strong>Reachability:</strong> collection starts from <em>GC roots</em> (stack local variables, static fields, JNI references, active threads) and marks everything reachable. Unreachable objects are garbage, which is how Java handles cyclic references correctly (unlike naive reference counting).</p>`
 },
 {
   q: "Compare the garbage collectors: Serial, Parallel, CMS, G1, ZGC, Shenandoah",
@@ -120,10 +120,10 @@ registerTopic("jvm", [
   a: `<p>A STW pause is when the JVM halts <em>all</em> application threads at a <strong>safepoint</strong> so the collector can move objects or scan roots safely. Every collector has some STW; modern ones minimise it by doing marking concurrently.</p>
 <p><strong>Reducing it:</strong></p>
 <ul>
-<li><strong>Allocate less.</strong> The cheapest object is the one never created — object pooling for large buffers, primitives over boxed types, avoiding needless intermediate collections. Most GC problems are allocation problems.</li>
+<li><strong>Allocate less.</strong> The cheapest object is the one never created: object pooling for large buffers, primitives over boxed types, avoiding needless intermediate collections. Most GC problems are allocation problems.</li>
 <li><strong>Right-size the young generation.</strong> Too small → premature promotion → expensive full GCs. Too large → longer minor pauses.</li>
 <li><strong>Use a low-pause collector</strong> (G1 with a pause target, or ZGC).</li>
-<li><strong>Avoid humongous allocations</strong> — an object larger than half a G1 region gets special, expensive handling.</li>
+<li><strong>Avoid humongous allocations</strong>: an object larger than half a G1 region gets special, expensive handling.</li>
 <li><strong>Watch for long safepoint times</strong> unrelated to GC: biased-lock revocation, huge counted loops without safepoint polls, or <code>Thread.dump</code>. Enable <code>-Xlog:safepoint</code>.</li>
 </ul>
 <p>Also: never call <code>System.gc()</code>. It requests a full GC and is disabled in production with <code>-XX:+DisableExplicitGC</code> for exactly that reason.</p>`
@@ -134,11 +134,11 @@ registerTopic("jvm", [
   a: `<table>
 <tr><th>Message</th><th>Cause</th></tr>
 <tr><td><code>Java heap space</code></td><td>Genuine leak, undersized heap, or loading too much at once</td></tr>
-<tr><td><code>GC overhead limit exceeded</code></td><td>&gt;98% of time in GC recovering &lt;2% heap — a leak, almost always</td></tr>
-<tr><td><code>Metaspace</code></td><td>Class loader leak — repeated redeploys, dynamic proxy/CGLIB generation in a loop</td></tr>
+<tr><td><code>GC overhead limit exceeded</code></td><td>&gt;98% of time in GC recovering &lt;2% heap. A leak, almost always</td></tr>
+<tr><td><code>Metaspace</code></td><td>Class loader leak: repeated redeploys, dynamic proxy/CGLIB generation in a loop</td></tr>
 <tr><td><code>unable to create new native thread</code></td><td>Thread leak or OS limit; each thread costs ~1 MB of native stack</td></tr>
 <tr><td><code>Requested array size exceeds VM limit</code></td><td>Array larger than <code>Integer.MAX_VALUE - 2</code></td></tr>
-<tr><td><code>Direct buffer memory</code></td><td>Off-heap <code>ByteBuffer</code>s not released — common with NIO and Netty</td></tr>
+<tr><td><code>Direct buffer memory</code></td><td>Off-heap <code>ByteBuffer</code>s not released: common with NIO and Netty</td></tr>
 </table>
 <p><strong>Diagnosis procedure:</strong></p>
 <pre><code># 1. Always have this on in production
@@ -159,24 +159,24 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof</code></pre>
   level: "advanced", hot: true, tags: ["jit", "performance"],
   a: `<p>The JVM starts by <strong>interpreting</strong> bytecode, which is slow but starts instantly. It counts method invocations and loop back-edges; once a method is "hot", the <strong>JIT</strong> compiles it to native code.</p>
 <ul>
-<li><strong>C1 (client)</strong> — compiles fast, optimises lightly. Good for startup.</li>
-<li><strong>C2 (server)</strong> — compiles slowly, optimises aggressively. Good for long-running peak performance.</li>
-<li><strong>Tiered compilation</strong> (default) — uses C1 first for quick gains and collects profiling data, then recompiles the hottest methods with C2 using that profile. Best of both.</li>
+<li><strong>C1 (client)</strong>: compiles fast, optimises lightly. Good for startup.</li>
+<li><strong>C2 (server)</strong>: compiles slowly, optimises aggressively. Good for long-running peak performance.</li>
+<li><strong>Tiered compilation</strong> (default): uses C1 first for quick gains and collects profiling data, then recompiles the hottest methods with C2 using that profile. Best of both.</li>
 </ul>
 <p><strong>Key optimisations to name:</strong></p>
 <ul>
-<li><strong>Inlining</strong> — the most valuable one; it removes call overhead and enables everything else.</li>
-<li><strong>Escape analysis</strong> — if an object cannot escape the method, it may be scalar-replaced and never allocated (stack allocation in effect), and its locks elided.</li>
+<li><strong>Inlining</strong>: the most valuable one; it removes call overhead and enables everything else.</li>
+<li><strong>Escape analysis</strong>: if an object cannot escape the method, it may be scalar-replaced and never allocated (stack allocation in effect), and its locks elided.</li>
 <li><strong>Loop unrolling, dead code elimination, constant folding.</strong></li>
-<li><strong>Speculative optimisation with deoptimisation</strong> — the JIT assumes a call site is monomorphic and inlines; if a second implementation loads later, it deoptimises and recompiles.</li>
+<li><strong>Speculative optimisation with deoptimisation</strong>: the JIT assumes a call site is monomorphic and inlines; if a second implementation loads later, it deoptimises and recompiles.</li>
 </ul>
 <p><strong>Interview-relevant consequence:</strong> this is why naive microbenchmarks lie. The first thousand iterations run interpreted, and dead code gets removed entirely. Use <strong>JMH</strong>, which handles warmup, dead-code elimination and forking.</p>
-<p>Ahead-of-time alternatives worth naming: <strong>GraalVM native-image</strong>, which trades peak throughput and dynamic features for millisecond startup and low memory — the reason Quarkus exists.</p>`
+<p>Ahead-of-time alternatives worth naming: <strong>GraalVM native-image</strong>, which trades peak throughput and dynamic features for millisecond startup and low memory. The reason Quarkus exists.</p>`
 },
 {
   q: "How do you tune JVM memory for a container (Docker/Kubernetes)?",
   level: "advanced", hot: true, tags: ["tuning", "docker"],
-  a: `<p><strong>The historic problem:</strong> a JVM before Java 8u191 read the <em>host's</em> memory and cores, not the cgroup limit — so a 512 MB container would set a 4 GB heap and get OOM-killed by the kernel with no Java stack trace at all.</p>
+  a: `<p><strong>The historic problem:</strong> a JVM before Java 8u191 read the <em>host's</em> memory and cores, not the cgroup limit, so a 512 MB container would set a 4 GB heap and get OOM-killed by the kernel with no Java stack trace at all.</p>
 <pre><code># Modern JVMs are container-aware (UseContainerSupport is on by default).
 # Size by percentage, not fixed values, so the same image works at any limit:
 -XX:MaxRAMPercentage=75.0
@@ -200,7 +200,7 @@ java -XX:+PrintFlagsFinal -version | grep -i maxheap</code></pre>
 <pre><code>ReferenceQueue&lt;LargeObject&gt; queue = new ReferenceQueue&lt;&gt;();
 WeakReference&lt;LargeObject&gt; ref = new WeakReference&lt;&gt;(obj, queue);
 LargeObject o = ref.get();     // may be null at any time — always check</code></pre>
-<p><strong>Practical caveat:</strong> soft references sound ideal for caches, but in practice the JVM's clearing policy is coarse and unpredictable, and they add GC pressure. A bounded cache with an explicit eviction policy (Caffeine) is almost always the better engineering choice — say that rather than recommending soft references.</p>`
+<p><strong>Practical caveat:</strong> soft references sound ideal for caches, but in practice the JVM's clearing policy is coarse and unpredictable, and they add GC pressure. A bounded cache with an explicit eviction policy (Caffeine) is almost always the better engineering choice: say that rather than recommending soft references.</p>`
 },
 {
   q: "How do you read a GC log and decide whether GC is your problem?",
@@ -209,11 +209,11 @@ LargeObject o = ref.get();     // may be null at any time — always check</code
 -Xlog:gc*:file=/var/log/gc.log:time,uptime,level,tags:filecount=5,filesize=20M</code></pre>
 <p><strong>What to look at, in order:</strong></p>
 <ol>
-<li><strong>GC throughput</strong> — the percentage of wall-clock time spent in GC. Under 5% is healthy; above 10% is a problem worth fixing.</li>
-<li><strong>Pause distribution</strong> — not the average, the p99 and max. One 8-second full GC will show up in your service's latency SLO even if the average is fine.</li>
+<li><strong>GC throughput</strong>: the percentage of wall-clock time spent in GC. Under 5% is healthy; above 10% is a problem worth fixing.</li>
+<li><strong>Pause distribution</strong>: not the average, the p99 and max. One 8-second full GC will show up in your service's latency SLO even if the average is fine.</li>
 <li><strong>Old-gen occupancy <em>after</em> each full GC.</strong> This is the single most diagnostic number: if it climbs steadily over hours and never returns to a baseline, you have a memory leak. If it plateaus, your heap is simply too small for the working set.</li>
-<li><strong>Promotion rate</strong> — lots of objects surviving to Old means the young generation is too small or objects are being held too long.</li>
-<li><strong>Allocation rate</strong> (MB/s) — high rates mean frequent minor GCs; often fixable in code rather than by tuning.</li>
+<li><strong>Promotion rate</strong>: lots of objects surviving to Old means the young generation is too small or objects are being held too long.</li>
+<li><strong>Allocation rate</strong> (MB/s): high rates mean frequent minor GCs; often fixable in code rather than by tuning.</li>
 </ol>
 <p>Tools: <strong>GCeasy.io</strong> for a quick uploaded analysis, JDK Mission Control with JFR for the full picture. And the honest framing: <em>"Most 'GC problems' are really allocation or leak problems. I tune flags only after I have looked at what the application is allocating."</em></p>`
 },
@@ -221,11 +221,11 @@ LargeObject o = ref.get();     // may be null at any time — always check</code
   q: "What is the difference between StackOverflowError and OutOfMemoryError?",
   level: "beginner", tags: ["errors"],
   a: `<ul>
-<li><strong><code>StackOverflowError</code></strong> — a single thread's stack exceeded <code>-Xss</code> (default ~512 KB–1 MB). Cause: unbounded recursion, mutual recursion, or a cyclic <code>toString()</code>/JPA entity relationship. The stack trace visibly repeats.</li>
-<li><strong><code>OutOfMemoryError</code></strong> — the JVM cannot allocate in the heap (or metaspace/native). Cause: a leak or an undersized heap.</li>
+<li><strong><code>StackOverflowError</code></strong>: a single thread's stack exceeded <code>-Xss</code> (default ~512 KB–1 MB). Cause: unbounded recursion, mutual recursion, or a cyclic <code>toString()</code>/JPA entity relationship. The stack trace visibly repeats.</li>
+<li><strong><code>OutOfMemoryError</code></strong>: the JVM cannot allocate in the heap (or metaspace/native). Cause: a leak or an undersized heap.</li>
 </ul>
-<p>Both are <code>Error</code>s, not exceptions, so you should not catch them — although <code>StackOverflowError</code> is occasionally caught in parsers with recursive descent as a defensive measure.</p>
-<p><strong>Deep recursion fix:</strong> convert to iteration with an explicit stack. Java has no tail-call optimisation, so a "tail recursive" method still consumes a frame per call — worth stating, because candidates often assume otherwise.</p>`
+<p>Both are <code>Error</code>s, not exceptions, so you should not catch them, although <code>StackOverflowError</code> is occasionally caught in parsers with recursive descent as a defensive measure.</p>
+<p><strong>Deep recursion fix:</strong> convert to iteration with an explicit stack. Java has no tail-call optimisation, so a "tail recursive" method still consumes a frame per call: worth stating, because candidates often assume otherwise.</p>`
 },
 {
   q: "What are the JVM's memory-related startup flags you would set in production?",
@@ -259,14 +259,14 @@ LargeObject o = ref.get();     // may be null at any time — always check</code
   a: `<p>A Java memory leak is an <strong>unintentional retention</strong>: objects are no longer needed but are still reachable from a GC root, so the collector correctly refuses to free them.</p>
 <p><strong>The classic sources:</strong></p>
 <ul>
-<li><strong>Static collections</strong> — a <code>static Map</code> cache with no eviction grows forever.</li>
-<li><strong>ThreadLocal in a thread pool</strong> — pooled threads never die, so the value is never released. Always <code>remove()</code> in a finally block.</li>
-<li><strong>Unregistered listeners/callbacks</strong> — the publisher holds a strong reference to the subscriber forever.</li>
+<li><strong>Static collections</strong>: a <code>static Map</code> cache with no eviction grows forever.</li>
+<li><strong>ThreadLocal in a thread pool</strong>: pooled threads never die, so the value is never released. Always <code>remove()</code> in a finally block.</li>
+<li><strong>Unregistered listeners/callbacks</strong>: the publisher holds a strong reference to the subscriber forever.</li>
 <li><strong>Non-static inner classes</strong> holding the outer instance alive.</li>
-<li><strong>Mutated hash-map keys</strong> — the entry becomes unreachable but is never removed.</li>
-<li><strong>Unclosed resources</strong> — streams, connections, and their buffers.</li>
-<li><strong>ClassLoader leaks</strong> on redeploy — one lingering reference pins the entire loaded application.</li>
-<li><strong><code>substring</code> before Java 7</strong> — retained the whole parent char array. Fixed in 7u6, but a good historical example.</li>
+<li><strong>Mutated hash-map keys</strong>: the entry becomes unreachable but is never removed.</li>
+<li><strong>Unclosed resources</strong>: streams, connections, and their buffers.</li>
+<li><strong>ClassLoader leaks</strong> on redeploy: one lingering reference pins the entire loaded application.</li>
+<li><strong><code>substring</code> before Java 7</strong>: retained the whole parent char array. Fixed in 7u6, but a good historical example.</li>
 </ul>
 <pre><code>// The textbook leak
 public class Stack {
@@ -283,49 +283,49 @@ public class Stack {
 }</code></pre>`
 },
 {
-  q: "How does the JVM handle method invocation — what are the invoke bytecodes?",
+  q: "How does the JVM handle method invocation. What are the invoke bytecodes?",
   level: "advanced", tags: ["bytecode"],
   a: `<table>
 <tr><th>Instruction</th><th>Used for</th><th>Dispatch</th></tr>
 <tr><td><code>invokestatic</code></td><td>Static methods</td><td>Compile-time, no receiver</td></tr>
 <tr><td><code>invokespecial</code></td><td>Constructors, <code>private</code> methods, <code>super.x()</code></td><td>Compile-time, exact method</td></tr>
 <tr><td><code>invokevirtual</code></td><td>Normal instance methods</td><td>Runtime, via the class vtable</td></tr>
-<tr><td><code>invokeinterface</code></td><td>Interface methods</td><td>Runtime, via itable — slightly slower lookup</td></tr>
+<tr><td><code>invokeinterface</code></td><td>Interface methods</td><td>Runtime, via itable: slightly slower lookup</td></tr>
 <tr><td><code>invokedynamic</code></td><td>Lambdas, string concat, records' equals/hashCode</td><td>Bootstrapped once, then a linked call site</td></tr>
 </table>
 <p><code>invokedynamic</code> (Java 7, originally for dynamic languages) is the interesting one: the first execution calls a bootstrap method (<code>LambdaMetafactory</code>) that builds and links a <code>CallSite</code>; subsequent executions go straight there. This is why lambdas do not generate a class file each and why the implementation strategy can change between JDK versions without recompiling your code.</p>
-<p>Use <code>javap -c YourClass</code> to see all this — being able to say "I read the bytecode with javap" is a strong signal.</p>`
+<p>Use <code>javap -c YourClass</code> to see all this: being able to say "I read the bytecode with javap" is a strong signal.</p>`
 },
 {
   q: "What is escape analysis and scalar replacement?",
   level: "advanced", tags: ["jit", "performance"],
   a: `<p><strong>Escape analysis</strong> is a JIT analysis that determines whether an object's reference can leave the method that created it. Three outcomes:</p>
 <ul>
-<li><strong>No escape</strong> — the object is used only locally. The JIT can perform <strong>scalar replacement</strong>: dismantle the object into its individual fields and keep them in registers. No heap allocation happens at all, so there is nothing for GC to collect.</li>
-<li><strong>Argument escape</strong> — passed to a method but not stored. Limited optimisation, may still allow lock elision.</li>
-<li><strong>Global escape</strong> — stored in a field or returned. No optimisation.</li>
+<li><strong>No escape</strong>: the object is used only locally. The JIT can perform <strong>scalar replacement</strong>: dismantle the object into its individual fields and keep them in registers. No heap allocation happens at all, so there is nothing for GC to collect.</li>
+<li><strong>Argument escape</strong>: passed to a method but not stored. Limited optimisation, may still allow lock elision.</li>
+<li><strong>Global escape</strong>: stored in a field or returned. No optimisation.</li>
 </ul>
 <pre><code>public double distance(double x1, double y1, double x2, double y2) {
     Point a = new Point(x1, y1);      // does not escape
     Point b = new Point(x2, y2);      // does not escape
     return a.distanceTo(b);           // after inlining, both objects vanish
 }</code></pre>
-<p>It also enables <strong>lock elision</strong> — synchronising on an object no other thread can see is a no-op, which is why <code>StringBuffer</code> used locally costs almost nothing today.</p>
+<p>It also enables <strong>lock elision</strong>: synchronising on an object no other thread can see is a no-op, which is why <code>StringBuffer</code> used locally costs almost nothing today.</p>
 <p><strong>The practical takeaway for interviews:</strong> this is why "avoid allocation by hand-writing object pools" is usually the wrong instinct in modern Java. Short-lived local objects are frequently free.</p>`
 },
 {
   q: "Explain how you would profile a slow Java application end to end",
   level: "advanced", hot: true, tags: ["production", "performance"],
   a: `<ol>
-<li><strong>Measure before guessing.</strong> Establish what "slow" means — p50/p95/p99 latency, throughput, error rate — from Micrometer/Prometheus, not from anecdotes.</li>
+<li><strong>Measure before guessing.</strong> Establish what "slow" means (p50/p95/p99 latency, throughput, error rate) from Micrometer/Prometheus, not from anecdotes.</li>
 <li><strong>Narrow the layer.</strong> Distributed tracing (Sleuth/OpenTelemetry, Zipkin/Jaeger) tells you whether the time is in your service, a downstream call, or the database. Most "Java is slow" tickets turn out to be a database query.</li>
-<li><strong>Check the easy structural causes first</strong> — N+1 queries, a missing index, no connection pooling, a synchronous call that should be async, no caching, a chatty API called in a loop.</li>
-<li><strong>Profile CPU</strong> with async-profiler or JFR and read the flame graph — the widest frame is your bottleneck. <code>jcmd &lt;pid&gt; JFR.start duration=120s filename=r.jfr</code>.</li>
-<li><strong>Profile allocation</strong> — the same tools show allocation flame graphs; high allocation rates cause GC pressure that looks like random latency.</li>
-<li><strong>Check contention</strong> — thread dumps showing many <code>BLOCKED</code> threads on one monitor, or JFR's lock events.</li>
-<li><strong>Verify with a benchmark.</strong> JMH for the micro level, a load test (k6, Gatling) for the service level — and confirm the fix on the same measurement you started with.</li>
+<li><strong>Check the easy structural causes first</strong>: N+1 queries, a missing index, no connection pooling, a synchronous call that should be async, no caching, a chatty API called in a loop.</li>
+<li><strong>Profile CPU</strong> with async-profiler or JFR and read the flame graph. The widest frame is your bottleneck. <code>jcmd &lt;pid&gt; JFR.start duration=120s filename=r.jfr</code>.</li>
+<li><strong>Profile allocation</strong>: the same tools show allocation flame graphs; high allocation rates cause GC pressure that looks like random latency.</li>
+<li><strong>Check contention</strong>: thread dumps showing many <code>BLOCKED</code> threads on one monitor, or JFR's lock events.</li>
+<li><strong>Verify with a benchmark.</strong> JMH for the micro level, a load test (k6, Gatling) for the service level, and confirm the fix on the same measurement you started with.</li>
 </ol>
-<blockquote><p><strong>Frame the answer around evidence.</strong> Interviewers are listening for "I measured, I found, I fixed, I verified" — not a list of tools.</p></blockquote>`
+<blockquote><p><strong>Frame the answer around evidence.</strong> Interviewers are listening for "I measured, I found, I fixed, I verified", not a list of tools.</p></blockquote>`
 },
 {
   q: "What is the difference between Metaspace and PermGen?",
@@ -333,12 +333,12 @@ public class Stack {
   a: `<table>
 <tr><th></th><th>PermGen (≤ Java 7)</th><th>Metaspace (Java 8+)</th></tr>
 <tr><td>Location</td><td>Part of the heap</td><td><strong>Native memory</strong></td></tr>
-<tr><td>Default size</td><td>Fixed, small (64–82 MB)</td><td>Unlimited — grows until the OS says no</td></tr>
+<tr><td>Default size</td><td>Fixed, small (64–82 MB)</td><td>Unlimited: grows until the OS says no</td></tr>
 <tr><td>Flag</td><td><code>-XX:MaxPermSize</code></td><td><code>-XX:MaxMetaspaceSize</code></td></tr>
 <tr><td>Contained</td><td>Class metadata, interned strings, static fields</td><td>Class metadata only (strings moved to heap in Java 7, statics to the class object)</td></tr>
-<tr><td>Collection</td><td>Only on full GC, often ineffective</td><td>Per class loader — when a loader dies, all its metadata is freed together</td></tr>
+<tr><td>Collection</td><td>Only on full GC, often ineffective</td><td>Per class loader, when a loader dies, all its metadata is freed together</td></tr>
 </table>
-<p><strong>Why the change:</strong> PermGen was impossible to size correctly — application servers with many redeploys hit <code>OutOfMemoryError: PermGen space</code> constantly. Metaspace grows dynamically and frees metadata by classloader, which matches how class unloading actually works.</p>
+<p><strong>Why the change:</strong> PermGen was impossible to size correctly, application servers with many redeploys hit <code>OutOfMemoryError: PermGen space</code> constantly. Metaspace grows dynamically and frees metadata by classloader, which matches how class unloading actually works.</p>
 <p><strong>The new trap:</strong> because it is unbounded by default, a classloader leak now exhausts <em>machine</em> memory instead of throwing a clear error. Always set <code>-XX:MaxMetaspaceSize</code> in production.</p>`
 }
 ]);

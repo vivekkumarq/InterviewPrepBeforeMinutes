@@ -1,6 +1,6 @@
 appendTopic("coding-basics", [
 {
-  q: "The string questions every first round asks — and the Java details behind them",
+  q: "The string questions every first round asks, and the Java details behind them",
   level: "beginner", hot: true, tags: ["strings", "basics", "must-know"],
   companies: ["TCS", "Infosys", "Wipro", "Accenture", "Cognizant", "Capgemini", "HCL", "Amazon"],
   a: `<pre><code>// REVERSE — without StringBuilder.reverse(), which is what they mean
@@ -44,11 +44,11 @@ for (char c : s.toCharArray()) if (freq[c - 'a'] == 1) return c;
 return '_';</code></pre>
 <table>
 <tr><th>Java string fact</th><th>Why it gets asked</th></tr>
-<tr><td><code>String</code> is <strong>immutable</strong></td><td>Safe to share, cacheable hash, usable as a map key — and every "modification" allocates</td></tr>
+<tr><td><code>String</code> is <strong>immutable</strong></td><td>Safe to share, cacheable hash, usable as a map key, and every "modification" allocates</td></tr>
 <tr><td><code>+</code> inside a loop is O(n²)</td><td>Each concatenation copies the whole string. Use <code>StringBuilder</code></td></tr>
 <tr><td><code>==</code> vs <code>.equals()</code></td><td><code>==</code> compares references. Literals are interned so <code>==</code> may <em>appear</em> to work, then fails on a runtime-built string</td></tr>
 <tr><td><code>StringBuilder</code> vs <code>StringBuffer</code></td><td>Buffer is synchronised and slower; builder is the default choice</td></tr>
-<tr><td><code>substring</code> is O(n)</td><td>Since Java 7 it copies rather than sharing the backing array — no more memory-leak surprise</td></tr>
+<tr><td><code>substring</code> is O(n)</td><td>Since Java 7 it copies rather than sharing the backing array. No more memory-leak surprise</td></tr>
 <tr><td>Compact strings (Java 9+)</td><td>Latin-1 text uses <code>byte[]</code>, halving memory versus the old <code>char[]</code></td></tr>
 </table>
 <pre><code>// The == trap, exactly as it is set in interviews
@@ -115,7 +115,7 @@ static long lcm(long a, long b) { return a / gcd(a, b) * b; }
 <tr><td><code>(lo + hi) / 2</code> in binary search</td><td><code>lo + (hi - lo) / 2</code></td></tr>
 <tr><td><code>i * i &lt;= n</code></td><td><code>(long) i * i &lt;= n</code> — the cast goes <em>before</em> the multiply</td></tr>
 <tr><td><code>a * b / c</code></td><td>Divide first where it is exact</td></tr>
-<tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <strong>itself</strong>, still negative — no positive counterpart exists</td></tr>
+<tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <strong>itself</strong>, still negative. No positive counterpart exists</td></tr>
 <tr><td>Reversing an integer</td><td>Check <code>result &gt; (Integer.MAX_VALUE - digit) / 10</code> before multiplying</td></tr>
 <tr><td>Silent wraparound</td><td><code>Math.addExact</code> / <code>multiplyExact</code> throw instead</td></tr>
 </table>
@@ -125,6 +125,6 @@ while (temp &gt; 0) { int d = temp % 10; sum += d * d * d; temp /= 10; }
 return sum == n;
 // %10 peels the last digit, /10 drops it. Every digit problem is this loop.
 // Negative input: -121 is not a palindrome. Say so before they ask.</code></pre>
-<p><strong>The habit that separates candidates:</strong> state the complexity and the overflow boundary without being asked. "This is O(sqrt n), and I cast to long in the comparison because <code>i*i</code> overflows an int near 46341" is a complete answer to a question that was only about primes.</p>`
+<p>State the complexity and the overflow boundary without being asked. "This is O(sqrt n), and I cast to long in the comparison because <code>i*i</code> overflows an int near 46341" is a complete answer to a question that was only about primes.</p>`
 }
 ]);

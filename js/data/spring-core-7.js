@@ -23,7 +23,7 @@ registerSimple("spring-core", {
 "How do you register beans programmatically at runtime?":
 `Sometimes you only know at startup how many beans you need, for example one database connection per customer listed in a config file. Spring lets you add bean definitions in code during startup instead of with annotations. It is rarely needed in normal applications but common when building reusable libraries.`,
 
-"What is the difference between BeanFactoryPostProcessor and BeanPostProcessor — and why does ordering matter?":
+"What is the difference between BeanFactoryPostProcessor and BeanPostProcessor, and why does ordering matter?":
 `A <b>BeanFactoryPostProcessor</b> runs before any bean is created and can change the bean "recipes" (for example, filling in placeholder values). A <b>BeanPostProcessor</b> runs after each bean is created and can modify or wrap that object (this is how proxies get added). Because they run at different stages, the order matters for what each one can see.`,
 
 "How do you handle multiple datasources in a Spring application?":
@@ -80,7 +80,7 @@ registerSimple("spring-core", {
 "What is Inversion of Control and Dependency Injection?":
 `<b>Inversion of Control</b> means your classes no longer create and manage their own helpers; a framework (Spring) does it for them. <b>Dependency Injection</b> is the way it delivers those helpers: by passing them in, usually through the constructor. The result is loosely connected, easily testable code.`,
 
-"Constructor vs setter vs field injection — which and why?":
+"Constructor vs setter vs field injection. Which and why?":
 `<b>Constructor injection</b> is best: required dependencies are guaranteed, fields can be final, and tests are easy. <b>Setter injection</b> suits optional dependencies that can be changed later. <b>Field injection</b> (@Autowired on a field) looks short but hides dependencies and makes testing harder, so avoid it.`,
 
 "What are the Spring bean scopes?":
@@ -107,7 +107,7 @@ registerSimple("spring-core", {
 "How does Spring AOP work internally? JDK dynamic proxy vs CGLIB":
 `Spring replaces your bean with a proxy that runs the extra AOP code and then calls the real method. If the bean implements an interface, Spring can create a JDK proxy that implements the same interface. Otherwise it uses CGLIB, which creates a subclass of your class at run time. Spring Boot uses CGLIB by default.`,
 
-"Explain @Transactional — propagation, isolation and rollback rules":
+"Explain @Transactional: propagation, isolation and rollback rules":
 `<code>@Transactional</code> makes a method run in a database transaction: all its changes are saved together, or none are. <b>Propagation</b> says what to do if a transaction already exists. <b>Isolation</b> controls how much it sees of other transactions running at the same time. By default it rolls back on unchecked exceptions but not on checked ones.`,
 
 "Why does @Transactional not work sometimes?":

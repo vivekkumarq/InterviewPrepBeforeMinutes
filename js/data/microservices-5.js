@@ -3,7 +3,7 @@ appendTopic("microservices", [
   q: "How do you keep data consistent across services without distributed transactions?",
   level: "advanced", hot: true, tags: ["saga", "consistency", "architecture", "must-know"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Goldman Sachs", "Swiggy", "PayPal"],
-  a: `<p><strong>Why not two-phase commit:</strong> 2PC needs every participant to hold locks until the coordinator decides. One slow service blocks all of them, a coordinator crash leaves everyone in doubt, and most modern data stores and message brokers do not support XA at all. So the industry answer is a <strong>saga</strong> — a sequence of local transactions, each with a compensating action.</p>
+  a: `<p><strong>Why not two-phase commit:</strong> 2PC needs every participant to hold locks until the coordinator decides. One slow service blocks all of them, a coordinator crash leaves everyone in doubt, and most modern data stores and message brokers do not support XA at all. So the industry answer is a <strong>saga</strong>: a sequence of local transactions, each with a compensating action.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 175" role="img" aria-label="Choreographed saga with compensating transactions on failure">
   <rect class="dg-fill" x="16" y="30" width="120" height="34" rx="6"/><text class="dg-s" x="76" y="52" text-anchor="middle">1. Order created</text>
@@ -24,9 +24,9 @@ appendTopic("microservices", [
 <table>
 <tr><th></th><th>Choreography</th><th>Orchestration</th></tr>
 <tr><td>Coordination</td><td>Services react to each other's events</td><td>A central orchestrator issues commands</td></tr>
-<tr><td>Coupling</td><td>Loose — no service knows the whole flow</td><td>Orchestrator knows everything</td></tr>
-<tr><td>Visibility</td><td><strong>Poor</strong> — the flow exists only as a diagram in someone's head</td><td><strong>Good</strong> — the flow is one readable state machine</td></tr>
-<tr><td>Debugging</td><td>Hard; needs distributed tracing</td><td>Easy — inspect the saga state</td></tr>
+<tr><td>Coupling</td><td>Loose: no service knows the whole flow</td><td>Orchestrator knows everything</td></tr>
+<tr><td>Visibility</td><td><strong>Poor</strong>: the flow exists only as a diagram in someone's head</td><td><strong>Good</strong>: the flow is one readable state machine</td></tr>
+<tr><td>Debugging</td><td>Hard; needs distributed tracing</td><td>Easy: inspect the saga state</td></tr>
 <tr><td>Use for</td><td>2–3 simple steps</td><td>4+ steps, or anything with real compensation logic</td></tr>
 </table>
 <pre><code>// The TRANSACTIONAL OUTBOX — how you publish an event and commit atomically.
@@ -53,15 +53,15 @@ public void on(OrderCreated event) {
 <tr><td><strong>Saga</strong></td><td>Multi-service business transactions without locks</td></tr>
 <tr><td><strong>Transactional outbox</strong></td><td>Atomically commit state and publish an event</td></tr>
 <tr><td><strong>Inbox / idempotent consumer</strong></td><td>Duplicate delivery</td></tr>
-<tr><td><strong>Event sourcing</strong></td><td>Full audit trail and temporal queries — powerful and expensive</td></tr>
+<tr><td><strong>Event sourcing</strong></td><td>Full audit trail and temporal queries: powerful and expensive</td></tr>
 <tr><td><strong>CQRS</strong></td><td>Read models shaped for queries, updated from events</td></tr>
 <tr><td>Change data capture (Debezium)</td><td>Outbox without a polling relay</td></tr>
 </table>
-<p><strong>The honest caveats to raise:</strong> compensations are not rollbacks — a refund is a new business fact, and some actions (an email sent, a package shipped) cannot be undone at all, so the saga must be designed so the irreversible step comes last. And sagas are only <em>eventually</em> consistent: there is a window where payment succeeded and stock is not yet reserved. The business has to accept that window, which makes this a product conversation as much as a technical one.</p>
-<p><strong>The answer that shows judgement:</strong> "Before reaching for a saga I ask whether these operations belong in the same service. Needing a distributed transaction is often a sign the service boundary is wrong — the strongest fix is usually to move the data together, not to build coordination machinery around a split that should not exist."</p>`
+<p><strong>The honest caveats to raise:</strong> compensations are not rollbacks. A refund is a new business fact, and some actions (an email sent, a package shipped) cannot be undone at all, so the saga must be designed so the irreversible step comes last. And sagas are only <em>eventually</em> consistent: there is a window where payment succeeded and stock is not yet reserved. The business has to accept that window, which makes this a product conversation as much as a technical one.</p>
+<p><strong>A good way to put it:</strong> "Before reaching for a saga I ask whether these operations belong in the same service. Needing a distributed transaction is often a sign the service boundary is wrong. The strongest fix is usually to move the data together, not to build coordination machinery around a split that should not exist."</p>`
 },
 {
-  q: "How do you implement resilience — circuit breakers, retries, timeouts and bulkheads?",
+  q: "How do you implement resilience: circuit breakers, retries, timeouts and bulkheads?",
   level: "advanced", hot: true, tags: ["resilience", "production", "microservices", "must-know"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Uber", "Societe Generale", "Nagarro"],
   a: `<pre><code>// Resilience4j — the order of the decorators matters
@@ -92,7 +92,7 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
 </figure>
 <table>
 <tr><th>Pattern</th><th>Protects against</th><th>Key setting</th></tr>
-<tr><td><strong>Timeout</strong></td><td>A hung dependency holding your threads forever</td><td>Shorter than your own SLO — an unbounded wait is the root of most cascades</td></tr>
+<tr><td><strong>Timeout</strong></td><td>A hung dependency holding your threads forever</td><td>Shorter than your own SLO: an unbounded wait is the root of most cascades</td></tr>
 <tr><td><strong>Retry</strong></td><td>Transient blips</td><td><strong>Exponential backoff + jitter</strong>, and only on idempotent operations</td></tr>
 <tr><td><strong>Circuit breaker</strong></td><td>Hammering a service that is already down</td><td>Failure-rate threshold over a sliding window</td></tr>
 <tr><td><strong>Bulkhead</strong></td><td>One slow dependency consuming the whole thread pool</td><td>Separate pool or semaphore per dependency</td></tr>
@@ -116,8 +116,8 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
     enableRandomizedWait: true      # JITTER — without it, every client retries in lockstep
     retryExceptions: [java.io.IOException, java.util.concurrent.TimeoutException]
     ignoreExceptions: [com.app.ValidationException]   # never retry a 4xx</code></pre>
-<p><strong>The retry-storm warning worth giving unprompted:</strong> retries <em>amplify</em> load on a struggling service. Three retries at every layer of a four-service chain is 81 requests for one user action — you turn a partial degradation into a full outage. That is why retries need jitter, a budget, and a circuit breaker above them, and why retrying at only one layer is usually the right design.</p>
-<p><strong>The bulkhead point:</strong> without it, one dependency that slows from 50 ms to 5 s consumes every thread in a shared pool, and requests that never touch that dependency start timing out too. Separate pools mean the failure stays contained — which is the entire reason the pattern is named after ship compartments.</p>`
+<p><strong>The retry-storm warning worth giving unprompted:</strong> retries <em>amplify</em> load on a struggling service. Three retries at every layer of a four-service chain is 81 requests for one user action. You turn a partial degradation into a full outage. That is why retries need jitter, a budget, and a circuit breaker above them, and why retrying at only one layer is usually the right design.</p>
+<p><strong>The bulkhead point:</strong> without it, one dependency that slows from 50 ms to 5 s consumes every thread in a shared pool, and requests that never touch that dependency start timing out too. Separate pools mean the failure stays contained, which is the entire reason the pattern is named after ship compartments.</p>`
 },
 {
   q: "How do you decide service boundaries, and when should you not use microservices?",
@@ -148,14 +148,14 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
   <defs><marker id="mb1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The failure mode to name:</strong> the <em>distributed monolith</em> — services split by technical layer, sharing a database, released together. You pay every cost of distribution (network failures, eventual consistency, tracing, deployment complexity) and get none of the benefits (independent deployment, independent scaling, fault isolation). It is strictly worse than the monolith it replaced.</p>
+<p><strong>The failure mode to name:</strong> the <em>distributed monolith</em>, services split by technical layer, sharing a database, released together. You pay every cost of distribution (network failures, eventual consistency, tracing, deployment complexity) and get none of the benefits (independent deployment, independent scaling, fault isolation). It is strictly worse than the monolith it replaced.</p>
 <table>
 <tr><th>Microservices genuinely help when</th><th>A modular monolith is better when</th></tr>
 <tr><td>Multiple teams need to deploy independently</td><td>One team, or fewer than about fifteen engineers</td></tr>
 <tr><td>Parts of the system have very different scaling profiles</td><td>The whole system scales together</td></tr>
 <tr><td>Different parts need different technologies or compliance boundaries</td><td>The domain is not yet well understood</td></tr>
 <tr><td>Fault isolation is a hard requirement</td><td>You do not yet have CI/CD, monitoring and tracing</td></tr>
-<tr><td>The domain boundaries are stable and well understood</td><td>Boundaries are still moving — refactoring across a network is brutal</td></tr>
+<tr><td>The domain boundaries are stable and well understood</td><td>Boundaries are still moving: refactoring across a network is brutal</td></tr>
 </table>
 <pre><code>// Domain-driven design gives the vocabulary
 // BOUNDED CONTEXT: "customer" means different things in different contexts —
@@ -170,7 +170,7 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
 //   2. Extract ONE bounded context with its own data
 //   3. Route that traffic to the new service
 //   4. Repeat — and delete the old code each time, or you own two systems</code></pre>
-<p><strong>What to say when asked "would you use microservices here?":</strong> "It depends on the team more than the technology. Microservices are an organisational solution — they let teams deploy without coordinating. With one team, they add network calls, eventual consistency and operational overhead to solve a coordination problem you do not have. I would start with a modular monolith with clear internal boundaries, and extract a service when a specific pressure justifies it — a scaling need, a compliance boundary, or a second team."</p>
+<p><strong>What to say when asked "would you use microservices here?":</strong> "It depends on the team more than the technology. Microservices are an organisational solution. They let teams deploy without coordinating. With one team, they add network calls, eventual consistency and operational overhead to solve a coordination problem you do not have. I would start with a modular monolith with clear internal boundaries, and extract a service when a specific pressure justifies it. A scaling need, a compliance boundary, or a second team."</p>
 <p>That answer is stronger than an enthusiastic yes, because the most expensive architecture mistakes come from adopting distribution before the boundaries are understood.</p>`
 }
 ]);

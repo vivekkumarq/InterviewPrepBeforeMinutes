@@ -1,17 +1,17 @@
 registerCode("linked-lists", {
-intro: `<p>A linked list stores each value in its own node, with a pointer to the next. Nothing is contiguous, so there is no index arithmetic — reaching position k means walking k nodes.</p>
+intro: `<p>A linked list stores each value in its own node, with a pointer to the next. Nothing is contiguous, so there is no index arithmetic: reaching position k means walking k nodes.</p>
 <table>
 <tr><th>Operation</th><th>Array</th><th>Linked list</th></tr>
 <tr><td>Access by index</td><td>O(1)</td><td>O(n)</td></tr>
 <tr><td>Insert / delete at the front</td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
 <tr><td>Insert / delete given the node</td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
 <tr><td>Memory per element</td><td>Just the value</td><td>Value + pointer(s)</td></tr>
-<tr><td>Cache behaviour</td><td>Excellent</td><td>Poor — nodes scattered</td></tr>
+<tr><td>Cache behaviour</td><td>Excellent</td><td>Poor: nodes scattered</td></tr>
 </table>
 <p><strong>Two habits remove almost every linked-list bug:</strong></p>
 <table>
 <tr><td><strong>Use a dummy head node.</strong> Deleting or inserting at position 0 stops being a special case, because there is always a node before the one you are changing.</td></tr>
-<tr><td><strong>Save <code>next</code> before you reassign it.</strong> Overwrite a pointer without saving it and the rest of the list is unreachable — the single most common mistake here.</td></tr>
+<tr><td><strong>Save <code>next</code> before you reassign it.</strong> Overwrite a pointer without saving it and the rest of the list is unreachable. The single most common mistake here.</td></tr>
 </table>
 <p>Draw three nodes on paper before coding. Every pointer bug is visible in a three-node example.</p>`,
 questions: [
@@ -148,7 +148,7 @@ class MyLinkedList:
         cur = nxt
     return prev` },
     { name: "Recursive", time: "O(n)", space: "O(n)",
-      note: "Elegant, but one stack frame per node — a million-node list overflows. Python also caps recursion near 1000 by default.",
+      note: "Elegant, but one stack frame per node. A million-node list overflows. Python also caps recursion near 1000 by default.",
       java: `public static ListNode reverse(ListNode head) {
     if (head == null || head.next == null) return head;
     ListNode newHead = reverse(head.next);
@@ -229,7 +229,7 @@ class MyLinkedList:
         p = p.next
     return None` },
     { name: "Floyd's tortoise and hare", time: "O(n)", space: "O(1)", best: true,
-      note: "Inside a loop the gap between the two pointers changes by exactly one each step, so it must reach zero — they cannot jump past each other. After they meet, a pointer from the head moves in step with one from the meeting point and they collide at the entry.",
+      note: "Inside a loop the gap between the two pointers changes by exactly one each step, so it must reach zero. They cannot jump past each other. After they meet, a pointer from the head moves in step with one from the meeting point and they collide at the entry.",
       java: `public static ListNode detect(ListNode head) {
     ListNode slow = head, fast = head;
     while (fast != null && fast.next != null) {
@@ -403,7 +403,7 @@ def _walk(node):
         yield node
         node = node.next` },
     { name: "Two pointers that swap lists", time: "O(m+n)", space: "O(1)", best: true,
-      note: "When a pointer hits the end, restart it at the other list's head. Both then travel exactly a+b+c and arrive at the junction together — or at null together if there is none.",
+      note: "When a pointer hits the end, restart it at the other list's head. Both then travel exactly a+b+c and arrive at the junction together, or at null together if there is none.",
       java: `public static ListNode intersection(ListNode a, ListNode b) {
     if (a == null || b == null) return null;
     ListNode p = a, q = b;
@@ -460,14 +460,14 @@ def _walk(node):
     return dummy.next` }
   ],
   note: `<p><code>|| carry != 0</code> is the part people forget: 5 + 5 must produce two nodes, and without it the final carry is silently dropped.</p>
-<p>If the digits are stored <strong>most significant first</strong>, either reverse both lists first or push onto two stacks and pop — that is the usual follow-up.</p>`
+<p>If the digits are stored <strong>most significant first</strong>, either reverse both lists first or push onto two stacks and pop: that is the usual follow-up.</p>`
 },
 {
   slug: "doubly-linked-list", n: 69, title: "Build a Doubly Linked List", difficulty: "medium",
   statement: `<p>Implement a doubly linked list supporting O(1) insertion and removal at both ends, and O(1) removal of a known node.</p>`,
   approaches: [
     { name: "Sentinel head and tail", time: "O(1) at the ends", space: "O(n)", best: true,
-      note: "Two permanent dummy nodes mean every real node always has a neighbour on both sides — so unlink is three lines with no null checks at all.",
+      note: "Two permanent dummy nodes mean every real node always has a neighbour on both sides, so unlink is three lines with no null checks at all.",
       java: `public class DoublyLinkedList<T> {
     public static class Node<T> {
         T value; Node<T> prev, next;

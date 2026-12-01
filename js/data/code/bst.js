@@ -6,7 +6,7 @@ intro: `<p>A binary search tree adds one invariant to a binary tree: <strong>eve
 <tr><td>Minimum / maximum</td><td>O(log n)</td><td>O(n)</td></tr>
 <tr><td>In-order traversal</td><td>O(n), sorted</td><td>O(n), sorted</td></tr>
 </table>
-<p><strong>The skewed case is the catch.</strong> Insert 1,2,3,4,5 in order into a plain BST and you get a linked list — every operation becomes O(n). Self-balancing trees (AVL, red-black) exist entirely to prevent that, which is why <code>TreeMap</code> is a red-black tree rather than a plain BST.</p>
+<p><strong>The skewed case is the catch.</strong> Insert 1,2,3,4,5 in order into a plain BST and you get a linked list. Every operation becomes O(n). Self-balancing trees (AVL, red-black) exist entirely to prevent that, which is why <code>TreeMap</code> is a red-black tree rather than a plain BST.</p>
 <p><strong>The property to remember:</strong> an in-order traversal of a BST is sorted. Validation, k-th smallest, range queries and BST-to-list all fall straight out of it.</p>`,
 questions: [
 {
@@ -25,7 +25,7 @@ questions: [
         return node
     return search(node.left, target) if target < node.val else search(node.right, target)` },
     { name: "Iterative", time: "O(h)", space: "O(1)", best: true,
-      note: "The descent never branches, so no stack is needed at all. Prefer this — it is shorter and cannot overflow on a skewed tree.",
+      note: "The descent never branches, so no stack is needed at all. Prefer this. It is shorter and cannot overflow on a skewed tree.",
       java: `public static TreeNode search(TreeNode root, int target) {
     while (root != null && root.val != target)
         root = target < root.val ? root.left : root.right;
@@ -43,7 +43,7 @@ questions: [
   statement: `<p>Insert a value, keeping the BST property. The new node always becomes a leaf.</p>`,
   approaches: [
     { name: "Recursive", time: "O(h)", space: "O(h)", best: true,
-      note: "Reassigning the returned child is what stitches the new node in — that is why the function returns a node rather than void.",
+      note: "Reassigning the returned child is what stitches the new node in, that is why the function returns a node rather than void.",
       java: `public static TreeNode insert(TreeNode node, int value) {
     if (node == null) return new TreeNode(value);
     if (value < node.val)      node.left  = insert(node.left, value);
@@ -98,7 +98,7 @@ questions: [
   statement: `<p>Remove a value while preserving the BST property.</p>`,
   approaches: [
     { name: "Three cases, replacing with the successor", time: "O(h)", space: "O(h)", best: true,
-      note: "A leaf just goes. One child is promoted. Two children is the real case: replace the value with the in-order successor — the smallest in the right subtree — then delete that successor, which by definition has no left child.",
+      note: "A leaf just goes. One child is promoted. Two children is the real case: replace the value with the in-order successor (the smallest in the right subtree) then delete that successor, which by definition has no left child.",
       java: `public static TreeNode delete(TreeNode node, int target) {
     if (node == null) return null;
 
@@ -136,7 +136,7 @@ questions: [
         node.right = delete(node.right, successor.val)
     return node` }
   ],
-  note: `<p>Why the successor works: it is the next value in sorted order, so putting it here keeps everything on the left smaller and everything on the right larger. The in-order <em>predecessor</em> — largest on the left — works equally well.</p>
+  note: `<p>Why the successor works: it is the next value in sorted order, so putting it here keeps everything on the left smaller and everything on the right larger. The in-order <em>predecessor</em>, largest on the left, works equally well.</p>
 <p>The recursive delete of the successor terminates immediately, because a leftmost node has no left child and therefore hits the one-child case.</p>`
 },
 {
@@ -309,7 +309,7 @@ private static TreeNode build(int[] a, int lo, int hi) {
 
     return helper(0, len(sorted_values) - 1)` }
   ],
-  note: `<p>Inserting the values one at a time instead would produce a completely skewed tree — every value larger than the last, so every node becomes a right child. That contrast is exactly why the question is asked.</p>
+  note: `<p>Inserting the values one at a time instead would produce a completely skewed tree. Every value larger than the last, so every node becomes a right child. That contrast is exactly why the question is asked.</p>
 <p>Passing indices rather than slicing keeps it O(n). Slicing the array at each level would copy O(n) per level and make it O(n log n).</p>`
 }
 ]});

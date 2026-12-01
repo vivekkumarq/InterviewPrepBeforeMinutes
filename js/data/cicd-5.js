@@ -6,7 +6,7 @@ appendTopic("cicd", [
   a: `<table>
 <tr><th>Strategy</th><th>Branches</th><th>Fits</th></tr>
 <tr><td><strong>Trunk-based</strong></td><td><code>main</code> + very short-lived branches</td><td>Continuous delivery, strong test coverage, feature flags</td></tr>
-<tr><td><strong>GitHub Flow</strong></td><td><code>main</code> + feature branches, deploy from main</td><td>Web apps, one production version — <strong>the common default</strong></td></tr>
+<tr><td><strong>GitHub Flow</strong></td><td><code>main</code> + feature branches, deploy from main</td><td>Web apps, one production version: <strong>the common default</strong></td></tr>
 <tr><td><strong>GitFlow</strong></td><td><code>main</code>, <code>develop</code>, feature, release, hotfix</td><td>Scheduled releases, versioned or on-premise products</td></tr>
 <tr><td><strong>Release branches</strong></td><td><code>main</code> + <code>release/1.x</code> maintained</td><td>Supporting multiple live versions at once</td></tr>
 </table>
@@ -58,7 +58,7 @@ git reset --keep &lt;sha&gt;         # like --hard but refuses if it would lose 
 git cherry-pick &lt;sha&gt;          # take one commit elsewhere
 git bisect start / good / bad  # binary search for the commit that broke it
 git reflog                     # the safety net — recovers almost anything for ~90 days</code></pre>
-<p><strong>The recommendation to give:</strong> "For a service deployed continuously I use trunk-based development with short branches and feature flags — GitFlow's <code>develop</code> branch adds ceremony that only pays off when you ship on a schedule or support several versions. What matters more than the model is that branches are short, <code>main</code> is always releasable, and there is a rehearsed path to production for an emergency fix."</p>`
+<p><strong>Something like:</strong> "For a service deployed continuously I use trunk-based development with short branches and feature flags, GitFlow's <code>develop</code> branch adds ceremony that only pays off when you ship on a schedule or support several versions. What matters more than the model is that branches are short, <code>main</code> is always releasable, and there is a rehearsed path to production for an emergency fix."</p>`
 },
 {
   q: "How do you do blue-green and canary deployments, and how do you decide to roll back?",
@@ -66,10 +66,10 @@ git reflog                     # the safety net — recovers almost anything for
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Uber", "Societe Generale"],
   a: `<table>
 <tr><th>Strategy</th><th>How</th><th>Cost</th><th>Rollback</th></tr>
-<tr><td><strong>Rolling</strong></td><td>Replace pods gradually</td><td>None</td><td>Roll forward or undo — takes minutes</td></tr>
-<tr><td><strong>Blue-green</strong></td><td>Two full environments, flip the router</td><td><strong>2× capacity</strong></td><td><strong>Instant</strong> — flip back</td></tr>
+<tr><td><strong>Rolling</strong></td><td>Replace pods gradually</td><td>None</td><td>Roll forward or undo: takes minutes</td></tr>
+<tr><td><strong>Blue-green</strong></td><td>Two full environments, flip the router</td><td><strong>2× capacity</strong></td><td><strong>Instant</strong>: flip back</td></tr>
 <tr><td><strong>Canary</strong></td><td>Send 1% → 10% → 50% → 100%</td><td>Small extra</td><td>Fast, and only a fraction of users were exposed</td></tr>
-<tr><td><strong>Shadow / mirror</strong></td><td>Duplicate real traffic to the new version, discard responses</td><td>2× compute</td><td>Zero risk — nothing is served from it</td></tr>
+<tr><td><strong>Shadow / mirror</strong></td><td>Duplicate real traffic to the new version, discard responses</td><td>2× compute</td><td>Zero risk: nothing is served from it</td></tr>
 <tr><td><strong>Feature flag</strong></td><td>Deploy dark, enable per cohort</td><td>None</td><td><strong>Instant, no deploy</strong></td></tr>
 </table>
 <figure class="fig">
@@ -121,8 +121,8 @@ spec:
 <tr><th>Signal to gate on</th><th>Threshold example</th></tr>
 <tr><td>Error rate (5xx)</td><td>&lt; 1%, and no worse than the stable version</td></tr>
 <tr><td>p99 latency</td><td>Within 20% of stable</td></tr>
-<tr><td>Saturation — CPU, memory, pool usage</td><td>No new saturation</td></tr>
-<tr><td>Business metric</td><td>Checkout completion rate unchanged — catches the bugs that return 200</td></tr>
+<tr><td>Saturation: CPU, memory, pool usage</td><td>No new saturation</td></tr>
+<tr><td>Business metric</td><td>Checkout completion rate unchanged: catches the bugs that return 200</td></tr>
 </table>
 <p><strong>The business-metric point is the one that separates answers.</strong> A change that breaks the "Pay" button still returns HTTP 200 and normal latency; only conversion rate reveals it. Technical signals catch crashes; business signals catch correctness.</p>
 <pre><code># The prerequisite nobody mentions until it hurts: BACKWARD COMPATIBILITY.
@@ -132,6 +132,6 @@ spec:
 #   - message schemas must be forward and backward compatible
 #   - session data written by v2 must be readable by v1
 # Without that, no deployment strategy helps — you have coupled the versions.</code></pre>
-<p><strong>How to answer "when do you roll back?"</strong> — decide the criteria <em>before</em> the deploy, not during the incident: "abort if the error rate exceeds 1% or p99 latency rises more than 20% over two consecutive minutes." Automate that check so it does not depend on someone watching a dashboard at 11pm. And roll back first, diagnose second — restoring service is not the same task as finding the cause, and doing them in the wrong order extends every outage.</p>`
+<p><strong>How to answer "when do you roll back?"</strong>: decide the criteria <em>before</em> the deploy, not during the incident: "abort if the error rate exceeds 1% or p99 latency rises more than 20% over two consecutive minutes." Automate that check so it does not depend on someone watching a dashboard at 11pm. And roll back first, diagnose second: restoring service is not the same task as finding the cause, and doing them in the wrong order extends every outage.</p>`
 }
 ]);

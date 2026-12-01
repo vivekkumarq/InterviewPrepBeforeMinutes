@@ -1,6 +1,6 @@
 registerTopic("coding-arrays", [
 {
-  q: "Two Sum — find two numbers that add up to a target",
+  q: "Two Sum: find two numbers that add up to a target",
   level: "beginner", hot: true, tags: ["arrays", "hashing", "interview-favourite"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Walmart", "Uber", "Zoho"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass with a hash map</span><b>O(n) space</b><span>the map of seen values</span></div>
@@ -32,10 +32,10 @@ public int[] twoSum(int[] nums, int target) {
 </figure>
 <table>
 <tr><th>Variant</th><th>Approach</th></tr>
-<tr><td>Array is <strong>sorted</strong>, return values</td><td>Two pointers from both ends — O(n) time, <strong>O(1) space</strong></td></tr>
+<tr><td>Array is <strong>sorted</strong>, return values</td><td>Two pointers from both ends: O(n) time, <strong>O(1) space</strong></td></tr>
 <tr><td>Count all pairs, duplicates allowed</td><td>Same map, but accumulate <code>count += seen.getOrDefault(complement, 0)</code></td></tr>
-<tr><td><strong>3Sum</strong></td><td>Sort, fix one element, two pointers on the rest — O(n²)</td></tr>
-<tr><td><strong>4Sum</strong></td><td>Sort, fix two, two pointers — O(n³)</td></tr>
+<tr><td><strong>3Sum</strong></td><td>Sort, fix one element, two pointers on the rest: O(n²)</td></tr>
+<tr><td><strong>4Sum</strong></td><td>Sort, fix two, two pointers: O(n³)</td></tr>
 <tr><td>Pair with a given difference</td><td>Same map, look for <code>nums[i] - k</code> and <code>nums[i] + k</code></td></tr>
 </table>
 <pre><code>// 3Sum — the natural follow-up. The tricky part is SKIPPING DUPLICATES.
@@ -63,7 +63,7 @@ public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
 <p><strong>Clarifying questions worth asking:</strong> is there exactly one solution? Can I use the same element twice? Are there duplicates? Should I return indices or values? Each one changes the code, and asking is free.</p>`
 },
 {
-  q: "Kadane's algorithm — maximum subarray sum",
+  q: "Kadane's algorithm: maximum subarray sum",
   level: "advanced", hot: true, tags: ["arrays", "kadane", "dp", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Goldman Sachs", "Walmart"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>two running values</span></div>
@@ -112,13 +112,13 @@ public int[] maxSubArrayRange(int[] nums) {
 }</code></pre>
 <table>
 <tr><th>Variant</th><th>Trick</th></tr>
-<tr><td>Maximum product subarray</td><td>Track <strong>both</strong> max and min — a negative times the min becomes the max</td></tr>
+<tr><td>Maximum product subarray</td><td>Track <strong>both</strong> max and min: a negative times the min becomes the max</td></tr>
 <tr><td>Circular array</td><td>answer = max(normal Kadane, totalSum − <em>minimum</em> subarray); special-case all-negative</td></tr>
 <tr><td>At most k elements</td><td>Sliding window with a deque, or prefix sums plus a monotonic structure</td></tr>
-<tr><td>2D maximum submatrix</td><td>Fix a column pair, compress rows to 1D, run Kadane — O(n²m)</td></tr>
+<tr><td>2D maximum submatrix</td><td>Fix a column pair, compress rows to 1D, run Kadane: O(n²m)</td></tr>
 <tr><td>Must be non-empty vs may be empty</td><td>Ask. If empty is allowed the answer floors at 0 and the seeding changes.</td></tr>
 </table>
-<p><strong>Frame it as DP when asked:</strong> "<code>dp[i]</code> is the best subarray sum <em>ending at i</em>, and <code>dp[i] = max(nums[i], dp[i-1] + nums[i])</code>. Since <code>dp[i]</code> only needs <code>dp[i-1]</code>, the array collapses to one variable — that is the space optimisation, and it is the same pattern behind house robber and best-time-to-buy-stock."</p>`
+<p><strong>Frame it as DP when asked:</strong> "<code>dp[i]</code> is the best subarray sum <em>ending at i</em>, and <code>dp[i] = max(nums[i], dp[i-1] + nums[i])</code>. Since <code>dp[i]</code> only needs <code>dp[i-1]</code>, the array collapses to one variable: that is the space optimisation, and it is the same pattern behind house robber and best-time-to-buy-stock."</p>`
 },
 {
   q: "Move zeros to the end, and the Dutch National Flag (sort 0s, 1s and 2s)",
@@ -167,15 +167,15 @@ private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; 
   <text class="dg-s" x="310" y="140" text-anchor="middle">the loop ends when the unknown region is empty</text>
 </svg>
 </figure>
-<p><strong>The subtle rule that gets people:</strong> after swapping with <code>high</code>, <strong><code>mid</code> must not advance</strong> — the value swapped in from the right has never been examined. After swapping with <code>low</code> it is safe to advance, because everything left of <code>mid</code> is already classified. Being able to explain that invariant <em>is</em> the answer to this question.</p>
+<p><strong>The subtle rule that gets people:</strong> after swapping with <code>high</code>, <strong><code>mid</code> must not advance</strong>: the value swapped in from the right has never been examined. After swapping with <code>low</code> it is safe to advance, because everything left of <code>mid</code> is already classified. Being able to explain that invariant <em>is</em> the answer to this question.</p>
 <table>
 <tr><th>Related problem</th><th>Same technique</th></tr>
 <tr><td>Segregate even and odd</td><td>Two pointers, one partition boundary</td></tr>
 <tr><td>Partition step of quicksort</td><td>Lomuto = move-zeros; Hoare = flag-style</td></tr>
 <tr><td>Remove element in place</td><td>Read/write pointers</td></tr>
-<tr><td>Sort an array of k distinct values</td><td>Counting sort in O(n + k) — the flag trick only generalises cleanly to 3</td></tr>
+<tr><td>Sort an array of k distinct values</td><td>Counting sort in O(n + k): the flag trick only generalises cleanly to 3</td></tr>
 </table>
-<p><strong>The comparison to make unprompted:</strong> "A two-pass counting sort also solves sort-colors and is easier to get right. The Dutch flag version exists because it is <em>one</em> pass — which matters when the data is streamed or the writes are expensive. I would state both and let the interviewer pick."</p>`
+<p><strong>The comparison to make unprompted:</strong> "A two-pass counting sort also solves sort-colors and is easier to get right. The Dutch flag version exists because it is <em>one</em> pass, which matters when the data is streamed or the writes are expensive. I would state both and let the interviewer pick."</p>`
 },
 {
   q: "Rotate an array by k positions, and rotate a matrix by 90 degrees",
@@ -246,7 +246,7 @@ public void rotate(int[][] m) {
 <p><strong>Two bugs the interviewer is watching for:</strong> forgetting <code>k %= n</code> (a k larger than the array does nothing useful and can index out of bounds), and starting the transpose inner loop at <code>j = 0</code>, which swaps each pair twice and leaves the matrix unchanged.</p>`
 },
 {
-  q: "Longest substring without repeating characters — the sliding window template",
+  q: "Longest substring without repeating characters. The sliding window template",
   level: "advanced", hot: true, tags: ["strings", "sliding-window", "hashing"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
   a: `<div class="cx"><b>O(n) time</b><span>each index enters and leaves the window once</span><b>O(min(n,k)) space</b><span>k = alphabet size</span></div>
@@ -282,7 +282,7 @@ for (int right = 0; right &lt; n; right++) {
 <tr><td>Longest without repeats</td><td>A character appears twice</td></tr>
 <tr><td>Longest with at most k distinct</td><td><code>map.size() &gt; k</code></td></tr>
 <tr><td>Longest repeating char replacement</td><td><code>windowLen − maxFreq &gt; k</code></td></tr>
-<tr><td><strong>Minimum window substring</strong></td><td>Window does <em>not</em> cover the target — shrink while it does</td></tr>
+<tr><td><strong>Minimum window substring</strong></td><td>Window does <em>not</em> cover the target: shrink while it does</td></tr>
 <tr><td>Max consecutive ones after k flips</td><td>More than k zeros in the window</td></tr>
 <tr><td>Fruit into baskets</td><td>More than 2 distinct types</td></tr>
 </table>
@@ -302,10 +302,10 @@ public String minWindow(String s, String t) {
     }
     return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestL, bestL + bestLen);
 }</code></pre>
-<p><strong>The precondition worth stating:</strong> a two-pointer window is only valid when the property is <em>monotonic</em> — shrinking must never make an invalid window more invalid. That is why "subarray sum ≥ target" works with positive numbers but breaks with negatives, where you need prefix sums and a map instead.</p>`
+<p><strong>The precondition worth stating:</strong> a two-pointer window is only valid when the property is <em>monotonic</em>, shrinking must never make an invalid window more invalid. That is why "subarray sum ≥ target" works with positive numbers but breaks with negatives, where you need prefix sums and a map instead.</p>`
 },
 {
-  q: "Product of array except self — without division",
+  q: "Product of array except self, without division",
   level: "advanced", hot: true, tags: ["arrays", "prefix-sum", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Walmart", "Salesforce"],
   a: `<div class="cx"><b>O(n) time</b><span>two passes</span><b>O(1) extra</b><span>the output array does not count</span></div>
@@ -335,7 +335,7 @@ public int[] productExceptSelf(int[] nums) {
   <defs><marker id="pp1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Why division is forbidden</strong> — and why the restriction is realistic rather than artificial:</p>
+<p><strong>Why division is forbidden</strong>: and why the restriction is realistic rather than artificial:</p>
 <pre><code>// The tempting solution
 int total = 1;
 for (int x : nums) total *= x;
@@ -425,7 +425,7 @@ public double findMedianSortedArrays(int[] a, int[] b) {
 </figure>
 <table>
 <tr><th>Approach</th><th>Time</th><th>When to give it</th></tr>
-<tr><td>Merge fully, take the middle</td><td>O(m+n)</td><td>Say it first — it is correct and shows you can ship something</td></tr>
+<tr><td>Merge fully, take the middle</td><td>O(m+n)</td><td>Say it first: it is correct and shows you can ship something</td></tr>
 <tr><td>Merge halfway only</td><td>O((m+n)/2)</td><td>Small improvement, same class</td></tr>
 <tr><td><strong>Binary search the partition</strong></td><td>O(log min(m,n))</td><td>The intended answer; write it after stating the simple one</td></tr>
 </table>
@@ -484,12 +484,12 @@ public List&lt;Integer&gt; majorityElementII(int[] nums) {
 // so track k-1 candidates. That is the answer to the follow-up.</code></pre>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
-<tr><td>HashMap of counts</td><td>O(n)</td><td>O(n) — give this first, it is obviously correct</td></tr>
-<tr><td>Sort, take <code>nums[n/2]</code></td><td>O(n log n)</td><td>O(1) — neat, worth a sentence</td></tr>
+<tr><td>HashMap of counts</td><td>O(n)</td><td>O(n): give this first, it is obviously correct</td></tr>
+<tr><td>Sort, take <code>nums[n/2]</code></td><td>O(n log n)</td><td>O(1): neat, worth a sentence</td></tr>
 <tr><td><strong>Boyer-Moore</strong></td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
-<tr><td>Randomised pick and verify</td><td>O(n) expected</td><td>O(1) — a fun aside, not a real answer</td></tr>
+<tr><td>Randomised pick and verify</td><td>O(n) expected</td><td>O(1): a fun aside, not a real answer</td></tr>
 </table>
-<p><strong>The point to make about the verification pass:</strong> for the n/2 version it is only needed when a majority is not guaranteed. For the n/3 version it is <em>always</em> needed — the algorithm produces two candidates regardless, and they may occur only once each. Candidates who skip that pass return wrong answers on <code>[1,2,3]</code>.</p>`
+<p>For the n/2 version it is only needed when a majority is not guaranteed. For the n/3 version it is <em>always</em> needed. The algorithm produces two candidates regardless, and they may occur only once each. Candidates who skip that pass return wrong answers on <code>[1,2,3]</code>.</p>`
 },
 {
   q: "Search in a rotated sorted array, and find the minimum in it",
@@ -547,7 +547,7 @@ public int findMin(int[] nums) {
 // non-rotated array such as [1,2,3,4,5].</code></pre>
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
-<tr><td><strong>Duplicates allowed</strong></td><td>When <code>nums[lo] == nums[mid] == nums[hi]</code> you cannot tell which side is sorted — shrink with <code>lo++; hi--;</code>. Worst case degrades to <strong>O(n)</strong>, and saying that is the point of the follow-up.</td></tr>
+<tr><td><strong>Duplicates allowed</strong></td><td>When <code>nums[lo] == nums[mid] == nums[hi]</code> you cannot tell which side is sorted: shrink with <code>lo++; hi--;</code>. Worst case degrades to <strong>O(n)</strong>, and saying that is the point of the follow-up.</td></tr>
 <tr><td>Find the rotation count</td><td>It is the index of the minimum</td></tr>
 <tr><td>Peak element</td><td>Same shape: compare <code>nums[mid]</code> with <code>nums[mid+1]</code> and walk uphill</td></tr>
 <tr><td>Search in a sorted 2D matrix</td><td>Treat it as one flat array: <code>row = mid / cols</code>, <code>col = mid % cols</code></td></tr>
@@ -581,7 +581,7 @@ public void setZeroes(int[][] m) {
 }</code></pre>
 <table>
 <tr><th>Approach</th><th>Space</th><th>Note</th></tr>
-<tr><td>Copy the matrix</td><td>O(m·n)</td><td>Obvious, correct — say it first</td></tr>
+<tr><td>Copy the matrix</td><td>O(m·n)</td><td>Obvious, correct: say it first</td></tr>
 <tr><td>Two boolean arrays</td><td>O(m+n)</td><td>The natural answer</td></tr>
 <tr><td><strong>First row/column as markers</strong></td><td><strong>O(1)</strong></td><td>The intended one; needs the <code>firstColZero</code> flag</td></tr>
 </table>
@@ -629,7 +629,7 @@ public List&lt;Integer&gt; spiralOrder(int[][] m) {
   <defs><marker id="sp1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The guards are the whole difficulty.</strong> Without <code>if (top &lt;= bottom)</code> a single remaining row is traversed twice, and the output repeats values. Test with a 1×n and an n×1 matrix — that is exactly what the interviewer will hand you.</p>`
+<p><strong>The guards are the whole difficulty.</strong> Without <code>if (top &lt;= bottom)</code> a single remaining row is traversed twice, and the output repeats values. Test with a 1×n and an n×1 matrix: that is exactly what the interviewer will hand you.</p>`
 },
 {
   q: "Merge overlapping intervals",
@@ -672,10 +672,10 @@ public List&lt;Integer&gt; spiralOrder(int[][] m) {
 <table>
 <tr><th>Problem</th><th>Sort by</th><th>Then</th></tr>
 <tr><td>Merge intervals</td><td>start</td><td>Extend while <code>next.start ≤ cur.end</code></td></tr>
-<tr><td>Insert interval into a sorted list</td><td>already sorted</td><td>Three phases: before, overlapping (merge), after — O(n), no sort</td></tr>
-<tr><td>Meeting rooms — can one person attend all?</td><td>start</td><td>Any <code>next.start &lt; cur.end</code> means no</td></tr>
-<tr><td><strong>Meeting rooms II</strong> — how many rooms?</td><td>start</td><td>Min-heap of end times; heap size is the answer</td></tr>
-<tr><td>Non-overlapping intervals — fewest removals</td><td><strong>end</strong></td><td>Greedy: always keep the interval that ends earliest</td></tr>
+<tr><td>Insert interval into a sorted list</td><td>already sorted</td><td>Three phases: before, overlapping (merge), after, O(n), no sort</td></tr>
+<tr><td>Meeting rooms. Can one person attend all?</td><td>start</td><td>Any <code>next.start &lt; cur.end</code> means no</td></tr>
+<tr><td><strong>Meeting rooms II</strong>. How many rooms?</td><td>start</td><td>Min-heap of end times; heap size is the answer</td></tr>
+<tr><td>Non-overlapping intervals: fewest removals</td><td><strong>end</strong></td><td>Greedy: always keep the interval that ends earliest</td></tr>
 <tr><td>Interval intersection of two lists</td><td>both sorted</td><td>Two pointers; advance whichever ends first</td></tr>
 </table>
 <pre><code>// Meeting rooms II — minimum number of rooms, O(n log n)
@@ -695,7 +695,7 @@ public int minMeetingRooms(int[][] intervals) {
   q: "Longest consecutive sequence in an unsorted array",
   level: "advanced", tags: ["arrays", "hashing", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(n) time</b><span>yes, genuinely linear — see the proof below</span><b>O(n) space</b><span>the hash set</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>yes, genuinely linear, see the proof below</span><b>O(n) space</b><span>the hash set</span></div>
 <pre><code>public int longestConsecutive(int[] nums) {
     Set&lt;Integer&gt; set = new HashSet&lt;&gt;();
     for (int x : nums) set.add(x);            // deduplicates as well
@@ -712,7 +712,7 @@ public int minMeetingRooms(int[][] intervals) {
     }
     return best;
 }</code></pre>
-<p><strong>Why it is O(n) despite the nested loop</strong> — this is the question behind the question:</p>
+<p><strong>Why it is O(n) despite the nested loop</strong>: this is the question behind the question:</p>
 <blockquote><p>The inner <code>while</code> only runs for values that <em>start</em> a run, and it walks each run exactly once. Every element is therefore visited at most twice overall: once by the outer loop, once by the inner walk of its own run. Total work is linear. Remove the <code>set.contains(x - 1)</code> guard and it becomes O(n²), because every element of a long run restarts the whole walk.</p></blockquote>
 <figure class="fig">
 <svg viewBox="0 0 620 145" role="img" aria-label="Only run starts trigger the inner walk">
@@ -735,9 +735,9 @@ public int minMeetingRooms(int[][] intervals) {
 <tr><th>Approach</th><th>Time</th><th>Note</th></tr>
 <tr><td>Sort, then scan</td><td>O(n log n)</td><td>Perfectly acceptable; mention it as the simple answer</td></tr>
 <tr><td><strong>Hash set with run-start guard</strong></td><td><strong>O(n)</strong></td><td>The intended answer</td></tr>
-<tr><td>Union-find</td><td>O(n·α)</td><td>Works, but heavier than needed — say why you would not</td></tr>
+<tr><td>Union-find</td><td>O(n·α)</td><td>Works, but heavier than needed: say why you would not</td></tr>
 </table>
 <p><strong>Edge cases:</strong> an empty array returns 0; duplicates must not inflate the length (the <code>HashSet</code> handles that for free); and negative numbers work unchanged, which is worth pointing out because a counting-array approach would not.</p>
-<p><strong>The honest caveat to add:</strong> "O(n) here assumes O(1) hashing. With adversarial input that collides, <code>HashSet</code> degrades — in Java 8+ buckets become red-black trees, so the worst case is O(n log n) rather than O(n²). That is a detail, but it is the kind of thing that matters when the input is attacker-controlled."</p>`
+<p><strong>A good way to put it:</strong> "O(n) here assumes O(1) hashing. With adversarial input that collides, <code>HashSet</code> degrades, in Java 8+ buckets become red-black trees, so the worst case is O(n log n) rather than O(n²). That is a detail, but it is the kind of thing that matters when the input is attacker-controlled."</p>`
 }
 ]);

@@ -6,10 +6,10 @@
  * site once (the home page loads every topic in the background) is enough
  * to make every topic readable offline.
  */
-var CACHE = "ipbm-v1";
+var CACHE = "ipbm-v2";
 var SHELL = [
   "./", "index.html", "css/styles.css",
-  "js/topics.js", "js/coding.js", "js/motifs.js", "js/app.js",
+  "js/topics.js", "js/coding.js", "js/motifs.js", "js/flow.js", "js/app.js", "css/flow.css",
   "icon.svg", "manifest.webmanifest"
 ];
 

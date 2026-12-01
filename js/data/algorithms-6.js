@@ -26,10 +26,10 @@ registerSimple("algorithms", {
 "Convert a recursive DFS into an iterative one with an explicit stack, and say when you would":
 `Replace the recursion with your own stack: push the start node, then repeatedly pop a node, process it, and push its unvisited neighbours. This avoids a stack overflow on very deep structures, such as a long chain of a million nodes, because your stack lives in normal memory instead of the limited call stack.`,
 
-"Compare the sorting algorithms — which does Java actually use, and why two?":
+"Compare the sorting algorithms. Which does Java actually use, and why two?":
 `Simple sorts (bubble, selection, insertion) are O(n²); merge sort, quicksort and heap sort are O(n log n). Java uses <b>dual-pivot quicksort</b> for primitive arrays, which is very fast and stability does not matter for plain numbers, and <b>TimSort</b> (a merge sort variant) for objects, because it is stable, keeping equal items in their original order, and is fast on partly sorted data.`,
 
-"Binary search and its variants — first, last and rotated":
+"Binary search and its variants: first, last and rotated":
 `Binary search halves the search range at each step, so it takes O(log n) on sorted data. To find the <b>first</b> occurrence, keep searching left after a match; for the <b>last</b>, keep searching right. In a <b>rotated</b> sorted array, one half around the middle is always properly sorted, so check whether the target lies in that half.`,
 
 "KMP string matching and the prefix function":

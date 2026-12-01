@@ -38,7 +38,7 @@ registerSimple("angular", {
 "How does Angular's dependency injection hierarchy work?":
 `Angular has layers of injectors. A service provided in <code>root</code> has one instance shared by the whole app. A service provided on a lazy-loaded route has one instance for that feature. A service provided on a component gets a fresh instance for each copy of that component. When something is requested, Angular looks from the nearest layer upwards.`,
 
-"Reactive forms vs template-driven — and how do you build a dynamic form with custom validation?":
+"Reactive forms vs template-driven, and how do you build a dynamic form with custom validation?":
 `<b>Reactive forms</b> define the form's structure and validation in the component class, which is predictable and easy to test. <b>Template-driven forms</b> define them in the HTML, which is simpler for small forms. For dynamic forms, use reactive forms with <code>FormArray</code> to add fields at runtime, and write validators as small reusable functions.`,
 
 "How do you optimise Angular bundle size and initial load performance?":
@@ -56,7 +56,7 @@ registerSimple("angular", {
 "Build a typed reactive form with cross-field validation and an async check":
 `Create a typed <code>FormGroup</code> in the class. Add a validator on the whole group for rules involving several fields, such as "password and confirmation must match". Add an async validator for server checks, such as "is this username taken?", and run it only on blur or after a short pause so you do not call the server on every keystroke.`,
 
-"Which RxJS operator, and why — with the bug each wrong choice causes":
+"Which RxJS operator, and why, with the bug each wrong choice causes":
 `<b>switchMap</b> cancels the previous request when a new value arrives, which is right for searches; misused, it can cancel saves. <b>mergeMap</b> runs everything in parallel, so results can arrive out of order. <b>concatMap</b> runs one at a time in order, which is right for saves but can queue up. <b>exhaustMap</b> ignores new values while busy, which is right for stopping double-clicked submit buttons.`,
 
 "What is Angular and how does it differ from React?":
@@ -83,7 +83,7 @@ registerSimple("angular", {
 "Template-driven vs reactive forms":
 `<b>Template-driven</b> forms are defined in the HTML with <code>ngModel</code>; they are quick for simple forms but harder to test. <b>Reactive</b> forms are defined in the component class with <code>FormGroup</code> and <code>FormControl</code>; they are more predictable, strongly typed and easy to test, so they suit larger or dynamic forms.`,
 
-"How does Angular routing work — guards, lazy loading and resolvers?":
+"How does Angular routing work: guards, lazy loading and resolvers?":
 `The router maps URLs to components. <b>Guards</b> decide whether you may enter or leave a route, for example only logged-in users, or warning about unsaved changes. <b>Lazy loading</b> downloads a feature's code only when it is first visited. <b>Resolvers</b> load data before a route is shown.`,
 
 "How do HTTP interceptors work and what do you use them for?":

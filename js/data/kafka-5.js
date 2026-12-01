@@ -1,6 +1,6 @@
 appendTopic("kafka", [
 {
-  q: "Consumer lag is growing in production — how do you diagnose and fix it?",
+  q: "Consumer lag is growing in production. How do you diagnose and fix it?",
   level: "advanced", hot: true, tags: ["consumers", "production", "debugging", "performance"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Swiggy", "Goldman Sachs", "Uber"],
   a: `<pre><code># 1. Confirm and quantify
@@ -24,10 +24,10 @@ kafka-consumer-groups.sh --bootstrap-server $B --describe --group order-processo
 <table>
 <tr><th>Pattern</th><th>Cause</th><th>Fix</th></tr>
 <tr><td>All partitions lagging evenly</td><td>Not enough consumer throughput</td><td>Scale consumers up to the partition count; then add partitions</td></tr>
-<tr><td><strong>One partition lagging</strong></td><td><strong>Key skew</strong> — a hot key sends everything to one partition</td><td>Change the partition key, or add a salt to the hot key</td></tr>
+<tr><td><strong>One partition lagging</strong></td><td><strong>Key skew</strong>: a hot key sends everything to one partition</td><td>Change the partition key, or add a salt to the hot key</td></tr>
 <tr><td>Lag spikes then recovers</td><td>Normal traffic burst, or a rebalance</td><td>Nothing, if it drains within the SLO</td></tr>
 <tr><td>Lag flat but non-zero</td><td>Keeping up but permanently behind</td><td>Reduce per-message cost, or add capacity</td></tr>
-<tr><td>Lag grows during rebalances</td><td>Rebalance storm — sessions timing out</td><td>Raise <code>max.poll.interval.ms</code>, lower <code>max.poll.records</code>, use cooperative rebalancing</td></tr>
+<tr><td>Lag grows during rebalances</td><td>Rebalance storm: sessions timing out</td><td>Raise <code>max.poll.interval.ms</code>, lower <code>max.poll.records</code>, use cooperative rebalancing</td></tr>
 <tr><td>Consumers idle but lag high</td><td>Poison message causing repeated failure and re-consumption</td><td>Dead-letter topic with a retry cap</td></tr>
 </table>
 <pre><code># The hard ceiling to state up front:
@@ -53,14 +53,14 @@ enable.auto.commit=false        # commit AFTER processing, manually</code></pre>
 
 // Parallelism WITHIN a partition, when ordering allows it
 @KafkaListener(topics = "orders", concurrency = "3")   // 3 threads, up to 3 partitions</code></pre>
-<p><strong>The emergency options, and their cost:</strong> you can skip ahead by resetting offsets to the end (<code>--reset-offsets --to-latest</code>), which drops the backlog entirely — acceptable for metrics, never for payments. Or you can spin up a temporary parallel consumer group to drain the backlog into a side channel. Both are trade-offs worth naming explicitly, because the interviewer wants to hear you weigh data loss against recovery time.</p>
-<p><strong>What to monitor:</strong> lag per partition (not just the total, which hides skew), consumer poll latency, rebalance rate, and the age of the oldest unprocessed message — that last one is the metric that actually maps to a customer-visible SLO.</p>`
+<p><strong>The emergency options, and their cost:</strong> you can skip ahead by resetting offsets to the end (<code>--reset-offsets --to-latest</code>), which drops the backlog entirely: acceptable for metrics, never for payments. Or you can spin up a temporary parallel consumer group to drain the backlog into a side channel. Both are trade-offs worth naming explicitly, because the interviewer wants to hear you weigh data loss against recovery time.</p>
+<p><strong>What to monitor:</strong> lag per partition (not just the total, which hides skew), consumer poll latency, rebalance rate, and the age of the oldest unprocessed message, that last one is the metric that actually maps to a customer-visible SLO.</p>`
 },
 {
   q: "How do you handle a poison message and design retries in Kafka?",
   level: "advanced", hot: true, tags: ["reliability", "consumers", "production", "errors"],
   companies: ["Amazon", "Flipkart", "Optum", "Maersk", "Walmart", "SAP", "Societe Generale"],
-  a: `<p><strong>The failure mode:</strong> a message that always throws. With auto-commit off and a naive retry, the consumer reprocesses it forever, the partition stops advancing, and lag grows without bound — a single bad record halts the whole partition.</p>
+  a: `<p><strong>The failure mode:</strong> a message that always throws. With auto-commit off and a naive retry, the consumer reprocesses it forever, the partition stops advancing, and lag grows without bound. A single bad record halts the whole partition.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Retry topics with increasing delay feeding a dead letter topic">
   <rect class="dg-fill" x="16" y="60" width="104" height="34" rx="6"/><text class="dg-s" x="68" y="82" text-anchor="middle">orders</text>
@@ -97,10 +97,10 @@ public void dlt(OrderEvent event,
 }</code></pre>
 <table>
 <tr><th>Error type</th><th>Strategy</th></tr>
-<tr><td><strong>Transient</strong> — timeout, 503, deadlock</td><td>Retry with exponential backoff and jitter</td></tr>
-<tr><td><strong>Permanent</strong> — validation failure, unknown schema</td><td>Straight to the DLT; retrying will never help</td></tr>
-<tr><td><strong>Poison</strong> — deserialisation failure</td><td><code>ErrorHandlingDeserializer</code>, then DLT. Otherwise the consumer cannot even <em>read</em> past it.</td></tr>
-<tr><td>Downstream fully down</td><td>Pause the container and back off — do not burn the retry budget while it is known-down</td></tr>
+<tr><td><strong>Transient</strong>: timeout, 503, deadlock</td><td>Retry with exponential backoff and jitter</td></tr>
+<tr><td><strong>Permanent</strong>: validation failure, unknown schema</td><td>Straight to the DLT; retrying will never help</td></tr>
+<tr><td><strong>Poison</strong>: deserialisation failure</td><td><code>ErrorHandlingDeserializer</code>, then DLT. Otherwise the consumer cannot even <em>read</em> past it.</td></tr>
+<tr><td>Downstream fully down</td><td>Pause the container and back off: do not burn the retry budget while it is known-down</td></tr>
 </table>
 <pre><code>// Blocking vs non-blocking retry — a decision that changes ordering guarantees
 // BLOCKING (retry in place):     preserves ORDER, blocks the partition
@@ -114,7 +114,7 @@ spring.kafka.consumer.value-deserializer=\
   org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
 spring.kafka.consumer.properties.spring.deserializer.value.delegate.class=\
   org.springframework.kafka.support.serializer.JsonDeserializer</code></pre>
-<p><strong>Idempotency is the other half of the answer.</strong> Kafka is at-least-once by default, so every retry may reprocess a message that partly succeeded. Consumers must be idempotent — a unique constraint on the event id, an upsert, or a processed-events table written in the same transaction as the effect. Without that, retries create duplicates and the retry design makes things worse rather than better.</p>
-<p><strong>Operational point to close on:</strong> "A dead-letter topic is only useful with a consumer, a dashboard and an alert. I have seen DLTs with two years of messages nobody looked at — at which point it is just a slower way to lose data. I also want a documented replay path, because the whole reason to keep the message is to reprocess it after the fix."</p>`
+<p><strong>Idempotency is the other half of the answer.</strong> Kafka is at-least-once by default, so every retry may reprocess a message that partly succeeded. Consumers must be idempotent. A unique constraint on the event id, an upsert, or a processed-events table written in the same transaction as the effect. Without that, retries create duplicates and the retry design makes things worse rather than better.</p>
+<p><strong>Operational point to close on:</strong> "A dead-letter topic is only useful with a consumer, a dashboard and an alert. I have seen DLTs with two years of messages nobody looked at, at which point it is just a slower way to lose data. I also want a documented replay path, because the whole reason to keep the message is to reprocess it after the fix."</p>`
 }
 ]);

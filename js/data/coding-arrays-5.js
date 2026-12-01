@@ -8,7 +8,7 @@ registerSimple("coding-arrays", {
 "Sliding window: fixed size, variable size, and how to spot which one":
 `A sliding window looks at a continuous range and slides it along instead of restarting each time. <b>Fixed size</b> ("the best sum of any 3 in a row"): add the new item and remove the oldest. <b>Variable size</b> ("the longest range with no repeats"): grow the right side, and shrink the left side whenever the rule is broken. Spot it when the question asks about a continuous subarray or substring.`,
 
-"Binary search beyond sorted arrays — search on the answer":
+"Binary search beyond sorted arrays: search on the answer":
 `Binary search works whenever you can ask a yes/no question whose answer switches from "no" to "yes" at one point and stays "yes". Example: "can we ship all parcels in D days with capacity C?" Try a middle C; if yes, try smaller, if no, try bigger. This finds the smallest working answer in a few steps without checking every value.`,
 
 "In-place array manipulation: cyclic sort, index marking, and Dutch national flag":
@@ -20,10 +20,10 @@ registerSimple("coding-arrays", {
 "Find the next permutation of an array in place":
 `Find the next larger arrangement of the numbers. Step 1: from the right, find the first number that is smaller than the one after it. Step 2: from the right, find the first number bigger than it and swap the two. Step 3: reverse everything after the first number's position. If there is no such number, the array is the largest arrangement, so just reverse it.`,
 
-"Two Sum — find two numbers that add up to a target":
+"Two Sum: find two numbers that add up to a target":
 `Go through the array once with a hash map. For each number, check whether its partner (<code>target - number</code>) is already in the map; if so, you have found the pair. Otherwise, store the number with its index and continue. This turns an O(n²) check of every pair into one O(n) pass.`,
 
-"Kadane's algorithm — maximum subarray sum":
+"Kadane's algorithm: maximum subarray sum":
 `Go through the array keeping a running sum of the best subarray ending at the current position. At each number, decide: is it better to extend the previous run or start fresh from this number? Take the larger, and keep track of the best sum seen anywhere. One pass, no extra memory. If all numbers are negative, the answer is the largest single number.`,
 
 "Move zeros to the end, and the Dutch National Flag (sort 0s, 1s and 2s)":
@@ -32,10 +32,10 @@ registerSimple("coding-arrays", {
 "Rotate an array by k positions, and rotate a matrix by 90 degrees":
 `<b>Array</b>: first set k = k % n. Reverse the whole array, then reverse the first k items, then reverse the rest; this rotates in place with no extra memory. <b>Matrix</b>: to turn it 90° clockwise, swap rows and columns (transpose), then reverse each row.`,
 
-"Longest substring without repeating characters — the sliding window template":
+"Longest substring without repeating characters. The sliding window template":
 `The general template: move the right edge forward to include a new character; while the window breaks the rule (here, a repeated character), move the left edge forward to remove characters; then record the window size. The same template solves many "longest or shortest substring such that…" problems by changing only the rule.`,
 
-"Product of array except self — without division":
+"Product of array except self, without division":
 `For each position, the answer is (product of everything to its left) × (product of everything to its right). Make one pass from the left, storing the running product before each position, then a pass from the right, multiplying in the running product after each position. No division is needed, so zeros cause no trouble.`,
 
 "Merge two sorted arrays in place, and find the median of two sorted arrays":

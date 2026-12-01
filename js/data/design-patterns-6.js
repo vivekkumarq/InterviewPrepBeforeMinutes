@@ -59,23 +59,23 @@ record Request(int floor, Direction direction, Source source) { }
 </figure>
 <table>
 <tr><th>Pattern</th><th>Where</th></tr>
-<tr><td><strong>State</strong></td><td>Idle / Moving / Doors open / Maintenance — with legal transitions enforced</td></tr>
+<tr><td><strong>State</strong></td><td>Idle / Moving / Doors open / Maintenance, with legal transitions enforced</td></tr>
 <tr><td><strong>Strategy</strong></td><td>Which lift answers a call; swappable at runtime</td></tr>
 <tr><td>Observer</td><td>Floor displays, door sensors, the building's monitoring</td></tr>
-<tr><td>Command</td><td>A button press as an object — queueable, loggable, replayable</td></tr>
+<tr><td>Command</td><td>A button press as an object: queueable, loggable, replayable</td></tr>
 <tr><td>Singleton / DI</td><td>One <code>ElevatorController</code> for the building</td></tr>
 </table>
-<p><strong>The follow-ups:</strong> what happens when two lifts are equally good (tie-break deterministically, or you get oscillation); how do you stop a lift starving a floor (age the requests); and what is the concurrency model — the usual answer is a single controller thread consuming a request queue, because that removes every race by construction.</p>`
+<p><strong>The follow-ups:</strong> what happens when two lifts are equally good (tie-break deterministically, or you get oscillation); how do you stop a lift starving a floor (age the requests); and what is the concurrency model. The usual answer is a single controller thread consuming a request queue, because that removes every race by construction.</p>`
 },
 {
-  q: "What are the anti-patterns — and when does a pattern make things worse?",
+  q: "What are the anti-patterns, and when does a pattern make things worse?",
   level: "advanced", tags: ["patterns", "design", "trade-offs", "best-practice"],
   companies: ["Amazon", "ThoughtWorks", "SAP", "Optum", "EPAM", "Oracle", "Publicis Sapient"],
   a: `<table>
 <tr><th>Anti-pattern</th><th>Looks like</th><th>Fix</th></tr>
 <tr><td><strong>God object</strong></td><td>A 3,000-line <code>OrderService</code></td><td>Split by reason to change</td></tr>
 <tr><td><strong>Anaemic domain model</strong></td><td>Entities with only getters; all logic in services</td><td>Move invariants onto the entity</td></tr>
-<tr><td><strong>Singleton everywhere</strong></td><td><code>getInstance()</code> in every class</td><td>Inject it — global state is untestable</td></tr>
+<tr><td><strong>Singleton everywhere</strong></td><td><code>getInstance()</code> in every class</td><td>Inject it: global state is untestable</td></tr>
 <tr><td>Service locator</td><td>Classes pulling dependencies from a registry</td><td>Constructor injection; dependencies become visible</td></tr>
 <tr><td>Primitive obsession</td><td><code>String email, String phone, long amount</code></td><td>Value objects that cannot hold invalid data</td></tr>
 <tr><td><strong>Premature abstraction</strong></td><td>An interface with exactly one implementation, forever</td><td>Add it at the second implementation</td></tr>
@@ -105,9 +105,9 @@ void transfer(AccountId from, AccountId to, Money amount) { }
 <tr><th>Question to ask before adding a pattern</th></tr>
 <tr><td>What <em>specific</em> change does this make easier?</td></tr>
 <tr><td>Has that change actually happened, or am I predicting it?</td></tr>
-<tr><td>What does it cost a new reader — how many files to follow one call?</td></tr>
+<tr><td>What does it cost a new reader. How many files to follow one call?</td></tr>
 <tr><td>Could a plain function or a parameter do the same job?</td></tr>
 </table>
-<p><strong>The framing that lands in a senior interview:</strong> "Patterns are a response to change that has already happened, not a checklist to satisfy up front. The cost of a pattern is paid by every person who reads the code afterwards — so I want a concrete requirement it serves. 'We might need to swap the database one day' is not one; in twenty years of that argument, almost nobody has."</p>`
+<p><strong>You could say:</strong> "Patterns are a response to change that has already happened, not a checklist to satisfy up front. The cost of a pattern is paid by every person who reads the code afterwards, so I want a concrete requirement it serves. 'We might need to swap the database one day' is not one; in twenty years of that argument, almost nobody has."</p>`
 }
 ]);

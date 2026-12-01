@@ -17,12 +17,12 @@ public OrderDto findBroken(Long id) {
 // has no session to load from, so Hibernate throws instead of returning null.</code></pre>
 <table>
 <tr><th>Fix</th><th>Verdict</th></tr>
-<tr><td><strong>Fetch join</strong> in the query</td><td><strong>Best</strong> — one query, explicit, no surprises</td></tr>
+<tr><td><strong>Fetch join</strong> in the query</td><td><strong>Best</strong>: one query, explicit, no surprises</td></tr>
 <tr><td><strong>Entity graph</strong></td><td>Best when the same entity needs different fetch shapes per use case</td></tr>
-<tr><td>DTO projection</td><td>Best of all when you only need a few fields — no entities, no proxies</td></tr>
+<tr><td>DTO projection</td><td>Best of all when you only need a few fields. No entities, no proxies</td></tr>
 <tr><td>Widen <code>@Transactional</code></td><td>Works, but holds a database connection during rendering</td></tr>
 <tr><td><code>Hibernate.initialize(x)</code></td><td>Works; explicit but easy to forget somewhere else</td></tr>
-<tr><td><code>FetchType.EAGER</code></td><td><strong>Avoid</strong> — it applies everywhere, forever, and causes N+1 and cartesian products in queries that never needed the data</td></tr>
+<tr><td><code>FetchType.EAGER</code></td><td><strong>Avoid</strong>: it applies everywhere, forever, and causes N+1 and cartesian products in queries that never needed the data</td></tr>
 <tr><td><code>open-in-view=true</code></td><td><strong>Turn it off.</strong> It holds a connection for the whole request and hides the real problem.</td></tr>
 </table>
 <pre><code>// ✔ Fetch join
@@ -63,7 +63,7 @@ spring.jpa.open-in-view=false
 spring.jpa.properties.hibernate.generate_statistics=true
 logging.level.org.hibernate.SQL=DEBUG</code></pre>
 <p><strong>The multiple-bags trap to mention:</strong> two <code>JOIN FETCH</code>es on <code>List</code> collections throws <code>MultipleBagFetchException</code>, because the cartesian product makes the row count ambiguous. Fix it by changing the collections to <code>Set</code>, or by fetching one collection per query and letting the persistence context stitch them together.</p>
-<p><strong>The rule to state:</strong> "Everything is <code>LAZY</code>, and each query declares exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is precisely the wrong place — the same entity is read a dozen ways, and only the query knows what this particular caller wants."</p>`
+<p><strong>A good way to put it:</strong> "Everything is <code>LAZY</code>, and each query declares exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is precisely the wrong place. The same entity is read a dozen ways, and only the query knows what this particular caller wants."</p>`
 },
 {
   q: "Explain the N+1 problem and every way to fix it",
@@ -93,7 +93,7 @@ for (Order o : orders) {
 <tr><th>Fix</th><th>Queries</th><th>Trade-off</th></tr>
 <tr><td><strong>JOIN FETCH</strong></td><td>1</td><td>Duplicate parent rows; pagination in memory (<code>HHH000104</code> warning)</td></tr>
 <tr><td><strong>Entity graph</strong></td><td>1</td><td>Same, but declarative and reusable</td></tr>
-<tr><td><strong><code>@BatchSize(size=50)</code></strong></td><td>1 + N/50</td><td><strong>Best with pagination</strong> — no cartesian product, no memory paging</td></tr>
+<tr><td><strong><code>@BatchSize(size=50)</code></strong></td><td>1 + N/50</td><td><strong>Best with pagination</strong>: no cartesian product, no memory paging</td></tr>
 <tr><td><code>@Fetch(SUBSELECT)</code></td><td>2</td><td>Re-runs the parent query as a subquery</td></tr>
 <tr><td><strong>DTO projection</strong></td><td>1</td><td>Fastest; no entities, so no lazy loading at all</td></tr>
 <tr><td>Two queries, join in memory</td><td>2</td><td>Explicit and predictable; more code</td></tr>
@@ -123,10 +123,10 @@ service.listOrders();
 assertThat(stats.getPrepareStatementCount() - before).isLessThanOrEqualTo(2);
 
 # Or add the datasource-proxy / p6spy library and fail the test on query count.</code></pre>
-<p><strong>The answer that shows judgement:</strong> "I default to <code>default_batch_fetch_size</code> globally, because it fixes the whole application at once and composes with pagination. Then I use fetch joins for the specific hot endpoints where one query matters, and DTO projections wherever I only need a handful of columns. What I do not do is switch associations to <code>EAGER</code> — that trades one N+1 for a cartesian product in every other query."</p>`
+<p><strong>Something like:</strong> "I default to <code>default_batch_fetch_size</code> globally, because it fixes the whole application at once and composes with pagination. Then I use fetch joins for the specific hot endpoints where one query matters, and DTO projections wherever I only need a handful of columns. What I do not do is switch associations to <code>EAGER</code> — that trades one N+1 for a cartesian product in every other query."</p>`
 },
 {
-  q: "How do you handle concurrent updates — optimistic or pessimistic locking?",
+  q: "How do you handle concurrent updates: optimistic or pessimistic locking?",
   level: "advanced", hot: true, tags: ["locking", "transactions", "concurrency"],
   companies: ["Amazon", "Goldman Sachs", "Barclays", "SAP", "Optum", "Oracle", "Morgan Stanley"],
   a: `<pre><code>// The lost update problem
@@ -177,11 +177,11 @@ Optional&lt;Account&gt; findByIdForUpdate(@Param("id") Long id);
 <table>
 <tr><th></th><th>Optimistic</th><th>Pessimistic</th></tr>
 <tr><td>Locks taken</td><td>None</td><td>Database row lock</td></tr>
-<tr><td>Conflict handling</td><td>Detected at commit → retry</td><td>Prevented — others wait</td></tr>
+<tr><td>Conflict handling</td><td>Detected at commit → retry</td><td>Prevented: others wait</td></tr>
 <tr><td>Throughput under low contention</td><td><strong>Excellent</strong></td><td>Good</td></tr>
-<tr><td>Under high contention</td><td>Poor — retry storms</td><td>Better, but queues</td></tr>
-<tr><td>Deadlock risk</td><td>None</td><td><strong>Yes</strong> — needs consistent lock ordering</td></tr>
-<tr><td>Works across a long user session</td><td><strong>Yes</strong> — the version travels in the DTO</td><td>No — you cannot hold a DB lock while a user thinks</td></tr>
+<tr><td>Under high contention</td><td>Poor: retry storms</td><td>Better, but queues</td></tr>
+<tr><td>Deadlock risk</td><td>None</td><td><strong>Yes</strong>: needs consistent lock ordering</td></tr>
+<tr><td>Works across a long user session</td><td><strong>Yes</strong>: the version travels in the DTO</td><td>No: you cannot hold a DB lock while a user thinks</td></tr>
 <tr><td>Use for</td><td>Most web applications</td><td>Inventory decrements, seat booking, anything with real contention</td></tr>
 </table>
 <pre><code>// The best answer for a simple counter is often NEITHER — make it atomic
@@ -192,6 +192,6 @@ int decrement(@Param("id") Long id, @Param("qty") int qty);
 // Returns 0 if there was not enough stock. One statement, no lock, no retry,
 // and the database guarantees atomicity. Always ask whether the read is
 // needed at all before reaching for a locking strategy.</code></pre>
-<p><strong>The point that impresses:</strong> "Optimistic locking is what lets you protect a <em>long</em> business conversation — the user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock for that, but you can detect that someone else edited the row and tell the user, which is what they actually want."</p>`
+<p><strong>You could say:</strong> "Optimistic locking is what lets you protect a <em>long</em> business conversation. The user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock for that, but you can detect that someone else edited the row and tell the user, which is what they actually want."</p>`
 }
 ]);

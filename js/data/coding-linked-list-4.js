@@ -147,7 +147,7 @@ static ListNode reverse(ListNode head) {
 <tr><td>Wrong middle for even lengths</td><td>Order off by one</td><td>The loop condition picks the first or second middle. With the one above, for 1-2-3-4 the first half is 1-2</td></tr>
 <tr><td>Not saving <code>first.next</code> before relinking</td><td>Nodes vanish</td><td>The rest of the first list is lost</td></tr>
 </table>
-<p><strong>What to say:</strong> "It is three problems I already know: middle of a list, reverse a list, merge two lists. Solving it as a combination is easier to get right than a new algorithm, and each part is O(n) with O(1) extra space." The same three pieces also check whether a list is a palindrome.</p>
+<p><strong>Something like:</strong> "It is three problems I already know: middle of a list, reverse a list, merge two lists. Solving it as a combination is easier to get right than a new algorithm, and each part is O(n) with O(1) extra space." The same three pieces also check whether a list is a palindrome.</p>
 <p><strong>The simpler alternative, if memory is allowed:</strong> copy the nodes into an <code>ArrayList</code> and relink them with two indexes from both ends. O(n) space, harder to get wrong. Mention it, then do the O(1) version.</p>`
 },
 {

@@ -166,7 +166,7 @@ for (Employee e : emps) { running += e.salary(); System.out.println(running); }<
 <tr><td>Chunks</td><td><code>subList</code> windows, or <code>Gatherers.windowFixed</code> on Java 24+</td></tr>
 <tr><td>Running total</td><td><code>Arrays.parallelPrefix</code> or a loop</td></tr>
 </table>
-<p><strong>The point worth saying out loud:</strong> knowing when a loop is clearer (the running total) is as much a sign of experience as knowing the collector tricks.</p>`
+<p>Knowing when a loop is clearer (the running total) is as much a sign of experience as knowing the collector tricks.</p>`
 },
 {
   q: "Build a validation pipeline by composing Predicate and Function",

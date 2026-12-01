@@ -33,7 +33,7 @@ appendTopic("java-collections", [
 <tr><th>Java 7</th><th>Java 8+</th></tr>
 <tr><td>Bucket is always a linked list</td><td>Converts to a <strong>red-black tree</strong> at 8 entries (and back to a list below 6)</td></tr>
 <tr><td>Worst case O(n) per bucket</td><td>Worst case <strong>O(log n)</strong></td></tr>
-<tr><td>Resize inserts at the head — could form a <strong>cycle</strong> under concurrency and hang a CPU at 100%</td><td>Resize preserves order, so the infinite loop is gone (it is still not thread-safe)</td></tr>
+<tr><td>Resize inserts at the head: could form a <strong>cycle</strong> under concurrency and hang a CPU at 100%</td><td>Resize preserves order, so the infinite loop is gone (it is still not thread-safe)</td></tr>
 <tr><td>—</td><td>Treeify only if the table is at least 64 long; otherwise it resizes instead</td></tr>
 </table>
 <pre><code>// Resizing: default capacity 16, load factor 0.75 -> resize at 12 entries.
@@ -42,7 +42,7 @@ Map&lt;String, User&gt; m = new HashMap&lt;&gt;(expectedSize / 0.75f + 1);
 
 // Why the load factor is 0.75: it is the empirical balance between wasted
 // space (lower) and collision chains (higher).</code></pre>
-<p><strong>The treeification detail worth knowing:</strong> it exists to defend against <strong>hash-collision denial of service</strong> — an attacker submitting thousands of strings that hash to the same bucket used to turn a map lookup into a linear scan and stall the server. Treeified buckets cap the damage at O(log n). It also requires keys to be <code>Comparable</code> for a proper tree ordering, otherwise it falls back to comparing class names and identity hashes.</p>
+<p><strong>The treeification detail worth knowing:</strong> it exists to defend against <strong>hash-collision denial of service</strong>. An attacker submitting thousands of strings that hash to the same bucket used to turn a map lookup into a linear scan and stall the server. Treeified buckets cap the damage at O(log n). It also requires keys to be <code>Comparable</code> for a proper tree ordering, otherwise it falls back to comparing class names and identity hashes.</p>
 <table>
 <tr><th>Map</th><th>Ordering</th><th>Null key</th><th>Thread-safe</th><th>Get</th></tr>
 <tr><td><code>HashMap</code></td><td>None</td><td>One allowed</td><td>No</td><td>O(1) average</td></tr>
@@ -51,10 +51,10 @@ Map&lt;String, User&gt; m = new HashMap&lt;&gt;(expectedSize / 0.75f + 1);
 <tr><td><code>ConcurrentHashMap</code></td><td>None</td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>O(1)</td></tr>
 <tr><td><code>Hashtable</code></td><td>None</td><td>No</td><td>Yes (fully synchronised)</td><td>O(1)</td></tr>
 </table>
-<p><strong>The point to close on:</strong> "The invariant that makes all of this work is that keys must be <strong>immutable</strong>, or at least that the fields used in <code>hashCode</code> never change after insertion. Mutate one and the entry is stranded in its old bucket — present in the map, unreachable by lookup, and not garbage collected."</p>`
+<p><strong>You could say:</strong> "The invariant that makes all of this work is that keys must be <strong>immutable</strong>, or at least that the fields used in <code>hashCode</code> never change after insertion. Mutate one and the entry is stranded in its old bucket: present in the map, unreachable by lookup, and not garbage collected."</p>`
 },
 {
-  q: "ArrayList vs LinkedList — and why is LinkedList almost never the right answer?",
+  q: "ArrayList vs LinkedList, and why is LinkedList almost never the right answer?",
   level: "beginner", hot: true, tags: ["list", "collections", "performance"],
   companies: ["TCS", "Infosys", "Amazon", "Wipro", "Oracle", "Cognizant", "Accenture", "SAP"],
   a: `<table>
@@ -64,7 +64,7 @@ Map&lt;String, User&gt; m = new HashMap&lt;&gt;(expectedSize / 0.75f + 1);
 <tr><td><code>add(0, e)</code></td><td>O(n)</td><td>O(1)</td><td>LinkedList's only real theoretical win</td></tr>
 <tr><td><code>remove</code> during iteration</td><td>O(n)</td><td>O(1) via <code>ListIterator</code></td><td>Rarely the bottleneck</td></tr>
 <tr><td>Memory per element</td><td>~4–8 bytes (the slot)</td><td><strong>~40 bytes</strong> (node + 2 pointers + header)</td><td>ArrayList wins by a lot</td></tr>
-<tr><td>Cache locality</td><td><strong>Excellent</strong> — contiguous</td><td>Terrible — pointer chasing</td><td>The decisive factor on modern CPUs</td></tr>
+<tr><td>Cache locality</td><td><strong>Excellent</strong>: contiguous</td><td>Terrible: pointer chasing</td><td>The decisive factor on modern CPUs</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Contiguous array memory versus scattered linked list nodes">
@@ -109,7 +109,7 @@ nums.remove(1);              // removes the ELEMENT AT INDEX 1 -> the value 2
 nums.remove(Integer.valueOf(1));   // removes the VALUE 1
 // remove(int) and remove(Object) are different overloads. With a List&lt;Integer&gt;
 // this is a genuine and very common bug.</code></pre>
-<p><strong>The honest answer to give:</strong> "I use <code>ArrayList</code> unless I have measured a reason not to. <code>LinkedList</code> is the textbook answer for front insertion, but its memory overhead and cache behaviour make it slower in practice for almost every realistic size. If I need a deque I use <code>ArrayDeque</code>, which beats <code>LinkedList</code> at both ends."</p>`
+<p><strong>A good way to put it:</strong> "I use <code>ArrayList</code> unless I have measured a reason not to. <code>LinkedList</code> is the textbook answer for front insertion, but its memory overhead and cache behaviour make it slower in practice for almost every realistic size. If I need a deque I use <code>ArrayDeque</code>, which beats <code>LinkedList</code> at both ends."</p>`
 },
 {
   q: "What is fail-fast versus fail-safe iteration, and how do you remove safely?",
@@ -157,9 +157,9 @@ for (String s : new ArrayList&lt;&gt;(list)) { if (cond(s)) list.remove(s); }</c
 <tr><th></th><th>Fail-fast</th><th>Fail-safe (weakly consistent)</th></tr>
 <tr><td>Collections</td><td><code>ArrayList</code>, <code>HashMap</code>, <code>HashSet</code>, <code>TreeMap</code></td><td><code>ConcurrentHashMap</code>, <code>CopyOnWriteArrayList</code>, <code>ConcurrentLinkedQueue</code></td></tr>
 <tr><td>On concurrent modification</td><td>Throws <code>ConcurrentModificationException</code></td><td>Continues</td></tr>
-<tr><td>Sees changes made during iteration</td><td>n/a</td><td>May or may not — no guarantee either way</td></tr>
+<tr><td>Sees changes made during iteration</td><td>n/a</td><td>May or may not: no guarantee either way</td></tr>
 <tr><td>Memory</td><td>No copy</td><td>Copy-on-write duplicates the whole array on every write</td></tr>
-<tr><td>Use for</td><td>Single-threaded code — the exception is a useful bug report</td><td>Concurrent readers with rare writes</td></tr>
+<tr><td>Use for</td><td>Single-threaded code: the exception is a useful bug report</td><td>Concurrent readers with rare writes</td></tr>
 </table>
 <pre><code>// The subtlety that surprises people: CME is not only about threads.
 // Single-threaded code triggers it too, as in the first example — which is
@@ -171,7 +171,7 @@ for (String s : l) { if (s.equals("a")) l.remove(s); }
 // No exception! Removing the SECOND-TO-LAST element makes cursor == size,
 // so hasNext() returns false and the loop exits early — silently skipping "b".
 // A missing exception here is worse than a thrown one.</code></pre>
-<p><strong>The answer to give:</strong> "In single-threaded code I use <code>removeIf</code> — it is one line, it cannot throw CME, and for an <code>ArrayList</code> it compacts in a single pass instead of shifting on every removal. In concurrent code I use a concurrent collection and accept weakly consistent iteration, because the alternative is locking the whole collection for the duration of the loop."</p>`
+<p><strong>Something like:</strong> "In single-threaded code I use <code>removeIf</code> — it is one line, it cannot throw CME, and for an <code>ArrayList</code> it compacts in a single pass instead of shifting on every removal. In concurrent code I use a concurrent collection and accept weakly consistent iteration, because the alternative is locking the whole collection for the duration of the loop."</p>`
 },
 {
   q: "Comparable vs Comparator, and how do you sort by multiple fields?",
@@ -181,7 +181,7 @@ for (String s : l) { if (s.equals("a")) l.remove(s); }
 <tr><th></th><th><code>Comparable</code></th><th><code>Comparator</code></th></tr>
 <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
 <tr><td>Method</td><td><code>compareTo(T other)</code></td><td><code>compare(T a, T b)</code></td></tr>
-<tr><td>Where it lives</td><td>Inside the class</td><td>Outside — any number of them</td></tr>
+<tr><td>Where it lives</td><td>Inside the class</td><td>Outside: any number of them</td></tr>
 <tr><td>Meaning</td><td>The <strong>natural</strong> ordering</td><td>An <em>alternative</em> ordering</td></tr>
 <tr><td>Use when</td><td>There is one obvious order, and you own the class</td><td>Multiple orders, or the class is not yours</td></tr>
 </table>
@@ -223,7 +223,7 @@ Comparator&lt;Employee&gt; good = Comparator.comparingInt(Employee::salary);
 <tr><td>Antisymmetry</td><td><code>sgn(compare(a,b)) == -sgn(compare(b,a))</code></td></tr>
 <tr><td>Transitivity</td><td>If a &gt; b and b &gt; c then a &gt; c</td></tr>
 <tr><td>Consistency</td><td>Equal elements compare equally against everything else</td></tr>
-<tr><td>Recommended</td><td><code>compareTo</code> should be <strong>consistent with <code>equals</code></strong> — otherwise a <code>TreeSet</code> and a <code>HashSet</code> disagree about duplicates</td></tr>
+<tr><td>Recommended</td><td><code>compareTo</code> should be <strong>consistent with <code>equals</code></strong>: otherwise a <code>TreeSet</code> and a <code>HashSet</code> disagree about duplicates</td></tr>
 </table>
 <pre><code>// The equals-consistency trap, made concrete
 record Money(String currency, long amount) implements Comparable&lt;Money&gt; {
@@ -232,6 +232,6 @@ record Money(String currency, long amount) implements Comparable&lt;Money&gt; {
 Set&lt;Money&gt; hash = new HashSet&lt;&gt;(); Set&lt;Money&gt; tree = new TreeSet&lt;&gt;();
 // USD 100 and EUR 100: HashSet keeps both (equals differs),
 // TreeSet keeps ONE (compareTo says they are equal). Same data, different size.</code></pre>
-<p><strong>Two things to mention unprompted:</strong> <code>Collections.sort</code> and <code>List.sort</code> use TimSort, which is <strong>stable</strong> — so chained sorts compose correctly and <code>thenComparing</code> is not always necessary if you sort twice. And <code>Comparator.comparing</code> takes a key extractor, so it is far less error-prone than writing the subtraction by hand.</p>`
+<p><strong>Two things to mention unprompted:</strong> <code>Collections.sort</code> and <code>List.sort</code> use TimSort, which is <strong>stable</strong>: so chained sorts compose correctly and <code>thenComparing</code> is not always necessary if you sort twice. And <code>Comparator.comparing</code> takes a key extractor, so it is far less error-prone than writing the subtraction by hand.</p>`
 }
 ]);

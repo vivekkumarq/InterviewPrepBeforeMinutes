@@ -56,16 +56,16 @@ class MedianFinder {
 </figure>
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
-<tr><td>All numbers are 0–100</td><td>A <strong>counting array</strong> of 101 buckets — O(1) add, O(100) median</td></tr>
+<tr><td>All numbers are 0–100</td><td>A <strong>counting array</strong> of 101 buckets: O(1) add, O(100) median</td></tr>
 <tr><td>99% are 0–100, some are not</td><td>Buckets for the common range, heaps for the outliers</td></tr>
-<tr><td>Sliding-window median</td><td>Two <code>TreeSet</code>s or a multiset — heaps cannot remove an arbitrary element in O(log n)</td></tr>
+<tr><td>Sliding-window median</td><td>Two <code>TreeSet</code>s or a multiset: heaps cannot remove an arbitrary element in O(log n)</td></tr>
 <tr><td>Kth largest in a stream</td><td>One min-heap of size k; the root is the answer</td></tr>
 <tr><td>Top K frequent in a stream</td><td>Count map + a min-heap of size k</td></tr>
 </table>
-<p><strong>The invariant to state explicitly:</strong> every element in <code>low</code> is ≤ every element in <code>high</code>, and the sizes differ by at most one. The three-line <code>addNum</code> maintains both without branching — offering into <code>low</code>, moving its maximum to <code>high</code>, then rebalancing is what guarantees the ordering rather than just the sizes.</p>`
+<p><strong>The invariant to state explicitly:</strong> every element in <code>low</code> is ≤ every element in <code>high</code>, and the sizes differ by at most one. The three-line <code>addNum</code> maintains both without branching: offering into <code>low</code>, moving its maximum to <code>high</code>, then rebalancing is what guarantees the ordering rather than just the sizes.</p>`
 },
 {
-  q: "Scheduling problems — job sequencing, minimum platforms and task assignment",
+  q: "Scheduling problems: job sequencing, minimum platforms and task assignment",
   level: "advanced", tags: ["greedy", "intervals", "scheduling", "heap"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Walmart", "Uber"],
   a: `<pre><code>// MINIMUM PLATFORMS — the sweep line, and the cleanest interval pattern there is
@@ -101,7 +101,7 @@ for (Job job : jobs) {
 <tr><td>Minimum platforms / meeting rooms</td><td>Sweep arrivals and departures; track peak concurrency</td></tr>
 <tr><td>Maximum jobs in one machine</td><td>Sort by <strong>end</strong> time, keep the earliest finisher</td></tr>
 <tr><td>Job sequencing with deadlines</td><td>Sort by profit; schedule <strong>as late as possible</strong></td></tr>
-<tr><td>Minimum number of machines</td><td>Min-heap of finish times — reuse the earliest-free machine</td></tr>
+<tr><td>Minimum number of machines</td><td>Min-heap of finish times: reuse the earliest-free machine</td></tr>
 <tr><td>Task scheduler with cooldown</td><td>The most frequent task determines the length</td></tr>
 <tr><td>Car pooling / meeting capacity</td><td>Difference array over the timeline, then prefix sum</td></tr>
 </table>
@@ -117,6 +117,6 @@ long makespan = Collections.max(free);
 // Greedy is NOT optimal for the general makespan problem (it is NP-hard), but
 // longest-processing-time-first is a known 4/3 approximation — worth saying
 // rather than claiming optimality you cannot defend.</code></pre>
-<p><strong>The honesty that scores:</strong> several scheduling problems are NP-hard, and a greedy answer is an approximation. Saying "this is greedy and gives a good answer, but the optimal version is NP-hard so I would need DP or a solver for an exact result" is a much stronger answer than presenting the heuristic as exact.</p>`
+<p>Several scheduling problems are NP-hard, and a greedy answer is an approximation. Saying "this is greedy and gives a good answer, but the optimal version is NP-hard so I would need DP or a solver for an exact result" is a much stronger answer than presenting the heuristic as exact.</p>`
 }
 ]);

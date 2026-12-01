@@ -34,11 +34,11 @@ function useDebouncedSearch(delay = 300) {
 <p><strong>Design guidance:</strong></p>
 <ul>
 <li><strong>Extract behaviour, not markup.</strong> A custom hook shares <em>stateful logic</em>; a component shares UI. Trying to return JSX from a hook is a sign it should be a component.</li>
-<li><strong>Return an object once you have more than two values</strong> — a tuple is fine for <code>[value, setValue]</code> where the naming is obvious, but a five-element tuple is unreadable at the call site.</li>
+<li><strong>Return an object once you have more than two values</strong>: a tuple is fine for <code>[value, setValue]</code> where the naming is obvious, but a five-element tuple is unreadable at the call site.</li>
 <li><strong>Keep them focused.</strong> <code>useAuth</code>, <code>useDebounce</code>, <code>usePagination</code> — one responsibility each, so they compose.</li>
-<li><strong>Handle the failure cases inside</strong> — the <code>try/catch</code> above matters because <code>localStorage</code> throws in private browsing and when quota is exceeded, and every consumer would otherwise have to remember.</li>
+<li><strong>Handle the failure cases inside</strong>: the <code>try/catch</code> above matters because <code>localStorage</code> throws in private browsing and when quota is exceeded, and every consumer would otherwise have to remember.</li>
 </ul>
-<p><strong>The key insight about instances:</strong> each component calling a hook gets its <em>own</em> state — hooks share logic, not data. Two components calling <code>useLocalStorage('theme', 'dark')</code> have independent state and will not stay in sync. Sharing <em>state</em> requires Context or a store; this trips people up regularly.</p>`
+<p>Each component calling a hook gets its <em>own</em> state: hooks share logic, not data. Two components calling <code>useLocalStorage('theme', 'dark')</code> have independent state and will not stay in sync. Sharing <em>state</em> requires Context or a store; this trips people up regularly.</p>`
 },
 {
   q: "How do you handle routing and data loading in React?",
@@ -72,8 +72,8 @@ function OrderDetail() {
   const navigation = useNavigation();             // global pending state
   return &lt;div&gt;{navigation.state === 'loading' &amp;&amp; &lt;Spinner /&gt;}{order.reference}&lt;/div&gt;;
 }</code></pre>
-<p><strong>Why loaders are better than fetching in <code>useEffect</code>:</strong> the classic pattern renders the component, <em>then</em> starts the fetch, so nested components create a <strong>request waterfall</strong> — parent renders, fetches, renders child, which fetches, and so on. Loaders start every fetch for a route in parallel before rendering anything, which removes the waterfall entirely. The router also handles cancellation on navigation via the request signal.</p>
-<p><strong>Other routing essentials:</strong> code-split per route with <code>React.lazy</code> so the initial bundle stays small; use <code>errorElement</code> so a failed load shows a proper error rather than a blank page; and keep filter and pagination state in the URL (<code>useSearchParams</code>) so the page is shareable, bookmarkable and survives a refresh — that is a genuine UX improvement people frequently miss.</p>
+<p><strong>Why loaders are better than fetching in <code>useEffect</code>:</strong> the classic pattern renders the component, <em>then</em> starts the fetch, so nested components create a <strong>request waterfall</strong>, parent renders, fetches, renders child, which fetches, and so on. Loaders start every fetch for a route in parallel before rendering anything, which removes the waterfall entirely. The router also handles cancellation on navigation via the request signal.</p>
+<p><strong>Other routing essentials:</strong> code-split per route with <code>React.lazy</code> so the initial bundle stays small; use <code>errorElement</code> so a failed load shows a proper error rather than a blank page; and keep filter and pagination state in the URL (<code>useSearchParams</code>) so the page is shareable, bookmarkable and survives a refresh: that is a genuine UX improvement people frequently miss.</p>
 <p><strong>The current landscape:</strong> React Router v7 and Next.js App Router both push data loading to the route or server level for this reason. Fetching in <code>useEffect</code> is now the fallback for cases the framework does not cover, not the default.</p>`
 },
 {
@@ -82,7 +82,7 @@ function OrderDetail() {
   a: `<table>
 <tr><th></th><th>CSR</th><th>SSR</th><th>SSG</th><th>ISR</th></tr>
 <tr><td>HTML generated</td><td>In the browser</td><td>Per request, on the server</td><td>At build time</td><td>At build, revalidated on a schedule</td></tr>
-<tr><td>Time to first content</td><td>Slow — blank until JS loads</td><td>Fast</td><td>Fastest</td><td>Fastest</td></tr>
+<tr><td>Time to first content</td><td>Slow: blank until JS loads</td><td>Fast</td><td>Fastest</td><td>Fastest</td></tr>
 <tr><td>SEO</td><td>Poor without prerendering</td><td>Good</td><td>Good</td><td>Good</td></tr>
 <tr><td>Server cost</td><td>None</td><td>Per request</td><td>None</td><td>Occasional</td></tr>
 <tr><td>Data freshness</td><td>Live</td><td>Live</td><td>Stale until rebuild</td><td>Bounded staleness</td></tr>
@@ -98,8 +98,8 @@ export default async function ProductPage({ params }) {
 
   return &lt;ProductDetail product={product} /&gt;;     // a Server Component: zero JS shipped
 }</code></pre>
-<p><strong>The decision framework to state:</strong> ask two questions — does this page need to be indexed or fast on first paint, and how fresh must the data be? A marketing page: SSG. A product page updated a few times a day: ISR. A personalised feed: SSR. An internal dashboard behind authentication: CSR is perfectly fine and simplest.</p>
-<p><strong>The honest caveat about SSR:</strong> it is not free. Every request costs server CPU, you now have a server to scale and monitor, and code must be isomorphic — no <code>window</code> or <code>localStorage</code> during render. Teams frequently adopt SSR for a dashboard that nobody will ever Google, paying real complexity for no benefit.</p>
+<p>Ask two questions. Does this page need to be indexed or fast on first paint, and how fresh must the data be? A marketing page: SSG. A product page updated a few times a day: ISR. A personalised feed: SSR. An internal dashboard behind authentication: CSR is perfectly fine and simplest.</p>
+<p>It is not free. Every request costs server CPU, you now have a server to scale and monitor, and code must be isomorphic. No <code>window</code> or <code>localStorage</code> during render. Teams frequently adopt SSR for a dashboard that nobody will ever Google, paying real complexity for no benefit.</p>
 <p><strong>Streaming SSR</strong> is worth mentioning as the modern refinement: with Suspense boundaries, the server sends the shell immediately and streams slower sections as they resolve, so a slow API call delays one widget rather than the whole page.</p>`
 },
 {
@@ -129,11 +129,11 @@ export default async function ProductPage({ params }) {
 <pre><code>'import/no-restricted-paths': ['error', { zones: [
   { target: './src/features/orders', from: './src/features/checkout' }
 ]}]</code></pre></li>
-<li><strong>Shared holds no business logic</strong> — if a "shared" component knows what an Order is, it belongs to a feature.</li>
-<li><strong>Colocate</strong> — tests, styles and stories live next to the component they describe.</li>
-<li><strong>Separate server state from client state</strong> — TanStack Query for the former, a small store or Context for the latter. Conflating them is the single most common source of over-complicated React state.</li>
+<li><strong>Shared holds no business logic</strong>: if a "shared" component knows what an Order is, it belongs to a feature.</li>
+<li><strong>Colocate</strong>: tests, styles and stories live next to the component they describe.</li>
+<li><strong>Separate server state from client state</strong>: TanStack Query for the former, a small store or Context for the latter. Conflating them is the single most common source of over-complicated React state.</li>
 </ol>
-<p><strong>The convention that scales best:</strong> a feature should be deletable. If removing <code>features/checkout/</code> breaks six unrelated files, the boundaries have leaked — and that is a much more useful test than any folder-naming debate.</p>
+<p><strong>The convention that scales best:</strong> a feature should be deletable. If removing <code>features/checkout/</code> breaks six unrelated files, the boundaries have leaked, and that is a much more useful test than any folder-naming debate.</p>
 <p>For genuinely large codebases, mention an Nx or Turborepo monorepo with per-feature packages and enforced dependency constraints, which gives you affected-project builds so CI only tests what changed.</p>`
 }
 ]);

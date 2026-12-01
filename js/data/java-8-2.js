@@ -12,7 +12,7 @@ Arrays.stream(nums);         // IntStream — 3 elements  ✔
 Stream.of(nums);             // Stream&lt;int[]&gt; — ONE element, the array itself!  ✘
 
 Arrays.stream(arr, 1, 3);    // range: only "b","c" — Stream.of cannot do this</code></pre>
-<p><strong>The trap:</strong> <code>Stream.of</code> with a primitive array gives you a stream of <em>one</em> element (the array), because varargs cannot spread <code>int[]</code> into <code>Integer</code> arguments. With an object array it works, because <code>String[]</code> matches <code>T...</code>. Always use <code>Arrays.stream</code> for arrays — it is unambiguous and supports ranges.</p>
+<p><strong>The trap:</strong> <code>Stream.of</code> with a primitive array gives you a stream of <em>one</em> element (the array), because varargs cannot spread <code>int[]</code> into <code>Integer</code> arguments. With an object array it works, because <code>String[]</code> matches <code>T...</code>. Always use <code>Arrays.stream</code> for arrays. It is unambiguous and supports ranges.</p>
 <pre><code>// Primitive streams avoid boxing entirely
 IntStream.of(1, 2, 3).sum();                  // int, no Integer allocation
 list.stream().mapToInt(Order::quantity).sum();
@@ -53,10 +53,10 @@ var failures  = results.stream().filter(r -&gt; r.error() != null).toList();
 
 // 4. Just use a for loop — genuinely the right answer sometimes
 for (Path p : paths) contents.add(Files.readString(p));   // throws naturally</code></pre>
-<p><strong>The judgement to express:</strong> option 2 is fine for "this should never fail" cases, but it discards the type information the checked exception was providing. When individual failures are expected and must be reported (a batch import), option 3 is better because it keeps both outcomes. And when the loop is clearer, use the loop — streams are not an obligation.</p>`
+<p>Option 2 is fine for "this should never fail" cases, but it discards the type information the checked exception was providing. When individual failures are expected and must be reported (a batch import), option 3 is better because it keeps both outcomes. And when the loop is clearer, use the loop: streams are not an obligation.</p>`
 },
 {
-  q: "What is Collectors.groupingBy with downstream collectors — show three levels",
+  q: "What is Collectors.groupingBy with downstream collectors. Show three levels",
   level: "advanced", hot: true, tags: ["collectors"],
   a: `<pre><code>record Employee(String name, String dept, String city, BigDecimal salary, int age) {}
 
@@ -95,7 +95,7 @@ Map&lt;String, Map&lt;String, List&lt;Employee&gt;&gt;&gt; byDeptThenCity = emps
 // 6. Statistics in one pass
 Map&lt;String, IntSummaryStatistics&gt; ageStats = emps.stream().collect(
     groupingBy(Employee::dept, summarizingInt(Employee::age)));</code></pre>
-<p><strong>The mental model to state:</strong> <code>groupingBy</code> takes a classifier and a <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every combination above is just swapping the downstream — and downstreams nest arbitrarily, which is how you get multi-level aggregation without any loops.</p>`
+<p><strong>The mental model to state:</strong> <code>groupingBy</code> takes a classifier and a <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every combination above is just swapping the downstream, and downstreams nest arbitrarily, which is how you get multi-level aggregation without any loops.</p>`
 },
 {
   q: "What is the difference between Optional.map and Optional.flatMap?",
@@ -123,7 +123,7 @@ String cityName = repo.findById(id)
         .map(String::toUpperCase)
         .filter(c -&gt; !c.isBlank())
         .orElse("UNKNOWN");</code></pre>
-<p><strong>The rule:</strong> if the mapping function returns <code>Optional&lt;X&gt;</code>, use <code>flatMap</code>; if it returns <code>X</code>, use <code>map</code>.</p>
+<p>If the mapping function returns <code>Optional&lt;X&gt;</code>, use <code>flatMap</code>; if it returns <code>X</code>, use <code>map</code>.</p>
 <p><strong>Worth generalising:</strong> this is the same distinction as <code>Stream.map</code> vs <code>Stream.flatMap</code> and <code>CompletableFuture.thenApply</code> vs <code>thenCompose</code>. All three are the same pattern — <code>flatMap</code> composes two nested containers into one. Saying that shows you understand the abstraction rather than three separate API rules.</p>
 <p>Other useful methods: <code>or(Supplier&lt;Optional&gt;)</code> for a fallback Optional (Java 9), <code>stream()</code> to turn it into a 0-or-1 stream, and <code>ifPresentOrElse</code>.</p>`
 },
@@ -150,7 +150,7 @@ int total = intStream.sum();                          // no equivalent on Stream
 OptionalDouble avg = intStream.average();
 IntSummaryStatistics st = intStream.summaryStatistics();   // count, sum, min, max, average
 int max = intStream.max().orElse(0);                  // OptionalInt, not Optional&lt;Integer&gt;</code></pre>
-<p><strong>When it genuinely matters:</strong> large collections, tight loops, and anything on a hot request path — the difference can be several times faster and dramatically less garbage. For a list of 20 items it is irrelevant, and readability should win.</p>
+<p><strong>When it genuinely matters:</strong> large collections, tight loops, and anything on a hot request path. The difference can be several times faster and dramatically less garbage. For a list of 20 items it is irrelevant, and readability should win.</p>
 <p><strong>Two gotchas:</strong> <code>IntStream.average()</code> returns <code>OptionalDouble</code>, not <code>Optional&lt;Double&gt;</code> — different type, same idea. And there is no <code>CharStream</code>; <code>"abc".chars()</code> gives an <code>IntStream</code>, so you need <code>mapToObj(c -&gt; (char) c)</code> to get characters back.</p>`
 },
 {
@@ -166,11 +166,11 @@ stream.sorted(comparing(Employee::dept).thenComparing(Employee::name));
 list.stream().sorted(comparing(Employee::name))       // secondary key FIRST
              .sorted(comparing(Employee::dept))       // primary key LAST
              .toList();</code></pre>
-<p><strong>Why the two-pass version works:</strong> <code>sorted()</code> is <strong>stable</strong> — equal elements keep their relative order — so sorting by name and then by department leaves names ordered within each department. It is less efficient than one compound comparator, but the property is worth knowing.</p>
+<p><strong>Why the two-pass version works:</strong> <code>sorted()</code> is <strong>stable</strong> (equal elements keep their relative order) so sorting by name and then by department leaves names ordered within each department. It is less efficient than one compound comparator, but the property is worth knowing.</p>
 <p><strong>Characteristics of <code>sorted()</code> that affect performance:</strong></p>
 <ul>
-<li>It is a <strong>stateful intermediate operation</strong> — it must buffer the entire stream before emitting anything, so it breaks laziness and is fatal on an infinite stream.</li>
-<li>It is a full O(n log n) sort even if you only take the first element afterwards. For "top N", a bounded <code>PriorityQueue</code> is O(n log k) — much better for large n and small k.</li>
+<li>It is a <strong>stateful intermediate operation</strong>: it must buffer the entire stream before emitting anything, so it breaks laziness and is fatal on an infinite stream.</li>
+<li>It is a full O(n log n) sort even if you only take the first element afterwards. For "top N", a bounded <code>PriorityQueue</code> is O(n log k): much better for large n and small k.</li>
 <li>If the source is already <code>SORTED</code> with the same comparator, the pipeline can skip it entirely (that is a Spliterator characteristic).</li>
 <li>In a parallel stream, <code>sorted()</code> requires a merge step, which limits the speedup.</li>
 </ul>
@@ -208,8 +208,8 @@ Validator&lt;Order&gt; rules = Validator.&lt;Order&gt;of(o -&gt; o.total().signu
 <p><strong>Design guidance:</strong></p>
 <ul>
 <li><strong>Prefer the built-in interfaces</strong> — <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code> — so your API composes with the rest of the JDK. Define your own only when the name genuinely adds meaning (<code>Validator</code>, <code>RetryPolicy</code>) or you need extra type parameters.</li>
-<li><strong>Always annotate <code>@FunctionalInterface</code></strong> — it makes the compiler enforce exactly one abstract method, so nobody accidentally breaks every lambda by adding a second.</li>
-<li><strong>Provide <code>default</code> combinators</strong> (<code>and</code>, <code>or</code>, <code>andThen</code>) — that is what turns an interface into a small composable DSL.</li>
+<li><strong>Always annotate <code>@FunctionalInterface</code></strong>: it makes the compiler enforce exactly one abstract method, so nobody accidentally breaks every lambda by adding a second.</li>
+<li><strong>Provide <code>default</code> combinators</strong> (<code>and</code>, <code>or</code>, <code>andThen</code>): that is what turns an interface into a small composable DSL.</li>
 <li><strong>Put the function parameter last</strong> in method signatures, so the lambda reads naturally at the call site.</li>
 </ul>`
 },
@@ -241,8 +241,8 @@ List&lt;CompletableFuture&lt;Order&gt;&gt; futures = ids.stream()
 List&lt;Order&gt; results = CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
         .thenApply(v -&gt; futures.stream().map(CompletableFuture::join).toList())
         .join();</code></pre>
-<p><strong>Details that matter:</strong> <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code> because the futures may have different types — you join each one afterwards, which is safe because they have all completed. If <em>any</em> fails, <code>allOf</code> completes exceptionally, so add <code>exceptionally</code> or use <code>handle</code> per future if you want partial results.</p>
-<p><strong>The production rule:</strong> always pass your own executor and always set a timeout. The default is the common ForkJoinPool sized to cores−1, so one blocking call there degrades every parallel stream in the JVM — and a future with no timeout can hang a request thread indefinitely.</p>`
+<p><strong>Details that matter:</strong> <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code> because the futures may have different types. You join each one afterwards, which is safe because they have all completed. If <em>any</em> fails, <code>allOf</code> completes exceptionally, so add <code>exceptionally</code> or use <code>handle</code> per future if you want partial results.</p>
+<p><strong>The production rule:</strong> always pass your own executor and always set a timeout. The default is the common ForkJoinPool sized to cores−1, so one blocking call there degrades every parallel stream in the JVM, and a future with no timeout can hang a request thread indefinitely.</p>`
 },
 {
   q: "What are the Java 8 date/time formatting and parsing APIs?",
@@ -265,13 +265,13 @@ catch (DateTimeParseException e) { throw new BadRequestException("invalid date: 
 <p><strong>Pattern letters that get confused:</strong></p>
 <table>
 <tr><th>Letter</th><th>Means</th><th>Common mistake</th></tr>
-<tr><td><code>yyyy</code></td><td>Year of era</td><td>Using <code>YYYY</code> (week-based year) — wrong around 31 December</td></tr>
+<tr><td><code>yyyy</code></td><td>Year of era</td><td>Using <code>YYYY</code> (week-based year): wrong around 31 December</td></tr>
 <tr><td><code>MM</code></td><td>Month</td><td>Using <code>mm</code>, which is minutes</td></tr>
 <tr><td><code>dd</code></td><td>Day of month</td><td>Using <code>DD</code>, which is day of year</td></tr>
 <tr><td><code>HH</code></td><td>Hour 0–23</td><td>Using <code>hh</code> (1–12) without <code>a</code> for AM/PM</td></tr>
 </table>
 <p><strong>The <code>YYYY-MM-dd</code> bug is a real production classic:</strong> on 31 December 2026 it can print 2027, because ISO week-based years start before the calendar year does. It passes every test written in June.</p>
-<p><strong>Rules for services:</strong> store and transmit UTC <code>Instant</code>s in ISO-8601; convert to a zone only for display; and never store a <code>LocalDateTime</code> for an event that happened at a moment in time — it has no zone, so it is ambiguous across DST transitions.</p>`
+<p><strong>Rules for services:</strong> store and transmit UTC <code>Instant</code>s in ISO-8601; convert to a zone only for display; and never store a <code>LocalDateTime</code> for an event that happened at a moment in time. It has no zone, so it is ambiguous across DST transitions.</p>`
 },
 {
   q: "How do you convert between collections, arrays and streams?",
@@ -303,7 +303,7 @@ Map&lt;Long, Order&gt; byId = orders.stream()
         .collect(toMap(Order::id, identity()));               // throws on duplicate keys!</code></pre>
 <p><strong>Three traps worth naming:</strong></p>
 <ul>
-<li><code>Stream.toList()</code> (Java 16) returns an <strong>immutable</strong> list, while <code>collect(Collectors.toList())</code> historically returns an <code>ArrayList</code>. Code that worked stops working when you switch — an easy migration bug.</li>
+<li><code>Stream.toList()</code> (Java 16) returns an <strong>immutable</strong> list, while <code>collect(Collectors.toList())</code> historically returns an <code>ArrayList</code>. Code that worked stops working when you switch. An easy migration bug.</li>
 <li><code>toMap</code> with duplicate keys throws <code>IllegalStateException</code>. Always supply the merge function unless keys are provably unique.</li>
 <li><code>toMap</code> also throws <code>NullPointerException</code> if a <em>value</em> is null, unlike <code>HashMap.put</code>. Filter nulls first or use <code>groupingBy</code>.</li>
 </ul>`
@@ -321,9 +321,9 @@ list.stream()
 <ul>
 <li><strong>It may never run.</strong> <code>peek</code> is a lazy intermediate operation, so without a terminal operation nothing executes at all:
 <pre><code>list.stream().peek(this::save);       // does absolutely nothing</code></pre></li>
-<li><strong>The JDK may skip it entirely.</strong> Since Java 9, if the pipeline can determine the result without traversing elements — for example <code>.peek(...).count()</code> on a <code>SIZED</code> source — it elides the traversal and your peek never fires. The Javadoc explicitly permits this.</li>
-<li><strong>Short-circuiting changes what you see</strong> — with <code>findFirst</code> or <code>limit</code>, peek runs only for the elements actually consumed.</li>
-<li><strong>Unordered in parallel</strong> — log output interleaves meaninglessly.</li>
+<li><strong>The JDK may skip it entirely.</strong> Since Java 9, if the pipeline can determine the result without traversing elements, for example <code>.peek(...).count()</code> on a <code>SIZED</code> source. It elides the traversal and your peek never fires. The Javadoc explicitly permits this.</li>
+<li><strong>Short-circuiting changes what you see</strong>: with <code>findFirst</code> or <code>limit</code>, peek runs only for the elements actually consumed.</li>
+<li><strong>Unordered in parallel</strong>: log output interleaves meaninglessly.</li>
 </ul>
 <pre><code>// ✘ Using peek for business logic — the actual anti-pattern
 orders.stream().peek(o -&gt; o.setStatus(PROCESSED)).toList();
@@ -331,6 +331,6 @@ orders.stream().peek(o -&gt; o.setStatus(PROCESSED)).toList();
 // ✔ Make the intent explicit
 orders.forEach(o -&gt; o.setStatus(PROCESSED));                 // side effect: use forEach
 List&lt;Order&gt; updated = orders.stream().map(Order::processed).toList();  // or map immutably</code></pre>
-<p><strong>The summary to give:</strong> "<code>peek</code> is a debugging aid whose execution the specification does not guarantee. I use it temporarily while investigating a pipeline and never leave it in code that depends on it running."</p>`
+<p><strong>You could say:</strong> "<code>peek</code> is a debugging aid whose execution the specification does not guarantee. I use it temporarily while investigating a pipeline and never leave it in code that depends on it running."</p>`
 }
 ]);

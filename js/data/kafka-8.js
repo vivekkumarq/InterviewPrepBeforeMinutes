@@ -1,5 +1,5 @@
 registerSimple("kafka", {
-"What is a Kafka producer's internal flow — batching, linger and compression?":
+"What is a Kafka producer's internal flow: batching, linger and compression?":
 `When you call <code>send()</code>, the message is not sent straight away. It goes into a memory buffer, and a background thread groups messages for the same partition into batches and sends them together, which is far more efficient. <code>linger.ms</code> is how long it waits to fill a batch, and compression shrinks each batch before sending.`,
 
 "How do you handle consumer lag and scale consumers?":
@@ -32,22 +32,22 @@ registerSimple("kafka", {
 "How do you migrate a Kafka cluster or topic without downtime?":
 `To move data between brokers, reassign partitions gradually with a speed limit so live traffic is not starved. To move to a new cluster, copy data across with a replication tool such as MirrorMaker, move consumers first and producers last, and check that offsets line up before switching off the old cluster.`,
 
-"Design an order processing pipeline with Kafka — walk through the whole flow":
+"Design an order processing pipeline with Kafka. Walk through the whole flow":
 `The order service saves the order and publishes "order placed" using the outbox pattern. Payment, inventory and shipping services each read the events they care about in their own consumer group, do their part, and publish their own events. Keying by order id keeps each order's events in order; idempotent consumers and dead-letter topics handle duplicates and failures.`,
 
 "How do you guarantee exactly-once processing when writing to a database?":
 `Kafka's exactly-once feature only covers reading from and writing to Kafka itself. When your consumer writes to a database, you get exactly-once results by making the write idempotent: store the processed message id (or the offset) in the same database transaction as the change, and skip messages already recorded.`,
 
-"A consumer is lagging badly in production — how do you diagnose and fix it?":
+"A consumer is lagging badly in production. How do you diagnose and fix it?":
 `Check whether all partitions lag or just one. All lagging means consumers are too slow overall: speed up processing or add consumers. One lagging means a "hot" key sends too much to one partition, or one consumer is stuck. Also check for repeated rebalances and slow downstream calls such as the database.`,
 
-"What happens when a consumer in a group fails — explain rebalancing in detail":
+"What happens when a consumer in a group fails, explain rebalancing in detail":
 `When a consumer stops responding, Kafka redistributes its partitions among the remaining members. This is a rebalance. With the older protocol, the whole group pauses during it. The new owners resume from the last committed offset, so messages handled but not yet committed are processed again.`,
 
 "How do you decide between Kafka, RabbitMQ and a database table as a queue?":
 `<b>Kafka</b>: huge volumes, keeping events to replay, and many independent readers. <b>RabbitMQ</b>: classic task queues with flexible routing and per-message acknowledgement. <b>A database table</b>: small volumes when you already have a database and want the job saved in the same transaction as your data.`,
 
-"Consumer lag is growing in production — how do you diagnose and fix it?":
+"Consumer lag is growing in production. How do you diagnose and fix it?":
 `Lag grows when messages arrive faster than they are processed. Look at whether every partition lags (consumers too slow: optimise or add consumers up to the partition count) or only one (an overloaded key or a stuck consumer). Also look for rebalance loops and slow external calls inside the consumer.`,
 
 "How do you handle a poison message and design retries in Kafka?":
@@ -77,7 +77,7 @@ registerSimple("kafka", {
 "How does Kafka guarantee message ordering?":
 `Only within a single partition. Messages with the same key always go to the same partition, so they are read in the order they were written. There is no ordering across different partitions. So give related messages the same key, such as the order id.`,
 
-"What are the delivery semantics — at-most-once, at-least-once, exactly-once?":
+"What are the delivery semantics: at-most-once, at-least-once, exactly-once?":
 `<b>At-most-once</b>: a message may be lost but is never repeated. <b>At-least-once</b>: never lost but may be repeated; this is the common default. <b>Exactly-once</b>: neither lost nor repeated, which Kafka supports for Kafka-to-Kafka processing; with databases you achieve it with idempotent consumers.`,
 
 "What are acks, ISR and min.insync.replicas?":
@@ -113,6 +113,6 @@ registerSimple("kafka", {
 "What is ZooKeeper's role, and what is KRaft?":
 `Kafka used to need a separate system, ZooKeeper, to keep track of the cluster: which brokers exist and which partitions they lead. KRaft is Kafka's newer built-in replacement, where Kafka manages this itself. It makes clusters simpler to run, and new versions no longer use ZooKeeper at all.`,
 
-"Kafka vs RabbitMQ — when would you choose each?":
+"Kafka vs RabbitMQ. When would you choose each?":
 `Choose <b>Kafka</b> for very high volumes, keeping events to replay later, and many independent consumers of the same data. Choose <b>RabbitMQ</b> for classic task queues where each job should be done once by one worker, with flexible routing rules and per-message acknowledgement.`
 });

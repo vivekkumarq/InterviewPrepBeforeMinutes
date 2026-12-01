@@ -168,6 +168,6 @@ Best:                    B (20 kg) + C (30 kg) = 50 kg.          Total: 220</cod
 <tr><td>Time</td><td>O(n log n)</td><td>O(n · W): pseudo-polynomial, grows with the capacity number</td></tr>
 <tr><td>Why the difference</td><td>Any leftover space is filled with a fraction of the next item, so no space is ever wasted</td><td>A locally efficient item can leave space that nothing else fits into</td></tr>
 </table>
-<p><strong>The general lesson to state:</strong> greedy works when a choice never reduces what the later choices can achieve. Making items indivisible breaks that property, which is exactly why the same-looking problem needs DP. A useful habit is to test greedy on a small case like this one before trusting it.</p>`
+<p>Greedy works when a choice never reduces what the later choices can achieve. Making items indivisible breaks that property, which is exactly why the same-looking problem needs DP. A useful habit is to test greedy on a small case like this one before trusting it.</p>`
 }
 ]);

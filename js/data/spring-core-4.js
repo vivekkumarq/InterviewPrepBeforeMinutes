@@ -38,11 +38,11 @@ public class OrderService {
 </figure>
 <table>
 <tr><th>Fix</th><th>Verdict</th></tr>
-<tr><td><strong>Move the method to another bean</strong></td><td><strong>Best</strong> — the call crosses a proxy boundary, and it usually improves the design</td></tr>
+<tr><td><strong>Move the method to another bean</strong></td><td><strong>Best</strong>: the call crosses a proxy boundary, and it usually improves the design</td></tr>
 <tr><td>Inject <code>self</code> (<code>@Lazy OrderService self</code>) and call <code>self.processOne()</code></td><td>Works; slightly awkward but explicit</td></tr>
 <tr><td><code>TransactionTemplate</code> programmatically</td><td>Works, and gives precise control over the boundary</td></tr>
 <tr><td><code>AopContext.currentProxy()</code></td><td>Works but needs <code>exposeProxy=true</code> and couples you to Spring internals</td></tr>
-<tr><td>AspectJ load-time weaving</td><td>Removes the limitation entirely — heavy for one method</td></tr>
+<tr><td>AspectJ load-time weaving</td><td>Removes the limitation entirely: heavy for one method</td></tr>
 </table>
 <pre><code>// The other silent failures from the same proxy mechanism
 @Transactional private void x() { }     // ✗ private — never proxied
@@ -62,7 +62,7 @@ public void save() throws IOException {
 <tr><td>JDK dynamic proxy</td><td>The bean implements an interface</td><td>Only interface methods are advised</td></tr>
 <tr><td><strong>CGLIB</strong> (Spring Boot default)</td><td>No interface, or <code>proxyTargetClass=true</code></td><td>Class and methods must not be <code>final</code>; needs a non-private constructor</td></tr>
 </table>
-<p><strong>How to spot it in an interview answer:</strong> the giveaway symptom is "the transaction silently does nothing" — no error, no log, just data that was not rolled back. Being able to say "self-invocation bypasses the proxy" immediately, and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer rather than a memorised one.</p>`
+<p><strong>How to spot it in an interview answer:</strong> the giveaway symptom is "the transaction silently does nothing". No error, no log, just data that was not rolled back. Being able to say "self-invocation bypasses the proxy" immediately, and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer rather than a memorised one.</p>`
 },
 {
   q: "Explain bean scopes and what goes wrong when you inject a prototype into a singleton",
@@ -71,7 +71,7 @@ public void save() throws IOException {
   a: `<table>
 <tr><th>Scope</th><th>One instance per</th><th>Destroyed by Spring?</th></tr>
 <tr><td><strong>singleton</strong> (default)</td><td>Container</td><td>Yes</td></tr>
-<tr><td><strong>prototype</strong></td><td>Every injection or <code>getBean</code></td><td><strong>No</strong> — Spring hands it over and forgets it</td></tr>
+<tr><td><strong>prototype</strong></td><td>Every injection or <code>getBean</code></td><td><strong>No</strong>: Spring hands it over and forgets it</td></tr>
 <tr><td>request</td><td>HTTP request</td><td>Yes</td></tr>
 <tr><td>session</td><td>HTTP session</td><td>Yes</td></tr>
 <tr><td>application</td><td>ServletContext</td><td>Yes</td></tr>
@@ -126,14 +126,14 @@ public class Connection {
 // Prototype beans are the caller's responsibility from the moment they are handed over.</code></pre>
 <table>
 <tr><th>Lifecycle hook</th><th>Runs</th></tr>
-<tr><td>Constructor</td><td>First — dependencies are already available with constructor injection</td></tr>
+<tr><td>Constructor</td><td>First: dependencies are already available with constructor injection</td></tr>
 <tr><td><code>@Autowired</code> setters/fields</td><td>After construction</td></tr>
-<tr><td><code>@PostConstruct</code></td><td>After all injection — the right place for validation and warm-up</td></tr>
+<tr><td><code>@PostConstruct</code></td><td>After all injection: the right place for validation and warm-up</td></tr>
 <tr><td><code>InitializingBean.afterPropertiesSet</code></td><td>After <code>@PostConstruct</code></td></tr>
 <tr><td><code>@Bean(initMethod=…)</code></td><td>Last of the init hooks</td></tr>
-<tr><td><code>@PreDestroy</code></td><td>On graceful shutdown — <strong>singletons only</strong></td></tr>
+<tr><td><code>@PreDestroy</code></td><td>On graceful shutdown: <strong>singletons only</strong></td></tr>
 </table>
-<p><strong>The design point to make:</strong> "Singleton beans should be <em>stateless</em>. Almost every scope-related bug in Spring comes from putting mutable request state into a singleton — it works in testing with one user and corrupts under concurrency. If I need per-request state I pass it as a method parameter, which is simpler and faster than any scoped proxy."</p>`
+<p><strong>You could say:</strong> "Singleton beans should be <em>stateless</em>. Almost every scope-related bug in Spring comes from putting mutable request state into a singleton. It works in testing with one user and corrupts under concurrency. If I need per-request state I pass it as a method parameter, which is simpler and faster than any scoped proxy."</p>`
 },
 {
   q: "How does Spring resolve ambiguity when multiple beans of the same type exist?",
@@ -155,7 +155,7 @@ class AlertService {
 <tr><th>Mechanism</th><th>How it resolves</th><th>Use when</th></tr>
 <tr><td><code>@Primary</code></td><td>Marks one bean as the default</td><td>There is an obvious default and one exception</td></tr>
 <tr><td><code>@Qualifier("name")</code></td><td>Names the bean explicitly at the injection point</td><td>Each consumer genuinely wants a specific one</td></tr>
-<tr><td>Parameter name matching</td><td>The parameter name matches the bean name</td><td>Works, but silent and fragile — it breaks if the parameter is renamed</td></tr>
+<tr><td>Parameter name matching</td><td>The parameter name matches the bean name</td><td>Works, but silent and fragile. It breaks if the parameter is renamed</td></tr>
 <tr><td>Custom qualifier annotation</td><td>Type-safe qualifier</td><td>Best for a fixed set of variants</td></tr>
 <tr><td><code>@Order</code> / <code>Ordered</code></td><td>Orders an injected <code>List&lt;T&gt;</code></td><td>Chains of handlers or filters</td></tr>
 <tr><td>Inject <code>Map&lt;String, T&gt;</code></td><td>All beans keyed by name</td><td><strong>Strategy lookup by key</strong></td></tr>
@@ -190,6 +190,6 @@ public class PaymentRouter {
 
 @Bean @ConditionalOnMissingBean          // Boot: back off if the user defined their own
 @Bean @ConditionalOnProperty(name = "feature.sms.enabled", havingValue = "true")</code></pre>
-<p><strong>The recommendation to state:</strong> "I prefer constructor injection with an explicit <code>@Qualifier</code> or a custom qualifier annotation over <code>@Primary</code>, because <code>@Primary</code> hides <em>which</em> implementation a class actually got — and that is exactly the thing you want to see when debugging. Where the choice is data-driven rather than compile-time, I inject the whole <code>Map</code> and route by key instead of writing a switch."</p>`
+<p><strong>A good way to put it:</strong> "I prefer constructor injection with an explicit <code>@Qualifier</code> or a custom qualifier annotation over <code>@Primary</code>, because <code>@Primary</code> hides <em>which</em> implementation a class actually got, and that is exactly the thing you want to see when debugging. Where the choice is data-driven rather than compile-time, I inject the whole <code>Map</code> and route by key instead of writing a switch."</p>`
 }
 ]);

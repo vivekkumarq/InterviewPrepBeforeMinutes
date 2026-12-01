@@ -211,6 +211,6 @@ Window&lt;Order&gt; next = repo.findFirst50ByCustomerIdOrderByCreatedAtDescIdDes
 <tr><td>Best for</td><td>Admin tables with page numbers, small data</td><td>Feeds, infinite scroll, APIs, exports, batch jobs</td></tr>
 </table>
 <p><strong>For offset pagination you must keep:</strong> return <code>Slice</code> instead of <code>Page</code> when the UI only needs "is there a next page" (no count query), cap the maximum page number, and consider an approximate count from database statistics for huge tables.</p>
-<p><strong>The summary:</strong> "Offset pagination reads and discards every skipped row and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
+<p><strong>A good way to put it:</strong> "Offset pagination reads and discards every skipped row and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
 }
 ]);

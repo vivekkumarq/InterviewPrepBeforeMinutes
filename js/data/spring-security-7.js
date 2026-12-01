@@ -224,6 +224,6 @@ http.csrf(csrf -&gt; csrf.disable());
 <tr><td>Works in Postman, fails in the browser</td><td>CORS preflight</td></tr>
 <tr><td>401 rather than 403</td><td>Not authenticated at all: missing or invalid token, wrong issuer, expired</td></tr>
 </table>
-<p><strong>The answer to give:</strong> "Turn on TRACE logging for Spring Security, which names the filter that rejected the request. Nine times out of ten it is CSRF on a POST, or a role-prefix mismatch between <code>hasRole</code> and the authorities in the token."</p>`
+<p><strong>A good way to put it:</strong> "Turn on TRACE logging for Spring Security, which names the filter that rejected the request. Nine times out of ten it is CSRF on a POST, or a role-prefix mismatch between <code>hasRole</code> and the authorities in the token."</p>`
 }
 ]);

@@ -38,7 +38,7 @@ registerSimple("react", {
 "Explain the virtual DOM, reconciliation and why keys matter":
 `The <b>virtual DOM</b> is React's lightweight copy of the page in memory. On each update React builds a new copy and compares it with the old one (<b>reconciliation</b>), then changes only what differs on the real page. In lists, <b>keys</b> tell React which item is which, so it can move items instead of rebuilding them or mixing up their state.`,
 
-"Controlled vs uncontrolled inputs — how do you handle forms in React?":
+"Controlled vs uncontrolled inputs. How do you handle forms in React?":
 `A <b>controlled</b> input stores its value in React state and updates it on every keystroke, which makes live validation and formatting easy. An <b>uncontrolled</b> input keeps its value in the browser, and you read it when needed, usually on submit. Controlled inputs suit most forms; form libraries mix both for performance.`,
 
 "What are Server Components, and how do they change how you build a React app?":
@@ -74,10 +74,10 @@ registerSimple("react", {
 "What is reconciliation and why do list keys matter?":
 `Reconciliation is how React compares the new screen description with the previous one to find the minimum changes. For lists, it matches items by their <code>key</code>. With stable, unique keys, React knows an item moved rather than changed. With index keys, inserting an item at the top can make every row's state shift to the wrong item.`,
 
-"useMemo, useCallback and React.memo — when should you actually use them?":
+"useMemo, useCallback and React.memo. When should you actually use them?":
 `<code>useMemo</code> remembers a calculated value, <code>useCallback</code> remembers a function, and <code>React.memo</code> skips re-rendering a component when its props have not changed. They only help together: <code>React.memo</code> is useless if you pass a new object or function each time. Use them when profiling shows a real problem, not everywhere.`,
 
-"How do you manage state in React — local, context, or a library?":
+"How do you manage state in React: local, context, or a library?":
 `Keep state local by default, in the component that uses it. Lift it to a shared parent when siblings need it. Use context for app-wide values that change rarely. Use a library such as Zustand or Redux when shared state is large and changes often, and TanStack Query for data from your API.`,
 
 "What is the difference between controlled and uncontrolled components?":

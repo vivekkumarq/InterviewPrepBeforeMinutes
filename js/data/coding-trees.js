@@ -1,6 +1,6 @@
 registerTopic("coding-trees", [
 {
-  q: "Tree traversals — inorder, preorder, postorder and level order",
+  q: "Tree traversals: inorder, preorder, postorder and level order",
   level: "beginner", hot: true, tags: ["trees", "traversal", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "TCS", "Infosys", "Oracle"],
   a: `<figure class="fig">
@@ -72,13 +72,13 @@ public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
 }</code></pre>
 <table>
 <tr><th>Traversal</th><th>Use it for</th></tr>
-<tr><td><strong>Inorder</strong></td><td>A BST — produces values in <strong>sorted order</strong>. That property is the basis of half of all BST questions.</td></tr>
-<tr><td><strong>Preorder</strong></td><td>Copying or serialising a tree — the root arrives before its children, so reconstruction is natural</td></tr>
+<tr><td><strong>Inorder</strong></td><td>A BST: produces values in <strong>sorted order</strong>. That property is the basis of half of all BST questions.</td></tr>
+<tr><td><strong>Preorder</strong></td><td>Copying or serialising a tree: the root arrives before its children, so reconstruction is natural</td></tr>
 <tr><td><strong>Postorder</strong></td><td>Deleting a tree, or any computation that needs both children first (height, diameter, sums)</td></tr>
 <tr><td><strong>Level order</strong></td><td>Shortest path in an unweighted tree, right-side view, zigzag, level averages</td></tr>
 </table>
 <div class="cx"><b>O(n) time</b><span>every node visited once</span><b>O(h) space</b><span>DFS recursion depth; BFS is O(width)</span></div>
-<p><strong>The follow-up to expect:</strong> "what if the tree is a million nodes deep?" Recursion overflows the stack, so you convert to the iterative form — or, for constant space, mention <strong>Morris traversal</strong>, which threads temporary links to the inorder predecessor and removes them on the way back. You rarely have to write it, but naming it lands well.</p>`
+<p><strong>The follow-up to expect:</strong> "what if the tree is a million nodes deep?" Recursion overflows the stack, so you convert to the iterative form, or, for constant space, mention <strong>Morris traversal</strong>, which threads temporary links to the inorder predecessor and removes them on the way back. You rarely have to write it, but naming it lands well.</p>`
 },
 {
   q: "Validate a binary search tree",
@@ -135,9 +135,9 @@ public boolean isValidBSTInorder(TreeNode n) {
 // the method must be reentrant. Say which trade-off you are choosing.</code></pre>
 <table>
 <tr><th>Trap</th><th>Why it bites</th></tr>
-<tr><td>Only comparing parent and child</td><td>Misses violations against distant ancestors — the classic failure</td></tr>
+<tr><td>Only comparing parent and child</td><td>Misses violations against distant ancestors. The classic failure</td></tr>
 <tr><td>Using <code>Integer.MIN_VALUE</code> as the initial bound</td><td>A node holding exactly <code>MIN_VALUE</code> is then wrongly rejected. Use <code>null</code> or <code>long</code>.</td></tr>
-<tr><td>Using <code>&lt;</code> instead of <code>&lt;=</code></td><td>Ask whether duplicates are allowed — the definition changes the operator</td></tr>
+<tr><td>Using <code>&lt;</code> instead of <code>&lt;=</code></td><td>Ask whether duplicates are allowed: the definition changes the operator</td></tr>
 <tr><td>Empty tree</td><td>Valid by definition</td></tr>
 </table>
 <p><strong>The related BST problems that reuse the inorder property:</strong> kth smallest element (stop the inorder walk at k), recover a BST with two swapped nodes (find the two inorder inversions), convert a BST to a sorted doubly linked list, and range sum in a BST (prune subtrees that fall outside the range). Recognising "inorder on a BST is sorted" collapses all of them into one idea.</p>`
@@ -186,13 +186,13 @@ public TreeNode lcaBST(TreeNode root, TreeNode p, TreeNode q) {
 }</code></pre>
 <table>
 <tr><th>Variant</th><th>Approach</th></tr>
-<tr><td>Nodes may be absent from the tree</td><td>Track whether both were actually found — the base solution assumes they exist</td></tr>
+<tr><td>Nodes may be absent from the tree</td><td>Track whether both were actually found: the base solution assumes they exist</td></tr>
 <tr><td>Nodes have parent pointers</td><td>Walk both to the root collecting depths, then the two-pointer intersection trick</td></tr>
 <tr><td>Many LCA queries on a fixed tree</td><td>Binary lifting: O(n log n) preprocessing, then O(log n) per query</td></tr>
 <tr><td>Distance between two nodes</td><td><code>depth(p) + depth(q) − 2 × depth(LCA)</code></td></tr>
 <tr><td>N-ary tree</td><td>Same shape; count how many children returned non-null</td></tr>
 </table>
-<p><strong>The clarification to ask:</strong> "Are both nodes guaranteed to be in the tree?" The five-line version returns a wrong answer if one is missing — it returns the other node. If they are not guaranteed, you need a flag pair or a verification pass, and noticing that is exactly the follow-up the interviewer has queued up.</p>`
+<p><strong>The clarification to ask:</strong> "Are both nodes guaranteed to be in the tree?" The five-line version returns a wrong answer if one is missing. It returns the other node. If they are not guaranteed, you need a flag pair or a verification pass, and noticing that is exactly the follow-up the interviewer has queued up.</p>`
 },
 {
   q: "Height, diameter and balance of a binary tree",
@@ -251,11 +251,11 @@ private int check(TreeNode n) {
 <table>
 <tr><th>Problem</th><th>What the recursion returns upward</th></tr>
 <tr><td>Height</td><td>Height of this subtree</td></tr>
-<tr><td>Diameter</td><td>Height — the answer is a side effect recorded at each node</td></tr>
+<tr><td>Diameter</td><td>Height: the answer is a side effect recorded at each node</td></tr>
 <tr><td>Balanced</td><td>Height, or −1 as a "give up" sentinel</td></tr>
 <tr><td>Maximum path sum</td><td>Best <em>downward</em> path; the answer records the through-path</td></tr>
 <tr><td>Longest univalue path</td><td>Longest same-value downward run</td></tr>
-<tr><td>Count of good nodes</td><td>Nothing — pass the running maximum <em>down</em> instead</td></tr>
+<tr><td>Count of good nodes</td><td>Nothing: pass the running maximum <em>down</em> instead</td></tr>
 </table>
 <pre><code>// MAXIMUM PATH SUM — the same shape, and a common hard follow-up
 private int best = Integer.MIN_VALUE;
@@ -267,7 +267,7 @@ private int gain(TreeNode n) {
     best = Math.max(best, n.val + l + r);    // path through n uses BOTH children
     return n.val + Math.max(l, r);           // but the parent can only use ONE
 }</code></pre>
-<p><strong>The pattern to name out loud:</strong> "This family is all the same — a post-order traversal where each node returns one value to its parent while a separate accumulator records the best answer seen anywhere. The trick is noticing that what you report upward differs from what you record, because a parent can only continue through <em>one</em> child."</p>`
+<p><strong>The pattern to name out loud:</strong> "This family is all the same. A post-order traversal where each node returns one value to its parent while a separate accumulator records the best answer seen anywhere. The trick is noticing that what you report upward differs from what you record, because a parent can only continue through <em>one</em> child."</p>`
 },
 {
   q: "Serialise and deserialise a binary tree",
@@ -304,7 +304,7 @@ public class Codec {
 }
 // "1,2,#,#,3,4,#,#,5,#,#,"</code></pre>
 <div class="cx"><b>O(n) both ways</b><span>each node emitted and parsed once</span><b>O(n) space</b><span>the string plus recursion</span></div>
-<p><strong>Why the null markers are essential</strong> — this is the insight the question is testing:</p>
+<p><strong>Why the null markers are essential</strong>: this is the insight the question is testing:</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Two different trees producing the same preorder without null markers">
   <circle class="dg-fill" cx="90" cy="30" r="17"/><text class="dg-t" x="90" y="35" text-anchor="middle">1</text>
@@ -338,13 +338,13 @@ public String serializeBFS(TreeNode root) {
 }</code></pre>
 <table>
 <tr><th>Consideration</th><th>Answer</th></tr>
-<tr><td>Which traversal?</td><td>Preorder — the root comes first, so reconstruction is a single recursive pass</td></tr>
+<tr><td>Which traversal?</td><td>Preorder: the root comes first, so reconstruction is a single recursive pass</td></tr>
 <tr><td>Can I skip null markers?</td><td>Only for a <strong>BST</strong>, where the value ranges disambiguate the structure</td></tr>
 <tr><td>Compactness</td><td>BFS trims trailing nulls; a bitset of "has left/right" is denser still</td></tr>
-<tr><td>Deep trees</td><td>Recursive deserialisation can overflow — use an explicit stack</td></tr>
+<tr><td>Deep trees</td><td>Recursive deserialisation can overflow: use an explicit stack</td></tr>
 <tr><td>Negative or multi-digit values</td><td>Exactly why a delimiter is required; a per-character format breaks</td></tr>
 </table>
-<p><strong>Where this shows up for real:</strong> caching a parsed AST, persisting a decision tree, or shipping a DOM snapshot over the wire. The engineering version of the question is "why not just use JSON?" — and the honest answer is that you usually should; the custom format only earns its place when size or parse speed genuinely matter.</p>`
+<p><strong>Where this shows up for real:</strong> caching a parsed AST, persisting a decision tree, or shipping a DOM snapshot over the wire. The engineering version of the question is "why not just use JSON?": and the honest answer is that you usually should; the custom format only earns its place when size or parse speed genuinely matter.</p>`
 },
 {
   q: "Build a tree from traversals, and check if two trees are identical or symmetric",
@@ -415,12 +415,12 @@ public boolean isSubtree(TreeNode root, TreeNode sub) {
 <table>
 <tr><th>Traversal pair</th><th>Can it rebuild a tree?</th></tr>
 <tr><td>Preorder + inorder</td><td><strong>Yes</strong></td></tr>
-<tr><td>Postorder + inorder</td><td><strong>Yes</strong> — build right subtree first, walking postorder backwards</td></tr>
-<tr><td>Preorder + postorder</td><td><strong>No</strong> for a general tree — ambiguous; yes only if every node has 0 or 2 children</td></tr>
-<tr><td>Preorder alone, for a <strong>BST</strong></td><td>Yes — the ordering supplies the missing information</td></tr>
+<tr><td>Postorder + inorder</td><td><strong>Yes</strong>: build right subtree first, walking postorder backwards</td></tr>
+<tr><td>Preorder + postorder</td><td><strong>No</strong> for a general tree: ambiguous; yes only if every node has 0 or 2 children</td></tr>
+<tr><td>Preorder alone, for a <strong>BST</strong></td><td>Yes: the ordering supplies the missing information</td></tr>
 <tr><td>Level order + inorder</td><td>Yes</td></tr>
 </table>
-<p><strong>The precondition to state:</strong> reconstruction assumes <em>distinct values</em>. With duplicates, the root's position in the inorder array is ambiguous and the tree cannot be recovered uniquely. Raising that before you code is the kind of thing that turns a correct answer into a strong one.</p>`
+<p>Reconstruction assumes <em>distinct values</em>. With duplicates, the root's position in the inorder array is ambiguous and the tree cannot be recovered uniquely. Raising that before you code is the kind of thing that turns a correct answer into a strong one.</p>`
 },
 {
   q: "Right side view, zigzag level order and vertical order traversal",
@@ -599,12 +599,12 @@ private void collect(Node n, StringBuilder path, List&lt;String&gt; out, int lim
 <table>
 <tr><th></th><th>Trie</th><th>HashMap</th><th>Sorted array</th></tr>
 <tr><td>Exact lookup</td><td>O(L)</td><td>O(L) hash + compare</td><td>O(L log n)</td></tr>
-<tr><td><strong>Prefix search</strong></td><td><strong>O(L)</strong></td><td>O(n·L) — scan everything</td><td>O(L log n) with binary search</td></tr>
-<tr><td>Wildcard <code>c.t</code></td><td>Natural — branch on <code>.</code></td><td>Impossible</td><td>Impossible</td></tr>
+<tr><td><strong>Prefix search</strong></td><td><strong>O(L)</strong></td><td>O(n·L): scan everything</td><td>O(L log n) with binary search</td></tr>
+<tr><td>Wildcard <code>c.t</code></td><td>Natural: branch on <code>.</code></td><td>Impossible</td><td>Impossible</td></tr>
 <tr><td>Memory</td><td>High per node</td><td>Compact</td><td>Most compact</td></tr>
-<tr><td>Lexicographic order</td><td>Free — DFS in order</td><td>Needs a sort</td><td>Free</td></tr>
+<tr><td>Lexicographic order</td><td>Free: DFS in order</td><td>Needs a sort</td><td>Free</td></tr>
 </table>
-<p><strong>Where tries earn their memory cost:</strong> search-as-you-type, spell checkers, IP routing tables (longest prefix match), and word-search-in-a-grid, where a trie prunes whole branches of the DFS the moment the prefix stops existing. Add a <code>count</code> or a small top-K heap per node and you get ranked suggestions in O(L) — which is essentially how a production autocomplete works.</p>
-<p><strong>The follow-up to be ready for:</strong> "how would you support <code>.</code> as a wildcard?" Answer: at a <code>.</code>, recurse into every non-null child instead of one. That turns the search from O(L) into O(26<sup>d</sup>) where d is the number of wildcards — worth stating, because the interviewer wants the complexity, not just the code.</p>`
+<p><strong>Where tries earn their memory cost:</strong> search-as-you-type, spell checkers, IP routing tables (longest prefix match), and word-search-in-a-grid, where a trie prunes whole branches of the DFS the moment the prefix stops existing. Add a <code>count</code> or a small top-K heap per node and you get ranked suggestions in O(L), which is essentially how a production autocomplete works.</p>
+<p><strong>The follow-up to be ready for:</strong> "how would you support <code>.</code> as a wildcard?" Answer: at a <code>.</code>, recurse into every non-null child instead of one. That turns the search from O(L) into O(26<sup>d</sup>) where d is the number of wildcards: worth stating, because the interviewer wants the complexity, not just the code.</p>`
 }
 ]);

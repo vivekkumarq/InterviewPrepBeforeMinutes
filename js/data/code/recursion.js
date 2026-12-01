@@ -4,7 +4,7 @@ intro: `<p>Recursion solves a problem by solving a smaller version of itself. Ev
 <tr><td><strong>Base case</strong></td><td>The smallest input, answered directly. Without it you recurse forever.</td></tr>
 <tr><td><strong>Recursive case</strong></td><td>Reduce the problem and call yourself. It must move <em>towards</em> the base case.</td></tr>
 </table>
-<p><strong>Backtracking</strong> is recursion that undoes its choices. The template never changes — only the choices, the constraint and the goal:</p>
+<p><strong>Backtracking</strong> is recursion that undoes its choices. The template never changes, only the choices, the constraint and the goal:</p>
 <pre><code>choose  ->  explore  ->  UN-choose</code></pre>
 <p>Two bugs account for nearly every failure:</p>
 <table>
@@ -18,7 +18,7 @@ questions: [
   statement: `<p>Move n discs from one peg to another using a spare, never placing a larger disc on a smaller one.</p>`,
   approaches: [
     { name: "Recursive, three lines", time: "O(2ⁿ)", space: "O(n)", best: true,
-      note: "Move n−1 discs out of the way, move the big one, move the n−1 back. The problem is defined recursively, so the solution is too — and it is provably optimal.",
+      note: "Move n−1 discs out of the way, move the big one, move the n−1 back. The problem is defined recursively, so the solution is too, and it is provably optimal.",
       java: `public static void hanoi(int n, char from, char to, char spare) {
     if (n == 0) return;
     hanoi(n - 1, from, spare, to);                       // clear the way
@@ -39,7 +39,7 @@ questions: [
   statement: `<p>Generate every subset of a set of distinct numbers — the power set.</p>`,
   approaches: [
     { name: "Include or exclude, recursively", time: "O(2ⁿ·n)", space: "O(n)", best: true,
-      note: "Each element is either in or out, giving 2ⁿ subsets. The copy when recording is essential — without it every result aliases the same list.",
+      note: "Each element is either in or out, giving 2ⁿ subsets. The copy when recording is essential, without it every result aliases the same list.",
       java: `public static List<List<Integer>> subsets(int[] a) {
     List<List<Integer>> out = new ArrayList<>();
     backtrack(a, 0, new ArrayList<>(), out);
@@ -218,7 +218,7 @@ private static void backtrack(int[] c, int start, int remain,
   statement: `<p>Generate all well-formed strings of n pairs of parentheses.</p>`,
   approaches: [
     { name: "Generate all, then filter", time: "O(2^(2n)·n)", space: "O(n)",
-      note: "Build every string of 2n brackets and keep the valid ones. Enormously wasteful — most are invalid.",
+      note: "Build every string of 2n brackets and keep the valid ones. Enormously wasteful. Most are invalid.",
       java: `// Build all 2^(2n) strings, validate each with a counter. Correct, far too slow.`,
       python: `# Build all 2^(2n) strings, validate each with a counter. Correct, far too slow.` },
     { name: "Backtrack with two counters", time: "O(4ⁿ/√n)", space: "O(n)", best: true,
@@ -269,7 +269,7 @@ private static void build(StringBuilder sb, int open, int close,
   statement: `<p>Decide whether a word can be spelled by walking adjacent cells, using each cell at most once per path.</p>`,
   approaches: [
     { name: "DFS with backtracking", time: "O(m·n·4^L)", space: "O(L)", best: true,
-      note: "Mark the cell, recurse into the four neighbours, then UNMARK. That unmark is the difference between this and flood fill — and forgetting it is silently wrong, not a crash.",
+      note: "Mark the cell, recurse into the four neighbours, then UNMARK. That unmark is the difference between this and flood fill, and forgetting it is silently wrong, not a crash.",
       java: `public static boolean exist(char[][] board, String word) {
     for (int r = 0; r < board.length; r++)
         for (int c = 0; c < board[0].length; c++)
@@ -308,7 +308,7 @@ private static boolean dfs(char[][] b, int r, int c, String w, int i) {
 
     return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))` }
   ],
-  note: `<p>Flood fill marks and never unmarks — "which cells are reachable". Backtracking marks, recurses, unmarks — "does <em>some</em> path spell this". One line apart, completely different meanings.</p>
+  note: `<p>Flood fill marks and never unmarks: "which cells are reachable". Backtracking marks, recurses, unmarks: "does <em>some</em> path spell this". One line apart, completely different meanings.</p>
 <p>For <strong>Word Search II</strong> with many words, put them in a trie and prune the moment no child matches. That turns an impossible problem into a fast one.</p>`
 },
 {

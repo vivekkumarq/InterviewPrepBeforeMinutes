@@ -1,6 +1,6 @@
 appendTopic("system-design", [
 {
-  q: "Back-of-the-envelope estimation — the numbers every design round expects",
+  q: "Back-of-the-envelope estimation: the numbers every design round expects",
   level: "beginner", hot: true, tags: ["estimation", "design-question", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Walmart", "Swiggy", "Adobe"],
   a: `<p>You cannot size a system you have not measured. Estimation is the first five minutes of every design round, and interviewers care that the <em>method</em> is sound, not that the number is right.</p>
@@ -53,8 +53,8 @@ reads       = 100:1 ratio -> 200,000 read QPS   <- THIS is the design driver
 <tr><td>Kafka broker</td><td>100,000+ msg/sec</td></tr>
 <tr><td>RAM on one box</td><td>128 GB–2 TB</td></tr>
 </table>
-<p><strong>Why these matter:</strong> if your estimate says 5,000 write QPS, one database still handles it — so proposing sharding is over-engineering and the interviewer will say so. If it says 200,000 reads, you need caching and replicas, and saying that <em>from the number</em> is the whole exercise.</p>
-<p><strong>Say this:</strong> "I'll round aggressively — 100k seconds a day, 100:1 read ratio, 3× peak. I'd rather be within an order of magnitude in thirty seconds than exact in ten minutes, because the number only has to be good enough to pick the architecture."</p>`
+<p><strong>Why these matter:</strong> if your estimate says 5,000 write QPS, one database still handles it, so proposing sharding is over-engineering and the interviewer will say so. If it says 200,000 reads, you need caching and replicas, and saying that <em>from the number</em> is the whole exercise.</p>
+<p><strong>Something like:</strong> "I'll round aggressively, 100k seconds a day, 100:1 read ratio, 3× peak. I'd rather be within an order of magnitude in thirty seconds than exact in ten minutes, because the number only has to be good enough to pick the architecture."</p>`
 },
 {
   q: "Design a chat system like WhatsApp or Slack",
@@ -99,10 +99,10 @@ reads       = 100:1 ratio -> 200,000 read QPS   <- THIS is the design driver
 // instantly and still be correctly ordered once acknowledged.</code></pre>
 <table>
 <tr><th>Group messages: fan-out</th><th>Trade-off</th></tr>
-<tr><td>Write to one conversation log, readers pull</td><td><strong>Best for large groups</strong> — one write regardless of size</td></tr>
+<tr><td>Write to one conversation log, readers pull</td><td><strong>Best for large groups</strong>: one write regardless of size</td></tr>
 <tr><td>Copy into every member's inbox</td><td>Fast reads, but 500 writes per message</td></tr>
 </table>
-<p><strong>Follow-ups to be ready for:</strong> end-to-end encryption means the server cannot do search or server-side fan-out of plaintext — clients hold keys and the server only routes ciphertext. And "sent / delivered / read" is three separate acknowledgements, each its own small write, which is why read receipts are expensive at scale.</p>`
+<p><strong>Follow-ups to be ready for:</strong> end-to-end encryption means the server cannot do search or server-side fan-out of plaintext, clients hold keys and the server only routes ciphertext. And "sent / delivered / read" is three separate acknowledgements, each its own small write, which is why read receipts are expensive at scale.</p>`
 },
 {
   q: "Design a ride-hailing service like Uber",
@@ -111,9 +111,9 @@ reads       = 100:1 ratio -> 200,000 read QPS   <- THIS is the design driver
   a: `<p><strong>The hard part is geospatial matching:</strong> given a rider's location, find nearby available drivers in milliseconds, while millions of drivers move continuously.</p>
 <table>
 <tr><th>Approach</th><th>Problem</th></tr>
-<tr><td><code>WHERE lat BETWEEN ... AND lng BETWEEN ...</code></td><td>Two independent B-tree ranges — the database still scans a huge box</td></tr>
+<tr><td><code>WHERE lat BETWEEN ... AND lng BETWEEN ...</code></td><td>Two independent B-tree ranges: the database still scans a huge box</td></tr>
 <tr><td>Calculate distance to every driver</td><td>O(n) per request. Hopeless.</td></tr>
-<tr><td><strong>Geohash / S2 / H3</strong></td><td><strong>The answer</strong> — turn 2D proximity into a 1D prefix match</td></tr>
+<tr><td><strong>Geohash / S2 / H3</strong></td><td><strong>The answer</strong>: turn 2D proximity into a 1D prefix match</td></tr>
 </table>
 <pre><code>// GEOHASH: interleave latitude and longitude bits into one string.
 // Nearby points share a PREFIX, so proximity becomes a string prefix query.
@@ -145,10 +145,10 @@ GEOSEARCH drivers FROMLONLAT 77.59 12.97 BYRADIUS 3 km ASC COUNT 20
 </figure>
 <table>
 <tr><th>Component</th><th>Design</th></tr>
-<tr><td>Driver location updates</td><td>Every 4–5 s per driver. At 1M drivers that is ~200k writes/sec — <strong>Redis, never the primary DB</strong></td></tr>
+<tr><td>Driver location updates</td><td>Every 4–5 s per driver. At 1M drivers that is ~200k writes/sec: <strong>Redis, never the primary DB</strong></td></tr>
 <tr><td>Matching</td><td>Query the geo index, filter by availability and vehicle type, rank by ETA not straight-line distance</td></tr>
 <tr><td>Trip state</td><td>A state machine: REQUESTED → MATCHED → ARRIVED → STARTED → ENDED → PAID</td></tr>
-<tr><td>Trip record</td><td>Relational — it is money, and it needs transactions</td></tr>
+<tr><td>Trip record</td><td>Relational: it is money, and it needs transactions</td></tr>
 <tr><td>Dispatch</td><td>Offer to the best driver with a timeout; on decline or timeout, offer the next</td></tr>
 <tr><td>Surge pricing</td><td>Computed per cell from a supply/demand ratio, cached with a short TTL</td></tr>
 </table>
@@ -158,7 +158,7 @@ UPDATE driver SET status='ASSIGNED', trip_id=:t
 WHERE id=:d AND status='AVAILABLE';     -- 0 rows updated = someone else won
 // Or Redis: SET driver:421:lock &lt;tripId&gt; NX EX 30
 // Without this you double-book, and it only shows up under load.</code></pre>
-<p><strong>The point to make:</strong> "Location writes and trip records have completely different requirements — one is 200k/sec, ephemeral and approximate; the other is low-volume, durable and financial. Putting both in the same store is the mistake. Redis for the geo index, a relational database for trips."</p>`
+<p><strong>You could say:</strong> "Location writes and trip records have completely different requirements. One is 200k/sec, ephemeral and approximate; the other is low-volume, durable and financial. Putting both in the same store is the mistake. Redis for the geo index, a relational database for trips."</p>`
 },
 {
   q: "Design a distributed job scheduler",
@@ -189,7 +189,7 @@ WHERE id = (
 <tr><th>Failure</th><th>Handling</th></tr>
 <tr><td><strong>Worker dies mid-job</strong></td><td><code>locked_until</code> expires → another worker reclaims it. This is why a lease beats a boolean flag.</td></tr>
 <tr><td>Job fails</td><td>Retry with exponential backoff; move to a dead-letter table after N attempts</td></tr>
-<tr><td>Job runs twice</td><td><strong>Unavoidable</strong> under at-least-once — make the job idempotent</td></tr>
+<tr><td>Job runs twice</td><td><strong>Unavoidable</strong> under at-least-once: make the job idempotent</td></tr>
 <tr><td>Job runs forever</td><td>Lease expires and a second copy starts. Jobs must tolerate that, or hold a separate exclusive lock.</td></tr>
 <tr><td>Thundering herd at midnight</td><td>Jitter the <code>run_after</code>; rate-limit the claim query</td></tr>
 </table>
@@ -206,12 +206,12 @@ WHERE id = (
 </figure>
 <table>
 <tr><th>Scale</th><th>Move to</th></tr>
-<tr><td>Up to a few thousand jobs/sec</td><td><strong>Postgres + SKIP LOCKED.</strong> Transactional with your business data — no dual-write problem.</td></tr>
+<tr><td>Up to a few thousand jobs/sec</td><td><strong>Postgres + SKIP LOCKED.</strong> Transactional with your business data. No dual-write problem.</td></tr>
 <tr><td>Higher throughput, delays acceptable</td><td>Kafka with time-bucketed topics, or SQS with a visibility timeout</td></tr>
-<tr><td>Millions of scheduled timers</td><td><strong>Hashed timing wheel</strong> — O(1) insert and expiry, which a sorted set is not</td></tr>
+<tr><td>Millions of scheduled timers</td><td><strong>Hashed timing wheel</strong>: O(1) insert and expiry, which a sorted set is not</td></tr>
 <tr><td>Cron across a cluster</td><td>Quartz with a JDBC store, or Kubernetes CronJob for coarse work</td></tr>
 </table>
-<p><strong>The honest answer on exactly-once:</strong> it does not exist across a process boundary. You get at-least-once delivery plus an idempotent job, which is <em>observably</em> exactly-once. Claiming true exactly-once is the answer that gets pushed back on.</p>`
+<p>It does not exist across a process boundary. You get at-least-once delivery plus an idempotent job, which is <em>observably</em> exactly-once. Claiming true exactly-once is the answer that gets pushed back on.</p>`
 },
 {
   q: "Design an inventory and checkout system that never oversells",
@@ -228,10 +228,10 @@ WHERE sku = :sku AND quantity >= :qty;
 -- 0 rows updated = insufficient stock. No lock held, no retry loop, no race.</code></pre>
 <table>
 <tr><th>Strategy</th><th>Use when</th><th>Cost</th></tr>
-<tr><td><strong>Atomic conditional UPDATE</strong></td><td>Default — almost always</td><td>None. Simplest correct thing.</td></tr>
+<tr><td><strong>Atomic conditional UPDATE</strong></td><td>Default, almost always</td><td>None. Simplest correct thing.</td></tr>
 <tr><td>Optimistic (<code>@Version</code>)</td><td>Low contention, long user sessions</td><td>Retry on conflict</td></tr>
 <tr><td>Pessimistic (<code>FOR UPDATE</code>)</td><td>Real contention on one row</td><td>Others block; deadlock risk</td></tr>
-<tr><td><strong>Reservation with TTL</strong></td><td>Multi-step checkout — hold stock while the user pays</td><td>A sweeper to release expirations</td></tr>
+<tr><td><strong>Reservation with TTL</strong></td><td>Multi-step checkout: hold stock while the user pays</td><td>A sweeper to release expirations</td></tr>
 <tr><td>Redis <code>DECRBY</code> + async reconcile</td><td>Flash sales, 100k+ req/sec</td><td>Eventual consistency; reconcile carefully</td></tr>
 </table>
 <figure class="fig">
@@ -266,9 +266,9 @@ CREATE TABLE reservation (
 // transaction as the charge.</code></pre>
 <table>
 <tr><th>Hot-row problem</th><th>Fix</th></tr>
-<tr><td>One SKU, 50k concurrent buyers — every transaction serialises on one row</td><td><strong>Shard the counter:</strong> split 1,000 units into 10 rows of 100, pick one at random, fall through on failure. Ten-fold less contention.</td></tr>
+<tr><td>One SKU, 50k concurrent buyers. Every transaction serialises on one row</td><td><strong>Shard the counter:</strong> split 1,000 units into 10 rows of 100, pick one at random, fall through on failure. Ten-fold less contention.</td></tr>
 <tr><td>Flash sale beyond that</td><td>Admit a bounded queue of buyers up front; reject the rest immediately rather than letting them queue on the database</td></tr>
 </table>
-<p><strong>Say this:</strong> "I would start with a single atomic conditional update, because it is correct with no locks and no retries, and it handles far more load than people expect. I would only add reservations when checkout becomes multi-step, and shard the counter only when a specific SKU is measurably hot."</p>`
+<p><strong>Something like:</strong> "I would start with a single atomic conditional update, because it is correct with no locks and no retries, and it handles far more load than people expect. I would only add reservations when checkout becomes multi-step, and shard the counter only when a specific SKU is measurably hot."</p>`
 }
 ]);

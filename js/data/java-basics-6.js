@@ -170,7 +170,7 @@ long totalPaise = Math.addExact(balancePaise, depositPaise);   // throws rather
                                                                // than turning a
                                                                // rich customer
                                                                // into a debtor</code></pre>
-<p><strong>The answer in one line:</strong> "Integer overflow in Java wraps silently, so I use the <code>Math.*Exact</code> methods where a wrong number is worse than an exception, write midpoints as <code>low + (high - low) / 2</code>, and put the <code>L</code> on the first operand when the result is a long."</p>`
+<p><strong>A good way to put it:</strong> "Integer overflow in Java wraps silently, so I use the <code>Math.*Exact</code> methods where a wrong number is worse than an exception, write midpoints as <code>low + (high - low) / 2</code>, and put the <code>L</code> on the first operand when the result is a long."</p>`
 },
 {
   q: "Why is 0.1 + 0.2 not equal to 0.3, and how do you compare doubles correctly?",

@@ -28,9 +28,9 @@ appendTopic("system-design", [
 </figure>
 <p><strong>The three decisions that matter:</strong></p>
 <ol>
-<li><strong>Location writes never touch the primary database.</strong> 25,000 writes/s of data that is worthless in 10 seconds. Store in Redis with a geospatial index and a 30s TTL; fire a copy to Kafka for analytics. Durability is not required — a lost position is corrected 4 seconds later.</li>
+<li><strong>Location writes never touch the primary database.</strong> 25,000 writes/s of data that is worthless in 10 seconds. Store in Redis with a geospatial index and a 30s TTL; fire a copy to Kafka for analytics. Durability is not required. A lost position is corrected 4 seconds later.</li>
 <li><strong>Geospatial search needs a spatial index.</strong> Naive distance-to-every-partner is O(n). Use geohash, H3 cells or <code>GEOSEARCH</code> — query the partner's cell plus its neighbour ring. Rank by <strong>routing ETA, not straight-line distance</strong>, because a partner across a river is 200 m away and 15 minutes distant.</li>
-<li><strong>Matching must prevent double-assignment.</strong> One partner, one order at a time — an atomic compare-and-set on partner state, exactly like seat booking:
+<li><strong>Matching must prevent double-assignment.</strong> One partner, one order at a time. An atomic compare-and-set on partner state, exactly like seat booking:
 <pre><code>UPDATE partner SET status='ASSIGNED', order_id=:o
 WHERE id=:p AND status='AVAILABLE';        -- 0 rows = someone else won</code></pre>
 Offer with a short timeout; on decline or timeout, offer to the next candidate.</li>
@@ -42,7 +42,7 @@ Offer with a short timeout; on decline or timeout, offer to the next candidate.<
   q: "Design a scalable notification system for 50 million users",
   level: "advanced", hot: true, tags: ["design-question"],
   companies: ["Amazon", "Flipkart", "Paytm", "Swiggy", "Meesho", "Adobe"],
-  a: `<p><strong>Requirements.</strong> Push, SMS, email and in-app. Bursty — a marketing campaign fires 10M notifications in 10 minutes (~17,000/s) while transactional alerts need sub-second delivery. Respect user preferences, quiet hours and opt-outs.</p>
+  a: `<p><strong>Requirements.</strong> Push, SMS, email and in-app. Bursty. A marketing campaign fires 10M notifications in 10 minutes (~17,000/s) while transactional alerts need sub-second delivery. Respect user preferences, quiet hours and opt-outs.</p>
 <pre><code>Producers (any service)
    -&gt; Kafka: notification.requested   (partitioned by userId)
    -&gt; Notification service
@@ -53,18 +53,18 @@ Offer with a short timeout; on decline or timeout, offer to the next candidate.<
    -&gt; delivery status events -&gt; tracking store + DLT</code></pre>
 <p><strong>The design decisions to justify:</strong></p>
 <ol>
-<li><strong>A separate topic and worker pool per channel.</strong> SMS providers are slower and rate-limited differently from push. One shared queue means an SMS backlog delays every push notification — a real incident pattern.</li>
+<li><strong>A separate topic and worker pool per channel.</strong> SMS providers are slower and rate-limited differently from push. One shared queue means an SMS backlog delays every push notification. A real incident pattern.</li>
 <li><strong>Separate the transactional and campaign paths.</strong> A marketing burst must never delay an OTP. Different topics, different consumer groups, and campaigns throttled deliberately.</li>
 <li><strong>Preferences and quiet hours checked centrally</strong>, not by each producer. Otherwise compliance is unenforceable and every new service reimplements it slightly differently.</li>
-<li><strong>Deduplicate</strong> on <code>(userId + eventType + entityId)</code> with a TTL — this is what stops a retry storm upstream sending five identical emails.</li>
-<li><strong>Digest and rate-limit per user</strong> — "10 people liked your post" as one notification, not ten. This is a product requirement as much as a technical one.</li>
+<li><strong>Deduplicate</strong> on <code>(userId + eventType + entityId)</code> with a TTL. This is what stops a retry storm upstream sending five identical emails.</li>
+<li><strong>Digest and rate-limit per user</strong>: "10 people liked your post" as one notification, not ten. This is a product requirement as much as a technical one.</li>
 </ol>
 <pre><code>// Provider abstraction so a vendor outage is a config change, not an incident
 public interface PushProvider { DeliveryResult send(PushMessage m); }
 @Component class FcmProvider implements PushProvider { }
 @Component class ApnsProvider implements PushProvider { }
 // with a circuit breaker + automatic failover to a secondary vendor</code></pre>
-<p><strong>Scale numbers to state:</strong> 10M notifications over 10 minutes is ~17,000/s. FCM accepts batches of 500 device tokens, so that is ~34 batched calls/s — easily handled by a modest worker pool. The bottleneck is almost never your service; it is the provider's rate limit, which is why per-channel throttling and backpressure matter more than raw throughput.</p>
+<p><strong>Scale numbers to state:</strong> 10M notifications over 10 minutes is ~17,000/s. FCM accepts batches of 500 device tokens, so that is ~34 batched calls/s: easily handled by a modest worker pool. The bottleneck is almost never your service; it is the provider's rate limit, which is why per-channel throttling and backpressure matter more than raw throughput.</p>
 <p><strong>Track the full funnel:</strong> requested → rendered → sent → delivered → opened → failed. Without it you cannot answer "the customer says they never received it", which is the most common support ticket this system generates.</p>`
 },
 {
@@ -102,13 +102,13 @@ Redis reservation succeeds -&gt; publish to Kafka -&gt; order service persists a
   <defs><marker id="fs1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>For seat booking specifically</strong>, add a hold with expiry — the user needs time to pay:</p>
+<p><strong>For seat booking specifically</strong>, add a hold with expiry. The user needs time to pay:</p>
 <pre><code>1. HOLD the seat for 10 minutes (Redis key with TTL, or a DB row with expires_at)
 2. User pays
 3. CONFIRM -&gt; permanent
 4. A sweeper releases expired holds back to inventory
 -- Prevents both double-booking and seats being locked forever by abandoned carts.</code></pre>
-<p><strong>The database-only alternative</strong>, for lower scale, is a single atomic statement — no locking, no race:</p>
+<p><strong>The database-only alternative</strong>, for lower scale, is a single atomic statement. No locking, no race:</p>
 <pre><code>UPDATE inventory SET stock = stock - 1
 WHERE sku = :sku AND stock &gt; 0;          -- 0 rows updated = sold out</code></pre>
 <p><strong>Points that show experience:</strong> never <code>SELECT</code> then <code>UPDATE</code> — that is a check-then-act race. Overselling is far worse than underselling, so err toward strictness. And make the "sold out" response <em>fast and cacheable</em>: once stock hits zero, 499,000 users should get a cached response from the edge without touching Redis at all.</p>`
@@ -145,14 +145,14 @@ WHERE sku = :sku AND stock &gt; 0;          -- 0 rows updated = sold out</code><
 <tr><td>Query impact</td><td>A join to reassemble</td><td>Cross-shard queries become hard</td></tr>
 <tr><td>Complexity</td><td>Low</td><td><strong>High</strong></td></tr>
 </table>
-<p><strong>Vertical partitioning is underused and often the right first move.</strong> A <code>users</code> table with a 50 KB <code>bio</code> and a base64 avatar means every <code>SELECT *</code> reads those columns, they get TOASTed, and the row no longer fits in cache. Splitting the cold columns into a side table can be a large win for a small change — and it does not distribute anything.</p>
+<p><strong>Vertical partitioning is underused and often the right first move.</strong> A <code>users</code> table with a 50 KB <code>bio</code> and a base64 avatar means every <code>SELECT *</code> reads those columns, they get TOASTed, and the row no longer fits in cache. Splitting the cold columns into a side table can be a large win for a small change, and it does not distribute anything.</p>
 <p><strong>Horizontal partitioning has two forms worth distinguishing:</strong></p>
 <ul>
-<li><strong>Table partitioning</strong> (PostgreSQL declarative partitioning) — still one database, but the planner prunes to the relevant partition and retention becomes an instant <code>DROP TABLE</code> instead of an hours-long <code>DELETE</code>. Low cost, high value for time-series data.</li>
-<li><strong>Sharding</strong> — rows across <em>different database servers</em>. This is the expensive one: cross-shard joins and transactions become application problems, unique constraints no longer span the dataset, and rebalancing is an operation.</li>
+<li><strong>Table partitioning</strong> (PostgreSQL declarative partitioning): still one database, but the planner prunes to the relevant partition and retention becomes an instant <code>DROP TABLE</code> instead of an hours-long <code>DELETE</code>. Low cost, high value for time-series data.</li>
+<li><strong>Sharding</strong>: rows across <em>different database servers</em>. This is the expensive one: cross-shard joins and transactions become application problems, unique constraints no longer span the dataset, and rebalancing is an operation.</li>
 </ul>
-<p><strong>The order to attempt things</strong> — and interviewers want to hear you not jumping to sharding: optimise queries and indexes → vertical scaling → read replicas → caching → vertical partitioning → table partitioning → sharding. Most systems never reach the last step, and reaching it prematurely costs far more than it saves.</p>
-<p><strong>When sharding, choose the key so that the common query hits one shard.</strong> Sharding orders by <code>order_id</code> when every query is "orders for this customer" means fanning out to every shard — the worst of both worlds.</p>`
+<p><strong>The order to attempt things</strong>: and interviewers want to hear you not jumping to sharding: optimise queries and indexes → vertical scaling → read replicas → caching → vertical partitioning → table partitioning → sharding. Most systems never reach the last step, and reaching it prematurely costs far more than it saves.</p>
+<p><strong>When sharding, choose the key so that the common query hits one shard.</strong> Sharding orders by <code>order_id</code> when every query is "orders for this customer" means fanning out to every shard. The worst of both worlds.</p>`
 },
 {
   q: "How do you design for idempotency across an entire distributed system?",
@@ -195,7 +195,7 @@ stripe.paymentIntents().create(params, RequestOptions.builder()
 <table>
 <tr><th>Operation</th><th>Idempotent?</th></tr>
 <tr><td><code>SET status = 'PAID'</code></td><td>✔ absolute value</td></tr>
-<tr><td><code>balance = balance - 100</code></td><td>✘ a delta — double-applies</td></tr>
+<tr><td><code>balance = balance - 100</code></td><td>✘ a delta: double-applies</td></tr>
 <tr><td><code>INSERT</code> with a unique business key</td><td>✔ second attempt fails loudly</td></tr>
 <tr><td><code>INSERT</code> with a generated id</td><td>✘ creates a duplicate row</td></tr>
 <tr><td><code>DELETE WHERE id = ?</code></td><td>✔ already gone is fine</td></tr>
@@ -203,7 +203,7 @@ stripe.paymentIntents().create(params, RequestOptions.builder()
 </table>
 <p><strong>The design rule:</strong> prefer <em>absolute</em> state over deltas wherever the domain allows it. "Set the balance to X" is retry-safe; "subtract 100" is not. Where a delta is unavoidable (a ledger), the unique constraint on a business reference does the work instead.</p>
 <p><strong>Two operational details:</strong> store the request hash alongside the key, so the same key with a <em>different</em> body is rejected rather than silently replaying the wrong response; and give dedupe records a TTL matched to your maximum retry window, or the table becomes the largest in the database.</p>
-<p><strong>The framing to close with:</strong> "Idempotency is not a feature you add to one endpoint — it is a property the whole system needs, because at-least-once is the only delivery guarantee you can actually build on."</p>`
+<p><strong>A good way to put it:</strong> "Idempotency is not a feature you add to one endpoint. It is a property the whole system needs, because at-least-once is the only delivery guarantee you can actually build on."</p>`
 },
 {
   q: "How do you design a multi-region system, and what breaks?",
@@ -212,8 +212,8 @@ stripe.paymentIntents().create(params, RequestOptions.builder()
   a: `<table>
 <tr><th>Pattern</th><th>How</th><th>Cost</th></tr>
 <tr><td><strong>Active-passive</strong></td><td>One region serves; the other stands by with replicated data</td><td>Simple; wasted capacity; failover has RPO/RTO</td></tr>
-<tr><td><strong>Active-active, partitioned</strong></td><td>Each region owns a subset of users; no shared writes</td><td>Best balance — this is usually the answer</td></tr>
-<tr><td><strong>Active-active, shared</strong></td><td>Any region writes any record</td><td><strong>Hardest</strong> — conflicts are inevitable</td></tr>
+<tr><td><strong>Active-active, partitioned</strong></td><td>Each region owns a subset of users; no shared writes</td><td>Best balance: this is usually the answer</td></tr>
+<tr><td><strong>Active-active, shared</strong></td><td>Any region writes any record</td><td><strong>Hardest</strong>: conflicts are inevitable</td></tr>
 </table>
 <pre><code>// The partitioned approach — route by a stable attribute
 user.homeRegion = "ap-south-1"        // decided at signup, stored on the user
@@ -222,13 +222,13 @@ GeoDNS / Anycast -&gt; nearest region -&gt; if not the home region, PROXY to it 
 <p><strong>What breaks, and this is the substance of the answer:</strong></p>
 <ol>
 <li><strong>The speed of light.</strong> Mumbai↔Virginia is ~180 ms round trip. Synchronous cross-region replication adds that to <em>every write</em>. Asynchronous replication avoids it but means a failover can lose the last few seconds of data.</li>
-<li><strong>Consistency.</strong> You cannot have strong consistency and low latency across regions — PACELC's "else latency or consistency" branch. So you decide <em>per operation</em>: payments strongly consistent within one region; follower counts and view counts eventually consistent globally.</li>
-<li><strong>Conflicts.</strong> With shared active-active, two regions updating the same record concurrently must be resolved — last-write-wins (loses data), version vectors, or CRDTs. Avoiding conflicts by partitioning ownership is nearly always cheaper than resolving them.</li>
-<li><strong>Data residency.</strong> GDPR and India's DPDP Act may legally require EU or Indian user data to stay in-region — which turns a technical choice into a compliance constraint and often forces partitioning anyway.</li>
+<li><strong>Consistency.</strong> You cannot have strong consistency and low latency across regions: PACELC's "else latency or consistency" branch. So you decide <em>per operation</em>: payments strongly consistent within one region; follower counts and view counts eventually consistent globally.</li>
+<li><strong>Conflicts.</strong> With shared active-active, two regions updating the same record concurrently must be resolved: last-write-wins (loses data), version vectors, or CRDTs. Avoiding conflicts by partitioning ownership is nearly always cheaper than resolving them.</li>
+<li><strong>Data residency.</strong> GDPR and India's DPDP Act may legally require EU or Indian user data to stay in-region, which turns a technical choice into a compliance constraint and often forces partitioning anyway.</li>
 <li><strong>Split brain.</strong> If regions cannot see each other, both may believe they are primary. Requires a quorum or an external arbiter.</li>
 <li><strong>Cost.</strong> Cross-region data transfer is expensive and often the largest surprise on the bill.</li>
 </ol>
-<p><strong>The pragmatic recommendation:</strong> "Start with multi-<em>AZ</em> within one region — that covers the overwhelming majority of real failures at a fraction of the complexity. Go multi-region when you have a genuine requirement: regulatory data residency, a latency SLA for a distant user base, or a disaster-recovery RTO that a single region cannot meet. And then partition ownership by user rather than sharing writes, because conflict resolution is the part that never stops costing you."</p>
-<p><strong>Define RPO and RTO explicitly</strong> — how much data may be lost, and how long recovery may take. Those two numbers determine the architecture more than any preference does.</p>`
+<p><strong>The pragmatic recommendation:</strong> "Start with multi-<em>AZ</em> within one region, that covers the overwhelming majority of real failures at a fraction of the complexity. Go multi-region when you have a genuine requirement: regulatory data residency, a latency SLA for a distant user base, or a disaster-recovery RTO that a single region cannot meet. And then partition ownership by user rather than sharing writes, because conflict resolution is the part that never stops costing you."</p>
+<p><strong>Define RPO and RTO explicitly</strong>: how much data may be lost, and how long recovery may take. Those two numbers determine the architecture more than any preference does.</p>`
 }
 ]);

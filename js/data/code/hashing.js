@@ -1,16 +1,16 @@
 registerCode("hashing", {
-intro: `<p>A hash map turns a key into an array index by running it through a hash function. That is why lookup is <strong>O(1) on average</strong> — no searching, just arithmetic and one jump.</p>
+intro: `<p>A hash map turns a key into an array index by running it through a hash function. That is why lookup is <strong>O(1) on average</strong>: no searching, just arithmetic and one jump.</p>
 <table>
 <tr><th>Operation</th><th>Average</th><th>Worst case</th></tr>
 <tr><td>get / put / remove</td><td>O(1)</td><td>O(n), or O(log n) in modern Java</td></tr>
 <tr><td>containsKey</td><td>O(1)</td><td>Same</td></tr>
 <tr><td>Iterate</td><td>O(n)</td><td>Order is not guaranteed</td></tr>
 </table>
-<p><strong>Collisions</strong> — two keys landing in the same bucket — are handled by chaining them in a list. Java 8 converts a bucket to a red-black tree once it holds eight entries, which bounds the worst case at O(log n) instead of O(n).</p>
+<p><strong>Collisions</strong> (two keys landing in the same bucket) are handled by chaining them in a list. Java 8 converts a bucket to a red-black tree once it holds eight entries, which bounds the worst case at O(log n) instead of O(n).</p>
 <p><strong>Two rules that cause real bugs:</strong></p>
 <table>
 <tr><td>Equal objects must have equal hash codes. Override <code>hashCode</code> whenever you override <code>equals</code>, or lookups silently miss.</td></tr>
-<tr><td>Keys must be <strong>immutable</strong>. Mutate a key after inserting and its hash changes, so it sits in the wrong bucket — unfindable and unremovable.</td></tr>
+<tr><td>Keys must be <strong>immutable</strong>. Mutate a key after inserting and its hash changes, so it sits in the wrong bucket: unfindable and unremovable.</td></tr>
 </table>
 <p>The pattern to recognise: whenever a question says "have I seen this before", or asks you to turn an O(n²) pair-scan into one pass, the answer is a hash map.</p>`,
 questions: [
@@ -30,7 +30,7 @@ questions: [
 def counts(a: list[int]) -> dict[int, int]:
     return dict(Counter(a))` },
     { name: "Array counting, bounded values", time: "O(n)", space: "O(k)",
-      note: "If the values are small and bounded — digits, letters, ages — an array beats a map outright: no hashing, no boxing, perfect cache locality.",
+      note: "If the values are small and bounded (digits, letters, ages) an array beats a map outright: no hashing, no boxing, perfect cache locality.",
       java: `public static int[] counts(int[] a, int maxValue) {
     int[] count = new int[maxValue + 1];
     for (int x : a) count[x]++;
@@ -119,7 +119,7 @@ def counts(a: list[int]) -> dict[int, int]:
         best = max(best, run)
     return best` },
     { name: "Set, counting only from run starts", time: "O(n)", space: "O(n)", best: true,
-      note: "Put everything in a set, then only start counting at a value whose predecessor is absent — that is the head of a run. Each element is walked at most once across all runs, so it really is O(n).",
+      note: "Put everything in a set, then only start counting at a value whose predecessor is absent, that is the head of a run. Each element is walked at most once across all runs, so it really is O(n).",
       java: `public static int longest(int[] a) {
     Set<Integer> set = new HashSet<>();
     for (int x : a) set.add(x);

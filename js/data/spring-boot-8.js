@@ -62,7 +62,7 @@ registerSimple("spring-boot", {
 "What does Actuator give you, and how do you make a Spring Boot service production-ready?":
 `Actuator adds endpoints for health checks, metrics and app information. Production-ready also means: separate liveness and readiness checks, metrics sent to a monitoring system, structured logs with trace ids, graceful shutdown so requests in progress finish, sensible timeouts, and secrets kept out of the code.`,
 
-"How do you add observability — traces, metrics and correlated logs — to a Spring Boot service?":
+"How do you add observability (traces, metrics and correlated logs) to a Spring Boot service?":
 `Observability means being able to see what your service is doing. <b>Metrics</b> show trends (requests per second, error rate), <b>traces</b> follow one request across services, and <b>logs</b> give the detail. The key is putting the same trace id in all three, so you can go from an alert straight to the exact failing request.`,
 
 "How would you add an LLM feature to a Spring Boot service, and what breaks?":

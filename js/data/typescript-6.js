@@ -45,11 +45,11 @@ export const env = Env.parse(process.env);   // crashes on boot if misconfigured
 <table>
 <tr><th>Also worth knowing</th><th>Detail</th></tr>
 <tr><td><code>unknown</code> over <code>any</code></td><td><code>unknown</code> forces you to narrow before use; <code>any</code> disables checking entirely and spreads</td></tr>
-<tr><td><code>satisfies</code></td><td>Checks a value against a type <em>without widening</em> it — keeps literal inference</td></tr>
+<tr><td><code>satisfies</code></td><td>Checks a value against a type <em>without widening</em> it: keeps literal inference</td></tr>
 <tr><td>Branded types</td><td><code>type UserId = string &amp; { __brand: 'UserId' }</code> stops passing an OrderId where a UserId belongs</td></tr>
 <tr><td><code>strict: true</code></td><td>Non-negotiable. <code>noUncheckedIndexedAccess</code> too — <code>arr[0]</code> really can be undefined.</td></tr>
 </table>
-<p><strong>The principle to name:</strong> "Parse, don't validate. Rather than checking a value and carrying on with the same loose type, I convert it into a type that <em>cannot</em> be invalid. After the parse boundary, the rest of the code needs no defensive checks — and the compiler enforces that."</p>`
+<p><strong>A good way to put it:</strong> "Parse, don't validate. Rather than checking a value and carrying on with the same loose type, I convert it into a type that <em>cannot</em> be invalid. After the parse boundary, the rest of the code needs no defensive checks, and the compiler enforces that."</p>`
 },
 {
   q: "Explain async/await, promise combinators and error handling in JavaScript",
@@ -57,8 +57,8 @@ export const env = Env.parse(process.env);   // crashes on boot if misconfigured
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Zoho", "Cognizant", "Optum", "Uber"],
   a: `<table>
 <tr><th>Combinator</th><th>Resolves when</th><th>Rejects when</th></tr>
-<tr><td><code>Promise.all</code></td><td>All succeed — returns an array</td><td><strong>Any</strong> one fails, immediately</td></tr>
-<tr><td><strong><code>Promise.allSettled</code></strong></td><td>All settle — never rejects</td><td>Never. Inspect each <code>status</code>.</td></tr>
+<tr><td><code>Promise.all</code></td><td>All succeed: returns an array</td><td><strong>Any</strong> one fails, immediately</td></tr>
+<tr><td><strong><code>Promise.allSettled</code></strong></td><td>All settle, never rejects</td><td>Never. Inspect each <code>status</code>.</td></tr>
 <tr><td><code>Promise.race</code></td><td>The first to <em>settle</em></td><td>If the first to settle rejects</td></tr>
 <tr><td><code>Promise.any</code></td><td>The first to <em>succeed</em></td><td>Only if all fail (<code>AggregateError</code>)</td></tr>
 </table>
@@ -87,7 +87,7 @@ for (const chunk of chunks(items, 10)) await Promise.all(chunk.map(save));</code
 <tr><th>Trap</th><th>Detail</th></tr>
 <tr><td>Unhandled rejection</td><td>A promise created but never awaited or caught. Node can exit non-zero; browsers log it.</td></tr>
 <tr><td><code>await</code> in a <code>try</code>, error thrown in <code>finally</code></td><td>Replaces the original error, exactly like Java</td></tr>
-<tr><td>Rejecting with a non-Error</td><td><code>throw 'oops'</code> loses the stack trace — always throw an <code>Error</code></td></tr>
+<tr><td>Rejecting with a non-Error</td><td><code>throw 'oops'</code> loses the stack trace, always throw an <code>Error</code></td></tr>
 <tr><td>Returning inside <code>.then</code> vs awaiting</td><td>Forgetting to return breaks the chain silently</td></tr>
 <tr><td>Errors escaping an async callback</td><td>An <code>async</code> function passed where a sync one is expected rejects into nothing</td></tr>
 </table>
@@ -102,6 +102,6 @@ try {
 
 // Shorthand, where supported:
 await fetch(url, { signal: AbortSignal.timeout(5000) });</code></pre>
-<p><strong>The mental model to state:</strong> "<code>await</code> does not block — it returns control to the caller and schedules the rest of the function as a microtask. That is why two sequential awaits of independent work waste time for no reason, and why <code>Promise.all</code> is usually the fix. And every <code>await</code> is a point where the world can change underneath you, which is where stale-closure bugs come from."</p>`
+<p><strong>Something like:</strong> "<code>await</code> does not block. It returns control to the caller and schedules the rest of the function as a microtask. That is why two sequential awaits of independent work waste time for no reason, and why <code>Promise.all</code> is usually the fix. And every <code>await</code> is a point where the world can change underneath you, which is where stale-closure bugs come from."</p>`
 }
 ]);

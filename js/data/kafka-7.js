@@ -164,7 +164,7 @@ If not: more partitions and consumers, or faster processing.</code></pre>
 <tr><td>Compression</td><td>Almost always on; zstd or lz4 at the producer</td></tr>
 </table>
 <p><strong>Warnings worth adding:</strong> adding partitions later changes which partition a key maps to, so ordering by key breaks at that moment, which is why you size generously up front. Very high partition counts (tens of thousands per cluster) cost memory and rebalance time; KRaft raised the ceiling, but it still exists.</p>
-<p><strong>The summary sentence:</strong> "Partitions come from consumer throughput, brokers come from disk and network, retention comes from how far back anyone must replay. Then check how long it takes to recover from a consumer outage."</p>`
+<p><strong>Something like:</strong> "Partitions come from consumer throughput, brokers come from disk and network, retention comes from how far back anyone must replay. Then check how long it takes to recover from a consumer outage."</p>`
 },
 {
   q: "Messages arrive out of order. Find the five ways ordering breaks in Kafka",
@@ -211,6 +211,6 @@ int rows = jdbc.update("""
     where order_id = ? and version &lt; ?""",
     e.status(), e.version(), e.orderId(), e.version());
 // rows == 0: a stale or duplicate event. Skip it safely.</code></pre>
-<p><strong>What to say:</strong> "Kafka only orders records inside one partition. I key by the entity, keep processing sequential per key, and still put a version on every event so that a retry or a repartition cannot apply an old state over a newer one."</p>`
+<p><strong>You could say:</strong> "Kafka only orders records inside one partition. I key by the entity, keep processing sequential per key, and still put a version on every event so that a retry or a repartition cannot apply an old state over a newer one."</p>`
 }
 ]);

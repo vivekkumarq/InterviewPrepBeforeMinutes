@@ -5,7 +5,7 @@ registerSimple("spring-security", {
 "What is the difference between authentication providers, UserDetailsService and AuthenticationManager?":
 `The <b>AuthenticationManager</b> is the front desk that receives login attempts. It hands each attempt to an <b>AuthenticationProvider</b> that knows how to check one kind of login, such as username and password. That provider uses a <b>UserDetailsService</b> to load the user's stored details (password hash and roles) from your database.`,
 
-"How do you prevent common attacks — brute force, session fixation, clickjacking?":
+"How do you prevent common attacks: brute force, session fixation, clickjacking?":
 `<b>Brute force</b> (guessing passwords over and over): limit attempts, slow down repeated failures and add multi-factor login. <b>Session fixation</b> (an attacker planting a session id before you log in): give the user a new session id after login. <b>Clickjacking</b> (your site hidden inside another site to trick clicks): send headers that forbid other sites from framing yours.`,
 
 "How does Spring Security handle password encoding and migration between algorithms?":
@@ -41,7 +41,7 @@ registerSimple("spring-security", {
 "What is the difference between authentication and authorization failures, and which status codes?":
 `<b>401 Unauthorized</b> means authentication failed: there is no token, or it is invalid or expired, so the server does not know who you are. <b>403 Forbidden</b> means authorization failed: the server knows who you are, but you are not allowed to do this. The name 401 is misleading; it really means "unauthenticated".`,
 
-"How would you secure a REST API end to end — give the full checklist":
+"How would you secure a REST API end to end, give the full checklist":
 `Use HTTPS everywhere, authenticate every request (usually with short-lived tokens), check permissions and ownership on every action, validate all input, rate-limit to stop abuse, return safe error messages, keep secrets out of code, keep libraries updated, and log security events so you can spot attacks.`,
 
 "How do you test Spring Security configuration?":
@@ -50,7 +50,7 @@ registerSimple("spring-security", {
 "What is the difference between stateless and stateful authentication at scale?":
 `<b>Stateful</b>: the server remembers who is logged in (a session), so with many servers they must share that memory, often in Redis. <b>Stateless</b>: each request carries a signed token proving who you are, so any server can handle it without shared storage. Stateless scales more easily, but logging someone out instantly is harder.`,
 
-"How do you store and rotate JWTs safely — and where should the token actually live?":
+"How do you store and rotate JWTs safely, and where should the token actually live?":
 `In the browser, storing tokens in localStorage is risky, because any malicious script injected into the page can read them. A safer approach is an HttpOnly cookie, which scripts cannot read, combined with CSRF protection. Keep access tokens short-lived and rotate refresh tokens so a stolen one stops working quickly.`,
 
 "How do you prevent SQL injection, XSS and CSRF in a Spring application?":
@@ -59,7 +59,7 @@ registerSimple("spring-security", {
 "How does method-level security work, and how do you implement multi-tenant authorization?":
 `Annotations like <code>@PreAuthorize("hasRole('ADMIN')")</code> on a method make Spring check permissions before the method runs. For multi-tenant apps, where several companies share one system, you also check that the data being accessed belongs to the user's company, either in those annotations or by always filtering queries by company id.`,
 
-"Explain OAuth2 and OIDC — the flows, and which one to use where":
+"Explain OAuth2 and OIDC: the flows, and which one to use where":
 `<b>OAuth2</b> is about permission: it lets an app act on a user's behalf without seeing their password, using access tokens. <b>OIDC</b> adds identity on top, giving an ID token that says who the user is. Use the authorization code flow with PKCE for web and mobile apps, and the client credentials flow for service-to-service calls.`,
 
 "How do you secure secrets and dependencies in a Java service?":
@@ -101,7 +101,7 @@ registerSimple("spring-security", {
 "How do you secure passwords? Explain hashing vs encryption.":
 `<b>Encryption</b> can be reversed with a key; <b>hashing</b> is one-way and cannot. Passwords must be hashed, so even if the database leaks nobody can recover them. Use a slow algorithm designed for passwords, such as BCrypt or Argon2, which adds a random "salt" and makes guessing billions of passwords impractical.`,
 
-"What is method-level security — @PreAuthorize vs @Secured?":
+"What is method-level security: @PreAuthorize vs @Secured?":
 `Both protect individual methods. <code>@Secured("ROLE_ADMIN")</code> only checks role names. <code>@PreAuthorize</code> accepts expressions, so it can also check the method's arguments, such as "is this user the owner of this order?". <code>@PreAuthorize</code> is more powerful and is the usual choice.`,
 
 "How do you implement role-based access control (RBAC)?":

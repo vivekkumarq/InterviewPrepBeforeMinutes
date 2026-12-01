@@ -8,12 +8,12 @@ appendTopic("dsa", [
 <tr><th>Step</th><th>What to actually say and do</th></tr>
 <tr><td><strong>1. Restate and clarify</strong></td><td>"So given an array of integers, I return the two indices that sum to the target. Can values repeat? Is there exactly one answer? Can the array be empty? Are values signed?"</td></tr>
 <tr><td><strong>2. Work an example by hand</strong></td><td>Take a small input and trace it aloud. This is where the pattern usually reveals itself.</td></tr>
-<tr><td><strong>3. State the brute force</strong></td><td>"The obvious approach is every pair, O(n²)." — you now have <em>a</em> solution, which is a real safety net.</td></tr>
-<tr><td><strong>4. Find the bottleneck</strong></td><td>"The inner loop is re-scanning what I already saw. If I remembered it, the lookup is O(1)." — this is where the optimisation comes from.</td></tr>
+<tr><td><strong>3. State the brute force</strong></td><td>"The obvious approach is every pair, O(n²).". You now have <em>a</em> solution, which is a real safety net.</td></tr>
+<tr><td><strong>4. Find the bottleneck</strong></td><td>"The inner loop is re-scanning what I already saw. If I remembered it, the lookup is O(1).". This is where the optimisation comes from.</td></tr>
 <tr><td><strong>5. Confirm before coding</strong></td><td>"So: one pass, a hash map of value to index, O(n) time and O(n) space. Shall I code that?"</td></tr>
 <tr><td><strong>6. Code cleanly</strong></td><td>Real names, no cleverness, guard the edges. Say what you are doing as you write.</td></tr>
 <tr><td><strong>7. Trace it on the example</strong></td><td>Walk your own code line by line. This catches most off-by-one errors before the interviewer does.</td></tr>
-<tr><td><strong>8. State complexity and edges</strong></td><td>Time, space, and the cases you handled — empty, single element, all duplicates, overflow.</td></tr>
+<tr><td><strong>8. State complexity and edges</strong></td><td>Time, space, and the cases you handled: empty, single element, all duplicates, overflow.</td></tr>
 </table>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Constraint size mapped to the expected algorithmic complexity">
@@ -46,14 +46,14 @@ appendTopic("dsa", [
 <tr><td>Cycle, or "is it connected"</td><td>DFS with states, or union-find</td></tr>
 <tr><td>"In place, O(1) space"</td><td>Two pointers, index-as-hash, or bit tricks</td></tr>
 </table>
-<p><strong>What to do when you are genuinely stuck</strong> — this is the part worth rehearsing, because it will happen:</p>
+<p><strong>What to do when you are genuinely stuck</strong>: this is the part worth rehearsing, because it will happen:</p>
 <ul>
-<li><strong>Say what you know.</strong> "I can see this needs the previous state, so it smells like DP — I am working out what the state should be." Silence gives the interviewer nothing to help with.</li>
+<li><strong>Say what you know.</strong> "I can see this needs the previous state, so it smells like DP. I am working out what the state should be." Silence gives the interviewer nothing to help with.</li>
 <li><strong>Solve a smaller version.</strong> Two elements instead of n. One dimension instead of two.</li>
 <li><strong>Ask for a hint.</strong> It costs less than five silent minutes, and it is what you would do with a colleague.</li>
 <li><strong>Write the brute force.</strong> A working O(n²) beats an unfinished O(n) every time.</li>
 </ul>
-<p><strong>The single highest-value habit:</strong> think out loud continuously. The interviewer cannot award marks for reasoning they cannot hear, and most of the signal they are looking for — how you decompose a problem, how you handle ambiguity, whether you check your own work — is invisible unless you narrate it.</p>`
+<p><strong>The single highest-value habit:</strong> think out loud continuously. The interviewer cannot award marks for reasoning they cannot hear, and most of the signal they are looking for (how you decompose a problem, how you handle ambiguity, whether you check your own work) is invisible unless you narrate it.</p>`
 },
 {
   q: "How do you pick the right data structure for a problem?",
@@ -69,7 +69,7 @@ appendTopic("dsa", [
 <tr><td>Trie</td><td>—</td><td><strong>O(L)</strong></td><td>O(L)</td><td>O(L)</td><td>Lexicographic</td></tr>
 <tr><td>Deque (ArrayDeque)</td><td>O(1) ends</td><td>O(n)</td><td>O(1) ends</td><td>O(1) ends</td><td>Insertion</td></tr>
 </table>
-<p>* only when you already hold the node — reaching it is O(n).</p>
+<p>* only when you already hold the node: reaching it is O(n).</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="Decision path from access pattern to data structure">
   <rect class="dg-fill" x="16" y="60" width="128" height="34" rx="6"/><text class="dg-s" x="80" y="82" text-anchor="middle">what do I need?</text>
@@ -95,7 +95,7 @@ appendTopic("dsa", [
 <tr><td>Autocomplete, wildcard search</td><td>Trie</td><td>Cost depends on word length, not dictionary size</td></tr>
 <tr><td>Undo, backtracking, matching brackets</td><td>Stack</td><td>LIFO is literally the requirement</td></tr>
 <tr><td>Level-order, shortest path</td><td>Queue</td><td>FIFO explores by distance</td></tr>
-<tr><td>Merging groups as edges arrive</td><td>Union-Find</td><td>Near-constant, incremental — DFS needs the whole graph up front</td></tr>
+<tr><td>Merging groups as edges arrive</td><td>Union-Find</td><td>Near-constant, incremental: DFS needs the whole graph up front</td></tr>
 <tr><td>Membership at huge scale, some false positives OK</td><td>Bloom filter</td><td>A few bits per element instead of the whole key</td></tr>
 </table>
 <pre><code>// The combination that solves a surprising number of problems:
@@ -126,6 +126,6 @@ class RandomizedSet {
     }
     int getRandom() { return values.get(rnd.nextInt(values.size())); }
 }</code></pre>
-<p><strong>The way to answer this in an interview:</strong> "I start from the operations, not the data. If the dominant operation is lookup by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the extreme, a heap. Then I check whether one structure can serve every required operation in the required time — and if not, I combine two, which is exactly what an LRU cache is."</p>`
+<p><strong>The way to answer this in an interview:</strong> "I start from the operations, not the data. If the dominant operation is lookup by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the extreme, a heap. Then I check whether one structure can serve every required operation in the required time, and if not, I combine two, which is exactly what an LRU cache is."</p>`
 }
 ]);

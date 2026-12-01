@@ -1,9 +1,9 @@
 appendTopic("coding-dp", [
 {
-  q: "Knapsack and its family — subset sum, partition, coin change and target sum",
+  q: "Knapsack and its family: subset sum, partition, coin change and target sum",
   level: "advanced", hot: true, tags: ["dp", "knapsack", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Walmart", "Oracle"],
-  a: `<p>Half of all DP questions are knapsack in disguise. Learn the two shapes — <strong>0/1</strong> (each item once) and <strong>unbounded</strong> (items reusable) — and the rest are relabelling.</p>
+  a: `<p>Half of all DP questions are knapsack in disguise. Learn the two shapes: <strong>0/1</strong> (each item once) and <strong>unbounded</strong> (items reusable), and the rest are relabelling.</p>
 <pre><code>// 0/1 KNAPSACK — dp[w] = best value achievable with capacity w
 int[] dp = new int[W + 1];
 for (int i = 0; i &lt; n; i++)
@@ -29,7 +29,7 @@ for (int i = 0; i &lt; n; i++)
 <tr><td>Target sum (+/− signs)</td><td>Subset sum</td><td>Choosing the <code>+</code> set: <code>(total + target) / 2</code></td></tr>
 <tr><td>Last stone weight II</td><td>Partition</td><td>Minimise the difference of two subsets</td></tr>
 <tr><td>Coin change (fewest coins)</td><td><strong>Unbounded</strong>, minimising</td><td>Initialise to a sentinel, not zero</td></tr>
-<tr><td>Coin change II (count ways)</td><td><strong>Unbounded</strong>, counting</td><td><strong>Coins outer, amount inner</strong> — see below</td></tr>
+<tr><td>Coin change II (count ways)</td><td><strong>Unbounded</strong>, counting</td><td><strong>Coins outer, amount inner</strong>: see below</td></tr>
 <tr><td>Combination sum IV</td><td>Counting <em>permutations</em></td><td><strong>Amount outer, coins inner</strong></td></tr>
 <tr><td>Rod cutting</td><td>Unbounded knapsack</td><td>Length is weight, price is value</td></tr>
 <tr><td>Ones and zeroes</td><td>0/1 with <em>two</em> capacities</td><td><code>dp[m][n]</code>, both loops backward</td></tr>
@@ -59,7 +59,7 @@ for (int a = 1; a &lt;= amount; a++)
 return dp[amount] &gt; amount ? -1 : dp[amount];
 // amount+1 is unreachable (the most coins possible is amount ones), so it
 // works as infinity and cannot overflow.</code></pre>
-<p><strong>Complexity:</strong> O(n·W) time, O(W) space after rolling the table. Note this is <em>pseudo-polynomial</em> — W is a value, not an input size, so a capacity of 10⁹ is infeasible even with ten items. Saying that is the difference between reciting knapsack and understanding it, and it is the standard follow-up.</p>`
+<p><strong>Complexity:</strong> O(n·W) time, O(W) space after rolling the table. Note this is <em>pseudo-polynomial</em>: W is a value, not an input size, so a capacity of 10⁹ is infeasible even with ten items. Saying that is the difference between reciting knapsack and understanding it, and it is the standard follow-up.</p>`
 },
 {
   q: "Sequence DP: LIS, LCS, edit distance and the state that connects them",
@@ -127,6 +127,6 @@ for (int i = 1; i &lt;= n; i++) {
 // The cost: you can no longer reconstruct the actual sequence, only its
 // length, because the earlier rows are gone. State that trade-off — it is
 // exactly what the interviewer is checking you noticed.</code></pre>
-<p><strong>The connecting idea:</strong> every two-sequence DP is "given prefixes of length i and j, what is the answer?" — and the transition is always "characters match, or skip one side". Once you see that, LCS, edit distance, wildcard matching and distinct subsequences stop being four problems and become one grid with four different rules in the cell.</p>`
+<p><strong>The connecting idea:</strong> every two-sequence DP is "given prefixes of length i and j, what is the answer?": and the transition is always "characters match, or skip one side". Once you see that, LCS, edit distance, wildcard matching and distinct subsequences stop being four problems and become one grid with four different rules in the cell.</p>`
 }
 ]);

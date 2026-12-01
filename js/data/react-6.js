@@ -44,7 +44,7 @@ const count = useCart((s) =&gt; s.items.length);    // re-renders ONLY when the
 <tr><td>One source of truth per value</td><td>Two copies will disagree</td></tr>
 <tr><td>Put filters and pagination in the URL</td><td>Free sharing, refresh and back-button behaviour</td></tr>
 </table>
-<p><strong>The honest recommendation:</strong> "Most apps that reach for Redux are really solving a server-cache problem. Adding a query library usually removes 60–70% of the store outright, and what is left is small enough for <code>useState</code> plus one lightweight store. I would only reach for Redux Toolkit on a large team where the enforced pattern and the devtools time-travel are worth the boilerplate."</p>`
+<p><strong>You could say:</strong> "Most apps that reach for Redux are really solving a server-cache problem. Adding a query library usually removes 60–70% of the store outright, and what is left is small enough for <code>useState</code> plus one lightweight store. I would only reach for Redux Toolkit on a large team where the enforced pattern and the devtools time-travel are worth the boilerplate."</p>`
 },
 {
   q: "How do you find and fix React performance problems?",
@@ -57,7 +57,7 @@ const count = useCart((s) =&gt; s.items.length);    // re-renders ONLY when the
 <table>
 <tr><th>Symptom</th><th>Usual cause</th><th>Fix</th></tr>
 <tr><td>Typing lags in a form</td><td>Every keystroke re-renders a large tree</td><td><code>useDeferredValue</code>, or keep the input state local</td></tr>
-<tr><td>A long list is slow</td><td>Thousands of DOM nodes</td><td><strong>Virtualise</strong> — TanStack Virtual, react-window</td></tr>
+<tr><td>A long list is slow</td><td>Thousands of DOM nodes</td><td><strong>Virtualise</strong>: TanStack Virtual, react-window</td></tr>
 <tr><td>Everything re-renders on any change</td><td>One big Context object</td><td>Split contexts; use store selectors</td></tr>
 <tr><td>A child re-renders with identical props</td><td>A new object or function created each render</td><td><code>useMemo</code>/<code>useCallback</code> + <code>React.memo</code></td></tr>
 <tr><td>Slow first load</td><td>One large bundle</td><td><code>React.lazy</code> + Suspense, route-level splitting</td></tr>
@@ -82,7 +82,7 @@ const deferred = useDeferredValue(query);      // the input stays responsive;
                                                 // the heavy list lags behind
 const [isPending, startTransition] = useTransition();
 startTransition(() =&gt; setTab(next));           // mark it non-urgent</code></pre>
-<p><strong>The React Compiler is worth naming:</strong> it memoises automatically at build time, which removes most manual <code>useMemo</code> and <code>useCallback</code>. Where it is adopted, the advice shifts from "memoise carefully" to "write plain code and let the compiler handle it" — so it is worth knowing whether the team is using it before optimising by hand.</p>
-<p><strong>What to say:</strong> "I profile before changing anything, because the intuitive culprit is usually wrong. The biggest wins are almost never micro-memoisation — they are virtualising a long list, splitting a bundle, or realising a Context was re-rendering the whole tree."</p>`
+<p><strong>The React Compiler is worth naming:</strong> it memoises automatically at build time, which removes most manual <code>useMemo</code> and <code>useCallback</code>. Where it is adopted, the advice shifts from "memoise carefully" to "write plain code and let the compiler handle it", so it is worth knowing whether the team is using it before optimising by hand.</p>
+<p><strong>A good way to put it:</strong> "I profile before changing anything, because the intuitive culprit is usually wrong. The biggest wins are almost never micro-memoisation. They are virtualising a long list, splitting a bundle, or realising a Context was re-rendering the whole tree."</p>`
 }
 ]);

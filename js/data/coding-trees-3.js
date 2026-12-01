@@ -7,10 +7,10 @@ appendTopic("coding-trees", [
 <tr><th>Traversal</th><th>Order</th><th>Use it for</th></tr>
 <tr><td><strong>In-order</strong></td><td>Left, <b>Node</b>, Right</td><td><strong>BST → sorted output.</strong> Validation, k-th smallest, BST-to-list</td></tr>
 <tr><td><strong>Pre-order</strong></td><td><b>Node</b>, Left, Right</td><td>Copying a tree, serialisation, prefix expressions</td></tr>
-<tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td><strong>Anything needing children's results first</strong> — height, diameter, deletion</td></tr>
+<tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td><strong>Anything needing children's results first</strong>: height, diameter, deletion</td></tr>
 <tr><td><strong>Level-order</strong></td><td>BFS by depth</td><td>Right side view, zigzag, minimum depth, level averages</td></tr>
 </table>
-<p><strong>The decision rule:</strong> does the node's answer depend on its children's answers? Then it is post-order — compute below, combine above. Almost every "return a value up the tree" problem is post-order, even when nobody says the word.</p>
+<p><strong>The decision rule:</strong> does the node's answer depend on its children's answers? Then it is post-order: compute below, combine above. Almost every "return a value up the tree" problem is post-order, even when nobody says the word.</p>
 <pre><code>// VALIDATE A BST — the bug everyone writes first
 boolean bad(TreeNode n) {                    // WRONG
     return n.left.val &lt; n.val &amp;&amp; n.right.val &gt; n.val;   // only checks NEIGHBOURS
@@ -50,16 +50,16 @@ while (cur != null || !st.isEmpty()) {
 <tr><td>Height / maximum depth</td><td>Post-order — <code>1 + max(left, right)</code></td></tr>
 <tr><td>Diameter</td><td>Post-order, returning height while updating a global best</td></tr>
 <tr><td>Balanced tree check</td><td>Post-order returning −1 as the "unbalanced" sentinel</td></tr>
-<tr><td>Lowest common ancestor</td><td>Post-order — the node where both sides return non-null</td></tr>
+<tr><td>Lowest common ancestor</td><td>Post-order: the node where both sides return non-null</td></tr>
 <tr><td>K-th smallest in a BST</td><td>In-order with a counter, stop early</td></tr>
 <tr><td>Serialise / deserialise</td><td>Pre-order with explicit null markers</td></tr>
 <tr><td>Right side view</td><td>Level-order, last node of each level</td></tr>
 <tr><td>Path sum / root-to-leaf paths</td><td>Pre-order with backtracking</td></tr>
 </table>
-<p><strong>Complexity across all of them:</strong> O(n) time — every node is visited once. Space is O(h): O(log n) balanced, O(n) skewed. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity", and the skewed case is the follow-up.</p>`
+<p><strong>Complexity across all of them:</strong> O(n) time. Every node is visited once. Space is O(h): O(log n) balanced, O(n) skewed. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity", and the skewed case is the follow-up.</p>`
 },
 {
-  q: "Lowest common ancestor — the three versions you should know",
+  q: "Lowest common ancestor: the three versions you should know",
   level: "advanced", hot: true, tags: ["trees", "lca", "recursion", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs"],
   a: `<pre><code>// 1. BINARY TREE — the famous six-line solution
@@ -123,7 +123,7 @@ TreeNode lcaBst(TreeNode root, TreeNode p, TreeNode q) {
 <p><strong>The edge case to state before coding:</strong> is a node its own ancestor? By the standard definition, yes — <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what encodes that, and saying so out loud shows you understood the line rather than memorised it.</p>`
 },
 {
-  q: "Tries, heaps and balanced trees — which structure for which requirement?",
+  q: "Tries, heaps and balanced trees. Which structure for which requirement?",
   level: "advanced", tags: ["trie", "heap", "bst", "data-structures"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Oracle"],
   a: `<pre><code>// TRIE — prefix search in O(length), independent of how many words are stored
@@ -187,6 +187,6 @@ memory              contiguous array        node per entry + pointers
 <tr><td>Maximum XOR of two numbers</td><td>Binary trie over the 32 bits, greedily take the opposite bit</td></tr>
 <tr><td>Wildcard matching <code>.</code></td><td>Branch into all 26 children on a dot</td></tr>
 </table>
-<p><strong>Red-black vs AVL, if pushed:</strong> AVL is more strictly balanced, so lookups are marginally faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code> — and for the treeified <code>HashMap</code> buckets added in Java 8 — because mixed read/write workloads are the common case.</p>`
+<p><strong>Red-black vs AVL, if pushed:</strong> AVL is more strictly balanced, so lookups are marginally faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code> — and for the treeified <code>HashMap</code> buckets added in Java 8, because mixed read/write workloads are the common case.</p>`
 }
 ]);
