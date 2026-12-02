@@ -22,9 +22,9 @@ Set&lt;String&gt; seen = ConcurrentHashMap.newKeySet();
 List&lt;Employee&gt; unique = employees.stream()
     .filter(e -&gt; seen.add(e.email()))          // add() returns false if already present
     .toList();</code></pre>
-<p><strong>Why <code>HashSet</code> is the wrong answer here:</strong> it deduplicates but destroys order, and the question specifically says "preserving order". <code>LinkedHashSet</code> maintains a doubly linked list through its entries, so iteration follows insertion order at no extra lookup cost.</p>
-<p><strong>The trap in option 4:</strong> a stateful predicate inside <code>filter</code> is explicitly discouraged by the Stream documentation because it breaks under <code>parallelStream()</code>. It is fine sequentially, and worth saying you know the limitation: that is what separates a memorised answer from an understood one.</p>
-<p><strong>Follow-up they often add:</strong> "what if the objects have no <code>equals</code>?": then <code>distinct()</code> falls back to identity and removes nothing. Either implement <code>equals</code>/<code>hashCode</code>, use a record, or deduplicate by an explicit key as in options 3 and 4.</p>`
+<p><strong>Why <code>HashSet</code> is the wrong answer here:</strong> it removes duplicates but scrambles the order, and the question says "preserving order". <code>LinkedHashSet</code> keeps a doubly linked list running through its entries, so looping follows the order items were added, with no extra lookup cost.</p>
+<p><strong>The trap in option 4:</strong> a predicate inside <code>filter</code> that remembers things is warned against in the Stream documentation, because it breaks under <code>parallelStream()</code>. It is fine on a single thread, and it is worth saying you know the limit. That is what separates a memorised answer from an understood one.</p>
+<p><strong>A follow-up they often add:</strong> "what if the objects have no <code>equals</code>?" Then <code>distinct()</code> falls back to identity and removes nothing. Either implement <code>equals</code>/<code>hashCode</code>, use a record, or remove duplicates by a key you choose, as in options 3 and 4.</p>`
 },
 {
   q: "How do you sort a HashMap by key and by value?",
@@ -50,11 +50,11 @@ Map&lt;String, Integer&gt; byValue = scores.entrySet().stream()
                                                 //     and your ordering is thrown away</code></pre>
 <p><strong>The two mistakes interviewers watch for:</strong></p>
 <ol>
-<li><strong>Forgetting <code>LinkedHashMap::new</code></strong>: <code>Collectors.toMap</code> returns a <code>HashMap</code> by default, so all that careful sorting is discarded the moment you collect. This is the single most common bug in this answer.</li>
-<li><strong>Forgetting the merge function</strong>: the two-argument <code>toMap</code> throws <code>IllegalStateException</code> on duplicate keys. Keys are unique here so it is safe, but stating the four-argument form shows you know why.</li>
+<li><strong>Forgetting <code>LinkedHashMap::new</code></strong>: <code>Collectors.toMap</code> returns a <code>HashMap</code> by default, so all that careful sorting is thrown away the moment you collect. This is the most common bug in this answer.</li>
+<li><strong>Forgetting the merge function</strong>: the two-argument <code>toMap</code> throws <code>IllegalStateException</code> on duplicate keys. The keys are unique here, so it is safe, but using the four-argument form shows you know why.</li>
 </ol>
-<p><strong>The generics detail:</strong> <code>Map.Entry.comparingByValue().reversed()</code> alone fails to compile because type inference cannot resolve it after <code>reversed()</code>. The explicit type witness <code>Map.Entry.&lt;String, Integer&gt;comparingByValue()</code> fixes it. A genuinely confusing error that catches people in a live coding round.</p>
-<p><strong>If you only need the top N</strong>, a bounded <code>PriorityQueue</code> is O(n log k) rather than sorting everything at O(n log n).</p>`
+<p><strong>The generics detail:</strong> <code>Map.Entry.comparingByValue().reversed()</code> on its own fails to compile, because Java cannot work out the type after <code>reversed()</code>. Stating the type yourself, <code>Map.Entry.&lt;String, Integer&gt;comparingByValue()</code>, fixes it. It is a really confusing error that catches people out in live coding rounds.</p>
+<p><strong>If you only need the top N</strong>, a size-limited <code>PriorityQueue</code> is O(n log k), instead of sorting everything at O(n log n).</p>`
 },
 {
   q: "What is the internal working of ConcurrentHashMap in Java 8 vs Java 7?",
@@ -90,8 +90,8 @@ Map&lt;String, Integer&gt; byValue = scores.entrySet().stream()
 <tr><td><code>size()</code></td><td>Locks all segments if needed</td><td>Striped counters (<code>CounterCell</code>). An estimate</td></tr>
 <tr><td>Resize</td><td>Per segment</td><td><strong>Cooperative</strong>: several threads help transfer</td></tr>
 </table>
-<p><strong>Why nulls are forbidden</strong>: a favourite follow-up: <code>map.get(k) == null</code> would be ambiguous between "absent" and "present with a null value". In a single-threaded map you can disambiguate with <code>containsKey</code>; in a concurrent map another thread can change the answer between the two calls, so the API removes the ambiguity by banning nulls entirely.</p>
-<p><strong>Always use the atomic composite methods</strong>: <code>computeIfAbsent</code>, <code>merge</code>, <code>putIfAbsent</code>, because thread-safe <em>operations</em> do not compose into thread-safe <em>logic</em>. And never do I/O or call the same map inside <code>computeIfAbsent</code>: it holds the bucket lock and can deadlock.</p>`
+<p><strong>Why nulls are not allowed</strong> is a favourite follow-up: <code>map.get(k) == null</code> could mean "missing" or "there, with a null value". In a single-threaded map you can check with <code>containsKey</code>. In a concurrent map, another thread can change the answer between the two calls, so the API removes the doubt by banning nulls completely.</p>
+<p><strong>Always use the atomic combined methods</strong> (<code>computeIfAbsent</code>, <code>merge</code>, <code>putIfAbsent</code>), because thread-safe <em>operations</em> do not add up to thread-safe <em>logic</em>. And never do I/O or call the same map inside <code>computeIfAbsent</code>: it holds the bucket lock and can deadlock.</p>`
 },
 {
   q: "Find the first non-repeating character in a string",
@@ -120,9 +120,9 @@ public static Character firstNonRepeatingFast(String s) {
     }
     return null;
 }</code></pre>
-<p>A plain <code>HashMap</code> loses ordering, so you cannot tell which qualifying character came <em>first</em>. Either use <code>LinkedHashMap</code>, or count into any map and then re-scan the original string in order, which is what the array version does.</p>
-<p><strong>Complexity:</strong> O(n) time, O(k) space where k is the alphabet size. Two passes, not nested loops. The naive O(n²) version compares every character with every other, and interviewers are specifically checking whether you avoid it.</p>
-<p><strong>Edge cases to mention before coding:</strong> empty string, all characters repeating (return null or a sentinel, ask which), case sensitivity, and non-ASCII input. For real Unicode, <code>charAt</code> returns UTF-16 code units so emoji are surrogate pairs: use <code>codePoints()</code> if that matters.</p>`
+<p>A plain <code>HashMap</code> loses the order, so you cannot tell which matching character came <em>first</em>. Either use <code>LinkedHashMap</code>, or count into any map and then go through the original string again in order, which is what the array version does.</p>
+<p><strong>Complexity:</strong> O(n) time and O(k) space, where k is the size of the alphabet. Two passes, not loops inside loops. The simple O(n²) version compares every character with every other one, and interviewers are checking that you avoid it.</p>
+<p><strong>Edge cases to mention before coding:</strong> an empty string, every character repeating (return null or a placeholder, and ask which), upper versus lower case, and non-ASCII input. For real Unicode, <code>charAt</code> returns UTF-16 code units, so an emoji takes two. Use <code>codePoints()</code> if that matters.</p>`
 },
 {
   q: "What is the difference between Iterator and ListIterator, and when do you need ListIterator?",
@@ -153,8 +153,8 @@ ListIterator&lt;String&gt; back = list.listIterator(list.size());
 while (back.hasPrevious()) {
     process(back.previous());
 }</code></pre>
-<p><strong>When you genuinely need <code>ListIterator</code>:</strong> replacing elements during iteration, inserting at a specific point while traversing, or walking backwards, none of which a plain <code>Iterator</code> supports. In practice most of these have cleaner alternatives (<code>replaceAll</code>, <code>removeIf</code>, a reversed stream), so <code>ListIterator</code> appears mainly in older code and in algorithms that must mutate a list positionally.</p>
-<p><strong>The <code>add()</code> subtlety</strong> that catches people: it inserts <em>before</em> the implicit cursor, so the newly added element is <strong>not</strong> returned by the subsequent <code>next()</code> call. The iteration continues past it. That behaviour is exactly what prevents an infinite loop when you add during traversal.</p>`
+<p><strong>When you really need <code>ListIterator</code>:</strong> replacing items while looping, inserting at a certain spot as you go, or walking backwards. A plain <code>Iterator</code> can do none of these. In practice most have cleaner alternatives (<code>replaceAll</code>, <code>removeIf</code>, a reversed stream), so <code>ListIterator</code> mostly appears in older code and in algorithms that must change a list by position.</p>
+<p><strong>The <code>add()</code> detail</strong> that catches people out: it inserts <em>before</em> the hidden cursor, so the new item is <strong>not</strong> returned by the next <code>next()</code> call. The loop carries on past it. That is exactly what stops an endless loop when you add items while looping.</p>`
 },
 {
   q: "How does TreeMap handle null keys and a custom Comparator?",
@@ -170,7 +170,7 @@ hm.put(null, 1);          // ✔ allowed — one null key, stored in bucket 0
 TreeMap&lt;String, Integer&gt; safe =
         new TreeMap&lt;&gt;(Comparator.nullsFirst(Comparator.naturalOrder()));
 safe.put(null, 1);        // ✔ now fine</code></pre>
-<p><strong>The deeper trap: <code>TreeMap</code> uses <code>compareTo</code>, not <code>equals</code>, to decide key identity:</strong></p>
+<p><strong>The deeper trap: <code>TreeMap</code> uses <code>compareTo</code>, not <code>equals</code>, to decide whether two keys are the same:</strong></p>
 <pre><code>record Person(String name, int age) { }
 
 TreeMap&lt;Person, String&gt; byAge = new TreeMap&lt;&gt;(comparing(Person::age));
@@ -179,10 +179,10 @@ byAge.put(new Person("Bob",   30), "second");    // SAME age -> comparator retur
 
 byAge.size();                                     // 1  — Bob OVERWROTE Alice
 byAge.get(new Person("Carol", 30));               // "second" — matches by age alone!</code></pre>
-<p>Two objects that are not <code>equals</code> are treated as the same key because the comparator says they compare to zero. The <code>SortedMap</code> contract explicitly warns that a comparator inconsistent with <code>equals</code> makes the map behave "strangely". This is what that means in practice, and it silently loses data.</p>
-<p><strong>The fix</strong> is always to make the comparator total by adding a tie-breaker:</p>
+<p>Two objects that are not <code>equals</code> are treated as the same key, because the comparator says they compare as zero. The <code>SortedMap</code> contract warns that a comparator that disagrees with <code>equals</code> makes the map behave "strangely". This is what that means in practice: it quietly loses data.</p>
+<p><strong>The fix</strong> is always to add a tie-breaker, so the comparator never calls two different objects equal:</p>
 <pre><code>new TreeMap&lt;&gt;(comparing(Person::age).thenComparing(Person::name));</code></pre>
-<p><strong>Worth adding:</strong> <code>TreeMap</code>'s real value is the <code>NavigableMap</code> API: <code>floorEntry</code>, <code>ceilingKey</code>, <code>headMap</code>, <code>subMap</code>, <code>descendingMap</code>. <code>floorEntry(date)</code> on a date-keyed map is the clean answer to "which price/rate/config version applied at time T", which no <code>HashMap</code> can do.</p>`
+<p><strong>Worth adding:</strong> <code>TreeMap</code>'s real value is the <code>NavigableMap</code> API: <code>floorEntry</code>, <code>ceilingKey</code>, <code>headMap</code>, <code>subMap</code>, <code>descendingMap</code>. <code>floorEntry(date)</code> on a map keyed by date is the clean answer to "which price, rate or config version applied at time T?", which no <code>HashMap</code> can do.</p>`
 },
 {
   q: "Which collection would you choose for each of these scenarios?",
@@ -203,8 +203,8 @@ byAge.get(new Person("Carol", 30));               // "second" — matches by age
 <tr><td>Read-mostly shared list (listeners, config)</td><td><code>CopyOnWriteArrayList</code></td><td>Lock-free reads; writes copy, so keep it small</td></tr>
 <tr><td>Never changes after construction</td><td><code>List.of()</code> / <code>Map.of()</code></td><td>Immutable, thread-safe, memory-optimised</td></tr>
 </table>
-<p><strong>The decision process to describe</strong> rather than reciting the table: first, <em>what shape is the data</em>: key/value, unique elements, or an ordered sequence? Second, <em>do I need ordering</em>: none, insertion, or sorted? Third, <em>is it shared across threads</em>? Those three questions land on the right answer almost every time.</p>
-<p><strong>The honest default:</strong> <code>ArrayList</code> and <code>HashMap</code> are correct for the large majority of code. Choosing something exotic without a measured reason is itself a smell, and interviewers respect a candidate who says so rather than reaching for <code>LinkedList</code> to sound clever.</p>`
+<p><strong>Describe the way you decide</strong>, instead of reciting the table. First, <em>what shape is the data</em>: key and value, unique items, or an ordered list? Second, <em>do I need an order</em>: none, the order items were added, or sorted? Third, <em>is it shared between threads</em>? Those three questions land on the right answer almost every time.</p>
+<p><strong>The honest default:</strong> <code>ArrayList</code> and <code>HashMap</code> are correct for most code. Picking something unusual without a measured reason is a warning sign in itself, and interviewers respect a candidate who says so, instead of reaching for <code>LinkedList</code> to sound clever.</p>`
 },
 {
   q: "How do you make an ArrayList thread-safe, and what are the trade-offs?",
@@ -233,22 +233,22 @@ List&lt;String&gt; frozen = List.copyOf(source);
 <tr><td><code>iterator.remove()</code></td><td>Supported</td><td><strong>Unsupported</strong></td></tr>
 <tr><td>Best for</td><td>Balanced read/write, small collections</td><td>Read-dominant: listeners, config, route tables</td></tr>
 </table>
-<p>Making each <em>operation</em> atomic does not make your <em>logic</em> atomic. This is still a race on any of the above:</p>
+<p>Making each <em>operation</em> atomic does not make your <em>logic</em> atomic. This still has a race condition on every one of the above:</p>
 <pre><code>if (!list.contains(x)) list.add(x);      // two threads can both pass the check</code></pre>
-<p>You need an external lock around the compound operation, or a data structure with an atomic equivalent (<code>ConcurrentHashMap.putIfAbsent</code>, or <code>CopyOnWriteArrayList.addIfAbsent</code>).</p>
-<p><strong>What I would actually recommend:</strong> prefer immutability or confinement first. They eliminate the problem rather than managing it. Reach for <code>CopyOnWriteArrayList</code> only when reads vastly outnumber writes and the list is small, because a write on a 100,000-element list copies 100,000 references.</p>`
+<p>You need a lock of your own around the combined operation, or a data structure with an atomic version of it (<code>ConcurrentHashMap.putIfAbsent</code>, or <code>CopyOnWriteArrayList.addIfAbsent</code>).</p>
+<p><strong>What I would actually recommend:</strong> try immutability or keeping data to one thread first, because they remove the problem instead of managing it. Only use <code>CopyOnWriteArrayList</code> when reads far outnumber writes and the list is small, because one write to a list of 100,000 items copies 100,000 references.</p>`
 },
 {
   q: "What happens when two threads modify a HashMap concurrently?",
   level: "advanced", hot: true, tags: ["hashmap", "concurrency"],
   companies: ["Amazon", "Flipkart", "Walmart", "Goldman Sachs", "Paytm"],
-  a: `<p><code>HashMap</code> is not thread-safe, and the failure modes go far beyond "you might lose an entry":</p>
+  a: `<p><code>HashMap</code> is not thread-safe, and the ways it goes wrong go far beyond "you might lose an entry":</p>
 <ol>
-<li><strong>Lost updates</strong>: two threads write to the same bucket and one overwrites the other's node.</li>
-<li><strong>Stale reads</strong>: the table reference is not <code>volatile</code>, so a thread may not see a resize performed by another.</li>
-<li><strong>Corrupted size</strong>: <code>size++</code> is read-modify-write, so the count drifts from reality.</li>
-<li><strong>Infinite loop (Java 7)</strong>: concurrent resize could form a <strong>circular linked list</strong>, so a later <code>get()</code> spun forever at 100% CPU. A famous production hang, and still worth knowing because it explains why the resize algorithm changed.</li>
-<li><strong>Data loss on resize (Java 8)</strong>: the circular-list bug was fixed, but concurrent writes during a resize can still drop entries silently. The failure is quieter, which arguably makes it worse.</li>
+<li><strong>Lost updates</strong>: two threads write to the same bucket, and one overwrites the other's node.</li>
+<li><strong>Out-of-date reads</strong>: the table reference is not <code>volatile</code>, so a thread may not see a resize done by another thread.</li>
+<li><strong>A wrong size</strong>: <code>size++</code> is a read, then a change, then a write, so the count drifts away from the truth.</li>
+<li><strong>An endless loop (Java 7)</strong>: a resize happening on two threads could create a <strong>linked list that loops back on itself</strong>, so a later <code>get()</code> spun forever at 100% CPU. A famous production hang, and still worth knowing, because it explains why the resize algorithm was changed.</li>
+<li><strong>Lost data during a resize (Java 8)</strong>: the looping-list bug was fixed, but writes during a resize can still quietly drop entries. The failure is quieter, which is arguably worse.</li>
 </ol>
 <pre><code>// The fix — and note that ConcurrentHashMap ALSO needs atomic composites
 Map&lt;String, Integer&gt; counts = new ConcurrentHashMap&lt;&gt;();
@@ -256,13 +256,13 @@ Map&lt;String, Integer&gt; counts = new ConcurrentHashMap&lt;&gt;();
 counts.put(k, counts.getOrDefault(k, 0) + 1);   // ✘ STILL a race: read-then-write
 counts.merge(k, 1, Integer::sum);                // ✔ atomic
 counts.computeIfAbsent(k, key -&gt; load(key));     // ✔ atomic, loads once per key</code></pre>
-<p><strong>The Spring-specific version of this bug</strong>, which is where it actually bites: a <code>@Service</code> is a singleton shared by every request thread, so a plain <code>HashMap</code> as an instance field is concurrently mutated under load. It passes every test and corrupts data in production.</p>
+<p><strong>The Spring version of this bug</strong>, which is where it really bites: a <code>@Service</code> is a singleton shared by every request thread, so a plain <code>HashMap</code> stored as a field gets changed by many threads at once under load. It passes every test and corrupts data in production.</p>
 <pre><code>@Service
 public class RateCache {
     private final Map&lt;String, Rate&gt; cache = new HashMap&lt;&gt;();            // ✘ data race
     private final Map&lt;String, Rate&gt; cache = new ConcurrentHashMap&lt;&gt;();  // ✔
 }</code></pre>
-<p><strong>A good way to put it:</strong> "The dangerous part is that it usually <em>appears</em> to work. You get no exception, just occasional wrong answers under load, which is the hardest class of bug to reproduce."</p>`
+<p><strong>A good way to put it:</strong> "The dangerous part is that it usually <em>seems</em> to work. You get no exception, just the odd wrong answer under load, which is the hardest kind of bug to reproduce."</p>`
 },
 {
   q: "Explain time and space complexity of ArrayList vs LinkedList operations with real numbers",
@@ -277,13 +277,13 @@ public class RateCache {
 <tr><td><code>contains(e)</code></td><td>O(n)</td><td>O(n)</td><td>ArrayList much faster: cache locality</td></tr>
 <tr><td>Memory per element</td><td>~4–8 bytes (reference)</td><td>~40 bytes (node + 2 pointers + header)</td><td>~5× overhead</td></tr>
 </table>
-<p><strong>Why the Big-O table misleads.</strong> An <code>ArrayList</code> stores references contiguously, so iterating it streams through cache lines. The CPU prefetcher predicts the next address perfectly. A <code>LinkedList</code> scatters nodes across the heap, so every step is a potential cache miss, and a cache miss costs roughly 100× an L1 hit. In practice <code>ArrayList</code> often beats <code>LinkedList</code> even at operations where it is asymptotically worse, because <em>n</em> has to get large before O(n) shifting of contiguous memory loses to O(n) pointer chasing.</p>
+<p><strong>Why the Big-O table is misleading.</strong> An <code>ArrayList</code> stores its references side by side in memory, so looping over it reads straight through cache lines, and the CPU can perfectly predict the next address. A <code>LinkedList</code> scatters its nodes across the heap, so every step may miss the cache, and a cache miss costs about 100 times as much as an L1 hit. In practice <code>ArrayList</code> often beats <code>LinkedList</code> even at operations where its Big-O is worse, because <em>n</em> has to get large before shifting memory that sits together (O(n)) loses to following scattered pointers (also O(n)).</p>
 <pre><code>// ArrayList growth: oldCapacity + (oldCapacity >> 1)  == 1.5x
 // 10 -> 15 -> 22 -> 33 -> 49 ...  each step is an Arrays.copyOf
 
 // Pre-size when you know the count — avoids every intermediate copy
 List&lt;Order&gt; orders = new ArrayList&lt;&gt;(expectedSize);</code></pre>
-<p><strong>Something like:</strong> "I default to <code>ArrayList</code>. <code>LinkedList</code>'s only genuine advantage is O(1) insertion when you already hold a <code>ListIterator</code> at the position, and for a queue or stack, <code>ArrayDeque</code> beats it on every axis. I would only choose <code>LinkedList</code> after a benchmark showed it winning, which in my experience it does not."</p>
-<p>Java's own maintainers agree. The <code>ArrayDeque</code> Javadoc explicitly states it is faster than <code>LinkedList</code> when used as a queue.</p>`
+<p><strong>Something like:</strong> "I use <code>ArrayList</code> by default. <code>LinkedList</code>'s only real advantage is O(1) insertion when you already hold a <code>ListIterator</code> at the right spot, and for a queue or stack, <code>ArrayDeque</code> beats it in every way. I would only choose <code>LinkedList</code> after a benchmark showed it winning, which in my experience it does not."</p>
+<p>Java's own maintainers agree: the <code>ArrayDeque</code> Javadoc says it is faster than <code>LinkedList</code> when used as a queue.</p>`
 }
 ]);
