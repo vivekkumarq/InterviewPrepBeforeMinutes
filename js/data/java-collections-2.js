@@ -2,7 +2,7 @@ appendTopic("java-collections", [
 {
   q: "How does HashSet guarantee uniqueness internally?",
   level: "beginner", hot: true, tags: ["set", "internals"],
-  a: `<p><code>HashSet</code> is a thin wrapper over a <code>HashMap</code>. Your element becomes the <em>key</em>, and every value is the same shared dummy object.</p>
+  a: `<p><code>HashSet</code> is a thin wrapper around a <code>HashMap</code>. Your item becomes the <em>key</em>, and every value is the same shared dummy object.</p>
 <pre><code>// Straight from the JDK source
 private transient HashMap&lt;E, Object&gt; map;
 private static final Object PRESENT = new Object();
@@ -11,8 +11,8 @@ public boolean add(E e) {
     return map.put(e, PRESENT) == null;   // put returns the OLD value: null means it was new
 }
 public boolean contains(Object o) { return map.containsKey(o); }</code></pre>
-<p>So uniqueness is entirely <code>HashMap</code> key semantics: hash the element, find the bucket, compare with <code>equals()</code> within the bucket. Duplicate means "same hash bucket <em>and</em> <code>equals</code> returns true".</p>
-<p><strong>The consequence interviewers probe:</strong> a class with a broken or missing <code>hashCode()</code> will happily allow logical duplicates in a <code>HashSet</code>, because two equal objects land in different buckets and never get compared:</p>
+<p>So uniqueness comes entirely from how <code>HashMap</code> keys work: hash the item, find the bucket, then compare with <code>equals()</code> inside that bucket. A duplicate means "same bucket <em>and</em> <code>equals</code> returns true".</p>
+<p><strong>The consequence interviewers dig into:</strong> a class with a broken or missing <code>hashCode()</code> will happily let duplicates into a <code>HashSet</code>, because two equal objects land in different buckets and are never compared:</p>
 <pre><code>class Point { int x, y;
     @Override public boolean equals(Object o) { ... }   // hashCode NOT overridden
 }
@@ -20,21 +20,21 @@ Set&lt;Point&gt; set = new HashSet&lt;&gt;();
 set.add(new Point(1,1));
 set.add(new Point(1,1));
 System.out.println(set.size());     // 2 — both "unique"</code></pre>
-<p><code>LinkedHashSet</code> and <code>TreeSet</code> follow the same delegation pattern over <code>LinkedHashMap</code> and <code>TreeMap</code>. <code>TreeSet</code> is the exception to the rule above: it decides uniqueness by <code>compareTo</code>/<code>Comparator</code> returning 0, <em>not</em> by <code>equals</code>, which is why a comparator inconsistent with equals silently drops elements.</p>`
+<p><code>LinkedHashSet</code> and <code>TreeSet</code> work the same way, on top of <code>LinkedHashMap</code> and <code>TreeMap</code>. <code>TreeSet</code> is the exception to the rule above: it decides uniqueness by <code>compareTo</code>/<code>Comparator</code> returning 0, <em>not</em> by <code>equals</code>. That is why a comparator that disagrees with equals quietly drops items.</p>`
 },
 {
   q: "What happens when a HashMap resizes, and why was Java 8's change important?",
   level: "advanced", hot: true, tags: ["hashmap", "internals"],
-  a: `<p>When <code>size &gt; capacity × loadFactor</code>, the table doubles and every entry is redistributed.</p>
-<p><strong>Java 7</strong> rehashed each entry and inserted it at the <em>head</em> of the new bucket's list, reversing the order. Under concurrent access this could create a <strong>circular linked list</strong>, making a later <code>get()</code> spin forever at 100% CPU. A famous production hang.</p>
-<p><strong>Java 8</strong> exploits the fact that capacity is always a power of two. When capacity doubles, exactly one extra hash bit becomes significant, so each entry either stays at index <code>i</code> or moves to <code>i + oldCapacity</code>: nothing else. The bucket is split into a "lo" and "hi" list in one pass, order is preserved, and no hash is recomputed:</p>
+  a: `<p>When <code>size &gt; capacity × loadFactor</code>, the table doubles in size and every entry is moved to its new spot.</p>
+<p><strong>Java 7</strong> worked out each entry's hash again and put it at the <em>front</em> of the new bucket's list, which reversed the order. With several threads at once, this could create a <strong>linked list that loops back on itself</strong>, so a later <code>get()</code> would spin forever at 100% CPU. A famous production hang.</p>
+<p><strong>Java 8</strong> uses the fact that the capacity is always a power of two. When the capacity doubles, exactly one more bit of the hash starts to matter, so each entry either stays at index <code>i</code> or moves to <code>i + oldCapacity</code>, and nowhere else. Each bucket is split into a "lo" and a "hi" list in one pass, the order is kept, and no hash is worked out again:</p>
 <pre><code>if ((e.hash &amp; oldCapacity) == 0) {   // the newly significant bit
     // stays at index i
 } else {
     // moves to index i + oldCapacity
 }</code></pre>
-<p><strong>Costs worth stating:</strong> a resize is O(n) and allocates a new array. A latency spike in a hot path, and briefly double the memory. Pre-size the map when you know the count (<code>HashMap.newHashMap(n)</code> in Java 19+).</p>
-<p><strong>The correct conclusion:</strong> Java 8 made the failure mode less catastrophic, but <code>HashMap</code> is still <em>not</em> thread-safe: concurrent writes can still lose entries and corrupt state. Use <code>ConcurrentHashMap</code>.</p>`
+<p><strong>Costs worth mentioning:</strong> a resize is O(n) and creates a new array. That means a latency spike on a busy path, and briefly double the memory. Set the size up front when you know how many items there will be (<code>HashMap.newHashMap(n)</code> in Java 19+).</p>
+<p><strong>The right conclusion:</strong> Java 8 made the failure less disastrous, but <code>HashMap</code> is still <em>not</em> thread-safe. Writes from several threads can still lose entries and corrupt the map. Use <code>ConcurrentHashMap</code>.</p>`
 },
 {
   q: "How do you iterate and remove safely from a collection?",
@@ -62,8 +62,8 @@ map.entrySet().removeIf(e -&gt; e.getValue() == null);
 map.values().removeIf(Objects::isNull);
 Iterator&lt;Map.Entry&lt;K,V&gt;&gt; mi = map.entrySet().iterator();
 while (mi.hasNext()) { var e = mi.next(); if (test(e)) mi.remove(); }</code></pre>
-<p><strong>Two traps worth naming:</strong> a forward index loop skips elements, because removing index <code>i</code> shifts everything left while <code>i</code> still increments. And <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code>'s result may be immutable or fixed-size: <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
-<p>Note <code>ArrayList.removeIf</code> is also faster than repeated <code>remove()</code>: it does a single compacting pass rather than an O(n) shift per removal.</p>`
+<p><strong>Two traps worth naming:</strong> a loop going forward by index skips items, because removing index <code>i</code> shifts everything left while <code>i</code> still goes up. And the lists from <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code> may not allow changes, or may have a fixed size, so <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
+<p>Note that <code>ArrayList.removeIf</code> is also faster than calling <code>remove()</code> again and again: it closes all the gaps in one pass, instead of an O(n) shift for each removal.</p>`
 },
 {
   q: "What is the difference between Queue, Deque, Stack and their implementations?",
@@ -83,43 +83,43 @@ d.offer(1); d.offer(2); d.poll();    // 1   — offer adds to tail, poll takes f
 // Deque-specific, unambiguous names — prefer these
 d.offerFirst(x); d.offerLast(x); d.pollFirst(); d.pollLast(); d.peekFirst(); d.peekLast();</code></pre>
 <ul>
-<li><strong><code>ArrayDeque</code></strong>: the default for both stack and queue. Circular array, no per-node allocation, excellent cache locality. Does not permit <code>null</code>.</li>
-<li><strong><code>LinkedList</code></strong>: implements both <code>List</code> and <code>Deque</code>, but has worse constants than <code>ArrayDeque</code>.</li>
-<li><strong><code>PriorityQueue</code></strong>: a binary heap; <code>poll()</code> returns the smallest, but iteration order is <em>not</em> sorted.</li>
-<li><strong><code>Stack</code></strong>: legacy, synchronised, extends <code>Vector</code>. Avoid.</li>
-<li><strong>Blocking variants</strong>: <code>ArrayBlockingQueue</code>, <code>LinkedBlockingDeque</code> for producer/consumer.</li>
+<li><strong><code>ArrayDeque</code></strong>: the default for both stacks and queues. A circular array, no object for each node, and excellent use of the CPU cache. It does not allow <code>null</code>.</li>
+<li><strong><code>LinkedList</code></strong>: implements both <code>List</code> and <code>Deque</code>, but is slower in practice than <code>ArrayDeque</code>.</li>
+<li><strong><code>PriorityQueue</code></strong>: a binary heap. <code>poll()</code> returns the smallest item, but looping over it is <em>not</em> in sorted order.</li>
+<li><strong><code>Stack</code></strong>: old, synchronised, and extends <code>Vector</code>. Avoid it.</li>
+<li><strong>Blocking versions</strong>: <code>ArrayBlockingQueue</code> and <code>LinkedBlockingDeque</code>, for producer/consumer setups.</li>
 </ul>
-<p><strong>Practical tip:</strong> in a real codebase prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code>: the intent is unmistakable to the next reader.</p>`
+<p><strong>A practical tip:</strong> in a real codebase, prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code>. The next reader cannot mistake what you meant.</p>`
 },
 {
   q: "How do you choose the right collection for a given problem?",
   level: "beginner", hot: true, tags: ["design"],
-  a: `<p>Answer as a decision tree. It shows structured thinking rather than memorised trivia.</p>
+  a: `<p>Answer it as a decision tree. It shows structured thinking, not memorised trivia.</p>
 <ol>
-<li><strong>Key-value pairs?</strong> → a <code>Map</code>.
+<li><strong>Key-value pairs?</strong> Use a <code>Map</code>.
   <ul>
-  <li>Need order? Insertion order → <code>LinkedHashMap</code>. Sorted or range queries → <code>TreeMap</code>. Neither → <code>HashMap</code>.</li>
-  <li>Concurrent access → <code>ConcurrentHashMap</code> (or <code>ConcurrentSkipListMap</code> if also sorted).</li>
-  <li>Enum keys → <code>EnumMap</code> (array-backed, very fast).</li>
+  <li>Need an order? Insertion order: <code>LinkedHashMap</code>. Sorted, or range queries: <code>TreeMap</code>. Neither: <code>HashMap</code>.</li>
+  <li>Several threads at once: <code>ConcurrentHashMap</code> (or <code>ConcurrentSkipListMap</code> if it must also be sorted).</li>
+  <li>Enum keys: <code>EnumMap</code> (backed by an array, very fast).</li>
   </ul>
 </li>
-<li><strong>Uniqueness required?</strong> → a <code>Set</code>, with the same ordering questions.</li>
-<li><strong>Indexed access or duplicates allowed?</strong> → a <code>List</code>.
+<li><strong>Must items be unique?</strong> Use a <code>Set</code>, with the same questions about order.</li>
+<li><strong>Need access by position, or duplicates allowed?</strong> Use a <code>List</code>.
   <ul>
-  <li>Almost always <code>ArrayList</code>. Read-mostly and shared across threads → <code>CopyOnWriteArrayList</code>.</li>
+  <li>Almost always <code>ArrayList</code>. Mostly read and shared between threads: <code>CopyOnWriteArrayList</code>.</li>
   </ul>
 </li>
-<li><strong>FIFO/LIFO processing?</strong> → <code>ArrayDeque</code>; with blocking/backpressure → a <code>BlockingQueue</code>.</li>
-<li><strong>Always need the smallest/largest?</strong> → <code>PriorityQueue</code>.</li>
-<li><strong>Never changes after construction?</strong> → <code>List.of</code> / <code>Map.of</code> / <code>Set.of</code>.</li>
+<li><strong>First in first out, or last in first out?</strong> <code>ArrayDeque</code>. If you need waiting or backpressure, a <code>BlockingQueue</code>.</li>
+<li><strong>Always need the smallest or largest?</strong> <code>PriorityQueue</code>.</li>
+<li><strong>Never changes after it is built?</strong> <code>List.of</code> / <code>Map.of</code> / <code>Set.of</code>.</li>
 </ol>
-<p><strong>Then ask the sizing questions:</strong> how many elements, what is the read/write ratio, and is it shared between threads? Those three usually settle any remaining doubt.</p>
-<p><strong>Default answer if unsure:</strong> <code>ArrayList</code> and <code>HashMap</code>. They are right most of the time, and choosing something exotic without a measured reason is a smell in itself.</p>`
+<p><strong>Then ask the sizing questions:</strong> how many items, how many reads compared with writes, and is it shared between threads? Those three usually settle any remaining doubt.</p>
+<p><strong>The default answer if you are unsure:</strong> <code>ArrayList</code> and <code>HashMap</code>. They are right most of the time, and picking something unusual without a measured reason is a warning sign in itself.</p>`
 },
 {
   q: "What is the Iterator design pattern and how do you write a custom Iterable?",
   level: "advanced", tags: ["iterator", "patterns"],
-  a: `<p>The Iterator pattern gives sequential access to elements without exposing the underlying structure, which is why the same for-each loop works over an <code>ArrayList</code>, a <code>TreeSet</code> and your own class.</p>
+  a: `<p>The Iterator pattern lets you go through items one by one without seeing how they are stored, which is why the same for-each loop works on an <code>ArrayList</code>, a <code>TreeSet</code> and your own class.</p>
 <pre><code>public class Page&lt;T&gt; implements Iterable&lt;T&gt; {
     private final List&lt;T&gt; items;
 
@@ -151,8 +151,8 @@ public class PagedResults&lt;T&gt; implements Iterable&lt;T&gt; {
         };
     }
 }</code></pre>
-<p><strong>Why this matters practically:</strong> the caller writes an ordinary loop while pages are fetched lazily. No need to load a million rows into memory. The same idea underlies <code>Files.lines()</code> and <code>Stream</code>.</p>
-<p>For streams, implement <code>Spliterator</code> instead (or wrap with <code>StreamSupport.stream(spliterator, false)</code>) so the source can also be split for parallel processing.</p>`
+<p><strong>Why this matters in practice:</strong> the caller writes an ordinary loop, while pages are only fetched as they are needed. There is no need to load a million rows into memory. The same idea is behind <code>Files.lines()</code> and <code>Stream</code>.</p>
+<p>For streams, implement <code>Spliterator</code> instead (or wrap it with <code>StreamSupport.stream(spliterator, false)</code>), so the source can also be split up for parallel processing.</p>`
 },
 {
   q: "What is the difference between Collections.emptyList(), new ArrayList<>() and null?",
@@ -172,8 +172,8 @@ return new ArrayList&lt;&gt;();            // only if the CALLER is expected to 
 <tr><td>Allocation</td><td>None: shared singleton</td><td>None: shared singleton</td><td>New object each call</td></tr>
 <tr><td>Nulls allowed</td><td>No</td><td>N/A</td><td>Yes</td></tr>
 </table>
-<p><strong>Why "never return null" is worth stating firmly:</strong> it removes an entire class of NullPointerException at the source. The caller writes <code>for (Order o : findOrders(id))</code> or <code>findOrders(id).stream()</code> with no guard at all. This is one of the highest-value habits in Java and it costs nothing.</p>
-<p>The same applies to method parameters: prefer an empty collection over a null argument, and validate with <code>Objects.requireNonNull</code> at the boundary. For a single value that may be absent, return <code>Optional&lt;T&gt;</code>; for a collection, return an empty one, never <code>Optional&lt;List&lt;T&gt;&gt;</code>.</p>`
+<p><strong>Why "never return null" is worth saying firmly:</strong> it removes a whole family of NullPointerExceptions at the source. The caller can write <code>for (Order o : findOrders(id))</code> or <code>findOrders(id).stream()</code> with no check at all. It is one of the most valuable habits in Java, and it costs nothing.</p>
+<p>The same goes for method parameters: prefer an empty collection over a null argument, and check with <code>Objects.requireNonNull</code> at the edge. For a single value that may be missing, return <code>Optional&lt;T&gt;</code>. For a collection, return an empty one, never <code>Optional&lt;List&lt;T&gt;&gt;</code>.</p>`
 },
 {
   q: "How does Comparator.comparing work with nulls and multiple keys?",
@@ -199,17 +199,17 @@ Comparator.comparingDouble(Employee::score);
 // Reverse the WHOLE comparator vs one key — a common mix-up
 cmp.reversed();                                    // reverses everything
 Comparator.comparing(Employee::name).reversed();   // only the name</code></pre>
-<p><strong>The generics gotcha</strong> that trips people up, when the first call is <code>reversed()</code> or a method reference is ambiguous, inference fails and you must give an explicit type witness:</p>
+<p><strong>The generics gotcha</strong> that trips people up: when the first call is <code>reversed()</code>, or a method reference is ambiguous, Java cannot work out the type, and you must state it yourself:</p>
 <pre><code>// ✘ does not compile
 map.entrySet().stream().sorted(Map.Entry.comparingByValue().reversed())
 // ✔
 map.entrySet().stream().sorted(Map.Entry.&lt;String,Integer&gt;comparingByValue().reversed())</code></pre>
-<p><strong>Contract reminder:</strong> a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code>: most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
+<p><strong>A reminder about the contract:</strong> a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code>. This is most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
 },
 {
   q: "What are the collection view methods and how do they behave?",
   level: "advanced", tags: ["collections", "gotcha"],
-  a: `<p>Several methods return a <strong>view</strong>: a live window onto the original collection, not a copy. Changes propagate in both directions.</p>
+  a: `<p>Several methods return a <strong>view</strong>: a live window onto the original collection, not a copy. Changes show up in both directions.</p>
 <pre><code>Map&lt;String,Integer&gt; map = new HashMap&lt;&gt;(Map.of("a",1,"b",2));
 
 Set&lt;String&gt; keys = map.keySet();
@@ -225,15 +225,15 @@ int[] arr = {1,2,3};
 List&lt;Integer&gt; fixed = Arrays.asList(1,2,3);
 fixed.set(0, 9);                // ✔ writes through to the backing array
 fixed.add(4);                   // ✘ UnsupportedOperationException — fixed size</code></pre>
-<p><strong>Views to know:</strong> <code>keySet()</code>, <code>values()</code>, <code>entrySet()</code>, <code>subList()</code>, <code>Arrays.asList()</code>, <code>Collections.unmodifiableXxx()</code>, <code>TreeMap.headMap/tailMap/subMap</code>, <code>descendingMap()</code>.</p>
-<p><strong>The dangerous behaviour:</strong> a <code>subList</code> view becomes <em>undefined</em> if the backing list is structurally modified through any other route. You get <code>ConcurrentModificationException</code> on the next access. And <code>unmodifiableList(x)</code> only stops modification <em>through the view</em>; whoever holds <code>x</code> can still change it, so it is not a defensive copy. Use <code>List.copyOf(x)</code> when you need a genuine snapshot.</p>
-<p>The upside is real though: views avoid copying, so <code>map.values().removeIf(...)</code> and <code>list.subList(a,b).clear()</code> are efficient idioms.</p>`
+<p><strong>Views to know:</strong> <code>keySet()</code>, <code>values()</code>, <code>entrySet()</code>, <code>subList()</code>, <code>Arrays.asList()</code>, <code>Collections.unmodifiableXxx()</code>, <code>TreeMap.headMap/tailMap/subMap</code>, and <code>descendingMap()</code>.</p>
+<p><strong>The dangerous behaviour:</strong> a <code>subList</code> view becomes <em>undefined</em> if the list behind it changes structure in any other way. You get a <code>ConcurrentModificationException</code> the next time you use it. And <code>unmodifiableList(x)</code> only blocks changes <em>through the view</em>. Whoever holds <code>x</code> can still change it, so it is not a defensive copy. Use <code>List.copyOf(x)</code> when you need a real snapshot.</p>
+<p>The benefit is real, though: views avoid copying, so <code>map.values().removeIf(...)</code> and <code>list.subList(a,b).clear()</code> are efficient ways to do things.</p>`
 },
 {
   q: "What are the sequenced collections added in Java 21?",
   level: "advanced", tags: ["modern-java"],
-  a: `<p>Before Java 21 there was no common way to say "first element" or "last element" across ordered collections: <code>list.get(0)</code>, <code>deque.getFirst()</code>, <code>sortedSet.first()</code>, and <code>LinkedHashSet</code> had no way at all short of iterating.</p>
-<p>Java 21 added three interfaces, <code>SequencedCollection</code>, <code>SequencedSet</code>, <code>SequencedMap</code>, retrofitted onto <code>List</code>, <code>Deque</code>, <code>LinkedHashSet</code>, <code>LinkedHashMap</code> and <code>SortedSet</code>/<code>SortedMap</code>.</p>
+  a: `<p>Before Java 21 there was no shared way to say "first item" or "last item" across ordered collections. You had <code>list.get(0)</code>, <code>deque.getFirst()</code> and <code>sortedSet.first()</code>, and <code>LinkedHashSet</code> had no way at all, short of looping through it.</p>
+<p>Java 21 added three interfaces, <code>SequencedCollection</code>, <code>SequencedSet</code> and <code>SequencedMap</code>, and fitted them onto <code>List</code>, <code>Deque</code>, <code>LinkedHashSet</code>, <code>LinkedHashMap</code> and <code>SortedSet</code>/<code>SortedMap</code>.</p>
 <pre><code>List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("a","b","c"));
 list.getFirst();            // "a"    — was list.get(0)
 list.getLast();             // "c"    — was list.get(list.size()-1)
@@ -249,12 +249,12 @@ map.firstEntry();
 map.lastEntry();
 map.putFirst("k", 1);
 map.reversed();             // reversed view of the map</code></pre>
-<p><strong>Why it is a genuine improvement:</strong> it removes a long-standing inconsistency in the framework, makes "first/last" polymorphic across ordered types, and <code>reversed()</code> is a view rather than an O(n) copy. Mentioning it signals you follow the language rather than stopping at Java 8.</p>`
+<p><strong>Why it is a real improvement:</strong> it fixes a long-standing inconsistency in the framework, makes "first" and "last" work the same way on every ordered type, and <code>reversed()</code> is a view, not an O(n) copy. Mentioning it shows you keep up with the language instead of stopping at Java 8.</p>`
 },
 {
   q: "How do you make a defensive copy correctly?",
   level: "advanced", hot: true, tags: ["immutability", "security"],
-  a: `<p>A defensive copy protects your object's invariants from callers who hold a reference to your internal state: copy on the way <strong>in</strong> and on the way <strong>out</strong>.</p>
+  a: `<p>A defensive copy protects your object's rules from callers who hold a reference to your internal data. Copy on the way <strong>in</strong> and on the way <strong>out</strong>.</p>
 <pre><code>public final class Order {
     private final List&lt;LineItem&gt; items;
     private final Date placedAt;                 // legacy mutable type
@@ -268,12 +268,12 @@ map.reversed();             // reversed view of the map</code></pre>
     public List&lt;LineItem&gt; items() { return items; }               // already immutable
     public Date placedAt() { return new Date(placedAt.getTime()); } // COPY OUT
 }</code></pre>
-<p><strong>The subtle rule:</strong> copy <em>before</em> validating. If you validate the caller's object and then store a reference, a malicious or careless caller can change it between the check and the use. A time-of-check/time-of-use bug.</p>
+<p><strong>The subtle rule:</strong> copy <em>before</em> you check. If you check the caller's object and then store a reference to it, a careless or malicious caller can change it between the check and the use. That is a "time of check, time of use" bug.</p>
 <pre><code>// ✘ Broken: the copy is not deep enough
 this.items = List.copyOf(items);   // list is immutable, but LineItem objects are shared
 // If LineItem is mutable, callers can still change quantities.
 // Make LineItem immutable (a record) rather than deep-copying every element.</code></pre>
-<p><strong>When you can skip it:</strong> if the element type is itself immutable (<code>String</code>, boxed primitives, records of immutables, <code>LocalDate</code>), a shallow copy of the collection is enough. This is a strong argument for making value types immutable. It makes defensive copying cheap and shallow everywhere else.</p>`
+<p><strong>When you can skip it:</strong> if the items themselves cannot change (<code>String</code>, boxed primitives, records of unchangeable values, <code>LocalDate</code>), a shallow copy of the collection is enough. That is a strong argument for making value types immutable: it makes defensive copying cheap and shallow everywhere else.</p>`
 },
 {
   q: "How would you implement a thread-safe bounded cache with expiry from scratch?",
@@ -304,11 +304,11 @@ this.items = List.copyOf(items);   // list is immutable, but LineItem objects ar
 }</code></pre>
 <p><strong>Design points to raise:</strong></p>
 <ul>
-<li><strong>Stampede protection</strong>: the fast path is a lock-free <code>get</code>; only on a miss does <code>compute</code> serialise loading <em>per key</em>, so a thousand concurrent requests for a hot key cause one load, not a thousand.</li>
-<li><strong>Do not do I/O inside <code>compute</code> carelessly</strong>: it holds the bucket lock. It is acceptable here because it is scoped to one key, but a slow loader blocks other keys in the same bin. Say this: it shows you know the trade-off.</li>
-<li><strong>Bounding</strong>: this sketch needs an eviction policy; LRU requires access ordering, which <code>ConcurrentHashMap</code> does not track, so you would add a <code>ConcurrentLinkedDeque</code> or use size-triggered sampling.</li>
-<li><strong>Expiry</strong>: lazy (checked on read) plus a periodic sweep, otherwise expired-but-never-read entries leak.</li>
+<li><strong>Protection against a stampede</strong>: the fast path is a <code>get</code> with no lock. Only on a miss does <code>compute</code> make loading happen one at a time <em>for that key</em>, so a thousand requests at once for a popular key cause one load, not a thousand.</li>
+<li><strong>Be careful about I/O inside <code>compute</code></strong>: it holds the bucket lock. That is acceptable here because it only covers one key, but a slow loader blocks other keys in the same bucket. Say this, because it shows you know the trade-off.</li>
+<li><strong>Limiting size</strong>: this sketch needs an eviction policy. LRU needs to know the order of access, which <code>ConcurrentHashMap</code> does not track, so you would add a <code>ConcurrentLinkedDeque</code> or use sampling when the size gets too big.</li>
+<li><strong>Expiry</strong>: check on read, plus a regular clean-up, otherwise entries that expired but are never read again leak.</li>
 </ul>
-<p><strong>Then say the important part:</strong> "In production I would use <strong>Caffeine</strong> rather than this. It gives W-TinyLFU eviction, refresh-after-write, async loading and statistics, all of which I would otherwise have to build and get wrong."</p>`
+<p><strong>Then say the important part:</strong> "In production I would use <strong>Caffeine</strong> instead of this. It gives W-TinyLFU eviction, refresh after write, async loading and statistics, all of which I would otherwise have to build myself and probably get wrong."</p>`
 }
 ]);
