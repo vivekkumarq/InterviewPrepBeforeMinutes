@@ -3,7 +3,7 @@ appendTopic("typescript", [
   q: "How does type narrowing work, and how do you model state with discriminated unions?",
   level: "advanced", hot: true, tags: ["types", "narrowing"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Optum", "EPAM", "Zoho"],
-  a: `<p><strong>Narrowing</strong> is the compiler tracking, through control flow, which member of a union a value can still be. Every one of these narrows:</p>
+  a: `<p><strong>Narrowing</strong> means the compiler follows your if statements and switches, and keeps track of which members of a union a value could still be. Every one of these narrows the type:</p>
 <pre><code>function handle(v: string | number | Date | null | User[]) {
   if (v === null)              return;              // equality
   if (typeof v === 'string')   v.toUpperCase();     // typeof — primitives only
@@ -28,7 +28,7 @@ function assertDefined&lt;T&gt;(v: T): asserts v is NonNullable&lt;T&gt; {
 }
 assertDefined(user);
 user.name;                    // narrowed from here on</code></pre>
-<p><strong>Discriminated unions</strong> are the pattern narrowing was built for. A shared literal field the compiler can switch on:</p>
+<p><strong>Discriminated unions</strong> are the pattern narrowing was made for. They share a field with a fixed value that the compiler can switch on:</p>
 <pre><code>type RequestState&lt;T&gt; =
   | { status: 'idle' }
   | { status: 'loading' }
@@ -43,7 +43,7 @@ function render(s: RequestState&lt;Order[]&gt;) {
     case 'error':   return alert(s.error.message);
   }
 }</code></pre>
-<p><strong>Why this beats the usual shape</strong>: and this is the point worth making out loud:</p>
+<p><strong>Why this beats the usual shape</strong>, which is the point worth saying out loud:</p>
 <pre><code>// The common alternative makes illegal states REPRESENTABLE
 interface Bad&lt;T&gt; {
   loading: boolean;
@@ -69,7 +69,7 @@ if (this.user) {
 }
 const u = this.user;                     // ✔ capture in a const — const cannot change
 if (u) setTimeout(() =&gt; u.name, 0);</code></pre>
-<p><strong>Close with the design principle:</strong> "Make illegal states unrepresentable. If a combination of fields is impossible in the domain, the type should make it impossible in code, then the compiler catches the bug instead of a code reviewer, and every consumer gets exhaustiveness checking for free."</p>`
+<p><strong>Finish with the design principle:</strong> "Make impossible states impossible to write. If a combination of fields cannot happen in real life, the type should stop it happening in code too. Then the compiler catches the bug instead of a reviewer, and everything that uses the type gets exhaustiveness checking for free."</p>`
 },
 {
   q: "Explain generics with constraints, conditional types and mapped types",
@@ -120,7 +120,7 @@ type StringKeys&lt;T&gt; = { [K in keyof T]: T[K] extends string ? K : never }[k
 <tr><td><code>ReturnType&lt;F&gt;</code>, <code>Parameters&lt;F&gt;</code>, <code>Awaited&lt;T&gt;</code></td><td>Extract from function and promise types</td></tr>
 <tr><td><code>NoInfer&lt;T&gt;</code> (5.4+)</td><td>Blocks inference at one position: fixes over-eager generic widening</td></tr>
 </table>
-<p><strong>The one real-world application to give:</strong></p>
+<p><strong>The one real-world use to give:</strong></p>
 <pre><code>// A typed event emitter — the payload type follows from the event name
 type Events = {
   'order:created': { orderId: string; total: number };
@@ -134,7 +134,7 @@ class Bus&lt;E&gt; {
 const bus = new Bus&lt;Events&gt;();
 bus.on('order:created', p =&gt; p.total);      // p is fully typed
 bus.emit('user:login', { total: 5 });       // ✗ wrong payload, caught at compile time</code></pre>
-<p><strong>A good way to put it:</strong> "Type-level programming is powerful but has a cost, compile time and readability. I use it for library surfaces and shared utilities where it prevents whole classes of bugs. In application code I keep types simple; a clever conditional type nobody on the team can read is a liability."</p>`
+<p><strong>A good way to put it:</strong> "Programming with types is powerful, but it costs compile time and readability. I use it for library code and shared utilities, where it prevents whole kinds of bugs. In application code I keep types simple. A clever conditional type that nobody on the team can read is a problem, not an asset."</p>`
 },
 {
   q: "What is the difference between an interface and a type alias, and when do you use each?",
@@ -165,7 +165,7 @@ declare module 'express' {
 type Result&lt;T&gt; = { ok: true; value: T } | { ok: false; error: string };
 type ID = string | number;
 type Point = [x: number, y: number];</code></pre>
-<p><strong>The practical convention</strong> most teams settle on: <em>interface for object shapes that might be extended or augmented, especially public API surfaces; type for everything else</em>, unions, tuples, function types, and anything computed. Consistency inside the codebase matters more than the choice itself.</p>
+<p><strong>The practical convention</strong> most teams end up with: <em>interface for object shapes that might be extended or added to, especially public APIs, and type for everything else</em>: unions, tuples, function types, and anything calculated. Being consistent within the codebase matters more than which one you pick.</p>
 <pre><code>// The intersection gotcha worth knowing
 interface A { x: string }
 interface B extends A { x: number }     // ✗ Error, caught immediately
@@ -173,7 +173,7 @@ interface B extends A { x: number }     // ✗ Error, caught immediately
 type C = { x: string } &amp; { x: number };
 type X = C['x'];                        // never — silently, no error at the declaration
 // You only find out when a value fails to be assignable, far from the cause.</code></pre>
-<p><strong>Bonus point that impresses:</strong> "Interfaces are lazily resolved, so they can be recursive without extra work and they cache better in the compiler. On very large codebases, preferring interfaces for object shapes measurably improves type-check time: that is TypeScript's own documented recommendation."</p>`
+<p><strong>A bonus point that impresses:</strong> "Interfaces are worked out lazily, so they can refer to themselves without extra effort, and the compiler caches them better. On very large codebases, using interfaces for object shapes makes type checking measurably faster. That is TypeScript's own written advice."</p>`
 },
 {
   q: "How do you type an API response safely, and why is a type assertion not enough?",
@@ -209,7 +209,7 @@ if (!result.success) {
   logger.warn({ issues: result.error.issues }, 'contract drift');
   return fallback;
 }</code></pre>
-<p>Validate once, at the edge: HTTP responses, <code>localStorage</code>, environment variables, query parameters, webhook payloads. Everything inside that boundary is then genuinely typed, and the failure surfaces at the point of entry with a message naming the exact field, instead of as <code>undefined is not a function</code> three layers deep.</p>
+<p>Check the data once, where it comes in: HTTP responses, <code>localStorage</code>, environment variables, query parameters and webhook payloads. Everything inside that line is then truly typed, and a problem shows up at the point of entry with a message naming the exact field, instead of as <code>undefined is not a function</code> three layers further in.</p>
 <pre><code>// Environment variables, which are typed 'string | undefined' and often lie
 const Env = z.object({
   DATABASE_URL: z.string().url(),
@@ -224,6 +224,6 @@ export const env = Env.parse(process.env);   // fails at STARTUP, not at 3am</co
 <tr><td>Zod / Valibot / io-ts</td><td>Yes</td><td>Schema is the single source; types are inferred</td></tr>
 <tr><td>Generated from OpenAPI/GraphQL</td><td>Types only</td><td><strong>Best when available</strong>: the contract cannot drift; still validate untrusted input</td></tr>
 </table>
-<p>Validation costs a few microseconds per response and adds bundle size. For a huge payload on a hot path you might validate only the fields you use. But the default should be validating. The cost of a silent contract mismatch in production is far higher.</p>`
+<p>Checking costs a few microseconds per response and makes the bundle a little bigger. For a huge payload on a busy path, you might check only the fields you use. But checking should be the default, because a silent contract mismatch in production costs far more.</p>`
 }
 ]);
