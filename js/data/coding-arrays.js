@@ -3,7 +3,7 @@ registerTopic("coding-arrays", [
   q: "Two Sum: find two numbers that add up to a target",
   level: "beginner", hot: true, tags: ["arrays", "hashing", "interview-favourite"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Walmart", "Uber", "Zoho"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass with a hash map</span><b>O(n) space</b><span>the map of seen values</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass with a hash map</span><b>O(n) space</b><span>the map of values already seen</span></div>
 <pre><code>// The map stores value -> index of everything seen SO FAR.
 // For each element we ask: have I already seen its complement?
 public int[] twoSum(int[] nums, int target) {
@@ -60,7 +60,7 @@ public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
     }
     return out;
 }</code></pre>
-<p><strong>Clarifying questions worth asking:</strong> is there exactly one solution? Can I use the same element twice? Are there duplicates? Should I return indices or values? Each one changes the code, and asking is free.</p>`
+<p><strong>Questions worth asking first:</strong> is there exactly one answer? Can I use the same item twice? Can there be duplicates? Should I return positions or values? Each one changes the code, and asking costs nothing.</p>`
 },
 {
   q: "Kadane's algorithm: maximum subarray sum",
@@ -118,13 +118,13 @@ public int[] maxSubArrayRange(int[] nums) {
 <tr><td>2D maximum submatrix</td><td>Fix a column pair, compress rows to 1D, run Kadane: O(n²m)</td></tr>
 <tr><td>Must be non-empty vs may be empty</td><td>Ask. If empty is allowed the answer floors at 0 and the seeding changes.</td></tr>
 </table>
-<p><strong>Frame it as DP when asked:</strong> "<code>dp[i]</code> is the best subarray sum <em>ending at i</em>, and <code>dp[i] = max(nums[i], dp[i-1] + nums[i])</code>. Since <code>dp[i]</code> only needs <code>dp[i-1]</code>, the array collapses to one variable: that is the space optimisation, and it is the same pattern behind house robber and best-time-to-buy-stock."</p>`
+<p><strong>Explain it as DP if asked:</strong> "<code>dp[i]</code> is the best subarray sum <em>that ends at i</em>, and <code>dp[i] = max(nums[i], dp[i-1] + nums[i])</code>. Because <code>dp[i]</code> only needs <code>dp[i-1]</code>, the whole array shrinks to one variable. That is the space saving, and it is the same pattern behind house robber and best-time-to-buy-stock."</p>`
 },
 {
   q: "Move zeros to the end, and the Dutch National Flag (sort 0s, 1s and 2s)",
   level: "advanced", hot: true, tags: ["arrays", "two-pointers", "in-place"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Walmart", "Paytm", "Swiggy"],
-  a: `<div class="cx"><b>O(n) time</b><span>single pass</span><b>O(1) space</b><span>fully in place</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>done fully in place</span></div>
 <pre><code>// MOVE ZEROS — keep the relative order of non-zeros
 public void moveZeroes(int[] nums) {
     int write = 0;
@@ -167,7 +167,7 @@ private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; 
   <text class="dg-s" x="310" y="140" text-anchor="middle">the loop ends when the unknown region is empty</text>
 </svg>
 </figure>
-<p><strong>The subtle rule that gets people:</strong> after swapping with <code>high</code>, <strong><code>mid</code> must not advance</strong>: the value swapped in from the right has never been examined. After swapping with <code>low</code> it is safe to advance, because everything left of <code>mid</code> is already classified. Being able to explain that invariant <em>is</em> the answer to this question.</p>
+<p><strong>The tricky rule that catches people:</strong> after swapping with <code>high</code>, <strong><code>mid</code> must not move forward</strong>, because the value that came in from the right has not been looked at yet. After swapping with <code>low</code>, it is safe to move forward, because everything to the left of <code>mid</code> is already sorted into place. Being able to explain that rule <em>is</em> the answer to this question.</p>
 <table>
 <tr><th>Related problem</th><th>Same technique</th></tr>
 <tr><td>Segregate even and odd</td><td>Two pointers, one partition boundary</td></tr>
@@ -175,7 +175,7 @@ private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; 
 <tr><td>Remove element in place</td><td>Read/write pointers</td></tr>
 <tr><td>Sort an array of k distinct values</td><td>Counting sort in O(n + k): the flag trick only generalises cleanly to 3</td></tr>
 </table>
-<p><strong>The comparison to make unprompted:</strong> "A two-pass counting sort also solves sort-colors and is easier to get right. The Dutch flag version exists because it is <em>one</em> pass, which matters when the data is streamed or the writes are expensive. I would state both and let the interviewer pick."</p>`
+<p><strong>The comparison to make without being asked:</strong> "Counting sort in two passes also solves sort-colors, and is easier to get right. The Dutch flag version exists because it takes <em>one</em> pass, which matters when the data is streamed or writes are expensive. I would mention both and let the interviewer choose."</p>`
 },
 {
   q: "Rotate an array by k positions, and rotate a matrix by 90 degrees",
@@ -243,13 +243,13 @@ public void rotate(int[][] m) {
   <defs><marker id="mr1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Two bugs the interviewer is watching for:</strong> forgetting <code>k %= n</code> (a k larger than the array does nothing useful and can index out of bounds), and starting the transpose inner loop at <code>j = 0</code>, which swaps each pair twice and leaves the matrix unchanged.</p>`
+<p><strong>Two bugs the interviewer is watching for:</strong> forgetting <code>k %= n</code> (a k bigger than the array does nothing useful and can go out of bounds), and starting the inner loop of the transpose at <code>j = 0</code>, which swaps each pair twice and leaves the matrix unchanged.</p>`
 },
 {
   q: "Longest substring without repeating characters. The sliding window template",
   level: "advanced", hot: true, tags: ["strings", "sliding-window", "hashing"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
-  a: `<div class="cx"><b>O(n) time</b><span>each index enters and leaves the window once</span><b>O(min(n,k)) space</b><span>k = alphabet size</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>each position enters and leaves the window once</span><b>O(min(n,k)) space</b><span>k is the size of the alphabet</span></div>
 <pre><code>public int lengthOfLongestSubstring(String s) {
     int[] last = new int[128];
     Arrays.fill(last, -1);                 // last index at which each char was seen
@@ -302,7 +302,7 @@ public String minWindow(String s, String t) {
     }
     return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestL, bestL + bestLen);
 }</code></pre>
-<p><strong>The precondition worth stating:</strong> a two-pointer window is only valid when the property is <em>monotonic</em>, shrinking must never make an invalid window more invalid. That is why "subarray sum ≥ target" works with positive numbers but breaks with negatives, where you need prefix sums and a map instead.</p>`
+<p><strong>The condition worth stating:</strong> a two-pointer window only works when the property moves <em>one way</em>: shrinking a window must never make a bad window worse. That is why "subarray sum ≥ target" works with positive numbers but breaks with negative ones, where you need prefix sums and a map instead.</p>`
 },
 {
   q: "Product of array except self, without division",
@@ -335,7 +335,7 @@ public int[] productExceptSelf(int[] nums) {
   <defs><marker id="pp1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Why division is forbidden</strong>: and why the restriction is realistic rather than artificial:</p>
+<p><strong>Why division is not allowed</strong>, and why that rule is realistic rather than made up:</p>
 <pre><code>// The tempting solution
 int total = 1;
 for (int x : nums) total *= x;
@@ -383,7 +383,7 @@ public void merge(int[] nums1, int m, int[] nums2, int n) {
 }
 // Filling from the FRONT would overwrite unread nums1 values and need a copy.
 // Writing backwards into the guaranteed-free tail makes it O(1) space.</code></pre>
-<div class="cx"><b>Merge: O(m+n)</b><span>one pass from the back</span><b>Median: O(log min(m,n))</b><span>binary search on the partition</span></div>
+<div class="cx"><b>Merge: O(m+n)</b><span>one pass from the back</span><b>Median: O(log min(m,n))</b><span>binary search on where to split</span></div>
 <pre><code>// MEDIAN OF TWO SORTED ARRAYS — binary search the CUT, not the values
 public double findMedianSortedArrays(int[] a, int[] b) {
     if (a.length &gt; b.length) return findMedianSortedArrays(b, a);   // search the shorter
@@ -429,7 +429,7 @@ public double findMedianSortedArrays(int[] a, int[] b) {
 <tr><td>Merge halfway only</td><td>O((m+n)/2)</td><td>Small improvement, same class</td></tr>
 <tr><td><strong>Binary search the partition</strong></td><td>O(log min(m,n))</td><td>The intended answer; write it after stating the simple one</td></tr>
 </table>
-<p><strong>The two details that make this work:</strong> always binary-search the <em>shorter</em> array so <code>j</code> can never go out of range, and use <code>MIN_VALUE</code>/<code>MAX_VALUE</code> sentinels for the empty-side cases instead of a thicket of if-statements. Nearly every failed attempt at this problem fails on those edges, not on the idea.</p>`
+<p><strong>The two details that make this work:</strong> always binary-search the <em>shorter</em> array, so <code>j</code> can never go out of range. And use <code>MIN_VALUE</code>/<code>MAX_VALUE</code> as stand-ins when one side is empty, instead of a tangle of if statements. Almost every failed attempt at this problem fails on those edge cases, not on the main idea.</p>`
 },
 {
   q: "Find the majority element and elements appearing more than n/3 times",
@@ -489,13 +489,13 @@ public List&lt;Integer&gt; majorityElementII(int[] nums) {
 <tr><td><strong>Boyer-Moore</strong></td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
 <tr><td>Randomised pick and verify</td><td>O(n) expected</td><td>O(1): a fun aside, not a real answer</td></tr>
 </table>
-<p>For the n/2 version it is only needed when a majority is not guaranteed. For the n/3 version it is <em>always</em> needed. The algorithm produces two candidates regardless, and they may occur only once each. Candidates who skip that pass return wrong answers on <code>[1,2,3]</code>.</p>`
+<p>For the n/2 version, the checking pass is only needed when a majority is not guaranteed. For the n/3 version it is <em>always</em> needed. The algorithm always produces two candidates, and each might appear only once. Candidates who skip that pass give wrong answers on <code>[1,2,3]</code>.</p>`
 },
 {
   q: "Search in a rotated sorted array, and find the minimum in it",
   level: "advanced", hot: true, tags: ["arrays", "binary-search", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Walmart", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(log n) time</b><span>binary search on a partially ordered array</span><b>O(1) space</b><span>iterative</span></div>
+  a: `<div class="cx"><b>O(log n) time</b><span>binary search on an array that is only partly in order</span><b>O(1) space</b><span>a loop, no recursion</span></div>
 <pre><code>// The key insight: after any rotation, AT LEAST ONE HALF is still fully sorted.
 // Work out which, then decide whether the target lies inside it.
 public int search(int[] nums, int target) {
@@ -552,7 +552,7 @@ public int findMin(int[] nums) {
 <tr><td>Peak element</td><td>Same shape: compare <code>nums[mid]</code> with <code>nums[mid+1]</code> and walk uphill</td></tr>
 <tr><td>Search in a sorted 2D matrix</td><td>Treat it as one flat array: <code>row = mid / cols</code>, <code>col = mid % cols</code></td></tr>
 </table>
-<p><strong>Two habits to demonstrate:</strong> write <code>mid = lo + (hi - lo) / 2</code> rather than <code>(lo + hi) / 2</code>: the latter overflows for large arrays, and it was a real bug in Java's own binary search for nine years. And be deliberate about <code>while (lo &lt;= hi)</code> versus <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "converge on a boundary".</p>`
+<p><strong>Two habits to show:</strong> write <code>mid = lo + (hi - lo) / 2</code> instead of <code>(lo + hi) / 2</code>. The second one overflows on large arrays, and it was a real bug in Java's own binary search for nine years. And choose carefully between <code>while (lo &lt;= hi)</code> and <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "close in on a boundary".</p>`
 },
 {
   q: "Set matrix zeros and spiral-order traversal",
@@ -629,13 +629,13 @@ public List&lt;Integer&gt; spiralOrder(int[][] m) {
   <defs><marker id="sp1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The guards are the whole difficulty.</strong> Without <code>if (top &lt;= bottom)</code> a single remaining row is traversed twice, and the output repeats values. Test with a 1×n and an n×1 matrix: that is exactly what the interviewer will hand you.</p>`
+<p><strong>The guards are the whole difficulty.</strong> Without <code>if (top &lt;= bottom)</code>, a single leftover row is walked twice and values appear twice in the output. Test with a 1×n and an n×1 matrix, because that is exactly what the interviewer will give you.</p>`
 },
 {
   q: "Merge overlapping intervals",
   level: "advanced", hot: true, tags: ["arrays", "intervals", "sorting"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Salesforce", "Walmart"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>dominated by the sort</span><b>O(n) space</b><span>the output list</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>the sort is the biggest cost</span><b>O(n) space</b><span>the output list</span></div>
 <pre><code>public int[][] merge(int[][] intervals) {
     if (intervals.length &lt;= 1) return intervals;
 
@@ -689,13 +689,13 @@ public int minMeetingRooms(int[][] intervals) {
     }
     return endTimes.size();     // peak concurrency = rooms needed
 }</code></pre>
-<p><strong>Ask this before coding:</strong> do intervals that merely <em>touch</em>, <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? It flips the comparison between <code>&lt;=</code> and <code>&lt;</code> and changes the answer. Interviewers deliberately leave it unstated to see whether you notice.</p>`
+<p><strong>Ask this before coding:</strong> do intervals that only <em>touch</em>, like <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? It switches the comparison between <code>&lt;=</code> and <code>&lt;</code> and changes the answer. Interviewers leave it out on purpose to see whether you notice.</p>`
 },
 {
   q: "Longest consecutive sequence in an unsorted array",
   level: "advanced", tags: ["arrays", "hashing", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(n) time</b><span>yes, genuinely linear, see the proof below</span><b>O(n) space</b><span>the hash set</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>yes, really linear, see the reasoning below</span><b>O(n) space</b><span>the hash set</span></div>
 <pre><code>public int longestConsecutive(int[] nums) {
     Set&lt;Integer&gt; set = new HashSet&lt;&gt;();
     for (int x : nums) set.add(x);            // deduplicates as well
@@ -712,8 +712,8 @@ public int minMeetingRooms(int[][] intervals) {
     }
     return best;
 }</code></pre>
-<p><strong>Why it is O(n) despite the nested loop</strong>: this is the question behind the question:</p>
-<blockquote><p>The inner <code>while</code> only runs for values that <em>start</em> a run, and it walks each run exactly once. Every element is therefore visited at most twice overall: once by the outer loop, once by the inner walk of its own run. Total work is linear. Remove the <code>set.contains(x - 1)</code> guard and it becomes O(n²), because every element of a long run restarts the whole walk.</p></blockquote>
+<p><strong>Why it is O(n) even with a loop inside a loop</strong> is the question behind the question:</p>
+<blockquote><p>The inner <code>while</code> only runs for values that <em>start</em> a run, and it walks each run exactly once. So every item is visited at most twice in total: once by the outer loop, and once by the inner walk of its own run. The total work is linear. Remove the <code>set.contains(x - 1)</code> check and it becomes O(n²), because every item in a long run starts the whole walk again.</p></blockquote>
 <figure class="fig">
 <svg viewBox="0 0 620 145" role="img" aria-label="Only run starts trigger the inner walk">
   <text class="dg-s" x="16" y="20">[100, 4, 200, 1, 3, 2]</text>
@@ -737,7 +737,7 @@ public int minMeetingRooms(int[][] intervals) {
 <tr><td><strong>Hash set with run-start guard</strong></td><td><strong>O(n)</strong></td><td>The intended answer</td></tr>
 <tr><td>Union-find</td><td>O(n·α)</td><td>Works, but heavier than needed: say why you would not</td></tr>
 </table>
-<p><strong>Edge cases:</strong> an empty array returns 0; duplicates must not inflate the length (the <code>HashSet</code> handles that for free); and negative numbers work unchanged, which is worth pointing out because a counting-array approach would not.</p>
-<p><strong>A good way to put it:</strong> "O(n) here assumes O(1) hashing. With adversarial input that collides, <code>HashSet</code> degrades, in Java 8+ buckets become red-black trees, so the worst case is O(n log n) rather than O(n²). That is a detail, but it is the kind of thing that matters when the input is attacker-controlled."</p>`
+<p><strong>Edge cases:</strong> an empty array returns 0. Duplicates must not make the length longer (the <code>HashSet</code> handles that for free). And negative numbers work without any change, which is worth pointing out, because a counting-array approach would not handle them.</p>
+<p><strong>A good way to put it:</strong> "O(n) here assumes hashing is O(1). With input designed to collide, <code>HashSet</code> slows down. From Java 8, crowded buckets turn into red-black trees, so the worst case is O(n log n) instead of O(n²). It is a detail, but it matters when an attacker controls the input."</p>`
 }
 ]);
