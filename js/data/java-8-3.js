@@ -34,7 +34,7 @@ static String describe(Object o) {
 }</code></pre>
 <p><strong>Why <code>sealed</code> plus pattern matching is the important combination:</strong> the compiler knows every possible subtype, so it can verify the switch is <strong>exhaustive</strong>. Adding a fourth <code>Shape</code> breaks the build in every switch that has not handled it: turning "someone forgot a case" from a runtime bug into a compile error. Without <code>sealed</code>, you need a <code>default</code> branch, which silently swallows new cases.</p>
 <p><strong>The design tension worth mentioning:</strong> classic OOP would put <code>area()</code> on each shape as a polymorphic method. Pattern matching is better when the <em>operations</em> change more often than the types (you keep adding new things to do with shapes), while polymorphism is better when the <em>types</em> change more often. That is the expression problem, and being able to name the trade-off rather than declaring one style superior is what distinguishes the answer.</p>
-<p>Also note <code>case null</code> — previously a switch on a null selector always threw <code>NullPointerException</code>; now null can be handled explicitly, which removes a common guard clause.</p>`
+<p>Also note <code>case null</code>: previously a switch on a null selector always threw <code>NullPointerException</code>; now null can be handled explicitly, which removes a common guard clause.</p>`
 },
 {
   q: "How do you use Optional correctly with Streams and collections?",

@@ -38,9 +38,9 @@ registerTopic("java-concurrency", [
 <li><strong>NEW</strong>: created, <code>start()</code> not called. Calling <code>start()</code> twice throws <code>IllegalThreadStateException</code>.</li>
 <li><strong>RUNNABLE</strong>: eligible to run; the OS scheduler decides. Java does not distinguish "ready" from "running".</li>
 <li><strong>BLOCKED</strong>: waiting to acquire a <code>synchronized</code> monitor.</li>
-<li><strong>WAITING</strong> — <code>wait()</code>, <code>join()</code>, <code>LockSupport.park()</code> with no timeout.</li>
-<li><strong>TIMED_WAITING</strong> — <code>sleep(t)</code>, <code>wait(t)</code>, <code>join(t)</code>, <code>tryLock(t)</code>.</li>
-<li><strong>TERMINATED</strong> — <code>run()</code> finished. A thread cannot be restarted.</li>
+<li><strong>WAITING</strong>: <code>wait()</code>, <code>join()</code>, <code>LockSupport.park()</code> with no timeout.</li>
+<li><strong>TIMED_WAITING</strong>: <code>sleep(t)</code>, <code>wait(t)</code>, <code>join(t)</code>, <code>tryLock(t)</code>.</li>
+<li><strong>TERMINATED</strong>: <code>run()</code> finished. A thread cannot be restarted.</li>
 </ul>`
 },
 {
@@ -94,7 +94,7 @@ try {
 <li><strong>Instance lock</strong> (<code>this</code>) and <strong>class lock</strong> (<code>Class</code> object) are independent. A static synchronized method does not block an instance one.</li>
 <li>Prefer a <strong>private final lock object</strong> over <code>this</code>: with <code>this</code>, any external code can <code>synchronized(yourObject)</code> and deadlock you.</li>
 <li>Locks are <strong>reentrant</strong>: a thread can re-enter a monitor it already holds.</li>
-<li>Never synchronize on a <code>String</code> literal or boxed <code>Integer</code> — they are interned/cached and shared JVM-wide.</li>
+<li>Never synchronize on a <code>String</code> literal or boxed <code>Integer</code>: they are interned/cached and shared JVM-wide.</li>
 </ul>`
 },
 {
@@ -193,7 +193,7 @@ if (fromLock.tryLock(1, SECONDS)) {
 <li>Queue full → create threads up to <code>max</code>.</li>
 <li>Queue full and at <code>max</code> → apply the rejection handler.</li>
 </ol>
-<blockquote><p>With an <strong>unbounded</strong> queue, step 3 is never reached — <code>maximumPoolSize</code> is silently ignored. That is why <code>Executors.newFixedThreadPool</code> can queue millions of tasks until it OOMs.</p></blockquote>
+<blockquote><p>With an <strong>unbounded</strong> queue, step 3 is never reached: <code>maximumPoolSize</code> is silently ignored. That is why <code>Executors.newFixedThreadPool</code> can queue millions of tasks until it OOMs.</p></blockquote>
 <table>
 <tr><th>Factory</th><th>Reality</th></tr>
 <tr><td><code>newFixedThreadPool(n)</code></td><td>Unbounded <code>LinkedBlockingQueue</code> → OOM risk</td></tr>
@@ -213,7 +213,7 @@ if (fromLock.tryLock(1, SECONDS)) {
 <li><strong>Program order</strong>: within one thread, statements happen-before later ones.</li>
 <li><strong>Monitor lock</strong>: unlocking a monitor happens-before any subsequent lock of the same monitor.</li>
 <li><strong>Volatile</strong>: a write to a volatile happens-before every later read of it.</li>
-<li><strong>Thread start</strong> — <code>t.start()</code> happens-before anything in <code>t</code>.</li>
+<li><strong>Thread start</strong>: <code>t.start()</code> happens-before anything in <code>t</code>.</li>
 <li><strong>Thread join</strong>: everything in <code>t</code> happens-before <code>t.join()</code> returning.</li>
 <li><strong>Final fields</strong>: correctly constructed final fields are visible without synchronisation.</li>
 <li><strong>Transitivity</strong>: A hb B and B hb C implies A hb C.</li>

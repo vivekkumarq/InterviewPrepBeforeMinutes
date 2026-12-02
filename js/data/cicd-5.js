@@ -41,7 +41,7 @@ git checkout main &amp;&amp; git merge hotfix/1.4.1    # MERGE BACK, or the fix 
 <tr><th>Practice</th><th>Why</th></tr>
 <tr><td>Short-lived branches (&lt; 2 days)</td><td>Long branches mean painful merges and hidden integration risk</td></tr>
 <tr><td>Small PRs (&lt; 400 lines)</td><td>Review quality falls off a cliff beyond that</td></tr>
-<tr><td>Protected <code>main</code> — required checks, required review</td><td>A broken main blocks the entire team</td></tr>
+<tr><td>Protected <code>main</code>: required checks, required review</td><td>A broken main blocks the entire team</td></tr>
 <tr><td>Feature flags for incomplete work</td><td>Lets you merge to main before the feature is finished, so branches stay short</td></tr>
 <tr><td>Squash merge</td><td>One logical commit per change; a readable history</td></tr>
 <tr><td>Conventional commits</td><td>Enables automated changelogs and semantic versioning</td></tr>

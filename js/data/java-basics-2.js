@@ -86,7 +86,7 @@ public enum OrderStatus {
     public boolean terminal(){ return terminal; }
 }</code></pre>
 <p><strong>Why enums beat <code>static final int</code> constants:</strong> they are type-safe (you cannot pass <code>7</code> where a status is expected), they can carry behaviour and fields, they work in <code>switch</code> with exhaustiveness checking, they give free <code>values()</code>, <code>name()</code> and <code>ordinal()</code>, they serialise safely, and <code>EnumMap</code>/<code>EnumSet</code> are extremely fast.</p>
-<p>One caution: never persist <code>ordinal()</code> — reordering the enum silently corrupts stored data. Persist <code>name()</code> or an explicit code.</p>`
+<p>One caution: never persist <code>ordinal()</code>: reordering the enum silently corrupts stored data. Persist <code>name()</code> or an explicit code.</p>`
 },
 {
   q: "How does the switch statement work, and what changed with switch expressions?",
@@ -141,7 +141,7 @@ sum(new int[]{1, 2, 3});   // also valid</code></pre>
 <p><strong>Pitfalls:</strong></p>
 <ul>
 <li><strong>Ambiguous overloads.</strong> The compiler prefers a fixed-arity method over a varargs one, and widening over boxing. <code>f(1, 2)</code> with both <code>f(int, int)</code> and <code>f(int...)</code> calls the fixed one.</li>
-<li><strong>Passing <code>null</code></strong> — <code>sum(null)</code> passes a null <em>array</em>, not a single null element, and NPEs on iteration.</li>
+<li><strong>Passing <code>null</code></strong>: <code>sum(null)</code> passes a null <em>array</em>, not a single null element, and NPEs on iteration.</li>
 <li><strong>Generic varargs are unsafe</strong>: you cannot create a generic array, so the compiler warns about heap pollution. Annotate with <code>@SafeVarargs</code> only when you genuinely never write to the array.</li>
 <li><strong>Allocation cost</strong>: every call allocates an array. In a hot path, provide fixed-arity overloads for the common cases, which is exactly what the JDK does for <code>List.of()</code> (overloads up to 10 elements, then varargs).</li>
 </ul>`
@@ -162,7 +162,7 @@ try {
 } catch (RuntimeException e) {                  // programming error: let it surface
     throw e;
 }</code></pre>
-<p>Most modern APIs (Spring, Hibernate) favour unchecked exceptions, because checked ones force every intermediate layer to either handle or declare them, which pollutes signatures and leads to the worst outcome of all — <code>catch (Exception e) {}</code>. Use checked exceptions sparingly, for genuinely recoverable conditions at a boundary.</p>`
+<p>Most modern APIs (Spring, Hibernate) favour unchecked exceptions, because checked ones force every intermediate layer to either handle or declare them, which pollutes signatures and leads to the worst outcome of all: <code>catch (Exception e) {}</code>. Use checked exceptions sparingly, for genuinely recoverable conditions at a boundary.</p>`
 },
 {
   q: "What is an immutable object and why are String, Integer and LocalDate immutable?",
@@ -204,7 +204,7 @@ Arrays.deepToString(x)      // [[a], [b]]
 Arrays.hashCode(a) / Arrays.deepHashCode(x)
 Arrays.compare(a, b)        // Java 9 — lexicographic ordering
 Arrays.mismatch(a, b)       // Java 9 — index of first difference, or -1</code></pre>
-<p><strong>Why arrays behave this way:</strong> arrays are objects but do not override <code>equals</code>, <code>hashCode</code> or <code>toString</code>, so they use <code>Object</code>'s identity-based versions. Printing an array directly gives you <code>[I@1b6d3586</code> — the type descriptor and identity hash.</p>
+<p><strong>Why arrays behave this way:</strong> arrays are objects but do not override <code>equals</code>, <code>hashCode</code> or <code>toString</code>, so they use <code>Object</code>'s identity-based versions. Printing an array directly gives you <code>[I@1b6d3586</code>: the type descriptor and identity hash.</p>
 <p><strong>The practical consequence:</strong> never use an array as a <code>HashMap</code> key or put arrays in a <code>HashSet</code> expecting value semantics: use <code>List.of(...)</code>, a record, or wrap the array. This also catches people out when comparing <code>byte[]</code> hashes or tokens; use <code>Arrays.equals</code>, or <code>MessageDigest.isEqual</code> for constant-time comparison of secrets.</p>`
 },
 {
@@ -255,7 +255,7 @@ for (Field f : clazz.getDeclaredFields()) {
 <ul>
 <li><strong>Performance</strong>: reflective invocation is slower than a direct call, and it blocks JIT optimisations like inlining. Frameworks mitigate this by caching <code>Method</code> objects, or by generating bytecode instead.</li>
 <li><strong>No compile-time safety</strong>: a renamed method becomes a runtime failure, and refactoring tools cannot see string-based lookups.</li>
-<li><strong>Breaks encapsulation</strong> — <code>setAccessible(true)</code> defeats <code>private</code>. Since Java 9's module system and the strong encapsulation enforced in 16+, reflecting into JDK internals now requires explicit <code>--add-opens</code>.</li>
+<li><strong>Breaks encapsulation</strong>: <code>setAccessible(true)</code> defeats <code>private</code>. Since Java 9's module system and the strong encapsulation enforced in 16+, reflecting into JDK internals now requires explicit <code>--add-opens</code>.</li>
 <li><strong>Hostile to GraalVM native image</strong>: anything reflective must be declared in configuration, which is the main friction when compiling a Spring app natively.</li>
 </ul>
 <p><strong>Modern alternatives:</strong> <code>MethodHandle</code>/<code>VarHandle</code> (faster, JIT-friendly), annotation processors that generate code at compile time (MapStruct, Dagger), and Spring's AOT processing, all trading runtime flexibility for speed and safety.</p>`

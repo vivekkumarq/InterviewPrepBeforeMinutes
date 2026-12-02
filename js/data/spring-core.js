@@ -74,19 +74,19 @@ ReportContext reportContext() { return new ReportContext(); }</code></pre>
   a: `<ol>
 <li><strong>Instantiate</strong>: constructor called (constructor injection happens here).</li>
 <li><strong>Populate properties</strong>: setter/field injection.</li>
-<li><strong>Aware callbacks</strong> — <code>BeanNameAware</code>, <code>BeanFactoryAware</code>, <code>ApplicationContextAware</code>.</li>
+<li><strong>Aware callbacks</strong>: <code>BeanNameAware</code>, <code>BeanFactoryAware</code>, <code>ApplicationContextAware</code>.</li>
 <li><strong><code>BeanPostProcessor.postProcessBeforeInitialization</code></strong>: this is where <code>@Autowired</code>, <code>@Value</code> and <code>@PostConstruct</code> are actually processed.</li>
-<li><strong>Initialisation</strong> — <code>@PostConstruct</code> → <code>InitializingBean.afterPropertiesSet()</code> → custom <code>initMethod</code>.</li>
+<li><strong>Initialisation</strong>: <code>@PostConstruct</code> → <code>InitializingBean.afterPropertiesSet()</code> → custom <code>initMethod</code>.</li>
 <li><strong><code>BeanPostProcessor.postProcessAfterInitialization</code></strong>: <strong>where AOP proxies are created</strong> and swapped in for the raw bean.</li>
 <li><strong>Bean is ready</strong> and in the container.</li>
-<li><strong>Destruction</strong> (singletons only, on context close) — <code>@PreDestroy</code> → <code>DisposableBean.destroy()</code> → custom <code>destroyMethod</code>.</li>
+<li><strong>Destruction</strong> (singletons only, on context close): <code>@PreDestroy</code> → <code>DisposableBean.destroy()</code> → custom <code>destroyMethod</code>.</li>
 </ol>
 <pre><code>@Component
 public class CacheWarmer {
     @PostConstruct void warm()  { log.info("preloading cache"); }
     @PreDestroy   void flush()  { log.info("flushing to disk"); }
 }</code></pre>
-<p><strong>Why step 6 matters:</strong> because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation has no effect inside <code>@PostConstruct</code> — the proxy does not exist yet. That is a genuine production bug and a favourite advanced question.</p>`
+<p><strong>Why step 6 matters:</strong> because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation has no effect inside <code>@PostConstruct</code>: the proxy does not exist yet. That is a genuine production bug and a favourite advanced question.</p>`
 },
 {
   q: "What is a circular dependency and how do you fix it?",
@@ -96,10 +96,10 @@ public class CacheWarmer {
 <p><strong>The fixes, best first:</strong></p>
 <ol>
 <li><strong>Redesign.</strong> A cycle is a design smell. The two classes usually share a responsibility that belongs in a third class. Extract it.</li>
-<li><strong>Use events</strong> — <code>ApplicationEventPublisher</code> decouples the direction entirely.</li>
+<li><strong>Use events</strong>: <code>ApplicationEventPublisher</code> decouples the direction entirely.</li>
 <li><strong>Inject <code>ObjectProvider&lt;B&gt;</code></strong> and resolve lazily at call time.</li>
 <li><strong><code>@Lazy</code></strong> on one injection point: Spring injects a proxy and resolves the real bean on first use. A workaround, not a fix.</li>
-<li><code>spring.main.allow-circular-references=true</code> — the escape hatch for legacy code. Mention it, then say you would not ship it.</li>
+<li><code>spring.main.allow-circular-references=true</code>: the escape hatch for legacy code. Mention it, then say you would not ship it.</li>
 </ol>`
 },
 {
@@ -107,10 +107,10 @@ public class CacheWarmer {
   level: "beginner", hot: true, tags: ["annotations"],
   a: `<p>All four are stereotype annotations picked up by component scanning; <code>@Service</code>, <code>@Repository</code> and <code>@Controller</code> are meta-annotated with <code>@Component</code>. Technically they are almost interchangeable, but two carry real extra behaviour:</p>
 <ul>
-<li><code>@Component</code> — the generic stereotype.</li>
-<li><code>@Service</code> — business logic. Purely semantic; no added behaviour.</li>
-<li><code>@Repository</code> — <strong>adds behaviour:</strong> enables <code>PersistenceExceptionTranslationPostProcessor</code>, which converts vendor-specific <code>SQLException</code>s and Hibernate exceptions into Spring's unchecked <code>DataAccessException</code> hierarchy.</li>
-<li><code>@Controller</code> — <strong>adds behaviour:</strong> the bean is scanned by Spring MVC for <code>@RequestMapping</code> handler methods. <code>@RestController</code> = <code>@Controller</code> + <code>@ResponseBody</code>.</li>
+<li><code>@Component</code>: the generic stereotype.</li>
+<li><code>@Service</code>: business logic. Purely semantic; no added behaviour.</li>
+<li><code>@Repository</code>: <strong>adds behaviour:</strong> enables <code>PersistenceExceptionTranslationPostProcessor</code>, which converts vendor-specific <code>SQLException</code>s and Hibernate exceptions into Spring's unchecked <code>DataAccessException</code> hierarchy.</li>
+<li><code>@Controller</code>: <strong>adds behaviour:</strong> the bean is scanned by Spring MVC for <code>@RequestMapping</code> handler methods. <code>@RestController</code> = <code>@Controller</code> + <code>@ResponseBody</code>.</li>
 </ul>
 <p>Using the right one documents the architectural layer, which is the real value, and tools like ArchUnit can then enforce that controllers never call repositories directly.</p>`
 },
@@ -424,17 +424,17 @@ public Quote getQuote(String symbol) { ... }</code></pre>
   q: "What design patterns does Spring itself use?",
   level: "advanced", tags: ["patterns"],
   a: `<ul>
-<li><strong>Factory</strong> — <code>BeanFactory</code>/<code>ApplicationContext</code> create beans; <code>FactoryBean</code> for complex construction.</li>
+<li><strong>Factory</strong>: <code>BeanFactory</code>/<code>ApplicationContext</code> create beans; <code>FactoryBean</code> for complex construction.</li>
 <li><strong>Singleton</strong>: the default bean scope (container-managed, not the static anti-pattern).</li>
 <li><strong>Proxy</strong>: AOP, <code>@Transactional</code>, <code>@Cacheable</code>, lazy loading.</li>
-<li><strong>Template Method</strong> — <code>JdbcTemplate</code>, <code>RestTemplate</code>, <code>TransactionTemplate</code>.</li>
-<li><strong>Front Controller</strong> — <code>DispatcherServlet</code>.</li>
-<li><strong>Observer</strong> — <code>ApplicationEvent</code>/<code>@EventListener</code>.</li>
-<li><strong>Strategy</strong> — <code>PlatformTransactionManager</code>, <code>ViewResolver</code>, <code>CacheManager</code> implementations.</li>
-<li><strong>Adapter</strong> — <code>HandlerAdapter</code>, <code>HandlerMethodArgumentResolver</code>.</li>
-<li><strong>Decorator</strong> — <code>BeanPostProcessor</code> wrapping beans, servlet filters.</li>
+<li><strong>Template Method</strong>: <code>JdbcTemplate</code>, <code>RestTemplate</code>, <code>TransactionTemplate</code>.</li>
+<li><strong>Front Controller</strong>: <code>DispatcherServlet</code>.</li>
+<li><strong>Observer</strong>: <code>ApplicationEvent</code>/<code>@EventListener</code>.</li>
+<li><strong>Strategy</strong>: <code>PlatformTransactionManager</code>, <code>ViewResolver</code>, <code>CacheManager</code> implementations.</li>
+<li><strong>Adapter</strong>: <code>HandlerAdapter</code>, <code>HandlerMethodArgumentResolver</code>.</li>
+<li><strong>Decorator</strong>: <code>BeanPostProcessor</code> wrapping beans, servlet filters.</li>
 <li><strong>Chain of Responsibility</strong>: the Spring Security filter chain, MVC interceptors.</li>
-<li><strong>Builder</strong> — <code>WebClient.builder()</code>, <code>MockMvcRequestBuilders</code>, <code>UriComponentsBuilder</code>.</li>
+<li><strong>Builder</strong>: <code>WebClient.builder()</code>, <code>MockMvcRequestBuilders</code>, <code>UriComponentsBuilder</code>.</li>
 <li><strong>Dependency Injection</strong> itself: arguably the whole point.</li>
 </ul>
 <p>Being able to attach a real Spring class to each pattern name is what distinguishes a memorised list from understanding.</p>`

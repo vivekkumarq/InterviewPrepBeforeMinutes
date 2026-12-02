@@ -35,7 +35,7 @@ function useDebouncedSearch(delay = 300) {
 <ul>
 <li><strong>Extract behaviour, not markup.</strong> A custom hook shares <em>stateful logic</em>; a component shares UI. Trying to return JSX from a hook is a sign it should be a component.</li>
 <li><strong>Return an object once you have more than two values</strong>: a tuple is fine for <code>[value, setValue]</code> where the naming is obvious, but a five-element tuple is unreadable at the call site.</li>
-<li><strong>Keep them focused.</strong> <code>useAuth</code>, <code>useDebounce</code>, <code>usePagination</code> — one responsibility each, so they compose.</li>
+<li><strong>Keep them focused.</strong> <code>useAuth</code>, <code>useDebounce</code>, <code>usePagination</code>: one responsibility each, so they compose.</li>
 <li><strong>Handle the failure cases inside</strong>: the <code>try/catch</code> above matters because <code>localStorage</code> throws in private browsing and when quota is exceeded, and every consumer would otherwise have to remember.</li>
 </ul>
 <p>Each component calling a hook gets its <em>own</em> state: hooks share logic, not data. Two components calling <code>useLocalStorage('theme', 'dark')</code> have independent state and will not stay in sync. Sharing <em>state</em> requires Context or a store; this trips people up regularly.</p>`

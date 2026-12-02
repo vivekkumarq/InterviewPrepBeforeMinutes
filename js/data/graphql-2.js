@@ -165,7 +165,7 @@ class OrderGraphQLControllerTest {
 <li><strong>Schema compatibility</strong>: diff the schema in CI so a removed field fails the build.</li>
 <li><strong>Authorization per field</strong>: a non-admin querying a restricted field gets an error, not the value.</li>
 </ul>
-<p>Store queries as <code>.graphql</code> files under <code>src/test/resources/graphql-test/</code> and reference them with <code>tester.documentName("orderWithCustomer")</code> — cleaner than embedding long strings.</p>`
+<p>Store queries as <code>.graphql</code> files under <code>src/test/resources/graphql-test/</code> and reference them with <code>tester.documentName("orderWithCustomer")</code>: cleaner than embedding long strings.</p>`
 },
 {
   q: "What are GraphQL scalars and how do you add a custom one?",
@@ -207,6 +207,6 @@ public class ScalarConfig {
     }
 }</code></pre>
 <p><strong>Why <code>Int</code> and <code>Float</code> are traps:</strong> GraphQL's <code>Int</code> is a signed <strong>32-bit</strong> integer, so a database <code>bigint</code> ID or an epoch-millisecond timestamp overflows it: use <code>ID</code> (a string) or a custom <code>Long</code> scalar. And <code>Float</code> is IEEE 754 double, so representing money with it reintroduces every rounding problem <code>BigDecimal</code> exists to avoid.</p>
-<p>The <code>graphql-java-extended-scalars</code> library provides ready-made <code>DateTime</code>, <code>Date</code>, <code>BigDecimal</code>, <code>Long</code>, <code>UUID</code>, <code>URL</code> and constrained scalars like <code>PositiveInt</code> — worth using rather than hand-rolling.</p>`
+<p>The <code>graphql-java-extended-scalars</code> library provides ready-made <code>DateTime</code>, <code>Date</code>, <code>BigDecimal</code>, <code>Long</code>, <code>UUID</code>, <code>URL</code> and constrained scalars like <code>PositiveInt</code>: worth using rather than hand-rolling.</p>`
 }
 ]);

@@ -145,7 +145,7 @@ questions: [
     def is_empty(self) -> bool:
         return not self._in and not self._out` }
   ],
-  note: `<p>If asked for the reverse — a <strong>stack from two queues</strong> — one side has to be O(n): either push rotates the new element to the front, or pop drains all but the last. There is no amortised trick in that direction.</p>`
+  note: `<p>If asked for the reverse, a <strong>stack from two queues</strong>, one side has to be O(n): either push rotates the new element to the front, or pop drains all but the last. There is no amortised trick in that direction.</p>`
 },
 {
   slug: "valid-parentheses", n: 74, title: "Valid Parentheses", difficulty: "easy",
@@ -250,7 +250,7 @@ questions: [
     def get_min(self) -> int:
         return self._stack[-1][1]` }
   ],
-  note: `<p>The follow-up is to cut the space: push onto the min stack only when the value is less than or equal to the current minimum, and pop it only when the popped value equals it. The <code>&lt;=</code> is essential — with duplicates of the minimum, <code>&lt;</code> loses one too early.</p>`
+  note: `<p>The follow-up is to cut the space: push onto the min stack only when the value is less than or equal to the current minimum, and pop it only when the popped value equals it. The <code>&lt;=</code> is essential: with duplicates of the minimum, <code>&lt;</code> loses one too early.</p>`
 },
 {
   slug: "next-greater-element", n: 76, title: "Next Greater Element", difficulty: "medium",
@@ -341,7 +341,7 @@ questions: [
             stack.append(int(t))
     return stack.pop()` }
   ],
-  note: `<p>Two traps. The <strong>second</strong> pop is the left operand, so <code>a - b</code> not <code>b - a</code>. And Python's <code>//</code> floors toward negative infinity while most of these problems want truncation toward zero — hence <code>int(a / b)</code>.</p>`
+  note: `<p>Two traps. The <strong>second</strong> pop is the left operand, so <code>a - b</code> not <code>b - a</code>. And Python's <code>//</code> floors toward negative infinity while most of these problems want truncation toward zero: hence <code>int(a / b)</code>.</p>`
 },
 {
   slug: "circular-queue", n: 78, title: "Circular Queue (Ring Buffer)", difficulty: "medium",
@@ -400,7 +400,7 @@ questions: [
     def is_full(self) -> bool:
         return self._size == len(self._buf)` }
   ],
-  note: `<p>This is how real buffers work — audio pipelines, network cards, log ring buffers. The alternative fix for the full/empty ambiguity is to waste one slot so the buffer is never completely filled; the size counter is cleaner.</p>`
+  note: `<p>This is how real buffers work: audio pipelines, network cards, log ring buffers. The alternative fix for the full/empty ambiguity is to waste one slot so the buffer is never completely filled; the size counter is cleaner.</p>`
 },
 {
   slug: "sliding-window-maximum", n: 79, title: "Sliding Window Maximum", difficulty: "hard",

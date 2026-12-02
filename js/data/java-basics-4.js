@@ -37,7 +37,7 @@ p.equals(q)   // true</code></pre>
 <tr><td>Primitives</td><td>Compares values: the only option</td><td>Not applicable</td></tr>
 <tr><td>Objects</td><td>Compares <strong>references</strong></td><td>Compares whatever the class defines</td></tr>
 <tr><td>Not overridden</td><td>—</td><td>Falls back to <code>Object.equals</code>, which <em>is</em> <code>==</code></td></tr>
-<tr><td>Null-safe</td><td>Yes</td><td>No — <code>a.equals(b)</code> throws if <code>a</code> is null. Use <code>Objects.equals(a, b)</code>.</td></tr>
+<tr><td>Null-safe</td><td>Yes</td><td>No, <code>a.equals(b)</code> throws if <code>a</code> is null. Use <code>Objects.equals(a, b)</code>.</td></tr>
 </table>
 <pre><code>// The bug this causes in real code
 Map&lt;Integer, String&gt; map = new HashMap&lt;&gt;();
@@ -203,6 +203,6 @@ void swap(String a, String b) { String t = a; a = b; b = t; }   // does nothing
 void swap(String[] arr, int i, int j) { String t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
 Collections.swap(list, i, j);</code></pre>
 <p><strong>A good way to put it:</strong> "Java passes references by value. I can change what the object <em>contains</em>, but I cannot change what the caller's variable <em>points to</em>. C++ has genuine pass-by-reference with <code>&amp;</code>; Java has nothing equivalent."</p>
-<p><strong>The practical consequence to raise:</strong> a method that takes a collection and mutates it is a hidden side effect on the caller. Either document it clearly, or take a copy — <code>List.copyOf(input)</code> — and return a new collection. Defensive copying at API boundaries prevents a whole class of "who modified my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
+<p><strong>The practical consequence to raise:</strong> a method that takes a collection and mutates it is a hidden side effect on the caller. Either document it clearly, or take a copy, <code>List.copyOf(input)</code>, and return a new collection. Defensive copying at API boundaries prevents a whole class of "who modified my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
 }
 ]);

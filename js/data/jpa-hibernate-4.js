@@ -123,7 +123,7 @@ service.listOrders();
 assertThat(stats.getPrepareStatementCount() - before).isLessThanOrEqualTo(2);
 
 # Or add the datasource-proxy / p6spy library and fail the test on query count.</code></pre>
-<p><strong>Something like:</strong> "I default to <code>default_batch_fetch_size</code> globally, because it fixes the whole application at once and composes with pagination. Then I use fetch joins for the specific hot endpoints where one query matters, and DTO projections wherever I only need a handful of columns. What I do not do is switch associations to <code>EAGER</code> — that trades one N+1 for a cartesian product in every other query."</p>`
+<p><strong>Something like:</strong> "I default to <code>default_batch_fetch_size</code> globally, because it fixes the whole application at once and composes with pagination. Then I use fetch joins for the specific hot endpoints where one query matters, and DTO projections wherever I only need a handful of columns. What I do not do is switch associations to <code>EAGER</code>: that trades one N+1 for a cartesian product in every other query."</p>`
 },
 {
   q: "How do you handle concurrent updates: optimistic or pessimistic locking?",

@@ -1,5 +1,5 @@
 /* ============================================================
-   Important Coding Questions — registry
+   Important Coding Questions: registry
 
    Separate from js/topics.js on purpose. The interview topics are a Q&A
    bank; this section is a SOLUTIONS reference: every question carries

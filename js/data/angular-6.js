@@ -95,7 +95,7 @@ http.verify();                             // fails if anything was NOT flushed<
 <tr><th>Pitfall</th><th>Fix</th></tr>
 <tr><td>Forgetting <code>detectChanges()</code></td><td>The template never rendered; your assertion tests nothing</td></tr>
 <tr><td>Async work not settled</td><td><code>fakeAsync</code> + <code>tick()</code>, or <code>await fixture.whenStable()</code></td></tr>
-<tr><td>Querying by CSS class</td><td>Use <code>data-testid</code> — a restyle should not break tests</td></tr>
+<tr><td>Querying by CSS class</td><td>Use <code>data-testid</code>: a restyle should not break tests</td></tr>
 <tr><td>Asserting on component fields</td><td>Assert on the DOM; fields are implementation</td></tr>
 <tr><td>Deep <code>NO_ERRORS_SCHEMA</code></td><td>It hides genuine template errors: mock the child component instead</td></tr>
 <tr><td>Slow suites from a huge TestBed</td><td>Import only what the component needs</td></tr>

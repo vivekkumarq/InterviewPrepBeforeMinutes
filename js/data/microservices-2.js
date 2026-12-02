@@ -112,7 +112,7 @@ public HomeScreen home(@AuthenticationPrincipal Jwt jwt) {
   level: "advanced", tags: ["versioning", "process"],
   a: `<p>The hard part is organisational: you cannot coordinate a synchronised release across ten teams, so <strong>uncoordinated deployment must be safe by design</strong>.</p>
 <ol>
-<li><strong>Consumer-driven contract tests</strong> are the single highest-leverage control. Each consumer publishes what it expects; the provider's CI verifies every consumer's contract before merge. A breaking change fails the build instead of failing in production.
+<li><strong>Consumer-driven contract tests</strong> are the single most useful control. Each consumer publishes what it expects; the provider's CI verifies every consumer's contract before merge. A breaking change fails the build instead of failing in production.
 <pre><code># Pact broker — the deployment gate
 pact-broker can-i-deploy --pacticipant order-service \\
     --version $GIT_SHA --to-environment production</code></pre></li>

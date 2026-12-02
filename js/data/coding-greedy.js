@@ -108,7 +108,7 @@ public int minMeetingRoomsSweep(int[][] intervals) {
 <tr><td>Employee free time</td><td>start</td><td>Merge everything, the gaps are the answer</td></tr>
 </table>
 <p>If you are <em>counting or merging</em> overlaps, sort by <strong>start</strong>. If you are <em>selecting the most non-overlapping intervals</em>, sort by <strong>end</strong>: because finishing early leaves the most room for everything after it. Getting that backwards produces a solution that passes the easy tests and fails the rest.</p>
-<p><strong>Ask before coding:</strong> do touching intervals — <code>[1,3]</code> and <code>[3,5]</code> — count as overlapping? For meeting rooms they usually do not (a room frees at 3); for merging they usually do. It is one character in the comparison and it flips the answer.</p>`
+<p><strong>Ask before coding:</strong> do touching intervals, <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? For meeting rooms they usually do not (a room frees at 3); for merging they usually do. It is one character in the comparison and it flips the answer.</p>`
 },
 {
   q: "Top K frequent elements and the heap pattern",

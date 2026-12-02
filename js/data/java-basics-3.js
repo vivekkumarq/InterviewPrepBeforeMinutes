@@ -71,7 +71,7 @@ public record Employee(int id, String name) { }</code></pre>
   q: "Why is Java not 100% object oriented?",
   level: "beginner", hot: true, tags: ["basics", "oop"],
   companies: ["TCS", "Cognizant", "Wipro", "Tech Mahindra", "Capgemini"],
-  a: `<p>Because of the eight <strong>primitive types</strong> — <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>. They are not objects: they have no methods, cannot be <code>null</code>, and do not inherit from <code>Object</code>.</p>
+  a: `<p>Because of the eight <strong>primitive types</strong>: <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>. They are not objects: they have no methods, cannot be <code>null</code>, and do not inherit from <code>Object</code>.</p>
 <pre><code>int x = 5;
 x.toString();          // ✘ does not compile — primitives have no methods
 
@@ -102,8 +102,8 @@ Object o = true ? Integer.valueOf(1) : Double.valueOf(2.0);
 System.out.println(o);                 // 1.0  — binary numeric promotion to double!</code></pre>
 <p><strong>Three separate traps here:</strong></p>
 <ol>
-<li><strong>Integer cache</strong> — <code>Integer.valueOf</code> returns shared instances for −128..127, so <code>==</code> works accidentally in that range and fails outside it.</li>
-<li><strong><code>equals</code> is type-sensitive</strong> — <code>Integer(127).equals(Long(127L))</code> is <code>false</code> because <code>Integer.equals</code> first checks <code>instanceof Integer</code>.</li>
+<li><strong>Integer cache</strong>: <code>Integer.valueOf</code> returns shared instances for −128..127, so <code>==</code> works accidentally in that range and fails outside it.</li>
+<li><strong><code>equals</code> is type-sensitive</strong>: <code>Integer(127).equals(Long(127L))</code> is <code>false</code> because <code>Integer.equals</code> first checks <code>instanceof Integer</code>.</li>
 <li><strong>The conditional operator promotes numerically.</strong> When the two branches are different numeric types, both are promoted to the wider one, so an <code>Integer</code> branch becomes <code>1.0</code>, and a <code>null</code> Integer branch throws an NPE on unboxing.</li>
 </ol>
 <p>Always compare wrappers with <code>equals</code>, keep both ternary branches the same type, and prefer primitives where <code>null</code> is not meaningful.</p>`
@@ -125,7 +125,7 @@ System.out.println(o);                 // 1.0  — binary numeric promotion to d
     private static int activeCount;         // static is never serialised either
     private volatile boolean active;        // visible immediately to other threads
 }</code></pre>
-<p>Both <code>transient</code> and <code>static</code> fields are skipped during serialization, but for different reasons — <code>transient</code> is a deliberate opt-out for <em>instance</em> state, while <code>static</code> is skipped because it belongs to the class rather than the object being serialised. A common trap question is "will a static field survive deserialization?": it keeps whatever value the class currently has in that JVM, which may not be what was serialised.</p>
+<p>Both <code>transient</code> and <code>static</code> fields are skipped during serialization, but for different reasons: <code>transient</code> is a deliberate opt-out for <em>instance</em> state, while <code>static</code> is skipped because it belongs to the class rather than the object being serialised. A common trap question is "will a static field survive deserialization?": it keeps whatever value the class currently has in that JVM, which may not be what was serialised.</p>
 <p><strong>Use <code>transient</code> for:</strong> passwords and secrets, derived or cacheable values, and anything non-serialisable (connections, threads, streams) that would otherwise throw <code>NotSerializableException</code>.</p>`
 },
 {
@@ -203,7 +203,7 @@ for (var e : chm.entrySet()) chm.put("c", 3);  // safe — weakly consistent</co
 }
 
 interface Drawable { void draw(); }         // a capability any type can adopt</code></pre>
-<p><strong>The design answer:</strong> an abstract class expresses "is-a" with shared state and a controlled construction path; an interface expresses a <em>capability</em> that unrelated hierarchies can adopt. A <code>Circle</code> <em>is a</em> <code>Shape</code> but is also <code>Drawable</code>, <code>Serializable</code> and <code>Comparable</code> — only interfaces let you express all four.</p>
+<p><strong>The design answer:</strong> an abstract class expresses "is-a" with shared state and a controlled construction path; an interface expresses a <em>capability</em> that unrelated hierarchies can adopt. A <code>Circle</code> <em>is a</em> <code>Shape</code> but is also <code>Drawable</code>, <code>Serializable</code> and <code>Comparable</code>: only interfaces let you express all four.</p>
 <p><strong>Since Java 8</strong> interfaces gained <code>default</code> and <code>static</code> methods, and <code>private</code> methods in Java 9, so the "interfaces cannot have implementations" answer is outdated. The line that still holds absolutely is <strong>interfaces cannot hold instance state</strong>, which is exactly why the diamond problem stays resolvable.</p>`
 },
 {
@@ -263,7 +263,7 @@ try (Resource r = new Resource()) {
     }
 }</code></pre>
 <p><strong>Why this matters:</strong> with a manual <code>finally { r.close(); }</code>, an exception thrown by <code>close()</code> <em>replaces</em> the original one, so you lose the real cause and debug the wrong problem. try-with-resources keeps the primary exception and attaches the close failure as suppressed.</p>
-<p><strong>Two more details worth knowing:</strong> since Java 9 you can use an existing <code>final</code> or effectively-final variable directly in the resource list (<code>try (existingResource) { }</code>), and the resource only needs to implement <code>AutoCloseable</code> — <code>Closeable</code> is the narrower, <code>IOException</code>-specific subinterface.</p>`
+<p><strong>Two more details worth knowing:</strong> since Java 9 you can use an existing <code>final</code> or effectively-final variable directly in the resource list (<code>try (existingResource) { }</code>), and the resource only needs to implement <code>AutoCloseable</code>: <code>Closeable</code> is the narrower, <code>IOException</code>-specific subinterface.</p>`
 },
 {
   q: "What is the difference between Comparable and Comparator with a real sorting requirement?",
@@ -293,6 +293,6 @@ list.sort(Comparator.comparing(Employee::joined));    // a different ordering en
 <tr><td>Count</td><td>One</td><td>Unlimited</td></tr>
 </table>
 <p><strong>The follow-up:</strong> "What if you cannot modify the class?": then <code>Comparator</code> is your only option, which is exactly why it exists for third-party and JDK types.</p>
-<p><strong>The contract trap:</strong> never implement <code>compare</code> as <code>a.value - b.value</code> — it overflows for large values and can violate transitivity. Use <code>Integer.compare(a, b)</code>. A comparator that returns inconsistent results throws <code>IllegalArgumentException: Comparison method violates its general contract!</code> from TimSort, usually only on large inputs in production.</p>`
+<p><strong>The contract trap:</strong> never implement <code>compare</code> as <code>a.value - b.value</code>: it overflows for large values and can violate transitivity. Use <code>Integer.compare(a, b)</code>. A comparator that returns inconsistent results throws <code>IllegalArgumentException: Comparison method violates its general contract!</code> from TimSort, usually only on large inputs in production.</p>`
 }
 ]);

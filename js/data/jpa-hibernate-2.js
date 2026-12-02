@@ -229,14 +229,14 @@ Order asOfLastWeek = reader.find(Order.class, orderId, revisionNumber);</code></
 <li><strong>N+1 queries</strong>: the most common by far. Fix with <code>JOIN FETCH</code>, <code>@EntityGraph</code> or <code>@BatchSize</code>, and detect it by asserting query counts in tests.</li>
 <li><strong><code>FetchType.EAGER</code> on associations</strong>: it applies to every query forever and cannot be undone per use case. Always LAZY, fetch eagerly per query.</li>
 <li><strong><code>open-in-view=true</code></strong> (the default): holds a database connection for the whole request including view rendering, and hides N+1 problems until production load. Set it to <code>false</code>.</li>
-<li><strong>Loading entities to delete or update them</strong> — <code>findAll()</code> then <code>delete()</code> in a loop issues N selects plus N deletes. Use a bulk <code>@Modifying</code> query.</li>
+<li><strong>Loading entities to delete or update them</strong>: <code>findAll()</code> then <code>delete()</code> in a loop issues N selects plus N deletes. Use a bulk <code>@Modifying</code> query.</li>
 <li><strong><code>GenerationType.IDENTITY</code> with batch inserts</strong>: silently disables JDBC batching. Use <code>SEQUENCE</code> with a pooled <code>allocationSize</code>.</li>
 <li><strong>Returning entities from controllers</strong>: triggers lazy loading during serialisation, leaks the schema into the API, and risks infinite recursion on bidirectional relationships. Return DTOs.</li>
 <li><strong>Lombok <code>@Data</code>/<code>@EqualsAndHashCode</code>/<code>@ToString</code> on entities</strong>: touches every field, triggering lazy loads and potential infinite recursion.</li>
-<li><strong>Unbounded queries</strong> — <code>findAll()</code> on a table that grows. Always paginate.</li>
+<li><strong>Unbounded queries</strong>: <code>findAll()</code> on a table that grows. Always paginate.</li>
 <li><strong>Huge persistence contexts</strong> in batch jobs: flush and clear periodically, or use <code>StatelessSession</code>.</li>
 <li><strong><code>ddl-auto=update</code> in production</strong>: not reviewable, not reproducible, cannot drop or rename. Use Flyway with <code>ddl-auto=validate</code>.</li>
-<li><strong>Cartesian products</strong> from two <code>JOIN FETCH</code>es on collections — <code>MultipleBagFetchException</code> or a massive result set.</li>
+<li><strong>Cartesian products</strong> from two <code>JOIN FETCH</code>es on collections: <code>MultipleBagFetchException</code> or a massive result set.</li>
 </ul>
 <blockquote><p><strong>How to detect them:</strong> enable SQL logging with <code>datasource-proxy</code> in tests and assert the query count for key endpoints. A test that fails when an endpoint goes from 3 queries to 300 catches these before production, which is far more effective than code review alone.</p></blockquote>`
 },

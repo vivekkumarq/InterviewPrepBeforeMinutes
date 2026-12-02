@@ -54,7 +54,7 @@ questions: [
             hi = mid - 1
     return -1` }
   ],
-  note: `<p>Binary search does not require a sorted array so much as a <strong>monotone predicate</strong> — a condition that is false, false, then true forever. Once you see it that way you can binary-search the answer itself, not just an index.</p>`
+  note: `<p>Binary search does not require a sorted array so much as a <strong>monotone predicate</strong>: a condition that is false, false, then true forever. Once you see it that way you can binary-search the answer itself, not just an index.</p>`
 },
 {
   slug: "first-last-position", n: 48, title: "First and Last Position of a Value", difficulty: "medium",
@@ -105,7 +105,7 @@ private static int bound(int[] a, int target, boolean wantFirst) {
 
     return [bound(True), bound(False)]` }
   ],
-  note: `<p>This is <code>lowerBound</code> and <code>upperBound</code> in disguise — the same two primitives behind <code>TreeMap.floorKey</code> and Python's <code>bisect</code>.</p>`
+  note: `<p>This is <code>lowerBound</code> and <code>upperBound</code> in disguise: the same two primitives behind <code>TreeMap.floorKey</code> and Python's <code>bisect</code>.</p>`
 },
 {
   slug: "search-rotated", n: 49, title: "Search in a Rotated Sorted Array", difficulty: "medium",
@@ -147,7 +147,7 @@ private static int bound(int[] a, int target, boolean wantFirst) {
                 hi = mid - 1
     return -1` }
   ],
-  note: `<p>With duplicates allowed, <code>a[lo] == a[mid] == a[hi]</code> tells you nothing about which side is sorted, and the worst case degrades to O(n). Mention it — it is the standard follow-up.</p>`
+  note: `<p>With duplicates allowed, <code>a[lo] == a[mid] == a[hi]</code> tells you nothing about which side is sorted, and the worst case degrades to O(n). Mention it: it is the standard follow-up.</p>`
 },
 {
   slug: "find-peak", n: 50, title: "Find a Peak Element", difficulty: "medium",
@@ -415,7 +415,7 @@ def _partition(a: list[int], lo: int, hi: int) -> int:
     a[i], a[hi] = a[hi], a[i]
     return i` }
   ],
-  note: `<p>Two production details worth saying: recursing into the smaller partition bounds stack depth at O(log n), and an array of all-equal values still degrades Lomuto to O(n²) — three-way partitioning fixes that.</p>`
+  note: `<p>Two production details worth saying: recursing into the smaller partition bounds stack depth at O(log n), and an array of all-equal values still degrades Lomuto to O(n²): three-way partitioning fixes that.</p>`
 },
 {
   slug: "heap-sort", n: 57, title: "Heap Sort", difficulty: "medium",
@@ -485,7 +485,7 @@ private static void siftDown(int[] a, int i, int size) {
             a[i] = v + lo
             i += 1` }
   ],
-  note: `<p>The trap: k can dwarf n. Sorting ten values ranging over a billion allocates a billion counters. Use it for ages, grades, digits and bytes — never for arbitrary integers. Radix sort extends it to larger ranges by sorting digit by digit.</p>`
+  note: `<p>The trap: k can dwarf n. Sorting ten values ranging over a billion allocates a billion counters. Use it for ages, grades, digits and bytes: never for arbitrary integers. Radix sort extends it to larger ranges by sorting digit by digit.</p>`
 },
 {
   slug: "median-two-sorted", n: 59, title: "Median of Two Sorted Arrays", difficulty: "hard",
@@ -549,6 +549,6 @@ private static void siftDown(int[] a, int i, int size) {
             lo = i + 1
     raise ValueError("arrays are not sorted")` }
   ],
-  note: `<p>The ±∞ sentinels are what remove every boundary special case — they let an empty side always compare correctly. Recursing on the shorter array is what guarantees the log(min(m,n)) bound.</p>`
+  note: `<p>The ±∞ sentinels are what remove every boundary special case: they let an empty side always compare correctly. Recursing on the shorter array is what guarantees the log(min(m,n)) bound.</p>`
 }
 ]});

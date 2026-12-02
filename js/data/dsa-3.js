@@ -75,11 +75,11 @@ a ^= b; b ^= a; a ^= b;</code></pre>
 <p><strong>Where bit manipulation genuinely earns its place</strong>: beyond puzzle questions:</p>
 <ul>
 <li><strong>Bitmask DP</strong>: representing a subset of up to ~20 items as an integer, which is how the travelling salesman DP works.</li>
-<li><strong>Flags and permissions</strong> — <code>READ | WRITE | DELETE</code> in one integer; Java's <code>EnumSet</code> is a bitset under the hood, which is why it is so fast.</li>
+<li><strong>Flags and permissions</strong>: <code>READ | WRITE | DELETE</code> in one integer; Java's <code>EnumSet</code> is a bitset under the hood, which is why it is so fast.</li>
 <li><strong>Bloom filters and bitsets</strong> for compact membership at scale.</li>
-<li><strong>Hash functions</strong> — <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> spreads high bits into the low bits used for the bucket index.</li>
+<li><strong>Hash functions</strong>: <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> spreads high bits into the low bits used for the bucket index.</li>
 </ul>
-<p><strong>The Java caveat worth mentioning:</strong> Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) rather than <code>&gt;&gt;</code> when the sign bit should not propagate — <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That distinction causes real bugs in hashing and midpoint calculations.</p>`
+<p><strong>The Java caveat worth mentioning:</strong> Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) rather than <code>&gt;&gt;</code> when the sign bit should not propagate: <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That distinction causes real bugs in hashing and midpoint calculations.</p>`
 },
 {
   q: "How do you approach a problem you have never seen before?",
@@ -96,7 +96,7 @@ a ^= b; b ^= a; a ^= b;</code></pre>
   <li>Repeated "is it there?" on sorted data → <strong>binary search</strong>.</li>
   <li>Recomputing over a moving range → <strong>sliding window</strong> or <strong>prefix sums</strong>.</li>
   <li>Repeatedly needing the min or max → <strong>heap</strong>.</li>
-  <li>Sorting unlocks a two-pointer sweep → <strong>sort first</strong>.</li>
+  <li>Sorting makes a two-pointer sweep possible → <strong>sort first</strong>.</li>
   </ul>
 </li>
 <li><strong>Match to a known pattern.</strong> Most interview problems are a variation of about a dozen patterns. Say which one you think it is and why.</li>

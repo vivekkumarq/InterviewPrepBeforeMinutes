@@ -15,7 +15,7 @@ public class OrderService {
     @Transactional
     public void processOne(Order o) { repo.save(o); }
 }</code></pre>
-<p><strong>The cause:</strong> Spring's <code>@Transactional</code> is implemented with a <strong>proxy</strong>. Callers get the proxy, and the proxy opens the transaction before delegating to your object. A call from <em>inside</em> the object goes straight to <code>this</code> — the proxy is never involved, so no transaction, no rollback, no propagation.</p>
+<p><strong>The cause:</strong> Spring's <code>@Transactional</code> is implemented with a <strong>proxy</strong>. Callers get the proxy, and the proxy opens the transaction before delegating to your object. A call from <em>inside</em> the object goes straight to <code>this</code>: the proxy is never involved, so no transaction, no rollback, no propagation.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="External call passing through the proxy versus internal self invocation bypassing it">
   <rect class="dg-box" x="16" y="30" width="90" height="34" rx="6"/><text class="dg-s" x="61" y="52" text-anchor="middle">caller</text>

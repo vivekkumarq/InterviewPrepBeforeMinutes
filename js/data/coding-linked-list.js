@@ -281,10 +281,10 @@ public ListNode mergeKLists2(ListNode[] lists) {
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
 <tr><td>Make it thread-safe</td><td>A single lock around both structures is correct but serialises everything; production caches shard the map and use per-segment locks</td></tr>
-<tr><td>Java has this built in</td><td><code>LinkedHashMap</code> with <code>accessOrder=true</code> and an overridden <code>removeEldestEntry</code> — say this, then write the manual version</td></tr>
+<tr><td>Java has this built in</td><td><code>LinkedHashMap</code> with <code>accessOrder=true</code> and an overridden <code>removeEldestEntry</code>, say this, then write the manual version</td></tr>
 <tr><td>LFU instead of LRU</td><td>Frequency buckets, each a doubly linked list, plus a pointer to the minimum frequency: still O(1)</td></tr>
 <tr><td>Add TTL expiry</td><td>Store a deadline per node; evict lazily on access plus a background sweep</td></tr>
-<tr><td>Distributed</td><td>Redis with <code>maxmemory-policy allkeys-lru</code> — do not build it yourself</td></tr>
+<tr><td>Distributed</td><td>Redis with <code>maxmemory-policy allkeys-lru</code>, do not build it yourself</td></tr>
 </table>
 <pre><code>// The 5-line production answer
 Map&lt;K, V&gt; lru = new LinkedHashMap&lt;&gt;(16, 0.75f, true) {
@@ -375,7 +375,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
 </ul>
 <table>
 <tr><th>Edge case</th><th>Behaviour</th></tr>
-<tr><td>Remove the only node</td><td>Returns <code>null</code> — the dummy makes this work with no extra code</td></tr>
+<tr><td>Remove the only node</td><td>Returns <code>null</code>, the dummy makes this work with no extra code</td></tr>
 <tr><td>Remove the head</td><td><code>slow</code> stays on the dummy; <code>dummy.next</code> is rewired</td></tr>
 <tr><td>n &gt; length</td><td><code>fast</code> goes null during the first loop: guard and return unchanged</td></tr>
 <tr><td>n == 0</td><td>Ask what it should mean; usually invalid input</td></tr>
@@ -432,7 +432,7 @@ public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
 // Say which you would pick and why — stacks avoid mutating the inputs.</code></pre>
 <table>
 <tr><th>Test case</th><th>Why it matters</th></tr>
-<tr><td><code>[5] + [5]</code></td><td>Result is <code>[0,1]</code> — catches a missing final carry</td></tr>
+<tr><td><code>[5] + [5]</code></td><td>Result is <code>[0,1]</code>: catches a missing final carry</td></tr>
 <tr><td><code>[9,9,9] + [1]</code></td><td>Cascading carry across every digit</td></tr>
 <tr><td><code>[1,2,3] + [4]</code></td><td>Different lengths</td></tr>
 <tr><td><code>[0] + [0]</code></td><td>Must return <code>[0]</code>, not an empty list</td></tr>

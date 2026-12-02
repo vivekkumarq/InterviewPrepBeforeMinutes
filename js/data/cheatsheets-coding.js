@@ -8,7 +8,7 @@ registerSheet("coding-basics", [
     "<code>null</code> input: ask whether it is possible",
     "Negative numbers, and <code>Integer.MIN_VALUE</code> (its absolute value overflows)",
     "Overflow: use <code>long</code>, or <code>lo + (hi-lo)/2</code>",
-    "Case sensitivity and Unicode — <code>charAt</code> is a UTF-16 <i>code unit</i>, not always a character",
+    "Case sensitivity and Unicode: <code>charAt</code> is a UTF-16 <i>code unit</i>, not always a character",
     "Duplicates, and whether the input is already sorted"
   ]},
   { h: "Say this", t: "quote", text: "State the brute force first. You then have a working solution to fall back on. Then name the bottleneck: what am I recomputing that I could remember?" }

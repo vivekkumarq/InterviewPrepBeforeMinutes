@@ -89,7 +89,7 @@ appendTopic("dsa", [
 <tr><td>"Have I seen this before?"</td><td><code>HashSet</code></td><td>O(1) membership</td></tr>
 <tr><td>Count occurrences</td><td><code>HashMap</code> + <code>merge</code></td><td>One pass</td></tr>
 <tr><td>Preserve insertion order too</td><td><code>LinkedHashMap</code></td><td>Hash speed with predictable iteration</td></tr>
-<tr><td>Range query, floor/ceiling, nearest key</td><td><code>TreeMap</code></td><td><code>floorKey</code>, <code>subMap</code> — a HashMap cannot do these at all</td></tr>
+<tr><td>Range query, floor/ceiling, nearest key</td><td><code>TreeMap</code></td><td><code>floorKey</code>, <code>subMap</code>: a HashMap cannot do these at all</td></tr>
 <tr><td>Top K, or a streaming median</td><td>Heap (one or two)</td><td>O(log k) per element, bounded memory</td></tr>
 <tr><td>LRU cache</td><td>HashMap + doubly linked list</td><td>O(1) lookup and O(1) reordering together</td></tr>
 <tr><td>Autocomplete, wildcard search</td><td>Trie</td><td>Cost depends on word length, not dictionary size</td></tr>

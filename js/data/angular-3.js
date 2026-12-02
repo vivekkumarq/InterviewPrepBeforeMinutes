@@ -134,7 +134,7 @@ npx esbuild-visualizer --metadata dist/stats.json</code></pre>
 <p><strong>What the production build already does:</strong> AOT compilation (templates compiled at build time, so no compiler ships to the browser), tree-shaking of unused exports, minification, dead-code elimination, and build-time optimisation of Angular-specific constructs. The esbuild/Vite-based builder (default since v17) is substantially faster than the old webpack one.</p>
 <p><strong>What you control, in order of impact:</strong></p>
 <ol>
-<li><strong>Lazy load every feature route</strong> — <code>loadComponent</code>/<code>loadChildren</code>. This is the largest single lever; the initial bundle should contain only the first screen.</li>
+<li><strong>Lazy load every feature route</strong>: <code>loadComponent</code>/<code>loadChildren</code>. This is the largest single lever; the initial bundle should contain only the first screen.</li>
 <li><strong>Check what large dependencies you are importing.</strong> The bundle analyser almost always reveals one library dominating. A full icon set, moment.js, a chart library imported at the top level, or lodash imported wholesale rather than per-function.</li>
 <li><strong>Standalone components</strong>: better tree-shaking than NgModules, since dependencies are declared per component.</li>
 <li><strong>Preloading strategy</strong>: fetch lazy chunks during idle time so navigation feels instant without inflating the initial load:

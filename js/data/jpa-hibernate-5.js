@@ -98,7 +98,7 @@ public class Country { }</code></pre>
 <tr><td><strong>Multiple application instances</strong></td><td>Each has its own L2: they drift unless you run a distributed cache, which brings its own consistency problems</td></tr>
 <tr><td>Anything written by another system</td><td>Hibernate cannot see those writes and will serve stale data indefinitely</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "I reach for an explicit application-level cache, Caffeine or Redis behind <code>@Cacheable</code> — long before the second-level cache. It is visible in the code, the TTL and eviction policy are mine, and it does not surprise the next developer with stale rows whose cause is invisible. The L2 cache is powerful but it is action at a distance."</p>
+<p><strong>A good way to put it:</strong> "I reach for an explicit application-level cache, Caffeine or Redis behind <code>@Cacheable</code>: long before the second-level cache. It is visible in the code, the TTL and eviction policy are mine, and it does not surprise the next developer with stale rows whose cause is invisible. The L2 cache is powerful but it is action at a distance."</p>
 <pre><code>// The bulk-update trap worth naming
 @Modifying
 @Query("UPDATE Order o SET o.status = 'CLOSED' WHERE o.createdAt &lt; :d")

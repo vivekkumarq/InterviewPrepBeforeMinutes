@@ -15,7 +15,7 @@ registerTopic("dsa", [
 <p><strong>Rules for analysing:</strong> drop constants (O(2n) → O(n)), keep the dominant term (O(n² + n) → O(n²)), sequential loops add, nested loops multiply, and a recursive call tree multiplies branching factor by depth.</p>
 <p><strong>Nuances worth stating:</strong></p>
 <ul>
-<li><strong>Amortised</strong> complexity — <code>ArrayList.add</code> is O(1) amortised even though a resize is O(n), because resizes are rare and doubling spreads the cost.</li>
+<li><strong>Amortised</strong> complexity: <code>ArrayList.add</code> is O(1) amortised even though a resize is O(n), because resizes are rare and doubling spreads the cost.</li>
 <li><strong>Space complexity counts too</strong>: including the recursion stack, which is O(n) for a linear recursion.</li>
 <li><strong>Constants matter in practice.</strong> An O(n) algorithm with terrible cache locality can lose to an O(n log n) one at realistic sizes, which is why <code>ArrayList</code> beats <code>LinkedList</code> almost everywhere.</li>
 </ul>`
@@ -60,7 +60,7 @@ int[] twoSum(int[] a, int target) {
     }
     return new int[]{-1, -1};
 }</code></pre>
-<p><strong>Prefix sums</strong> for range queries, <strong>Kadane's algorithm</strong> for maximum subarray, and <strong>sorting first</strong> when order unlocks a two-pointer solution round out the toolkit.</p>`
+<p><strong>Prefix sums</strong> for range queries, <strong>Kadane's algorithm</strong> for maximum subarray, and <strong>sorting first</strong> when order makes a two-pointer solution possible round out the toolkit.</p>`
 },
 {
   q: "Explain and implement binary search, including its variants",

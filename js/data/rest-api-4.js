@@ -7,7 +7,7 @@ appendTopic("rest-api", [
 <tr><th></th><th>Offset (<code>?page=5&amp;size=20</code>)</th><th>Cursor / keyset (<code>?after=eyJ…</code>)</th></tr>
 <tr><td>Jump to page N</td><td><strong>Yes</strong></td><td>No, only next/previous</td></tr>
 <tr><td>Total count</td><td>Easy (but a second expensive query)</td><td>Usually omitted</td></tr>
-<tr><td>Deep pages</td><td><strong>Slow</strong> — <code>OFFSET 100000</code> scans and discards 100,000 rows</td><td>Constant time at any depth</td></tr>
+<tr><td>Deep pages</td><td><strong>Slow</strong>: <code>OFFSET 100000</code> scans and discards 100,000 rows</td><td>Constant time at any depth</td></tr>
 <tr><td>Concurrent inserts</td><td><strong>Skips or repeats rows</strong></td><td>Stable</td></tr>
 <tr><td>Use for</td><td>Admin tables with page numbers</td><td>Infinite scroll, feeds, exports, any large dataset</td></tr>
 </table>
@@ -127,7 +127,7 @@ meterRegistry.counter("api.deprecated", "endpoint", "/v1/orders",
 <tr><td>PUT</td><td><strong>Yes</strong>: same body, same final state</td><td>No</td></tr>
 <tr><td>DELETE</td><td><strong>Yes</strong>: the second call returns 404 or 204, state is unchanged</td><td>No</td></tr>
 <tr><td><strong>POST</strong></td><td><strong>No</strong>: this is the one that needs work</td><td>No</td></tr>
-<tr><td>PATCH</td><td>Depends — <code>{"set": 5}</code> is; <code>{"increment": 1}</code> is not</td><td>No</td></tr>
+<tr><td>PATCH</td><td>Depends: <code>{"set": 5}</code> is; <code>{"increment": 1}</code> is not</td><td>No</td></tr>
 </table>
 <pre><code>// The pattern: an Idempotency-Key header, stored with the result
 POST /api/payments

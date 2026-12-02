@@ -28,8 +28,8 @@ spec:
 <p><strong>An Ingress resource does nothing on its own</strong>: it is configuration consumed by an <strong>Ingress controller</strong> (nginx, Traefik, HAProxy, or a cloud one). No controller installed means no routing, which is a common first-time confusion.</p>
 <p><strong>The Gateway API is the successor</strong>, and worth mentioning as a currency signal. Ingress's weakness is that anything beyond basic host/path routing requires vendor-specific annotations, so manifests are not portable. Gateway API makes those first-class and typed, and separates concerns by role:</p>
 <ul>
-<li><code>GatewayClass</code> and <code>Gateway</code> — owned by the platform team (infrastructure, TLS, listeners).</li>
-<li><code>HTTPRoute</code> — owned by application teams (routing rules, header matching, traffic splitting for canaries, retries).</li>
+<li><code>GatewayClass</code> and <code>Gateway</code>: owned by the platform team (infrastructure, TLS, listeners).</li>
+<li><code>HTTPRoute</code>: owned by application teams (routing rules, header matching, traffic splitting for canaries, retries).</li>
 </ul>
 <p>That role split is the real improvement: application teams change routing without touching shared infrastructure, and traffic splitting for canary releases is native rather than an annotation.</p>`
 },

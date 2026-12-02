@@ -65,7 +65,7 @@ type User @key(fields: "id") {
 <tr><td>Client</td><td>Normalised cache (Apollo, Relay, urql) keyed by <code>__typename</code> + <code>id</code></td></tr>
 <tr><td>Server, per request</td><td><strong>DataLoader</strong>: batch and dedupe within one query</td></tr>
 <tr><td>Server, cross request</td><td>Redis or Caffeine at the <em>resolver</em> or repository level</td></tr>
-<tr><td>Field level</td><td><code>@cacheControl(maxAge:)</code> — the response's cache hint is the minimum across all fields</td></tr>
+<tr><td>Field level</td><td><code>@cacheControl(maxAge:)</code>: the response's cache hint is the minimum across all fields</td></tr>
 </table>
 <pre><code>// Always expose a stable global id, or the client cache cannot normalise
 type Order implements Node {

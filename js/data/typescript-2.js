@@ -144,7 +144,7 @@ import { format } from 'date-fns';</code></pre>
 {
   q: "What is the prototype chain and how does class inheritance work in JavaScript?",
   level: "advanced", tags: ["javascript", "fundamentals"],
-  a: `<p>JavaScript has no classes at runtime — <code>class</code> is syntax over <strong>prototypal inheritance</strong>. Every object has an internal link to another object (its prototype), and property lookup walks that chain until it finds the property or reaches <code>null</code>.</p>
+  a: `<p>JavaScript has no classes at runtime: <code>class</code> is syntax over <strong>prototypal inheritance</strong>. Every object has an internal link to another object (its prototype), and property lookup walks that chain until it finds the property or reaches <code>null</code>.</p>
 <pre><code>const order = new Order();
 // lookup: order -&gt; Order.prototype -&gt; Object.prototype -&gt; null
 

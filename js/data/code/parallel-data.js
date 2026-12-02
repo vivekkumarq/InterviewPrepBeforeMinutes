@@ -146,7 +146,7 @@ class ShardedCounter:
         with self._lock:
             return sum(self._all.values())` }
   ],
-  note: `<p><strong>The reduction must be associative</strong> for a parallel reduce to be correct: the runtime may combine chunks in any order. Addition is; subtraction is not — <code>(a−b)−c ≠ a−(b−c)</code> — so a parallel "reduce by subtraction" silently returns different answers on different runs.</p>
+  note: `<p><strong>The reduction must be associative</strong> for a parallel reduce to be correct: the runtime may combine chunks in any order. Addition is; subtraction is not, <code>(a−b)−c ≠ a−(b−c)</code>, so a parallel "reduce by subtraction" silently returns different answers on different runs.</p>
 <p>Floating-point addition is <em>not</em> perfectly associative either, so a parallel double sum can differ slightly from the sequential one. That is usually acceptable, but it must be a decision rather than a surprise.</p>`
 },
 {
@@ -231,7 +231,7 @@ with ThreadPoolExecutor(max_workers=3) as pool:
 for f in futures:
     f.result()                    # re-raises any exception` }
   ],
-  note: `<p>Always call <code>get()</code> or <code>result()</code> on each future afterwards. Waiting tells you the jobs <em>finished</em>, not that they <em>succeeded</em> — without that loop, a failed job is silently ignored.</p>`
+  note: `<p>Always call <code>get()</code> or <code>result()</code> on each future afterwards. Waiting tells you the jobs <em>finished</em>, not that they <em>succeeded</em>: without that loop, a failed job is silently ignored.</p>`
 },
 {
   slug: "parallel-merge-sort", n: 182, title: "Parallel Merge Sort", difficulty: "hard",

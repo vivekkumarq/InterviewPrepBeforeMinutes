@@ -94,7 +94,7 @@ type OrderAlreadyShippedError { message: String!, shippedAt: DateTime! }</code><
 <li><strong>A single <code>input</code> type</strong>: adding a field is a non-breaking change, and clients can pass a whole variable object rather than restructuring their query.</li>
 <li><strong>A dedicated payload type</strong>: you can add fields later (an updated related entity, a new count) without changing the mutation's signature.</li>
 <li><strong>Typed errors in the payload, not the top-level <code>errors</code> array.</strong> This is the most valuable convention: expected business failures ("already shipped") become part of the schema, so clients handle them in a type-safe way and cannot forget a case. Reserve the top-level errors array for genuinely exceptional conditions like a crashed resolver.</li>
-<li><strong>Name mutations by the business action</strong> — <code>cancelOrder</code>, <code>applyDiscount</code> — not <code>updateOrder</code>. A generic update mutation cannot express which transitions are legal, and pushes the state machine into the client.</li>
+<li><strong>Name mutations by the business action</strong>: <code>cancelOrder</code>, <code>applyDiscount</code>, not <code>updateOrder</code>. A generic update mutation cannot express which transitions are legal, and pushes the state machine into the client.</li>
 </ol>
 <p><strong>Two more points:</strong> mutations execute <strong>sequentially</strong> when several appear in one document (queries run in parallel), but GraphQL has no transaction concept, if the second fails, the first is not rolled back, so multi-step operations belong in a single mutation backed by one database transaction. And return the mutated entity in the payload so clients can update their normalised cache without a follow-up query.</p>`
 },
@@ -114,7 +114,7 @@ public Order order(@Argument String id) {
 <li><strong>Migrate one client screen at a time</strong>, measuring request count and payload size before and after so the benefit is evidenced rather than asserted.</li>
 <li><strong>Keep REST for what it does better</strong>: file upload and download, webhooks, third-party integrations, and anything that benefits from HTTP caching and CDN.</li>
 </ol>
-<p><strong>The design discipline that decides whether this succeeds:</strong> do <em>not</em> mirror your REST endpoints in the schema. If <code>Query.getOrderList</code> and <code>Query.getOrderById</code> appear, you have added a layer without adding value. Model the graph the way clients think about the domain — <code>order.customer.orders</code> — and let the resolvers map that onto whatever services exist behind it.</p>
+<p><strong>The design discipline that decides whether this succeeds:</strong> do <em>not</em> mirror your REST endpoints in the schema. If <code>Query.getOrderList</code> and <code>Query.getOrderById</code> appear, you have added a layer without adding value. Model the graph the way clients think about the domain, <code>order.customer.orders</code>, and let the resolvers map that onto whatever services exist behind it.</p>
 <p><strong>What to warn about:</strong> a GraphQL layer in front of REST services multiplies calls unless batching is in place, so one client query can become fifty downstream HTTP requests. You also need per-downstream timeouts and circuit breakers so a slow service degrades one field rather than the whole response: that is where the GraphQL-to-REST proxy pattern either works well or becomes a reliability problem.</p>`
 }
 ]);

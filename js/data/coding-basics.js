@@ -39,7 +39,7 @@ public static String reverseUnicode(String s) {
 s.codePoints().collect(StringBuilder::new,
         (sb, cp) -&gt; sb.insert(0, Character.toChars(cp)), StringBuilder::append)
  .toString();</code></pre>
-<p><strong>A good way to put it:</strong> "In real code I would use <code>StringBuilder.reverse()</code> — it is correct for surrogate pairs, which my manual loop is not. I am writing the manual version because the question asks for it."</p>`
+<p><strong>A good way to put it:</strong> "In real code I would use <code>StringBuilder.reverse()</code>: it is correct for surrogate pairs, which my manual loop is not. I am writing the manual version because the question asks for it."</p>`
 },
 {
   q: "Check whether a string or number is a palindrome",
@@ -79,13 +79,13 @@ public static boolean isPalindrome(int x) {
     // odd length:  12321 -> x=12, reversedHalf=123, drop the middle digit
     return x == reversedHalf || x == reversedHalf / 10;
 }</code></pre>
-<p><strong>Why the half-reversal matters:</strong> reversing the whole number can overflow <code>int</code> — <code>2147483647</code> reversed does not fit. Stopping at the midpoint avoids it entirely, and mentioning overflow unprompted is exactly the kind of care interviewers are grading.</p>
+<p><strong>Why the half-reversal matters:</strong> reversing the whole number can overflow <code>int</code>: <code>2147483647</code> reversed does not fit. Stopping at the midpoint avoids it entirely, and mentioning overflow unprompted is exactly the kind of care interviewers are grading.</p>
 <table>
 <tr><th>Edge case</th><th>Expected</th></tr>
 <tr><td><code>""</code> and <code>null</code></td><td>Decide and state it, usually <code>true</code> and a guard</td></tr>
 <tr><td>Single character</td><td><code>true</code></td></tr>
-<tr><td>Negative number</td><td><code>false</code> — the minus sign is not mirrored</td></tr>
-<tr><td>Trailing zero (<code>10</code>)</td><td><code>false</code> — <code>01</code> is not the same number</td></tr>
+<tr><td>Negative number</td><td><code>false</code>: the minus sign is not mirrored</td></tr>
+<tr><td>Trailing zero (<code>10</code>)</td><td><code>false</code>: <code>01</code> is not the same number</td></tr>
 </table>`
 },
 {
@@ -599,9 +599,9 @@ public static boolean isArmstrong(int n) {
 <table>
 <tr><th>Trap</th><th>Fix</th></tr>
 <tr><td>Seeding <code>min = 0</code> or <code>max = 0</code></td><td>Seed from <code>a[0]</code>, or use <code>Integer.MAX_VALUE</code>/<code>MIN_VALUE</code></td></tr>
-<tr><td>Empty array</td><td>Throw, or return an <code>Optional</code> — decide and say so</td></tr>
+<tr><td>Empty array</td><td>Throw, or return an <code>Optional</code>, decide and say so</td></tr>
 <tr><td>Negative input to <code>digitSum</code></td><td><code>n % 10</code> is negative in Java: take <code>Math.abs</code> first</td></tr>
-<tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <code>Integer.MIN_VALUE</code> — still negative. Promote to <code>long</code>.</td></tr>
+<tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <code>Integer.MIN_VALUE</code>, still negative. Promote to <code>long</code>.</td></tr>
 <tr><td>Reversing overflows</td><td>Accumulate in a <code>long</code> and range-check before narrowing</td></tr>
 </table>
 <p><strong>The one that catches almost everyone:</strong> <code>Math.abs(Integer.MIN_VALUE)</code> is <em>negative</em>, because <code>-Integer.MIN_VALUE</code> overflows back to itself. Two's complement has one more negative value than positive. Raising this shows genuine awareness of the numeric type, not just the algorithm.</p>`

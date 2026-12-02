@@ -35,7 +35,7 @@ set.add(new User("a@x.com"));        // adds a DUPLICATE
 </figure>
 <p><strong>The contract, stated exactly:</strong></p>
 <ol>
-<li>If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code> — <strong>mandatory</strong>.</li>
+<li>If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code>: <strong>mandatory</strong>.</li>
 <li>The reverse is <em>not</em> required: unequal objects may share a hash code. That is a collision, and it is fine.</li>
 <li><code>equals</code> must be reflexive, symmetric, transitive, consistent, and <code>x.equals(null)</code> must be false.</li>
 </ol>
@@ -52,7 +52,7 @@ record User(String email, String name) { }</code></pre>
 <table>
 <tr><th>Mistake</th><th>Effect</th></tr>
 <tr><td><code>equals(User o)</code> instead of <code>equals(Object o)</code></td><td>It <strong>overloads</strong> rather than overrides: collections never call it. Always add <code>@Override</code>.</td></tr>
-<tr><td>Using a <strong>mutable</strong> field in <code>hashCode</code></td><td>Change the field after insertion and the object is lost in its old bucket — <code>contains</code> returns false for an object that is in the set</td></tr>
+<tr><td>Using a <strong>mutable</strong> field in <code>hashCode</code></td><td>Change the field after insertion and the object is lost in its old bucket: <code>contains</code> returns false for an object that is in the set</td></tr>
 <tr><td>Using <code>getClass()</code> vs <code>instanceof</code></td><td><code>getClass()</code> breaks symmetry with subclasses; <code>instanceof</code> can break transitivity. There is no perfect answer for inheritable classes, which is an argument for records and final classes.</td></tr>
 <tr><td>Returning a constant from <code>hashCode</code></td><td>Technically legal, but every entry collides and the map degrades to a list</td></tr>
 </table>
@@ -171,7 +171,7 @@ public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <tr><td>One parent</td><td>Any number of collaborators</td></tr>
 <tr><td>Harder to test: the parent comes along</td><td>Inject a fake collaborator</td></tr>
 </table>
-<p><strong>The Liskov test for when inheritance <em>is</em> right:</strong> a subclass must be usable anywhere the superclass is, without the caller noticing. The classic violation is <code>Square extends Rectangle</code> — <code>setWidth(5); setHeight(4);</code> then asserting area is 20 fails for a square, so a square is not substitutable for a rectangle even though it is one mathematically.</p>
+<p><strong>The Liskov test for when inheritance <em>is</em> right:</strong> a subclass must be usable anywhere the superclass is, without the caller noticing. The classic violation is <code>Square extends Rectangle</code>: <code>setWidth(5); setHeight(4);</code> then asserting area is 20 fails for a square, so a square is not substitutable for a rectangle even though it is one mathematically.</p>
 <p><strong>Something like:</strong> "I use inheritance when there is a genuine IS-A relationship <em>and</em> the base class was designed for extension, documented, with <code>protected</code> hooks, as in Spring's <code>AbstractController</code>. Otherwise I compose. Effective Java's rule is 'design for inheritance or prohibit it', which is why I make classes <code>final</code> by default and open them deliberately."</p>`
 },
 {
@@ -234,7 +234,7 @@ A a = new B();
 a.s();   // "A" — static calls bind to the declared type. Call it as A.s() instead.</code></pre>
 <table>
 <tr><th>Trap</th><th>Result</th></tr>
-<tr><td>Overloading <code>equals(MyType o)</code></td><td>Does not override <code>equals(Object)</code> — collections ignore it entirely</td></tr>
+<tr><td>Overloading <code>equals(MyType o)</code></td><td>Does not override <code>equals(Object)</code>: collections ignore it entirely</td></tr>
 <tr><td>Overriding with a weaker access modifier</td><td>Compile error</td></tr>
 <tr><td>Overriding and adding a checked exception</td><td>Compile error</td></tr>
 <tr><td>Calling an overridable method from a constructor</td><td>The subclass override runs <em>before</em> its fields are initialised. A real and nasty bug</td></tr>

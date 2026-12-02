@@ -37,7 +37,7 @@ public class TokenBucketRateLimiter implements RateLimiter {
 <li><strong>Interface first</strong>, so the algorithm is swappable: token bucket, sliding window, leaky bucket all satisfy the same contract (Strategy pattern).</li>
 <li><strong>Lazy refill</strong>: compute tokens from elapsed time on access rather than running a background thread per key. That is the trick that makes this scale to millions of keys.</li>
 <li><strong>Inject the clock</strong>: otherwise the class is untestable without <code>Thread.sleep</code>.</li>
-<li><strong>Atomicity</strong> — <code>compute</code> holds the bucket lock, so concurrent requests for the same key cannot both consume the last token.</li>
+<li><strong>Atomicity</strong>: <code>compute</code> holds the bucket lock, so concurrent requests for the same key cannot both consume the last token.</li>
 <li><strong>Eviction</strong>: this map grows forever. Bound it with an LRU or a TTL, or you have built a memory leak.</li>
 </ul>
 <p><strong>The follow-up to anticipate:</strong> "now make it work across ten instances." The answer is a shared store (Redis with a Lua script so check-and-consume stays atomic in one round trip) plus a decision about the failure mode when Redis is unavailable (fail open for availability, fail closed for protection).</p>`
@@ -284,13 +284,13 @@ auditLogger.record("ORDER_PLACED", order);</code></pre>
 <p><strong>The other techniques, and when each fits:</strong></p>
 <ul>
 <li><strong><code>Optional&lt;T&gt;</code> as a return type</strong>: for "this may legitimately not exist". Not for fields or parameters.</li>
-<li><strong>Empty collections, never null</strong> — <code>return List.of()</code>. Removes an entire class of NPE at the source.</li>
+<li><strong>Empty collections, never null</strong>: <code>return List.of()</code>. Removes an entire class of NPE at the source.</li>
 <li><strong><code>Objects.requireNonNull</code> at constructors and public boundaries</strong>: fail immediately at the point of the mistake rather than three layers deeper with no context.</li>
-<li><strong>Default values in the domain</strong> — <code>Money.ZERO</code>, <code>Address.UNKNOWN</code>, <code>Period.EMPTY</code>.</li>
+<li><strong>Default values in the domain</strong>: <code>Money.ZERO</code>, <code>Address.UNKNOWN</code>, <code>Period.EMPTY</code>.</li>
 <li><strong>Records and immutability</strong>: validate once in the compact constructor and the object can never be in a half-null state.</li>
-<li><strong>Bean validation at the API boundary</strong> — <code>@NotNull</code> on request DTOs, so nulls never enter the system.</li>
+<li><strong>Bean validation at the API boundary</strong>: <code>@NotNull</code> on request DTOs, so nulls never enter the system.</li>
 </ul>
 <p><strong>You could say:</strong> "The goal is not to check for null everywhere. It is to design so null cannot occur. Null checks scattered through business logic are a symptom that the boundaries are not validating. I push validation to the edges and keep the core working with objects that are always valid."</p>
-<p>Also worth noting: Java 14's helpful NullPointerException messages make the remaining nulls far easier to diagnose, naming the exact expression that was null.</p>`
+<p>Also note: Java 14's helpful NullPointerException messages make the remaining nulls far easier to diagnose, naming the exact expression that was null.</p>`
 }
 ]);

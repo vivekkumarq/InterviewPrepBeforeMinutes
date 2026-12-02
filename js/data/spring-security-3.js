@@ -156,7 +156,7 @@ spring:
 <p><strong>Application-level practices that matter regardless:</strong></p>
 <ul>
 <li><strong>Secure the Actuator.</strong> <code>/actuator/env</code> and <code>/configprops</code> will happily print your credentials; put management on a separate port and require authentication. Spring masks known-sensitive keys, but only ones matching its patterns.</li>
-<li><strong>Fail fast on missing configuration</strong> — <code>@ConfigurationProperties</code> with <code>@Validated</code>, so a misconfiguration stops the deployment rather than surfacing at 3am.</li>
+<li><strong>Fail fast on missing configuration</strong>: <code>@ConfigurationProperties</code> with <code>@Validated</code>, so a misconfiguration stops the deployment rather than surfacing at 3am.</li>
 <li><strong>Never log configuration objects</strong>, and be careful with Lombok's <code>@ToString</code> on a properties class.</li>
 <li><strong>Scan for committed secrets</strong> (gitleaks) in a pre-commit hook <em>and</em> in CI, and remember that a secret committed once must be <strong>rotated</strong>, not just deleted, because it is in the git history forever.</li>
 </ul>`

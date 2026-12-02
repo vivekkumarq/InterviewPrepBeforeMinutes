@@ -225,6 +225,6 @@ ALTER TABLE events DETACH PARTITION events_2026_01;   -- keep it for archival fi
 <tr><td>Fires triggers</td><td>Yes</td><td>No</td><td>No</td></tr>
 </table>
 <p>Data <em>retention</em> is a schema design decision, not an operational afterthought. If a table has a lifecycle (events, logs, audit records, sessions) partition it by time from the beginning, and expiry becomes a <code>DROP TABLE</code> instead of a weekend-long deletion job that bloats the table and lags every replica.</p>
-<p>Note also that after a large <code>DELETE</code> the space is <em>not</em> returned to the operating system — <code>VACUUM</code> only marks it reusable. Reclaiming it requires <code>VACUUM FULL</code> (which takes an exclusive lock) or <code>pg_repack</code> (which does it online).</p>`
+<p>Note also that after a large <code>DELETE</code> the space is <em>not</em> returned to the operating system: <code>VACUUM</code> only marks it reusable. Reclaiming it requires <code>VACUUM FULL</code> (which takes an exclusive lock) or <code>pg_repack</code> (which does it online).</p>`
 }
 ]);

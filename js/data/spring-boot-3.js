@@ -14,7 +14,7 @@ appendTopic("spring-boot", [
   <li>Parse bean <em>definitions</em> (component scan + <code>@Bean</code> methods).</li>
   <li>Run <code>BeanFactoryPostProcessor</code>s: <strong>this is where <code>@Configuration</code> classes are processed and auto-configuration is evaluated</strong>.</li>
   <li>Register <code>BeanPostProcessor</code>s.</li>
-  <li><code>onRefresh()</code> — <strong>the embedded Tomcat is created here</strong>.</li>
+  <li><code>onRefresh()</code>: <strong>the embedded Tomcat is created here</strong>.</li>
   <li>Instantiate all non-lazy singletons; AOP proxies are created during this step.</li>
   <li>Publish <code>ContextRefreshedEvent</code>.</li>
   </ul>
@@ -28,7 +28,7 @@ SpringApplication app = new SpringApplication(Application.class);
 app.setApplicationStartup(new BufferingApplicationStartup(2048));
 app.run(args);
 // then GET /actuator/startup — a ranked breakdown of every step</code></pre>
-<p><strong>The two ordering facts that answer follow-up questions:</strong> auto-configuration is applied <em>last</em>, which is why <code>@ConditionalOnMissingBean</code> lets your own beans win. And AOP proxies are created in step 5's final phase, which is why <code>@Transactional</code> does nothing inside <code>@PostConstruct</code> — the proxy does not exist yet.</p>`
+<p><strong>The two ordering facts that answer follow-up questions:</strong> auto-configuration is applied <em>last</em>, which is why <code>@ConditionalOnMissingBean</code> lets your own beans win. And AOP proxies are created in step 5's final phase, which is why <code>@Transactional</code> does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet.</p>`
 },
 {
   q: "How do you handle a 404 and other errors for both REST and MVC in one application?",
@@ -73,8 +73,8 @@ server.error:
   include-stacktrace: never
   include-message: never
   include-binding-errors: never</code></pre>
-<p><strong>The detail that makes this question non-trivial:</strong> by default Spring Boot does <em>not</em> throw <code>NoHandlerFoundException</code> — it forwards to <code>/error</code>, so a <code>@ControllerAdvice</code> never sees it. You must enable <code>throw-exception-if-no-handler-found</code> <em>and</em> disable default resource mapping, because the static resource handler otherwise matches every unknown path first.</p>
-<p><strong>For a mixed MVC + REST application:</strong> scope two advices — <code>@ControllerAdvice(annotations = RestController.class)</code> returning <code>ProblemDetail</code>, and a separate one for <code>@Controller</code> returning a view name. Otherwise your HTML pages start returning JSON error bodies.</p>
+<p><strong>The detail that makes this question non-trivial:</strong> by default Spring Boot does <em>not</em> throw <code>NoHandlerFoundException</code>: it forwards to <code>/error</code>, so a <code>@ControllerAdvice</code> never sees it. You must enable <code>throw-exception-if-no-handler-found</code> <em>and</em> disable default resource mapping, because the static resource handler otherwise matches every unknown path first.</p>
+<p><strong>For a mixed MVC + REST application:</strong> scope two advices: <code>@ControllerAdvice(annotations = RestController.class)</code> returning <code>ProblemDetail</code>, and a separate one for <code>@Controller</code> returning a view name. Otherwise your HTML pages start returning JSON error bodies.</p>
 <p><strong>Always return a correlation ID</strong> and log the full trace server-side. Support can then find the exact request without the client ever seeing a class name or SQL fragment.</p>`
 },
 {
@@ -113,7 +113,7 @@ public class OrderApiController {
   <defs><marker id="rc1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>How <code>@ResponseBody</code> actually works:</strong> it tells the <code>DispatcherServlet</code> to skip view resolution and instead pass the return value to an <code>HttpMessageConverter</code>. Spring picks the converter by content negotiation — <code>MappingJackson2HttpMessageConverter</code> for <code>application/json</code>, and others for XML, protobuf or plain text.</p>
+<p><strong>How <code>@ResponseBody</code> actually works:</strong> it tells the <code>DispatcherServlet</code> to skip view resolution and instead pass the return value to an <code>HttpMessageConverter</code>. Spring picks the converter by content negotiation: <code>MappingJackson2HttpMessageConverter</code> for <code>application/json</code>, and others for XML, protobuf or plain text.</p>
 <p><strong>The classic bug this explains:</strong> forget <code>@ResponseBody</code> on a <code>@Controller</code> method that returns a DTO, and Spring treats the returned object's <code>toString()</code> as a <em>view name</em>: producing a confusing "Circular view path" or template-not-found error rather than JSON.</p>
 <p><strong>Related pairs worth mentioning:</strong> <code>@RequestBody</code> is the inbound counterpart (deserialise the request body into an object), and <code>ResponseEntity&lt;T&gt;</code> is what you return when you need to control the status code and headers rather than just the body.</p>`
 },
@@ -288,7 +288,7 @@ public class ValidationHandler {
 <p><strong>Details that separate a complete answer:</strong></p>
 <ul>
 <li><strong>Two different exceptions.</strong> <code>@RequestBody</code> failures throw <code>MethodArgumentNotValidException</code>; <code>@RequestParam</code>/<code>@PathVariable</code> and service-layer validation throw <code>ConstraintViolationException</code>. Handle both or half your validation returns a 500.</li>
-<li><strong><code>@Validated</code> on the class</strong> is required for method-level validation on service beans — <code>@Valid</code> alone only works on controller parameters.</li>
+<li><strong><code>@Validated</code> on the class</strong> is required for method-level validation on service beans: <code>@Valid</code> alone only works on controller parameters.</li>
 <li><strong>Return every error at once.</strong> Returning the first one means the user fixes five fields in five round trips.</li>
 <li><strong><code>spring-boot-starter-validation</code> is a separate dependency</strong> since Boot 2.3. A very common "why is validation not working" cause.</li>
 </ul>
@@ -324,10 +324,10 @@ class PaymentIT extends IntegrationTestBase { }        // same context, instant 
 &lt;plugin&gt;&lt;artifactId&gt;maven-failsafe-plugin&lt;/artifactId&gt;&lt;/plugin&gt;  &lt;!-- *IT, on merge --&gt;</code></pre>
 <p><strong>The techniques, in order of impact:</strong></p>
 <ol>
-<li><strong>Use slice tests instead of <code>@SpringBootTest</code></strong> wherever possible — <code>@WebMvcTest</code>, <code>@DataJpaTest</code>, <code>@JsonTest</code> start a fraction of the context.</li>
+<li><strong>Use slice tests instead of <code>@SpringBootTest</code></strong> wherever possible: <code>@WebMvcTest</code>, <code>@DataJpaTest</code>, <code>@JsonTest</code> start a fraction of the context.</li>
 <li><strong>One shared base class</strong> so every integration test hits the same cached context.</li>
 <li><strong>A singleton Testcontainer</strong> with <code>withReuse(true)</code> rather than one container per class.</li>
-<li><strong>Roll back rather than recreate</strong> — <code>@Transactional</code> on the test rolls back automatically, so no cleanup between tests.</li>
+<li><strong>Roll back rather than recreate</strong>: <code>@Transactional</code> on the test rolls back automatically, so no cleanup between tests.</li>
 <li><strong>Most tests should need no Spring at all</strong>: pure unit tests on business logic run in milliseconds.</li>
 </ol>
 <p><strong>The number to quote:</strong> a suite with 40 distinct context configurations spends several minutes purely on startup. Consolidating to two or three configurations typically cuts total build time by more than half. A change with no risk and immediate payoff.</p>`

@@ -215,11 +215,11 @@ def transfer(frm, to, amount: int) -> bool:
 <tr><td>No pre-emption</td><td><code>tryLock</code> with a timeout</td></tr>
 <tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong>: the practical fix</td></tr>
 </table>
-<p><strong>Diagnosing it:</strong> <code>jcmd &lt;pid&gt; Thread.print</code> — the JVM detects and names the cycle outright: "Found one Java-level deadlock". Take three dumps ten seconds apart; threads stuck on the same monitor in all three are deadlocked, threads that move are merely contended.</p>`
+<p><strong>Diagnosing it:</strong> <code>jcmd &lt;pid&gt; Thread.print</code>: the JVM detects and names the cycle outright: "Found one Java-level deadlock". Take three dumps ten seconds apart; threads stuck on the same monitor in all three are deadlocked, threads that move are merely contended.</p>`
 },
 {
   slug: "limit-concurrency", n: 163, title: "Limit How Many Run at Once", difficulty: "medium",
-  statement: `<p>Allow at most N threads into a section at a time — for example to avoid overwhelming a downstream service.</p>`,
+  statement: `<p>Allow at most N threads into a section at a time: for example to avoid overwhelming a downstream service.</p>`,
   approaches: [
     { name: "Semaphore", time: "—", space: "O(1)", best: true,
       note: "A counter of permits. Acquire blocks when none are left; release returns one. Unlike a lock, a permit may be released by a different thread than acquired it.",
@@ -278,7 +278,7 @@ async def fetch_all(urls: list[str], limit: int = 10) -> list:
 
     return await asyncio.gather(*(one(u) for u in urls))` }
   ],
-  note: `<p>Releasing a permit you never acquired silently <em>increases</em> the limit — semaphores do not track ownership. That is why the release belongs in a <code>finally</code>, and why a stray release is a nastier bug than a stray unlock.</p>`
+  note: `<p>Releasing a permit you never acquired silently <em>increases</em> the limit: semaphores do not track ownership. That is why the release belongs in a <code>finally</code>, and why a stray release is a nastier bug than a stray unlock.</p>`
 },
 {
   slug: "read-write-lock", n: 164, title: "Many Readers, One Writer", difficulty: "medium",

@@ -35,7 +35,7 @@ appendTopic("angular", [
 &lt;app-table [rowTemplate]="customRow"&gt;&lt;/app-table&gt;
 &lt;ng-template #customRow let-order&gt;&lt;strong&gt;{{ order.reference }}&lt;/strong&gt;&lt;/ng-template&gt;</code></pre>
 <p><strong>Why content projection matters:</strong> it lets you build genuinely reusable components. Without it, a card component would need an input for every possible piece of content and would grow a new <code>@Input</code> for every use case. With projection, the consumer supplies the markup and the component supplies the structure and behaviour.</p>
-<p><strong>The <code>ng-template</code> point worth making:</strong> <code>*ngIf</code> and <code>*ngFor</code> are syntactic sugar that Angular desugars into <code>&lt;ng-template&gt;</code> — the asterisk is the giveaway. Understanding that explains why a structural directive can only appear once per element.</p>`
+<p><strong>The <code>ng-template</code> point worth making:</strong> <code>*ngIf</code> and <code>*ngFor</code> are syntactic sugar that Angular desugars into <code>&lt;ng-template&gt;</code>: the asterisk is the giveaway. Understanding that explains why a structural directive can only appear once per element.</p>`
 },
 {
   q: "How do custom directives and pipes work?",
@@ -97,7 +97,7 @@ bootstrapApplication(AppComponent, {
 <p><strong>Hydration</strong> is the follow-up step: Angular reuses the server-rendered DOM rather than destroying and re-creating it. Before hydration existed, SSR caused a visible flicker as Angular threw away the server HTML, which largely negated the benefit.</p>
 <p><strong>The constraints SSR imposes on your code. This is the practical content:</strong></p>
 <ul>
-<li><strong>No direct DOM or browser API access</strong> during rendering — <code>window</code>, <code>document</code>, <code>localStorage</code> do not exist on the server:
+<li><strong>No direct DOM or browser API access</strong> during rendering: <code>window</code>, <code>document</code>, <code>localStorage</code> do not exist on the server:
 <pre><code>private platformId = inject(PLATFORM_ID);
 ngOnInit() {
   if (isPlatformBrowser(this.platformId)) {
@@ -137,8 +137,8 @@ provideHttpClient(withXsrfConfiguration({
 <li><strong>Content Security Policy</strong> as defence in depth; Angular supports strict CSP with nonces.</li>
 <li><strong>Do not store JWTs in <code>localStorage</code></strong> if you can avoid it: any XSS reads them. An <code>HttpOnly</code> cookie plus XSRF protection is the safer combination.</li>
 <li><strong>Route guards are UX, not security</strong>: they hide a route, they do not protect data. Every check must be enforced server-side; a user can always call the API directly.</li>
-<li><strong>Never put secrets in the frontend bundle</strong> — <code>environment.ts</code> is shipped to the browser and trivially readable.</li>
-<li><strong>Keep dependencies patched</strong> — <code>npm audit</code> in CI; most frontend vulnerabilities arrive through transitive packages.</li>
+<li><strong>Never put secrets in the frontend bundle</strong>: <code>environment.ts</code> is shipped to the browser and trivially readable.</li>
+<li><strong>Keep dependencies patched</strong>: <code>npm audit</code> in CI; most frontend vulnerabilities arrive through transitive packages.</li>
 </ul>`
 },
 {
@@ -163,7 +163,7 @@ provideHttpClient(withXsrfConfiguration({
 <p><strong>The organising principles:</strong></p>
 <ol>
 <li><strong>Group by feature, not by type.</strong> A folder of 200 components is unnavigable; a change to "orders" should touch one folder, not five.</li>
-<li><strong>Lazy load every feature route</strong> — <code>loadChildren</code>/<code>loadComponent</code> — so the initial bundle contains only what the first screen needs. This is the single biggest performance lever in a large Angular app.</li>
+<li><strong>Lazy load every feature route</strong>: <code>loadChildren</code>/<code>loadComponent</code>, so the initial bundle contains only what the first screen needs. This is the single biggest performance lever in a large Angular app.</li>
 <li><strong>Separate smart from presentational components.</strong> Smart components inject services and hold state; presentational ones take inputs and emit outputs, have no dependencies, and are trivially testable and reusable.</li>
 <li><strong>All HTTP lives in <code>data-access</code>.</strong> Components never call <code>HttpClient</code> directly: that keeps caching, error handling and retries in one place.</li>
 <li><strong>Enforce boundaries.</strong> Features must not import from each other; shared code goes to <code>shared</code>, cross-feature communication goes through <code>core</code> or a router navigation. ESLint boundary rules or Nx tags make this a build failure rather than a code-review comment.</li>

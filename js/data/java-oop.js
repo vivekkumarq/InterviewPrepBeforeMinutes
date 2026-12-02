@@ -4,7 +4,7 @@ registerTopic("java-oop", [
   level: "beginner", hot: true, tags: ["oop", "fundamentals"],
   a: `<ol>
 <li><strong>Encapsulation</strong>: bundle data with the methods that operate on it and hide the internals. <em>Example:</em> a <code>BankAccount</code> with a private balance and a <code>withdraw()</code> that validates before mutating.</li>
-<li><strong>Abstraction</strong>: expose <em>what</em> something does, hide <em>how</em>. <em>Example:</em> <code>PaymentGateway.charge()</code> — the caller does not know whether it is Stripe or Razorpay underneath.</li>
+<li><strong>Abstraction</strong>: expose <em>what</em> something does, hide <em>how</em>. <em>Example:</em> <code>PaymentGateway.charge()</code>: the caller does not know whether it is Stripe or Razorpay underneath.</li>
 <li><strong>Inheritance</strong>: reuse and specialise. <em>Example:</em> <code>SavingsAccount extends Account</code>.</li>
 <li><strong>Polymorphism</strong>: one interface, many runtime behaviours. <em>Example:</em> <code>List&lt;Shape&gt;</code> where each <code>draw()</code> dispatches to the concrete type.</li>
 </ol>
@@ -121,8 +121,8 @@ class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
   a: `<p>Answer with a real pattern rather than a definition. Strong examples:</p>
 <ul>
 <li><strong>Strategy for pricing/discount rules</strong>: one interface, one implementation per rule, injected as a <code>List</code> and applied in order.</li>
-<li><strong>Notification channels</strong> — <code>EmailNotifier</code>, <code>SmsNotifier</code>, <code>PushNotifier</code> behind a <code>Notifier</code> interface, chosen by user preference.</li>
-<li><strong>Spring itself</strong> — <code>DataSource</code>, <code>CacheManager</code>, <code>MessageConverter</code> are all interfaces whose implementation is swapped by configuration. That is polymorphism doing production work.</li>
+<li><strong>Notification channels</strong>: <code>EmailNotifier</code>, <code>SmsNotifier</code>, <code>PushNotifier</code> behind a <code>Notifier</code> interface, chosen by user preference.</li>
+<li><strong>Spring itself</strong>: <code>DataSource</code>, <code>CacheManager</code>, <code>MessageConverter</code> are all interfaces whose implementation is swapped by configuration. That is polymorphism doing production work.</li>
 </ul>
 <p>The two forms: <em>compile-time</em> (overloading, generics) and <em>runtime</em> (overriding, interface dispatch). Interviewers want you to name both.</p>`
 },
@@ -136,7 +136,7 @@ class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <li>Preserve <strong>invariants</strong> of the parent.</li>
 <li>Not throw new checked exceptions the caller was not prepared for.</li>
 </ul>
-<p>The smell that reveals a violation: a client that has to do <code>if (x instanceof Square)</code>, or a subclass overriding a method to <code>throw new UnsupportedOperationException()</code> — which is exactly what <code>Arrays.asList().add()</code> does, an LSP violation in the JDK itself.</p>`
+<p>The smell that reveals a violation: a client that has to do <code>if (x instanceof Square)</code>, or a subclass overriding a method to <code>throw new UnsupportedOperationException()</code>, which is exactly what <code>Arrays.asList().add()</code> does, an LSP violation in the JDK itself.</p>`
 },
 {
   q: "How do you design a class as thread-safe and immutable at the same time?",
@@ -177,8 +177,8 @@ class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <p>"Is-a" misleads when the relationship holds in <em>English</em> but not in <em>behaviour</em>. Classic traps:</p>
 <ul>
 <li>A Square "is a" Rectangle, but not substitutable, because setters break.</li>
-<li>A <code>Stack</code> "is a" <code>Vector</code> — the JDK's own mistake; it exposes <code>insertElementAt</code> on a stack.</li>
-<li>A <code>Manager</code> "is an" <code>Employee</code> — true today, but promotions mean an object would need to change class, which Java cannot do. Model the role as composition instead.</li>
+<li>A <code>Stack</code> "is a" <code>Vector</code>: the JDK's own mistake; it exposes <code>insertElementAt</code> on a stack.</li>
+<li>A <code>Manager</code> "is an" <code>Employee</code>: true today, but promotions mean an object would need to change class, which Java cannot do. Model the role as composition instead.</li>
 </ul>
 <p>The reliable test is not the sentence; it is: <em>can every caller of the parent use the child without knowing?</em></p>`
 },
@@ -284,9 +284,9 @@ System.out.println(a.x);  // "A"</code></pre>`
   a: `<p>Define the skeleton of an algorithm in a base class, deferring specific steps to subclasses, without letting them change the overall structure. The skeleton method is <code>final</code>; the steps are <code>abstract</code> or <code>protected</code> hooks.</p>
 <p><strong>Spring is built on it:</strong></p>
 <ul>
-<li><code>JdbcTemplate</code> — handles connection acquisition, statement creation, exception translation and cleanup; you supply only the SQL and the <code>RowMapper</code>.</li>
-<li><code>TransactionTemplate</code>, <code>RestTemplate</code>, <code>KafkaTemplate</code>, <code>RedisTemplate</code> — same shape.</li>
-<li><code>AbstractApplicationContext.refresh()</code> — a 12-step template method that every context implementation follows.</li>
+<li><code>JdbcTemplate</code>: handles connection acquisition, statement creation, exception translation and cleanup; you supply only the SQL and the <code>RowMapper</code>.</li>
+<li><code>TransactionTemplate</code>, <code>RestTemplate</code>, <code>KafkaTemplate</code>, <code>RedisTemplate</code>: same shape.</li>
+<li><code>AbstractApplicationContext.refresh()</code>: a 12-step template method that every context implementation follows.</li>
 </ul>
 <pre><code>List&lt;Customer&gt; all = jdbcTemplate.query(
     "SELECT id, name FROM customer WHERE status = ?",
@@ -322,7 +322,7 @@ public List&lt;Order&gt; findOrders() { ... }</code></pre>
 {
   q: "What is object cloning and why do experienced developers avoid Cloneable?",
   level: "advanced", tags: ["oop", "design"],
-  a: `<p><code>Cloneable</code> is a marker interface with no <code>clone()</code> method on it — <code>clone()</code> lives on <code>Object</code> and is <code>protected</code>. Problems:</p>
+  a: `<p><code>Cloneable</code> is a marker interface with no <code>clone()</code> method on it: <code>clone()</code> lives on <code>Object</code> and is <code>protected</code>. Problems:</p>
 <ul>
 <li>The contract is vague and unenforceable; <code>super.clone()</code> is required but nothing checks it.</li>
 <li><code>clone()</code> bypasses constructors, so invariants and <code>final</code> fields cannot be enforced.</li>
@@ -360,9 +360,9 @@ public List&lt;Order&gt; findOrders() { ... }</code></pre>
 <li><strong>God class</strong>: a 3000-line service doing everything. Split by responsibility, guided by which methods touch which fields.</li>
 <li><strong>Anemic domain model</strong>: entities are pure getters/setters and all logic sits in services. Push invariants into the entity.</li>
 <li><strong>Primitive obsession</strong>: passing <code>String customerId, String orderId</code> everywhere until someone swaps the arguments. Wrap in value types.</li>
-<li><strong>Boolean trap</strong> — <code>process(order, true, false)</code>. Use enums or named parameters objects.</li>
+<li><strong>Boolean trap</strong>: <code>process(order, true, false)</code>. Use enums or named parameters objects.</li>
 <li><strong>Singleton abuse</strong>: global mutable state that makes tests order-dependent. Use DI-managed singletons instead.</li>
-<li><strong>Exception swallowing</strong> — <code>catch (Exception e) {}</code>, the reason production incidents have no evidence.</li>
+<li><strong>Exception swallowing</strong>: <code>catch (Exception e) {}</code>, the reason production incidents have no evidence.</li>
 <li><strong>Shotgun surgery</strong>: one requirement change forces edits in 12 files; a sign your abstraction boundary is in the wrong place.</li>
 </ul>
 <blockquote><p><strong>Tip:</strong> pick one, describe the actual refactor you did and what improved (fewer bugs, faster tests, easier onboarding). Naming anti-patterns is common; having removed one is not.</p></blockquote>`

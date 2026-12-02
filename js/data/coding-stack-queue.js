@@ -127,7 +127,7 @@ class MinStackO1 {
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Max stack</td><td>Identical, flip the comparison</td></tr>
-<tr><td>Store pairs instead of two stacks</td><td>Push <code>int[]{value, minSoFar}</code> — simplest to explain, same O(n)</td></tr>
+<tr><td>Store pairs instead of two stacks</td><td>Push <code>int[]{value, minSoFar}</code>, simplest to explain, same O(n)</td></tr>
 <tr><td>Queue with min in O(1)</td><td>Monotonic deque: the sliding-window-maximum technique</td></tr>
 <tr><td>Stack using two queues</td><td>Make <code>push</code> O(n) by rotating, so <code>pop</code> stays O(1)</td></tr>
 <tr><td>Queue using two stacks</td><td>Amortised O(1): move in→out only when out is empty</td></tr>
@@ -269,7 +269,7 @@ public int shortestSubarray(int[] nums, int k) {
     }
     return best &lt;= n ? best : -1;
 }</code></pre>
-<p><strong>Two implementation notes:</strong> store <em>indices</em>, not values, or you cannot tell when an element has slid out of the window. And use <code>ArrayDeque</code> rather than <code>LinkedList</code> — it is backed by a circular array, so it has far better cache behaviour and no per-node allocation.</p>`
+<p><strong>Two implementation notes:</strong> store <em>indices</em>, not values, or you cannot tell when an element has slid out of the window. And use <code>ArrayDeque</code> rather than <code>LinkedList</code>: it is backed by a circular array, so it has far better cache behaviour and no per-node allocation.</p>`
 },
 {
   q: "Implement a queue using stacks and a stack using queues",
@@ -401,7 +401,7 @@ public String toPostfix(String infix) {
 <tr><td>Postfix (RPN)</td><td><code>a b c * +</code></td><td>Nothing: one stack, one pass</td></tr>
 <tr><td>Prefix (Polish)</td><td><code>+ a * b c</code></td><td>Scan right to left, same stack</td></tr>
 </table>
-<p><strong>Why this is not a museum piece:</strong> shunting-yard is how expression parsers, spreadsheet formula engines and query planners turn human-written expressions into an evaluation tree. Postfix needs no brackets and no precedence table, which is exactly why the JVM's own bytecode is stack-based — <code>iadd</code> pops two operands and pushes the result, the same model as this problem.</p>
+<p><strong>Why this is not a museum piece:</strong> shunting-yard is how expression parsers, spreadsheet formula engines and query planners turn human-written expressions into an evaluation tree. Postfix needs no brackets and no precedence table, which is exactly why the JVM's own bytecode is stack-based: <code>iadd</code> pops two operands and pushes the result, the same model as this problem.</p>
 <p><strong>Edge cases to raise:</strong> multi-digit and negative numbers (single-character parsing breaks), division by zero, unary minus, and mismatched brackets. Naming them before writing code is worth more than the code itself.</p>`
 },
 {

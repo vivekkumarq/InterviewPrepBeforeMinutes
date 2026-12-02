@@ -93,7 +93,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
 <li><strong>Cache penetration</strong>: repeated queries for keys that do not exist bypass the cache every time. Fix by caching negative results with a short TTL, or a Bloom filter.</li>
 <li><strong>Cache avalanche</strong>: many keys expire at the same instant. Fix by adding jitter to TTLs.</li>
 </ul>
-<p><strong>Invalidation</strong> is the hard part: TTL (simple, allows staleness), event-based invalidation (accurate, more coupling), or versioned keys (<code>user:42:v7</code> — never invalidate, just change the key). Always set a maximum size and eviction policy (LRU/LFU). An unbounded cache is a memory leak.</p>`
+<p><strong>Invalidation</strong> is the hard part: TTL (simple, allows staleness), event-based invalidation (accurate, more coupling), or versioned keys (<code>user:42:v7</code>: never invalidate, just change the key). Always set a maximum size and eviction policy (LRU/LFU). An unbounded cache is a memory leak.</p>`
 },
 {
   q: "What is load balancing and what algorithms exist?",
@@ -274,7 +274,7 @@ return 1</code></pre>
 <li><strong>Remove correlated failure</strong>: the classic mistake is redundant instances that all depend on one database, one config service, or one certificate.</li>
 <li><strong>Design for the failure of dependencies</strong>: timeouts, retries with jitter, fallbacks, and caching that can serve stale data during an outage.</li>
 </ol>
-<p><strong>Also:</strong> remember that availability multiplies through a synchronous chain, five services at 99.9% give 99.5% end to end. Reducing synchronous dependencies is often the highest-leverage availability work, more than adding replicas.</p>
+<p><strong>Also:</strong> remember that availability multiplies through a synchronous chain, five services at 99.9% give 99.5% end to end. Reducing synchronous dependencies is often the availability work that pays off most, more than adding replicas.</p>
 <p>Round it off with the operational side: health checks that mean something, canary deploys with automatic rollback, runbooks, and chaos testing to verify the theory.</p>`
 },
 {

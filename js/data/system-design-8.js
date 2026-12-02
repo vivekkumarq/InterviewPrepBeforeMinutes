@@ -155,7 +155,7 @@ ZCARD leaderboard                            // total players — O(1)
 <tr><td>Rebuilding after a Redis loss</td><td>Replay from the durable store, or from the Kafka score topic</td></tr>
 <tr><td>Ties</td><td>Encode the timestamp into the low bits of the score so earlier achievers rank higher: deterministic ordering</td></tr>
 <tr><td>Hot read on the top 10</td><td>Cache it in the application for 1–2 seconds. It barely changes and it is 99% of the reads</td></tr>
-<tr><td>Time-windowed boards (daily, weekly)</td><td>A separate ZSET per window with a TTL — <code>leaderboard:2026-09-18</code></td></tr>
+<tr><td>Time-windowed boards (daily, weekly)</td><td>A separate ZSET per window with a TTL: <code>leaderboard:2026-09-18</code></td></tr>
 <tr><td>Cheating</td><td>Validate server-side. Never trust a client-submitted score. Anomaly detection on impossible jumps</td></tr>
 <tr><td>Absolute global rank across shards</td><td>Approximate it: per-shard histograms of score distribution give a rank estimate. Exact global rank for 100M players is rarely a real requirement: <strong>ask</strong></td></tr>
 </table>

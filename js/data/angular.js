@@ -109,7 +109,7 @@ orders = resource({ request: () =&gt; this.filter(), loader: ({request}) =&gt; f
 {
   q: "Explain change detection and the OnPush strategy",
   level: "advanced", hot: true, tags: ["performance", "change-detection"],
-  a: `<p>Angular (pre-signals) uses <strong>Zone.js</strong>, which monkey-patches every async API — <code>setTimeout</code>, event listeners, XHR, promises. When any of them fires, Zone tells Angular "something might have changed", and Angular runs change detection over the <em>entire component tree</em>, comparing every template binding.</p>
+  a: `<p>Angular (pre-signals) uses <strong>Zone.js</strong>, which monkey-patches every async API: <code>setTimeout</code>, event listeners, XHR, promises. When any of them fires, Zone tells Angular "something might have changed", and Angular runs change detection over the <em>entire component tree</em>, comparing every template binding.</p>
 <table>
 <tr><th></th><th>Default</th><th>OnPush</th></tr>
 <tr><td>Checks the component when</td><td>Any async event anywhere</td><td>Only when: an <code>@Input</code> reference changes, an event fires <em>in this component</em>, an <code>async</code> pipe emits, or <code>markForCheck()</code> is called</td></tr>
@@ -177,7 +177,7 @@ ngOnDestroy()   { this.destroy$.next(); this.destroy$.complete(); }
 private sub = new Subscription();
 ngOnInit()    { this.sub.add(this.s$.subscribe(...)); }
 ngOnDestroy() { this.sub.unsubscribe(); }</code></pre>
-<p><strong>Which subscriptions actually leak?</strong> An important nuance: an <code>HttpClient</code> observable completes after one emission, so it self-unsubscribes and does not leak. The dangerous ones are <em>infinite</em> streams — <code>valueChanges</code>, router events, <code>interval</code>, WebSocket streams, and any <code>Subject</code> in a shared service.</p>
+<p><strong>Which subscriptions actually leak?</strong> An important nuance: an <code>HttpClient</code> observable completes after one emission, so it self-unsubscribes and does not leak. The dangerous ones are <em>infinite</em> streams: <code>valueChanges</code>, router events, <code>interval</code>, WebSocket streams, and any <code>Subject</code> in a shared service.</p>
 <p><strong>Prefer the async pipe</strong> wherever possible: it eliminates the whole class of bug, works with OnPush automatically, and keeps the component free of subscription bookkeeping. Manual subscription should be the exception, justified by a genuine side effect.</p>`
 },
 {
@@ -297,7 +297,7 @@ bootstrapApplication(App, {
 </table>
 <p><strong>Constructor vs <code>ngOnInit</code>:</strong> the constructor runs before inputs are bound, so <code>@Input</code> values are <code>undefined</code> there. Keep the constructor for dependency injection only and put initialisation logic in <code>ngOnInit</code>.</p>
 <p><strong>A common runtime error to mention:</strong> modifying a bound value inside <code>ngAfterViewInit</code> throws <code>ExpressionChangedAfterItHasBeenCheckedError</code> in development mode, because Angular's verification pass sees a different value than it just rendered. The fixes are <code>Promise.resolve().then(...)</code>, <code>setTimeout</code>, or better, restructuring so the value is set earlier.</p>
-<p>Modern Angular reduces the need for several of these — <code>DestroyRef</code> replaces much of <code>ngOnDestroy</code>, and signals plus <code>computed()</code> replace most <code>ngOnChanges</code> logic.</p>`
+<p>Modern Angular reduces the need for several of these: <code>DestroyRef</code> replaces much of <code>ngOnDestroy</code>, and signals plus <code>computed()</code> replace most <code>ngOnChanges</code> logic.</p>`
 },
 {
   q: "How do you manage state in an Angular application?",
@@ -329,11 +329,11 @@ export class CartStore {
 <li><strong>OnPush change detection everywhere</strong>, with immutable data, or signals, which make it precise.</li>
 <li><strong>Lazy load routes</strong> so the initial bundle contains only the first screen; add a preloading strategy for the rest.</li>
 <li><strong><code>track</code> in <code>@for</code></strong>: without it Angular destroys and recreates every DOM node when the list changes.</li>
-<li><strong>No function calls in templates</strong> — <code>{{ calculateTotal() }}</code> runs on every change detection cycle. Use <code>computed()</code> or a pure pipe.</li>
+<li><strong>No function calls in templates</strong>: <code>{{ calculateTotal() }}</code> runs on every change detection cycle. Use <code>computed()</code> or a pure pipe.</li>
 <li><strong>Virtual scrolling</strong> (<code>cdk-virtual-scroll-viewport</code>) for long lists: render 20 rows instead of 10,000.</li>
 <li><strong><code>NgOptimizedImage</code></strong> for lazy loading, responsive <code>srcset</code> and priority hints on the LCP image.</li>
 <li><strong><code>NgZone.runOutsideAngular()</code></strong> for high-frequency work (animations, scroll handlers, charts) that should not trigger change detection.</li>
-<li><strong>Analyse the bundle</strong> — <code>source-map-explorer</code> or <code>--stats-json</code> with esbuild's analyzer. Look for a whole date library imported for one function, or moment.js.</li>
+<li><strong>Analyse the bundle</strong>: <code>source-map-explorer</code> or <code>--stats-json</code> with esbuild's analyzer. Look for a whole date library imported for one function, or moment.js.</li>
 <li><strong>SSR / hydration</strong> (<code>@angular/ssr</code> with incremental hydration in v19) for first-paint and SEO.</li>
 <li><strong>Set performance budgets</strong> in <code>angular.json</code> so a bundle regression fails the build.</li>
 </ol>

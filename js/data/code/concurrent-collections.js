@@ -274,7 +274,7 @@ async def pipeline(source, consumers: int = 10) -> None:
 },
 {
   slug: "channel-pipeline", n: 189, title: "A Processing Pipeline", difficulty: "hard",
-  statement: `<p>Chain several stages — fetch, parse, enrich, persist — each running concurrently, with backpressure between them.</p>`,
+  statement: `<p>Chain several stages, fetch, parse, enrich, persist, each running concurrently, with backpressure between them.</p>`,
   approaches: [
     { name: "A bounded queue between each stage", time: "—", space: "O(stages·capacity)", best: true,
       note: "Each stage reads from one queue and writes to the next. Bounding every queue means a slow stage slows the whole pipeline instead of growing memory. The entire point of the design.",

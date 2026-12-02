@@ -145,7 +145,7 @@ def counts(a: list[int]) -> dict[int, int]:
         best = max(best, length)
     return best` }
   ],
-  note: `<p>The <code>continue</code> is what makes it linear. Without it, a long run is re-walked from every one of its members and the whole thing degrades to O(n²) — while still returning the right answer, which is why it is easy to miss.</p>`
+  note: `<p>The <code>continue</code> is what makes it linear. Without it, a long run is re-walked from every one of its members and the whole thing degrades to O(n²): while still returning the right answer, which is why it is easy to miss.</p>`
 },
 {
   slug: "build-a-hash-map", n: 46, title: "Build Your Own Hash Map", difficulty: "medium",

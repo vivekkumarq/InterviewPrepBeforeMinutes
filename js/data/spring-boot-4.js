@@ -41,7 +41,7 @@ class PaymentConfig { }
 <table>
 <tr><th></th><th><code>@Value</code></th><th><code>@ConfigurationProperties</code></th></tr>
 <tr><td>Type safety</td><td>String parsing per field</td><td>Full binding, including nested objects and collections</td></tr>
-<tr><td>Validation</td><td>None</td><td>JSR-380 via <code>@Validated</code> — <strong>fails at startup</strong></td></tr>
+<tr><td>Validation</td><td>None</td><td>JSR-380 via <code>@Validated</code>, <strong>fails at startup</strong></td></tr>
 <tr><td>Relaxed binding</td><td>No: exact name only</td><td>Yes</td></tr>
 <tr><td>SpEL</td><td>Yes</td><td>No</td></tr>
 <tr><td>Metadata / IDE completion</td><td>No</td><td>Yes</td></tr>

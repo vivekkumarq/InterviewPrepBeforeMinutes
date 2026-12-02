@@ -32,18 +32,18 @@ LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID'</code></pre></b
   level: "advanced", hot: true, tags: ["fundamentals"],
   a: `<p>SQL is written in one order and executed in another, which explains most beginner errors.</p>
 <ol>
-<li><code>FROM</code> / <code>JOIN</code> — build the working set</li>
-<li><code>WHERE</code> — filter <em>rows</em></li>
-<li><code>GROUP BY</code> — form groups</li>
-<li><code>HAVING</code> — filter <em>groups</em></li>
-<li><code>SELECT</code> — evaluate expressions and aliases</li>
+<li><code>FROM</code> / <code>JOIN</code>: build the working set</li>
+<li><code>WHERE</code>: filter <em>rows</em></li>
+<li><code>GROUP BY</code>: form groups</li>
+<li><code>HAVING</code>: filter <em>groups</em></li>
+<li><code>SELECT</code>: evaluate expressions and aliases</li>
 <li><code>DISTINCT</code></li>
 <li><code>ORDER BY</code></li>
 <li><code>LIMIT</code> / <code>OFFSET</code></li>
 </ol>
 <p><strong>What this explains:</strong></p>
 <ul>
-<li>You cannot use a <code>SELECT</code> alias in <code>WHERE</code> — <code>WHERE</code> runs first. (Most databases <em>do</em> allow it in <code>ORDER BY</code>, which runs later.)</li>
+<li>You cannot use a <code>SELECT</code> alias in <code>WHERE</code>: <code>WHERE</code> runs first. (Most databases <em>do</em> allow it in <code>ORDER BY</code>, which runs later.)</li>
 <li><code>WHERE</code> cannot contain aggregate functions: groups do not exist yet. Use <code>HAVING</code>.</li>
 <li><code>WHERE</code> filters before aggregation (cheaper, filters rows); <code>HAVING</code> filters after (works on aggregate results). Prefer <code>WHERE</code> wherever possible.</li>
 </ul>
@@ -109,7 +109,7 @@ WHERE 1 = (SELECT COUNT(DISTINCT salary) FROM employee e2 WHERE e2.salary &gt; e
 SELECT MAX(salary) FROM employee
 WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</code></pre>
 <p><strong>What the interviewer is really testing:</strong> whether you ask about <em>ties</em>. If two people earn the top salary, is the "2nd highest" the same value or the next distinct one? Say this out loud, then pick <code>DENSE_RANK</code> for distinct salary levels or <code>ROW_NUMBER</code> for the Nth <em>person</em>.</p>
-<p>Also mention the edge case: if there is no Nth salary, the window version returns no rows while the <code>MAX</code> subquery returns <code>NULL</code> — which behaviour the caller wants matters.</p>`
+<p>Also mention the edge case: if there is no Nth salary, the window version returns no rows while the <code>MAX</code> subquery returns <code>NULL</code>, which behaviour the caller wants matters.</p>`
 },
 {
   q: "How do database indexes work?",
@@ -133,7 +133,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</cod
 <li><strong>Hash</strong>: equality only, no ranges.</li>
 <li><strong>Composite</strong>: multiple columns; order matters enormously (see below).</li>
 <li><strong>Covering index</strong>: includes every column the query needs, so the table itself is never read ("index-only scan").</li>
-<li><strong>Partial/filtered</strong> — <code>WHERE status = 'ACTIVE'</code>; much smaller when most rows are irrelevant.</li>
+<li><strong>Partial/filtered</strong>: <code>WHERE status = 'ACTIVE'</code>; much smaller when most rows are irrelevant.</li>
 <li><strong>Unique</strong>: an index that also enforces a constraint.</li>
 </ul>
 <p><strong>The costs</strong>: always mention these, because indexes are not free: every <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> must maintain every index; they consume disk and memory; and too many indexes slow writes measurably. Index for the queries you actually run, then verify with <code>EXPLAIN</code>.</p>`
@@ -141,7 +141,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</cod
 {
   q: "What is a composite index and why does column order matter?",
   level: "advanced", hot: true, tags: ["indexes"],
-  a: `<p>A composite index on <code>(a, b, c)</code> is sorted by <code>a</code>, then within equal <code>a</code> by <code>b</code>, then by <code>c</code> — exactly like a phone book sorted by surname, then first name.</p>
+  a: `<p>A composite index on <code>(a, b, c)</code> is sorted by <code>a</code>, then within equal <code>a</code> by <code>b</code>, then by <code>c</code>: exactly like a phone book sorted by surname, then first name.</p>
 <p><strong>The leftmost-prefix rule:</strong> the index can be used for a query only if it filters on a leading contiguous prefix of the columns.</p>
 <pre><code>CREATE INDEX idx ON orders (customer_id, status, created_at);
 
@@ -329,7 +329,7 @@ SELECT repeat('  ', level - 1) || name AS tree, level FROM org ORDER BY level;</
   q: "How do you optimise a slow SQL query?",
   level: "advanced", hot: true, tags: ["performance", "production"],
   a: `<ol>
-<li><strong>Measure first.</strong> Find the actual slow queries — <code>pg_stat_statements</code>, the slow query log, or APM. Do not optimise what you assume is slow.</li>
+<li><strong>Measure first.</strong> Find the actual slow queries: <code>pg_stat_statements</code>, the slow query log, or APM. Do not optimise what you assume is slow.</li>
 <li><strong>Run <code>EXPLAIN ANALYZE</code></strong> and identify the expensive node.</li>
 <li><strong>Check for missing indexes</strong>: sequential scans with selective filters, and unindexed foreign keys (PostgreSQL does not index them automatically).</li>
 <li><strong>Reduce the data touched.</strong> Select only the columns you need (never <code>SELECT *</code> on wide tables); filter as early as possible; avoid <code>DISTINCT</code> that hides a wrong join.</li>
@@ -340,7 +340,7 @@ SELECT repeat('  ', level - 1) || name AS tree, level FROM org ORDER BY level;</
 ✔ CREATE INDEX ON users (lower(email));
 ✘ WHERE name LIKE '%smith%'            -- leading wildcard: no index (use trigram/full-text)
 ✘ WHERE status != 'DONE'               -- low selectivity, often a scan anyway</code></pre></li>
-<li><strong>Update statistics</strong> — <code>ANALYZE</code>. Bad row estimates cause bad plans.</li>
+<li><strong>Update statistics</strong>: <code>ANALYZE</code>. Bad row estimates cause bad plans.</li>
 <li><strong>Rewrite the query</strong>: replace correlated subqueries with joins or window functions; use <code>EXISTS</code> instead of <code>IN</code> with a large subquery; avoid <code>OR</code> across different columns (a <code>UNION ALL</code> is often faster).</li>
 <li><strong>Fix pagination</strong>: deep <code>OFFSET</code> is O(n); switch to keyset pagination.</li>
 <li><strong>Consider structure</strong>: partitioning a huge table, a materialised view for an expensive aggregate, or denormalising a hot read path.</li>
@@ -415,8 +415,8 @@ ORDER BY revenue DESC
 LIMIT 50;</code></pre>
 <p><strong>Details that demonstrate command of SQL:</strong></p>
 <ul>
-<li>The date filter is in the <code>ON</code> clause, not <code>WHERE</code> — otherwise the LEFT JOIN collapses to an INNER JOIN.</li>
-<li><code>COUNT(o.id)</code> not <code>COUNT(*)</code> — the latter counts 1 for a customer with no orders because the NULL-padded row still exists.</li>
+<li>The date filter is in the <code>ON</code> clause, not <code>WHERE</code>: otherwise the LEFT JOIN collapses to an INNER JOIN.</li>
+<li><code>COUNT(o.id)</code> not <code>COUNT(*)</code>: the latter counts 1 for a customer with no orders because the NULL-padded row still exists.</li>
 <li><code>COALESCE</code> around aggregates so the API returns 0 rather than null.</li>
 <li><code>FILTER</code> (or <code>COUNT(CASE WHEN ... THEN 1 END)</code> for portability) for conditional aggregation without a second query.</li>
 <li>An index on <code>orders (customer_id, created_at)</code> makes this fast.</li>

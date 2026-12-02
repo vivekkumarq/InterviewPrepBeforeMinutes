@@ -72,10 +72,10 @@ components:
         status: { type: string, enum: [PENDING, PAID, SHIPPED] }</code></pre>
 <table>
 <tr><th>Convention</th><th>Why</th></tr>
-<tr><td><strong>Plural nouns</strong> — <code>/orders/42/items</code></td><td>Resources, not actions. <code>/getOrder</code> is RPC wearing a REST costume.</td></tr>
+<tr><td><strong>Plural nouns</strong>: <code>/orders/42/items</code></td><td>Resources, not actions. <code>/getOrder</code> is RPC wearing a REST costume.</td></tr>
 <tr><td>Nest at most one level deep</td><td><code>/a/1/b/2/c/3</code> becomes unmaintainable; use query parameters</td></tr>
 <tr><td>One casing everywhere</td><td>Pick <code>snake_case</code> or <code>camelCase</code> and never mix</td></tr>
-<tr><td><strong>Envelope collections</strong></td><td><code>{"items": [...], "pageInfo": {...}}</code> — a bare array cannot grow metadata later</td></tr>
+<tr><td><strong>Envelope collections</strong></td><td><code>{"items": [...], "pageInfo": {...}}</code>: a bare array cannot grow metadata later</td></tr>
 <tr><td>ISO 8601 with an offset</td><td><code>2026-09-11T10:00:00Z</code>, never epoch millis in a public API</td></tr>
 <tr><td>Money as minor units + currency</td><td><code>{"amount": 4999, "currency": "INR"}</code>, never a float</td></tr>
 <tr><td>Enums as strings</td><td>A numeric enum is unreadable in logs and breaks when reordered</td></tr>

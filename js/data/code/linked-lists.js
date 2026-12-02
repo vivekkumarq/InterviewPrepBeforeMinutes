@@ -121,7 +121,7 @@ class MyLinkedList:
             prev = prev.next
         return False` }
   ],
-  note: `<p>Notice the tail fix-up inside <code>remove</code>. Deleting the last node leaves <code>tail</code> dangling, and the next append then writes into a detached node — a bug that shows up only later, which is what makes it nasty.</p>`
+  note: `<p>Notice the tail fix-up inside <code>remove</code>. Deleting the last node leaves <code>tail</code> dangling, and the next append then writes into a detached node: a bug that shows up only later, which is what makes it nasty.</p>`
 },
 {
   slug: "reverse-linked-list", n: 61, title: "Reverse a Linked List", difficulty: "easy",
@@ -205,7 +205,7 @@ class MyLinkedList:
         fast = fast.next.next
     return slow` }
   ],
-  note: `<p>This returns the <strong>second</strong> middle for an even length. Start <code>fast</code> at <code>head.next</code> to get the first instead — ask which is wanted, because both are "the middle".</p>`
+  note: `<p>This returns the <strong>second</strong> middle for an even length. Start <code>fast</code> at <code>head.next</code> to get the first instead: ask which is wanted, because both are "the middle".</p>`
 },
 {
   slug: "detect-cycle", n: 63, title: "Detect a Cycle in a Linked List", difficulty: "easy",
@@ -284,7 +284,7 @@ class MyLinkedList:
     tail.next = a or b
     return dummy.next` }
   ],
-  note: `<p><code>&lt;=</code> rather than <code>&lt;</code> keeps the merge stable — equal values keep their original relative order, which matters when this is the merge step of a list-based merge sort.</p>`
+  note: `<p><code>&lt;=</code> rather than <code>&lt;</code> keeps the merge stable: equal values keep their original relative order, which matters when this is the merge step of a list-based merge sort.</p>`
 },
 {
   slug: "remove-nth-from-end", n: 65, title: "Remove the N-th Node From the End", difficulty: "medium",
@@ -316,7 +316,7 @@ class MyLinkedList:
     trail.next = trail.next.next
     return dummy.next` }
   ],
-  note: `<p>Without the dummy, removing the head needs its own branch — and that branch is where the bug always is. Starting both pointers at the dummy makes every position uniform.</p>`
+  note: `<p>Without the dummy, removing the head needs its own branch, and that branch is where the bug always is. Starting both pointers at the dummy makes every position uniform.</p>`
 },
 {
   slug: "palindrome-linked-list", n: 66, title: "Palindrome Linked List", difficulty: "easy",
@@ -376,7 +376,7 @@ class MyLinkedList:
     slow.next = reverse(second)      # restore
     return ok` }
   ],
-  note: `<p>Comparing only while the <em>second</em> half is non-null handles odd lengths for free — the extra middle node has no partner and does not need one.</p>`
+  note: `<p>Comparing only while the <em>second</em> half is non-null handles odd lengths for free: the extra middle node has no partner and does not need one.</p>`
 },
 {
   slug: "intersection-of-lists", n: 67, title: "Where Two Lists Meet", difficulty: "easy",
@@ -611,7 +611,7 @@ class LRUCache:
         self._data[key] = value` }
   ],
   note: `<p>The node must store its <strong>key</strong>, not just its value: on eviction you hold the node and need the key to delete the map entry. Forgetting that is the classic bug.</p>
-<p>Java has a one-liner too — <code>LinkedHashMap</code> with access order and an overridden <code>removeEldestEntry</code>. Mention it to show you know the JDK, then write the version above, because that is what is being asked.</p>`
+<p>Java has a one-liner too: <code>LinkedHashMap</code> with access order and an overridden <code>removeEldestEntry</code>. Mention it to show you know the JDK, then write the version above, because that is what is being asked.</p>`
 },
 {
   slug: "reverse-k-group", n: 71, title: "Reverse Nodes in Groups of K", difficulty: "hard",
@@ -663,6 +663,6 @@ class LRUCache:
         group_prev.next = kth
         group_prev = new_group_prev` }
   ],
-  note: `<p>Seeding <code>prev</code> with <code>groupNext</code> rather than null is the trick that makes this clean — the reversed group's tail already points at the rest of the list, so no separate re-attachment step is needed.</p>`
+  note: `<p>Seeding <code>prev</code> with <code>groupNext</code> rather than null is the trick that makes this clean: the reversed group's tail already points at the rest of the list, so no separate re-attachment step is needed.</p>`
 }
 ]});

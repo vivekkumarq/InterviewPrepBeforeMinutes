@@ -113,7 +113,7 @@ static long lcm(long a, long b) { return a / gcd(a, b) * b; }
 <table>
 <tr><th>Overflow trap</th><th>Fix</th></tr>
 <tr><td><code>(lo + hi) / 2</code> in binary search</td><td><code>lo + (hi - lo) / 2</code></td></tr>
-<tr><td><code>i * i &lt;= n</code></td><td><code>(long) i * i &lt;= n</code> — the cast goes <em>before</em> the multiply</td></tr>
+<tr><td><code>i * i &lt;= n</code></td><td><code>(long) i * i &lt;= n</code>: the cast goes <em>before</em> the multiply</td></tr>
 <tr><td><code>a * b / c</code></td><td>Divide first where it is exact</td></tr>
 <tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <strong>itself</strong>, still negative. No positive counterpart exists</td></tr>
 <tr><td>Reversing an integer</td><td>Check <code>result &gt; (Integer.MAX_VALUE - digit) / 10</code> before multiplying</td></tr>

@@ -18,7 +18,7 @@ IntStream.of(1, 2, 3).sum();                  // int, no Integer allocation
 list.stream().mapToInt(Order::quantity).sum();
 IntStream.range(0, 10).boxed().toList();      // back to Stream&lt;Integer&gt; when needed
 IntStream.of(1,2,3).average().orElse(0);      // returns OptionalDouble</code></pre>
-<p><code>Collection.stream()</code> is the default entry point and is a <code>default</code> method on <code>Collection</code> — which is precisely why <code>default</code> methods were added to Java 8, so <code>stream()</code> could be introduced without breaking every existing implementation.</p>`
+<p><code>Collection.stream()</code> is the default entry point and is a <code>default</code> method on <code>Collection</code>, which is precisely why <code>default</code> methods were added to Java 8, so <code>stream()</code> could be introduced without breaking every existing implementation.</p>`
 },
 {
   q: "How do you handle checked exceptions inside a lambda?",
@@ -124,7 +124,7 @@ String cityName = repo.findById(id)
         .filter(c -&gt; !c.isBlank())
         .orElse("UNKNOWN");</code></pre>
 <p>If the mapping function returns <code>Optional&lt;X&gt;</code>, use <code>flatMap</code>; if it returns <code>X</code>, use <code>map</code>.</p>
-<p><strong>Worth generalising:</strong> this is the same distinction as <code>Stream.map</code> vs <code>Stream.flatMap</code> and <code>CompletableFuture.thenApply</code> vs <code>thenCompose</code>. All three are the same pattern — <code>flatMap</code> composes two nested containers into one. Saying that shows you understand the abstraction rather than three separate API rules.</p>
+<p><strong>Worth generalising:</strong> this is the same distinction as <code>Stream.map</code> vs <code>Stream.flatMap</code> and <code>CompletableFuture.thenApply</code> vs <code>thenCompose</code>. All three are the same pattern: <code>flatMap</code> composes two nested containers into one. Saying that shows you understand the abstraction rather than three separate API rules.</p>
 <p>Other useful methods: <code>or(Supplier&lt;Optional&gt;)</code> for a fallback Optional (Java 9), <code>stream()</code> to turn it into a 0-or-1 stream, and <code>ifPresentOrElse</code>.</p>`
 },
 {
@@ -151,7 +151,7 @@ OptionalDouble avg = intStream.average();
 IntSummaryStatistics st = intStream.summaryStatistics();   // count, sum, min, max, average
 int max = intStream.max().orElse(0);                  // OptionalInt, not Optional&lt;Integer&gt;</code></pre>
 <p><strong>When it genuinely matters:</strong> large collections, tight loops, and anything on a hot request path. The difference can be several times faster and dramatically less garbage. For a list of 20 items it is irrelevant, and readability should win.</p>
-<p><strong>Two gotchas:</strong> <code>IntStream.average()</code> returns <code>OptionalDouble</code>, not <code>Optional&lt;Double&gt;</code> — different type, same idea. And there is no <code>CharStream</code>; <code>"abc".chars()</code> gives an <code>IntStream</code>, so you need <code>mapToObj(c -&gt; (char) c)</code> to get characters back.</p>`
+<p><strong>Two gotchas:</strong> <code>IntStream.average()</code> returns <code>OptionalDouble</code>, not <code>Optional&lt;Double&gt;</code>: different type, same idea. And there is no <code>CharStream</code>; <code>"abc".chars()</code> gives an <code>IntStream</code>, so you need <code>mapToObj(c -&gt; (char) c)</code> to get characters back.</p>`
 },
 {
   q: "How does Stream.sorted() behave and what is a stable sort here?",
@@ -207,7 +207,7 @@ Validator&lt;Order&gt; rules = Validator.&lt;Order&gt;of(o -&gt; o.total().signu
         .and(Validator.of(o -&gt; o.customerId() != null, "customer required"));</code></pre>
 <p><strong>Design guidance:</strong></p>
 <ul>
-<li><strong>Prefer the built-in interfaces</strong> — <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code> — so your API composes with the rest of the JDK. Define your own only when the name genuinely adds meaning (<code>Validator</code>, <code>RetryPolicy</code>) or you need extra type parameters.</li>
+<li><strong>Prefer the built-in interfaces</strong>: <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code>, so your API composes with the rest of the JDK. Define your own only when the name genuinely adds meaning (<code>Validator</code>, <code>RetryPolicy</code>) or you need extra type parameters.</li>
 <li><strong>Always annotate <code>@FunctionalInterface</code></strong>: it makes the compiler enforce exactly one abstract method, so nobody accidentally breaks every lambda by adding a second.</li>
 <li><strong>Provide <code>default</code> combinators</strong> (<code>and</code>, <code>or</code>, <code>andThen</code>): that is what turns an interface into a small composable DSL.</li>
 <li><strong>Put the function parameter last</strong> in method signatures, so the lambda reads naturally at the call site.</li>

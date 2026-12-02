@@ -103,7 +103,7 @@ public class PricingService {
     }
 }</code></pre>
 <p><strong>The before/after that makes the point:</strong> without Strategy you have a growing <code>switch (discountType)</code> that must be <em>modified</em> for every new rule. Every change risks breaking existing branches, and the method becomes untestable in isolation. With Strategy, a new rule is a new class plus a <code>@Component</code> annotation; nothing existing is touched.</p>
-<p><strong>In modern Java</strong>, a simple strategy is often just a lambda or a <code>Function</code> — <code>Comparator</code> is the JDK's most-used Strategy. Reach for the full interface when the strategy needs a name, configuration, or several methods.</p>`
+<p><strong>In modern Java</strong>, a simple strategy is often just a lambda or a <code>Function</code>: <code>Comparator</code> is the JDK's most-used Strategy. Reach for the full interface when the strategy needs a name, configuration, or several methods.</p>`
 },
 {
   q: "What is the Observer pattern and where is it used in Java/Spring?",
@@ -357,7 +357,7 @@ class ElevatorController {                        // Mediator over all cars
     void requestElevator(int floor, Direction d);
     void selectFloor(int elevatorId, int floor);
 }</code></pre>
-<p><strong>The algorithm is the substance of the answer.</strong> Naive FIFO is terrible. An elevator at floor 1 heading up should not divert to floor 10 because that request came first. The standard solution is <strong>SCAN (the elevator algorithm)</strong>: keep moving in the current direction, serving every stop along the way, then reverse. That is why the two sorted sets exist — <code>up</code> ascending and <code>down</code> descending mean the next stop is always <code>first()</code>.</p>
+<p><strong>The algorithm is the substance of the answer.</strong> Naive FIFO is terrible. An elevator at floor 1 heading up should not divert to floor 10 because that request came first. The standard solution is <strong>SCAN (the elevator algorithm)</strong>: keep moving in the current direction, serving every stop along the way, then reverse. That is why the two sorted sets exist: <code>up</code> ascending and <code>down</code> descending mean the next stop is always <code>first()</code>.</p>
 <p><strong>Selecting which car</strong> for a hall call: prefer an elevator already moving toward the floor in the same direction, then an idle one nearest by, then the least-loaded. Score candidates rather than using a single rule.</p>
 <p><strong>Points that earn credit:</strong> distinguish hall calls from car calls; handle capacity limits, door timings and emergency/maintenance modes; make the controller thread-safe since requests arrive concurrently; and mention that this is a real-time system where a tick-based simulation is easier to test than event-driven timers.</p>`
 },

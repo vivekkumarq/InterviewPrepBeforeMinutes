@@ -32,11 +32,11 @@ questions: [
     print(f"Move disc {n} {frm} -> {to}")
     hanoi(n - 1, spare, to, frm)` }
   ],
-  note: `<p>The move count is exactly 2ⁿ − 1, from T(n) = 2T(n−1) + 1. That is not inefficiency to optimise away — it is the proven minimum. With 64 discs at one move a second it would take longer than the age of the universe.</p>`
+  note: `<p>The move count is exactly 2ⁿ − 1, from T(n) = 2T(n−1) + 1. That is not inefficiency to optimise away: it is the proven minimum. With 64 discs at one move a second it would take longer than the age of the universe.</p>`
 },
 {
   slug: "all-subsets", n: 82, title: "All Subsets", difficulty: "medium",
-  statement: `<p>Generate every subset of a set of distinct numbers — the power set.</p>`,
+  statement: `<p>Generate every subset of a set of distinct numbers: the power set.</p>`,
   approaches: [
     { name: "Include or exclude, recursively", time: "O(2ⁿ·n)", space: "O(n)", best: true,
       note: "Each element is either in or out, giving 2ⁿ subsets. The copy when recording is essential, without it every result aliases the same list.",
@@ -85,7 +85,7 @@ private static void backtrack(int[] a, int start,
         out.append([a[i] for i in range(len(a)) if mask >> i & 1])
     return out` }
   ],
-  note: `<p>With <strong>duplicates</strong> in the input, sort first and skip repeats at the same level with <code>if (i &gt; start &amp;&amp; a[i] == a[i-1]) continue;</code>. Note <code>i &gt; start</code>, not <code>i &gt; 0</code> — the distinction is "same level" versus "same branch".</p>`
+  note: `<p>With <strong>duplicates</strong> in the input, sort first and skip repeats at the same level with <code>if (i &gt; start &amp;&amp; a[i] == a[i-1]) continue;</code>. Note <code>i &gt; start</code>, not <code>i &gt; 0</code>: the distinction is "same level" versus "same branch".</p>`
 },
 {
   slug: "all-permutations", n: 83, title: "All Permutations", difficulty: "medium",
@@ -168,7 +168,7 @@ private static void swap(int[] a, int i, int j) {
     helper(0)
     return out` }
   ],
-  note: `<p>n! grows brutally: 10! is 3.6 million, 13! passes a billion, 20! exceeds a long. If n is above roughly 10, generating all permutations is not the intended solution — look for a bitmask DP instead.</p>`
+  note: `<p>n! grows brutally: 10! is 3.6 million, 13! passes a billion, 20! exceeds a long. If n is above roughly 10, generating all permutations is not the intended solution: look for a bitmask DP instead.</p>`
 },
 {
   slug: "combination-sum", n: 84, title: "Combination Sum", difficulty: "medium",
@@ -211,7 +211,7 @@ private static void backtrack(int[] c, int start, int remain,
     backtrack(0, target, [])
     return out` }
   ],
-  note: `<p>Two variants, one character apart. <strong>Combination Sum II</strong> — each candidate used once — passes <code>i + 1</code> and skips duplicates at the same level. The reuse rule lives entirely in that argument.</p>`
+  note: `<p>Two variants, one character apart. <strong>Combination Sum II</strong>, each candidate used once, passes <code>i + 1</code> and skips duplicates at the same level. The reuse rule lives entirely in that argument.</p>`
 },
 {
   slug: "generate-parentheses", n: 85, title: "Generate Valid Parentheses", difficulty: "medium",
@@ -262,7 +262,7 @@ private static void build(StringBuilder sb, int open, int close,
     build([], 0, 0)
     return out` }
   ],
-  note: `<p>The count is the n-th Catalan number. The lesson generalises: <strong>prune while generating</strong> rather than filtering afterwards — it is the difference between exploring 4ⁿ states and 2^(2n).</p>`
+  note: `<p>The count is the n-th Catalan number. The lesson generalises: <strong>prune while generating</strong> rather than filtering afterwards: it is the difference between exploring 4ⁿ states and 2^(2n).</p>`
 },
 {
   slug: "word-search-grid", n: 86, title: "Word Search in a Grid", difficulty: "medium",
@@ -359,7 +359,7 @@ private static int place(int row, int n, Set<Integer> cols,
 
     return place(0)` }
   ],
-  note: `<p>Placing one queen per row is itself a pruning decision — it removes the entire possibility of two queens sharing a row, so that check never needs writing.</p>`
+  note: `<p>Placing one queen per row is itself a pruning decision: it removes the entire possibility of two queens sharing a row, so that check never needs writing.</p>`
 },
 {
   slug: "sudoku-solver", n: 88, title: "Sudoku Solver", difficulty: "hard",
@@ -414,6 +414,6 @@ private static boolean isValid(char[][] b, int row, int col, char d) {
             return False           # nothing fits here
     return True                    # no blanks left` }
   ],
-  note: `<p>The single biggest speed-up is ordering: always fill the <strong>most constrained</strong> cell — the empty one with the fewest legal digits — rather than the first blank. Same algorithm, often orders of magnitude faster, and it is the follow-up worth raising yourself.</p>`
+  note: `<p>The single biggest speed-up is ordering: always fill the <strong>most constrained</strong> cell, the empty one with the fewest legal digits, rather than the first blank. Same algorithm, often orders of magnitude faster, and it is the follow-up worth raising yourself.</p>`
 }
 ]});

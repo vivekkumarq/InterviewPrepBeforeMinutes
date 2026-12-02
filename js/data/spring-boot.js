@@ -128,7 +128,7 @@ class KafkaHealthIndicator implements HealthIndicator {
                            : Health.down().withDetail("reason", "no brokers").build();
     }
 }</code></pre>
-<p>Only <code>health</code> and <code>info</code> are exposed over HTTP by default; everything else is opt-in, should sit on a separate management port, and must be secured — <code>/env</code> and <code>/heapdump</code> leak credentials and data.</p>`
+<p>Only <code>health</code> and <code>info</code> are exposed over HTTP by default; everything else is opt-in, should sit on a separate management port, and must be secured: <code>/env</code> and <code>/heapdump</code> leak credentials and data.</p>`
 },
 {
   q: "How does Spring Boot externalised configuration and property precedence work?",
@@ -391,12 +391,12 @@ public class ReportService {
   level: "advanced", tags: ["performance", "production"],
   a: `<ol>
 <li><strong>Trim the classpath.</strong> Every starter adds auto-configurations to evaluate. Run with <code>--debug</code> and remove what you do not use.</li>
-<li><strong>Lazy initialisation</strong> — <code>spring.main.lazy-initialization=true</code> defers bean creation until first use. Great for dev and tests; risky in production because it moves failures from startup to runtime.</li>
+<li><strong>Lazy initialisation</strong>: <code>spring.main.lazy-initialization=true</code> defers bean creation until first use. Great for dev and tests; risky in production because it moves failures from startup to runtime.</li>
 <li><strong><code>@Configuration(proxyBeanMethods = false)</code></strong> avoids CGLIB proxying of config classes.</li>
 <li><strong>Exclude unneeded auto-configurations</strong> explicitly.</li>
 <li><strong>Class Data Sharing (CDS)</strong>: Spring Boot 3.3+ supports AOT-generated CDS archives that cut startup meaningfully.</li>
 <li><strong>Spring AOT + GraalVM native image</strong>: startup drops from seconds to tens of milliseconds and memory by 5–10×, at the cost of build time and reflection restrictions. The right tool for serverless and scale-to-zero.</li>
-<li><strong>Tune the JVM for containers</strong> — <code>-XX:MaxRAMPercentage=75</code>, and consider <code>-XX:TieredStopAtLevel=1</code> for short-lived jobs.</li>
+<li><strong>Tune the JVM for containers</strong>: <code>-XX:MaxRAMPercentage=75</code>, and consider <code>-XX:TieredStopAtLevel=1</code> for short-lived jobs.</li>
 <li><strong>Defer the expensive work</strong>: do not warm caches or run migrations synchronously in <code>@PostConstruct</code> if a readiness probe can cover it instead.</li>
 </ol>
 <p>Measure with <code>ApplicationStartup</code>: <code>SpringApplication.setApplicationStartup(new BufferingApplicationStartup(2048))</code> then read <code>/actuator/startup</code> to see exactly which beans cost you.</p>`
@@ -418,7 +418,7 @@ com.acme.payments
 
 com.acme.common                   // shared config, error handling, security
 └── config/</code></pre>
-<p><strong>Why:</strong> a change to "orders" touches one package instead of five. Package-private visibility can then enforce that <code>OrderRepository</code> is not reachable from <code>payments</code> — real encapsulation, which layered packaging (<code>controller/</code>, <code>service/</code>, <code>repository/</code>) makes impossible because everything must be public.</p>
+<p><strong>Why:</strong> a change to "orders" touches one package instead of five. Package-private visibility can then enforce that <code>OrderRepository</code> is not reachable from <code>payments</code>: real encapsulation, which layered packaging (<code>controller/</code>, <code>service/</code>, <code>repository/</code>) makes impossible because everything must be public.</p>
 <p>For bigger systems, mention <strong>hexagonal/clean architecture</strong>: a framework-free <code>domain</code> at the centre, <code>application</code> use cases around it, and <code>adapters</code> (web, persistence, messaging) at the edge, with dependencies pointing inward. Then admit the trade-off honestly. It is worth it for complex domains and overkill for a CRUD service. And mention <strong>ArchUnit</strong> for enforcing the rules in a test rather than in code review.</p>`
 },
 {
@@ -435,7 +435,7 @@ public Page&lt;OrderDto&gt; list(
 // Repository
 Page&lt;Order&gt; findByStatus(String status, Pageable pageable);</code></pre>
 <p><code>Page</code> runs a second <code>count</code> query to report <code>totalElements</code> and <code>totalPages</code>. If you do not need the total, return <code>Slice</code> instead. It just fetches one extra row to know whether a next page exists, avoiding the expensive count on large tables.</p>
-<p><strong>Advanced point worth raising:</strong> offset pagination degrades badly — <code>OFFSET 100000</code> makes the database scan and discard 100,000 rows, and rows shift under the user as data changes. For large or real-time datasets use <strong>keyset (cursor) pagination</strong>:</p>
+<p><strong>Advanced point worth raising:</strong> offset pagination degrades badly: <code>OFFSET 100000</code> makes the database scan and discard 100,000 rows, and rows shift under the user as data changes. For large or real-time datasets use <strong>keyset (cursor) pagination</strong>:</p>
 <pre><code>-- stable and O(log n) regardless of depth
 SELECT * FROM orders
 WHERE (created_at, id) &lt; (:lastCreatedAt, :lastId)
@@ -448,9 +448,9 @@ LIMIT 20;</code></pre>
   level: "advanced", tags: ["rest", "openapi"],
   a: `<p><strong>Versioning strategies:</strong></p>
 <ul>
-<li><strong>URI path</strong> — <code>/api/v1/orders</code>. Most common, most visible, easiest to route and cache. My default.</li>
-<li><strong>Header</strong> — <code>X-API-Version: 2</code> or content negotiation via <code>Accept: application/vnd.acme.v2+json</code>. Purer REST, harder to test in a browser.</li>
-<li><strong>Query parameter</strong> — <code>?version=2</code>. Simple but easy to forget.</li>
+<li><strong>URI path</strong>: <code>/api/v1/orders</code>. Most common, most visible, easiest to route and cache. My default.</li>
+<li><strong>Header</strong>: <code>X-API-Version: 2</code> or content negotiation via <code>Accept: application/vnd.acme.v2+json</code>. Purer REST, harder to test in a browser.</li>
+<li><strong>Query parameter</strong>: <code>?version=2</code>. Simple but easy to forget.</li>
 </ul>
 <p>The rule that matters more than the strategy: <strong>version only on breaking changes</strong>. Adding an optional field is not breaking; removing or renaming one is. Keep the old version alive with a documented deprecation window and a <code>Sunset</code> header.</p>
 <pre><code>&lt;dependency&gt;

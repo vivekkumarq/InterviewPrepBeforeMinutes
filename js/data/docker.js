@@ -167,9 +167,9 @@ docker run --rm -v pgdata:/data -v $(pwd):/backup alpine \\
   q: "How do you write a production-ready Dockerfile? What are the best practices?",
   level: "advanced", hot: true, tags: ["best-practices", "production"],
   a: `<ol>
-<li><strong>Use a specific base image tag</strong>, never <code>latest</code> — builds must be reproducible. Prefer a digest for full immutability.</li>
+<li><strong>Use a specific base image tag</strong>, never <code>latest</code>: builds must be reproducible. Prefer a digest for full immutability.</li>
 <li><strong>Multi-stage builds</strong>: build tools never reach the runtime image.</li>
-<li><strong>Minimal base</strong> — <code>-jre-alpine</code>, <code>-slim</code>, or distroless. Fewer packages, fewer CVEs.</li>
+<li><strong>Minimal base</strong>: <code>-jre-alpine</code>, <code>-slim</code>, or distroless. Fewer packages, fewer CVEs.</li>
 <li><strong>Run as a non-root user.</strong> A container escape as root is far worse than as an unprivileged user.</li>
 <li><strong>Order instructions by change frequency</strong> for cache efficiency.</li>
 <li><strong>Use <code>.dockerignore</code></strong>: keeps the build context small and secrets out.</li>
@@ -229,19 +229,19 @@ docker compose down -v          # -v also removes volumes</code></pre>
   q: "How do you debug a container that keeps crashing?",
   level: "advanced", hot: true, tags: ["debugging", "production"],
   a: `<ol>
-<li><strong>Read the logs first</strong> — <code>docker logs --tail 200 &lt;container&gt;</code>, and <code>docker logs --previous</code> (or <code>kubectl logs --previous</code>) for the crashed instance, which is the one that holds the answer.</li>
-<li><strong>Check the exit code</strong> — <code>docker inspect &lt;c&gt; --format '{{.State.ExitCode}} {{.State.OOMKilled}}'</code>.
+<li><strong>Read the logs first</strong>: <code>docker logs --tail 200 &lt;container&gt;</code>, and <code>docker logs --previous</code> (or <code>kubectl logs --previous</code>) for the crashed instance, which is the one that holds the answer.</li>
+<li><strong>Check the exit code</strong>: <code>docker inspect &lt;c&gt; --format '{{.State.ExitCode}} {{.State.OOMKilled}}'</code>.
   <ul>
-  <li><code>0</code> — the process finished; your command is not long-running.</li>
-  <li><code>1</code> / <code>2</code> — application error.</li>
-  <li><code>125</code> — Docker itself failed; <code>126</code> — not executable; <code>127</code> — command not found (often a missing shell in a slim image).</li>
-  <li><code>137</code> — SIGKILL, almost always <strong>OOM-killed</strong>. Check <code>OOMKilled: true</code>.</li>
-  <li><code>143</code> — SIGTERM, a normal stop.</li>
+  <li><code>0</code>: the process finished; your command is not long-running.</li>
+  <li><code>1</code> / <code>2</code>: application error.</li>
+  <li><code>125</code>: Docker itself failed; <code>126</code>, not executable; <code>127</code>, command not found (often a missing shell in a slim image).</li>
+  <li><code>137</code>: SIGKILL, almost always <strong>OOM-killed</strong>. Check <code>OOMKilled: true</code>.</li>
+  <li><code>143</code>: SIGTERM, a normal stop.</li>
   </ul>
 </li>
-<li><strong>Override the entrypoint to look around</strong> — <code>docker run -it --entrypoint sh myimage</code> lets you inspect the filesystem, check the jar is where you think, and run the command manually.</li>
-<li><strong>Check configuration</strong> — <code>docker inspect</code> for env vars, mounts and command; a typo'd environment variable is a frequent cause.</li>
-<li><strong>Check resources</strong> — <code>docker stats</code>. For a JVM, <code>137</code> usually means the heap plus native memory exceeded the container limit; set <code>-XX:MaxRAMPercentage</code> and leave headroom.</li>
+<li><strong>Override the entrypoint to look around</strong>: <code>docker run -it --entrypoint sh myimage</code> lets you inspect the filesystem, check the jar is where you think, and run the command manually.</li>
+<li><strong>Check configuration</strong>: <code>docker inspect</code> for env vars, mounts and command; a typo'd environment variable is a frequent cause.</li>
+<li><strong>Check resources</strong>: <code>docker stats</code>. For a JVM, <code>137</code> usually means the heap plus native memory exceeded the container limit; set <code>-XX:MaxRAMPercentage</code> and leave headroom.</li>
 <li><strong>Check the health check</strong>: a probe pointing at the wrong path or port causes an endless restart loop of a perfectly healthy application.</li>
 <li><strong>Check permissions</strong>: running as non-root and writing to a directory owned by root is a classic.</li>
 </ol>
@@ -253,10 +253,10 @@ docker compose down -v          # -v also removes volumes</code></pre>
   a: `<ol>
 <li><strong>Minimal base image</strong>: distroless or Alpine. Every package you do not ship is a CVE you do not have.</li>
 <li><strong>Non-root user</strong>, and drop capabilities: <code>--cap-drop=ALL --security-opt=no-new-privileges</code>.</li>
-<li><strong>Read-only root filesystem</strong> — <code>--read-only</code> with a <code>tmpfs</code> for <code>/tmp</code>. Stops an attacker writing tools into the container.</li>
+<li><strong>Read-only root filesystem</strong>: <code>--read-only</code> with a <code>tmpfs</code> for <code>/tmp</code>. Stops an attacker writing tools into the container.</li>
 <li><strong>Scan continuously</strong>: Trivy/Grype in CI <em>and</em> against the registry, because new CVEs appear in images you already shipped.</li>
-<li><strong>Never bake secrets</strong> — <code>ENV</code> and <code>ARG</code> are visible in <code>docker history</code>. Use runtime injection, BuildKit <code>--mount=type=secret</code>, or a secret manager.</li>
-<li><strong>Pin base images by digest</strong> — <code>FROM alpine@sha256:...</code> — so a mutated tag cannot change what you build.</li>
+<li><strong>Never bake secrets</strong>: <code>ENV</code> and <code>ARG</code> are visible in <code>docker history</code>. Use runtime injection, BuildKit <code>--mount=type=secret</code>, or a secret manager.</li>
+<li><strong>Pin base images by digest</strong>: <code>FROM alpine@sha256:...</code>, so a mutated tag cannot change what you build.</li>
 <li><strong>Sign and verify images</strong>: Cosign/Sigstore, with an admission policy that rejects unsigned images.</li>
 <li><strong>Generate an SBOM</strong> so you can answer "are we affected by this CVE?" in minutes rather than days.</li>
 <li><strong>Never mount the Docker socket</strong> into a container. It is equivalent to giving root on the host.</li>
@@ -314,8 +314,8 @@ docker pull ghcr.io/acme/api@sha256:9f2c...    # immutable, by digest</code></pr
 <p><strong>Tagging strategy:</strong></p>
 <ul>
 <li><strong>Never deploy <code>latest</code>.</strong> It is mutable, so you cannot tell what is running, and a rollback is undefined.</li>
-<li><strong>Tag with the git SHA</strong> — <code>api:9f2c1e4</code> — for exact traceability from a running pod back to a commit.</li>
-<li><strong>Add a semantic version</strong> for releases — <code>api:1.4.2</code> — plus moving <code>1.4</code> and <code>1</code> tags if consumers want them.</li>
+<li><strong>Tag with the git SHA</strong>: <code>api:9f2c1e4</code>: for exact traceability from a running pod back to a commit.</li>
+<li><strong>Add a semantic version</strong> for releases, <code>api:1.4.2</code>, plus moving <code>1.4</code> and <code>1</code> tags if consumers want them.</li>
 <li><strong>Deploy by digest</strong> in production for full immutability; a tag can be repointed, a digest cannot.</li>
 <li><strong>Set retention policies</strong>: untagged and old images consume real money in ECR/GCR.</li>
 </ul>

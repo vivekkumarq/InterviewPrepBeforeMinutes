@@ -62,7 +62,7 @@ def climb(n: int) -> int:
         prev, cur = cur, prev + cur
     return cur` }
   ],
-  note: `<p>If the allowed step sizes become arbitrary, the recurrence becomes a sum over every step size — which is exactly the coin-change counting problem.</p>`
+  note: `<p>If the allowed step sizes become arbitrary, the recurrence becomes a sum over every step size, which is exactly the coin-change counting problem.</p>`
 },
 {
   slug: "house-robber", n: 102, title: "House Robber", difficulty: "medium",
@@ -103,7 +103,7 @@ def climb(n: int) -> int:
         skip, take = take, max(skip + money, take)
     return take` }
   ],
-  note: `<p><strong>House Robber II</strong> arranges the houses in a circle, so the first and last are adjacent. Run the linear version twice — once excluding the first house, once excluding the last — and take the better. That reduction is the whole trick.</p>`
+  note: `<p><strong>House Robber II</strong> arranges the houses in a circle, so the first and last are adjacent. Run the linear version twice, once excluding the first house, once excluding the last, and take the better. That reduction is the whole trick.</p>`
 },
 {
   slug: "coin-change", n: 103, title: "Coin Change (Fewest Coins)", difficulty: "medium",
@@ -135,7 +135,7 @@ def climb(n: int) -> int:
                 dp[a] = min(dp[a], dp[a - c] + 1)
     return -1 if dp[amount] > amount else dp[amount]` }
   ],
-  note: `<p><strong>Counting the ways</strong> instead of minimising is the same table with a different loop nesting — and the nesting decides the question. Coins outer counts <em>combinations</em>; amount outer counts <em>permutations</em>. For coins [1,2] and amount 3 that is 2 versus 3. If you remember one thing about counting DP, make it this.</p>`
+  note: `<p><strong>Counting the ways</strong> instead of minimising is the same table with a different loop nesting, and the nesting decides the question. Coins outer counts <em>combinations</em>; amount outer counts <em>permutations</em>. For coins [1,2] and amount 3 that is 2 versus 3. If you remember one thing about counting DP, make it this.</p>`
 },
 {
   slug: "knapsack-01", n: 104, title: "0/1 Knapsack", difficulty: "medium",
@@ -379,7 +379,7 @@ def length_of_lis(a: list[int]) -> int:
 def unique_paths(m: int, n: int) -> int:
     return math.comb(m + n - 2, m - 1)` }
   ],
-  note: `<p>With obstacles the closed form dies and you must use the table — set blocked cells to 0 and everything else follows. That is the usual follow-up.</p>`
+  note: `<p>With obstacles the closed form dies and you must use the table: set blocked cells to 0 and everything else follows. That is the usual follow-up.</p>`
 },
 {
   slug: "word-break", n: 109, title: "Word Break", difficulty: "medium",
@@ -422,7 +422,7 @@ def unique_paths(m: int, n: int) -> int:
                 break
     return dp[len(s)]` }
   ],
-  note: `<p>The k in the complexity is the substring cost — <code>substring</code> copies, so it is not free. A trie over the dictionary removes it, and is the right answer when the dictionary is large.</p>
+  note: `<p>The k in the complexity is the substring cost: <code>substring</code> copies, so it is not free. A trie over the dictionary removes it, and is the right answer when the dictionary is large.</p>
 <p><strong>Word Break II</strong>, returning every valid sentence, is backtracking with memoisation on the suffix. The count can be exponential, so no DP table can shortcut it.</p>`
 },
 {

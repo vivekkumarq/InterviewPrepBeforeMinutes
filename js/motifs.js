@@ -1,7 +1,7 @@
 /* ============================================================
    Per-topic visual identity.
 
-   Each topic gets an accent colour and a motif — a simple inline SVG drawn
+   Each topic gets an accent colour and a motif: a simple inline SVG drawn
    from the technology it represents. Inline rather than image files so there
    are no extra requests, nothing to 404, and the artwork inherits the theme's
    colours and scales crisply at any size.

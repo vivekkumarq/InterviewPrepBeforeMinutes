@@ -209,7 +209,7 @@ git commit -m "promote api 9f2c1e4 to prod" &amp;&amp; git push
   a: `<p>A flaky test passes and fails without any code change. It is more damaging than a failing test, because it teaches the team to ignore red builds, at which point CI has stopped being a safety net.</p>
 <p><strong>Common causes, in rough order of frequency:</strong></p>
 <ul>
-<li><strong>Timing</strong> — <code>Thread.sleep</code> to "wait for" something async. Replace with Awaitility polling a condition.</li>
+<li><strong>Timing</strong>: <code>Thread.sleep</code> to "wait for" something async. Replace with Awaitility polling a condition.</li>
 <li><strong>Shared state between tests</strong>: a static field, a database row, a file, a mocked singleton not reset. Symptom: passes alone, fails in the suite, or fails only in a particular order.</li>
 <li><strong>Test order dependence</strong>: one test relies on another having run.</li>
 <li><strong>Real time and time zones</strong>: a test that fails at midnight, on 29 February, or in a different CI region. Inject a <code>Clock</code>.</li>

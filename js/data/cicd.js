@@ -195,7 +195,7 @@ deploy-prod:
     role-to-assume: arn:aws:iam::123:role/github-deploy
     aws-region: ap-south-1        # no access keys stored anywhere</code></pre></li>
 <li><strong>Scope tightly</strong>: per environment, per repository. Production credentials should be available only to jobs running on the protected branch with approval.</li>
-<li><strong>Never pass secrets as build arguments</strong> — <code>ARG</code>/<code>ENV</code> persist in image history. Use BuildKit <code>--mount=type=secret</code> or inject at runtime.</li>
+<li><strong>Never pass secrets as build arguments</strong>: <code>ARG</code>/<code>ENV</code> persist in image history. Use BuildKit <code>--mount=type=secret</code> or inject at runtime.</li>
 <li><strong>Rotate regularly and automatically</strong>; use a secret manager (Vault, AWS Secrets Manager) as the source of truth and sync into the cluster with the External Secrets Operator.</li>
 <li><strong>Beware pull requests from forks</strong>: never expose secrets to workflows triggered by untrusted code, and be careful with <code>pull_request_target</code>, a well-known privilege-escalation vector.</li>
 <li><strong>Audit</strong>: log who accessed which secret, and alert on unusual access.</li>
@@ -291,7 +291,7 @@ spec:
   level: "advanced", tags: ["performance", "process"],
   a: `<p>Pipeline speed is a productivity multiplier. A 40-minute pipeline changes how people work, and not for the better.</p>
 <ol>
-<li><strong>Cache dependencies</strong> — <code>~/.m2</code>, <code>node_modules</code>, Gradle caches, Docker layers with BuildKit. Usually the single biggest win.</li>
+<li><strong>Cache dependencies</strong>: <code>~/.m2</code>, <code>node_modules</code>, Gradle caches, Docker layers with BuildKit. Usually the single biggest win.</li>
 <li><strong>Parallelise</strong>: run unit tests, linting and security scans as concurrent jobs rather than sequential stages. Shard slow test suites across runners.</li>
 <li><strong>Fail fast</strong>: cheapest checks first (compile, lint, unit) so a typo does not wait behind a ten-minute integration suite.</li>
 <li><strong>Run only what changed</strong>: path filters and, in a monorepo, affected-project detection (Nx, Bazel, Gradle build cache).</li>

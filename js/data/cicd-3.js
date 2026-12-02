@@ -14,7 +14,7 @@ Keys expire after 24 hours. A repeat key with a different body returns
 
 Closes #421</code></pre>
 <p><strong>The structure:</strong> a short imperative subject (under ~50 characters, no full stop), a blank line, then a body explaining <strong>why</strong>. The code already shows <em>what</em> changed.</p>
-<p><strong>Conventional Commits</strong> add a machine-readable prefix, which unlocks automation:</p>
+<p><strong>Conventional Commits</strong> add a machine-readable prefix, which makes automation possible:</p>
 <pre><code>feat:     a new feature              -&gt; minor version bump
 fix:      a bug fix                  -&gt; patch version bump
 feat!:    or a BREAKING CHANGE footer -&gt; MAJOR version bump

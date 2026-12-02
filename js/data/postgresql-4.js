@@ -79,7 +79,7 @@ SELECT relname, n_tup_upd, n_tup_hot_upd,
 FROM pg_stat_user_tables ORDER BY n_tup_upd DESC;
 -- A LOW hot_pct on a frequently updated table is a tuning opportunity.</code></pre>
 <p><strong>Practical design advice that follows:</strong> avoid indexing columns that change on every update (a <code>last_seen</code> timestamp indexed on a session table destroys HOT updates); split volatile columns into a narrow side table so the wide row is not rewritten; and prefer a single targeted <code>UPDATE</code> over read-modify-write, which produces the same tuple churn plus a race.</p>
-<p><strong>The <code>DELETE</code> counterpart:</strong> a delete only sets <code>xmax</code> — the row stays until vacuumed, and <strong>the space is not returned to the operating system</strong>, only marked reusable. Reclaiming it needs <code>VACUUM FULL</code> (exclusive lock) or <code>pg_repack</code> (online). This is why bulk deletion is better replaced by partition dropping.</p>`
+<p><strong>The <code>DELETE</code> counterpart:</strong> a delete only sets <code>xmax</code>: the row stays until vacuumed, and <strong>the space is not returned to the operating system</strong>, only marked reusable. Reclaiming it needs <code>VACUUM FULL</code> (exclusive lock) or <code>pg_repack</code> (online). This is why bulk deletion is better replaced by partition dropping.</p>`
 },
 {
   q: "How do you choose the right index type and avoid over-indexing?",

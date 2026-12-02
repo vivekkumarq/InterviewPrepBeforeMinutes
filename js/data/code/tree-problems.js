@@ -62,7 +62,7 @@ private int height(TreeNode node) {
     height(root)
     return best` }
   ],
-  note: `<p>Measured in <strong>edges</strong>, so <code>left + right</code> with no <code>+1</code>. If the problem counts <em>nodes</em> instead, it becomes <code>left + right + 1</code>. Ask which — the off-by-one is deliberate in many versions of this question.</p>`
+  note: `<p>Measured in <strong>edges</strong>, so <code>left + right</code> with no <code>+1</code>. If the problem counts <em>nodes</em> instead, it becomes <code>left + right + 1</code>. Ask which: the off-by-one is deliberate in many versions of this question.</p>`
 },
 {
   slug: "balanced-tree", n: 135, title: "Is the Tree Balanced?", difficulty: "easy",
@@ -112,7 +112,7 @@ private static int height(TreeNode node) {
 
     return height(root) != -1` }
   ],
-  note: `<p>Using an impossible value as a failure signal — a real height is never negative — avoids threading a boolean flag through every call. It is the same trick as the <code>amount + 1</code> sentinel in coin change.</p>`
+  note: `<p>Using an impossible value as a failure signal, a real height is never negative, avoids threading a boolean flag through every call. It is the same trick as the <code>amount + 1</code> sentinel in coin change.</p>`
 },
 {
   slug: "zigzag-level-order", n: 136, title: "Zigzag Level Order", difficulty: "medium",
@@ -164,11 +164,11 @@ def zigzag(root) -> list[list[int]]:
         left_to_right = not left_to_right
     return out` }
   ],
-  note: `<p>Do not reverse the <em>queue</em> — only the output order flips. Reversing the queue changes which children get enqueued first and corrupts every level after.</p>`
+  note: `<p>Do not reverse the <em>queue</em>: only the output order flips. Reversing the queue changes which children get enqueued first and corrupts every level after.</p>`
 },
 {
   slug: "right-side-view", n: 137, title: "Right Side View", difficulty: "medium",
-  statement: `<p>Return the values visible when looking at the tree from the right — the last node of each level.</p>`,
+  statement: `<p>Return the values visible when looking at the tree from the right: the last node of each level.</p>`,
   approaches: [
     { name: "BFS, last of each level", time: "O(n)", space: "O(w)", best: true,
       note: "The level template with one condition: take the node when the loop index is the last of the level.",
@@ -233,7 +233,7 @@ private static void dfs(TreeNode node, int depth, List<Integer> out) {
     dfs(root, 0)
     return out` }
   ],
-  note: `<p><code>depth == out.size()</code> is the neat part: it is true exactly once per depth, for whichever node is reached first — which, going right first, is the rightmost.</p>`
+  note: `<p><code>depth == out.size()</code> is the neat part: it is true exactly once per depth, for whichever node is reached first: which, going right first, is the rightmost.</p>`
 },
 {
   slug: "top-view", n: 138, title: "Top View of a Tree", difficulty: "medium",
@@ -275,7 +275,7 @@ def top_view(root) -> list[int]:
     return [first[c] for c in sorted(first)]` }
   ],
   note: `<p><strong>BFS is required, not a preference.</strong> With DFS you might reach a deep left-leaning node in column −2 before a shallow one in the same column, and record the wrong value. Level order guarantees the shallowest arrives first.</p>
-<p>Bottom view is the same code with <code>put</code> instead of <code>putIfAbsent</code> — keep the last rather than the first.</p>`
+<p>Bottom view is the same code with <code>put</code> instead of <code>putIfAbsent</code>: keep the last rather than the first.</p>`
 },
 {
   slug: "vertical-order", n: 139, title: "Vertical Order Traversal", difficulty: "hard",
@@ -330,7 +330,7 @@ private static void collect(TreeNode node, int column, int row, List<int[]> out)
         out[-1].append(value)
     return out` }
   ],
-  note: `<p>Python's tuple sort gives the three-level tie-break for free, which is why this version is so much shorter. In Java the comparator has to spell it out — and the value tie-break is the part people omit.</p>`
+  note: `<p>Python's tuple sort gives the three-level tie-break for free, which is why this version is so much shorter. In Java the comparator has to spell it out, and the value tie-break is the part people omit.</p>`
 },
 {
   slug: "path-sum", n: 140, title: "Root-to-Leaf Paths With a Given Sum", difficulty: "medium",
@@ -689,6 +689,6 @@ private void leaves(TreeNode n, List<Integer> out) {
     out.extend(reversed(right))
     return out` }
   ],
-  note: `<p>Fiddly rather than deep, and that is the point — it tests whether you enumerate edge cases before coding. A single-node tree, a tree with only a left spine, and a root that is itself a leaf all break naive versions.</p>`
+  note: `<p>Fiddly rather than deep, and that is the point: it tests whether you enumerate edge cases before coding. A single-node tree, a tree with only a left spine, and a root that is itself a leaf all break naive versions.</p>`
 }
 ]});

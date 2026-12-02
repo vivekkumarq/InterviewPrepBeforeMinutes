@@ -261,7 +261,7 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 <tr><td>—</td><td><code>@SQLDelete</code>, <code>@SoftDelete</code>, <code>@Filter</code>, Envers</td></tr>
 </table>
 <p><strong>The pragmatic position to take</strong>: and interviewers respect a definite answer here:</p>
-<blockquote><p>"Portability between JPA providers is a theoretical benefit almost nobody realises. In fifteen years I have not seen a team migrate from Hibernate to EclipseLink. So I use Hibernate-specific features where they solve a real problem — <code>@BatchSize</code> for N+1, <code>@SQLRestriction</code> for soft deletes, Envers for audit trails, and stay standard where there is no advantage in deviating."</p></blockquote>
+<blockquote><p>"Portability between JPA providers is a theoretical benefit almost nobody realises. In fifteen years I have not seen a team migrate from Hibernate to EclipseLink. So I use Hibernate-specific features where they solve a real problem: <code>@BatchSize</code> for N+1, <code>@SQLRestriction</code> for soft deletes, Envers for audit trails, and stay standard where there is no advantage in deviating."</p></blockquote>
 <p><strong>The features genuinely worth reaching for:</strong></p>
 <pre><code>// @BatchSize — the single most effective N+1 mitigation, no JPA equivalent
 @BatchSize(size = 50) @OneToMany(mappedBy = "order") private Set&lt;OrderItem&gt; items;

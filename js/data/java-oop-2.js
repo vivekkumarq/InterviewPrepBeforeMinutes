@@ -78,10 +78,10 @@ class Engineer  implements Worker, Reviewer, TeamMember { }
 class DataEntry implements Worker { }</code></pre>
 <p><strong>Where it shows up in real systems:</strong></p>
 <ul>
-<li>A single <code>Repository</code> interface with 20 methods, where a read-only consumer must still see <code>deleteAll()</code>. Split into <code>ReadRepository</code> and <code>WriteRepository</code> — which also makes the CQRS boundary explicit.</li>
+<li>A single <code>Repository</code> interface with 20 methods, where a read-only consumer must still see <code>deleteAll()</code>. Split into <code>ReadRepository</code> and <code>WriteRepository</code>, which also makes the CQRS boundary explicit.</li>
 <li><strong>Consumer-driven interfaces</strong>: define the narrow interface in the <em>consumer's</em> package describing exactly what it needs, and let the provider implement it. Testing gets far easier because the test double has three methods, not twenty.</li>
 </ul>
-<p><code>Arrays.asList().add()</code> throwing <code>UnsupportedOperationException</code> is the JDK's own ISP violation — <code>List</code> bundles mutation into an interface that fixed-size views cannot honour. That example makes the point memorably.</p>`
+<p><code>Arrays.asList().add()</code> throwing <code>UnsupportedOperationException</code> is the JDK's own ISP violation: <code>List</code> bundles mutation into an interface that fixed-size views cannot honour. That example makes the point memorably.</p>`
 },
 {
   q: "What is a value object versus an entity in domain modelling?",
@@ -113,7 +113,7 @@ public class Order {
     @Embedded private Money total;          // a value object inside an entity
     // equals/hashCode on id only
 }</code></pre>
-<p><strong>Why this distinction is worth making:</strong> it decides how you write <code>equals</code>, whether the object needs a database table, and whether it can be shared freely between threads. It also kills <strong>primitive obsession</strong> — <code>transfer(String from, String to, BigDecimal amount)</code> lets you swap the accounts silently; <code>transfer(AccountId from, AccountId to, Money amount)</code> makes that a compile error.</p>`
+<p><strong>Why this distinction is worth making:</strong> it decides how you write <code>equals</code>, whether the object needs a database table, and whether it can be shared freely between threads. It also kills <strong>primitive obsession</strong>: <code>transfer(String from, String to, BigDecimal amount)</code> lets you swap the accounts silently; <code>transfer(AccountId from, AccountId to, Money amount)</code> makes that a compile error.</p>`
 },
 {
   q: "How do you refactor a god class?",
@@ -198,7 +198,7 @@ Query.from("orders")
 <li><strong>Events</strong>: publish domain events and let anyone subscribe. Zero coupling to the extenders.</li>
 <li><strong>Composition + delegation</strong>: wrap the class and forward, adding behaviour (the Decorator pattern).</li>
 <li><strong>Configuration and feature flags</strong>: for variation that is operational rather than structural.</li>
-<li><strong>Plugin/SPI</strong> — <code>ServiceLoader</code> or a registry, for third-party extension.</li>
+<li><strong>Plugin/SPI</strong>: <code>ServiceLoader</code> or a registry, for third-party extension.</li>
 </ol>
 <pre><code>// Extension by decoration — no inheritance of the original class
 public class CachingPriceCalculator implements PriceCalculator {
@@ -213,12 +213,12 @@ public class CachingPriceCalculator implements PriceCalculator {
   level: "advanced", hot: true, tags: ["design", "review"],
   a: `<ul>
 <li><strong>Anemic domain model</strong>: entities with only getters and setters and all logic in services. Push invariants into the object that owns the data.</li>
-<li><strong>Exposing mutable internals</strong> — <code>return this.items;</code> hands the caller your state. Return an unmodifiable view or a copy.</li>
+<li><strong>Exposing mutable internals</strong>: <code>return this.items;</code> hands the caller your state. Return an unmodifiable view or a copy.</li>
 <li><strong>Setters on everything</strong> by reflex, which makes every invariant unenforceable. Prefer constructor injection of state and meaningful methods (<code>order.cancel()</code>, not <code>order.setStatus(CANCELLED)</code>).</li>
 <li><strong>Inheritance used for code reuse</strong> where composition was correct.</li>
 <li><strong>Deep hierarchies</strong>: more than two or three levels and nobody can predict behaviour.</li>
 <li><strong>Calling overridable methods from a constructor</strong>: the subclass's fields are not initialised yet, so it observes nulls.</li>
-<li><strong>Primitive obsession</strong> — <code>String</code> for IDs, emails and currencies; wrap them in types.</li>
+<li><strong>Primitive obsession</strong>: <code>String</code> for IDs, emails and currencies; wrap them in types.</li>
 <li><strong>Static utility classes holding state</strong>, which is global mutable state with extra steps.</li>
 <li><strong>Interfaces with one implementation and no prospect of a second</strong>: speculative abstraction that only adds a file to navigate.</li>
 <li><strong>Leaking persistence or transport concerns into the domain</strong>: JPA and Jackson annotations on the same class that holds business rules, so a column rename becomes an API change.</li>

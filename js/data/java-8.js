@@ -8,7 +8,7 @@ registerTopic("java-8", [
 <li><strong>Stream API</strong>: declarative bulk data operations.</li>
 <li><strong>Optional</strong>: a container for "value may be absent".</li>
 <li><strong>Default and static methods on interfaces</strong>: API evolution without breaking implementers.</li>
-<li><strong>Method references</strong> — <code>Customer::getName</code>.</li>
+<li><strong>Method references</strong>: <code>Customer::getName</code>.</li>
 <li><strong>New Date/Time API</strong> (<code>java.time</code>): immutable and thread-safe, replacing <code>Date</code>/<code>Calendar</code>.</li>
 <li><strong>CompletableFuture</strong>: composable async.</li>
 <li><strong>Nashorn</strong> JS engine (since removed) and <strong>PermGen removal</strong> in favour of Metaspace.</li>
@@ -84,7 +84,7 @@ Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
 <li><em>Short-circuiting:</em> <code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code></li>
 <li><em>Terminal side effects:</em> <code>forEach</code>, <code>forEachOrdered</code>, <code>toArray</code>, <code>toList</code> (Java 16)</li>
 </ul>
-<p>Stateful operations are the ones that hurt in parallel — <code>sorted()</code> and <code>distinct()</code> must buffer the whole stream, defeating much of the parallelism.</p>
+<p>Stateful operations are the ones that hurt in parallel: <code>sorted()</code> and <code>distinct()</code> must buffer the whole stream, defeating much of the parallelism.</p>
 <p><strong>Trap:</strong> <code>peek()</code> without a terminal operation does nothing at all, because nothing runs. And using <code>peek()</code> for business logic rather than debugging is a code smell the spec explicitly warns about.</p>`
 },
 {
@@ -160,11 +160,11 @@ repo.findByEmail(email).ifPresentOrElse(this::send, this::logMissing);  // Java 
 <p><strong>Anti-patterns to avoid (and to name in the interview):</strong></p>
 <ul>
 <li><code>opt.get()</code> without checking. You replaced an NPE with a <code>NoSuchElementException</code>. Use <code>orElseThrow()</code>.</li>
-<li><code>if (opt.isPresent()) opt.get()</code> — that is the null check you were trying to remove; use <code>map</code>/<code>ifPresent</code>.</li>
+<li><code>if (opt.isPresent()) opt.get()</code>: that is the null check you were trying to remove; use <code>map</code>/<code>ifPresent</code>.</li>
 <li><code>Optional</code> as a <strong>field</strong>: it is not <code>Serializable</code> and adds an object per field.</li>
 <li><code>Optional</code> as a <strong>method parameter</strong>: callers now must wrap; overload instead.</li>
-<li><code>orElse(expensive())</code> — the argument is evaluated <em>always</em>, even when a value is present. Use <code>orElseGet</code>.</li>
-<li>Returning <code>Optional&lt;List&lt;T&gt;&gt;</code> — return an empty list instead.</li>
+<li><code>orElse(expensive())</code>: the argument is evaluated <em>always</em>, even when a value is present. Use <code>orElseGet</code>.</li>
+<li>Returning <code>Optional&lt;List&lt;T&gt;&gt;</code>: return an empty list instead.</li>
 </ul>`
 },
 {
@@ -189,10 +189,10 @@ list.stream().map(String::trim).filter(Predicate.not(String::isEmpty));</code></
   a: `<p>A parallel stream splits the source across the <strong>common ForkJoinPool</strong> (size = cores − 1). Use it only when the NQ model favours it: N (element count) × Q (cost per element) must be large. A rough threshold is 10,000+ elements with non-trivial work.</p>
 <p><strong>Do not use it when:</strong></p>
 <ul>
-<li>The source splits poorly — <code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>. Arrays and <code>ArrayList</code> split perfectly.</li>
+<li>The source splits poorly: <code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>. Arrays and <code>ArrayList</code> split perfectly.</li>
 <li>The operation is <strong>blocking I/O</strong>: you starve the shared common pool and every parallel stream in the JVM stalls with it.</li>
 <li>You are in a web container. Each request already has a thread; parallelising per-request work multiplies contention and usually reduces total throughput.</li>
-<li>Order matters — <code>forEach</code> is unordered (use <code>forEachOrdered</code>, which throws the benefit away).</li>
+<li>Order matters: <code>forEach</code> is unordered (use <code>forEachOrdered</code>, which throws the benefit away).</li>
 <li>The lambda touches shared mutable state: that is a race, not a speedup.</li>
 </ul>
 <pre><code>// Broken: shared mutable state
@@ -271,11 +271,11 @@ boolean expired = Instant.now().isAfter(token.expiresAt());</code></pre>
   q: "What is the difference between findFirst() and findAny(), anyMatch and allMatch?",
   level: "advanced", tags: ["streams"],
   a: `<ul>
-<li><code>findFirst()</code> — respects encounter order; in a parallel stream it must coordinate to identify the genuinely first element, which costs something.</li>
-<li><code>findAny()</code> — returns whichever element any thread finds first. Faster in parallel; identical to <code>findFirst</code> in a sequential stream.</li>
-<li><code>anyMatch(p)</code> — true if at least one matches; short-circuits on the first hit.</li>
-<li><code>allMatch(p)</code> — true if every element matches; short-circuits on the first failure. <strong>Returns <code>true</code> for an empty stream</strong> (vacuous truth). A classic trick question.</li>
-<li><code>noneMatch(p)</code> — the negation of <code>anyMatch</code>; also <code>true</code> on an empty stream.</li>
+<li><code>findFirst()</code>: respects encounter order; in a parallel stream it must coordinate to identify the genuinely first element, which costs something.</li>
+<li><code>findAny()</code>: returns whichever element any thread finds first. Faster in parallel; identical to <code>findFirst</code> in a sequential stream.</li>
+<li><code>anyMatch(p)</code>: true if at least one matches; short-circuits on the first hit.</li>
+<li><code>allMatch(p)</code>: true if every element matches; short-circuits on the first failure. <strong>Returns <code>true</code> for an empty stream</strong> (vacuous truth). A classic trick question.</li>
+<li><code>noneMatch(p)</code>: the negation of <code>anyMatch</code>; also <code>true</code> on an empty stream.</li>
 </ul>
 <pre><code>Stream.&lt;String&gt;empty().allMatch(s -&gt; false);   // true!
 Stream.&lt;String&gt;empty().anyMatch(s -&gt; true);    // false</code></pre>`
@@ -332,7 +332,7 @@ new Random().ints(10, 0, 100);</code></pre>
   level: "advanced", hot: true, tags: ["modern-java"],
   a: `<ul>
 <li><strong>9</strong>: Module system (JPMS), <code>List.of/Set.of/Map.of</code>, <code>Stream.takeWhile/dropWhile/ofNullable</code>, private interface methods, <code>Optional.ifPresentOrElse/stream</code>, compact strings, G1 as default GC.</li>
-<li><strong>10</strong> — <code>var</code>, <code>Collectors.toUnmodifiableList</code>, container-aware heap sizing (matters in Docker).</li>
+<li><strong>10</strong>: <code>var</code>, <code>Collectors.toUnmodifiableList</code>, container-aware heap sizing (matters in Docker).</li>
 <li><strong>11 (LTS)</strong>: new <code>HttpClient</code> (HTTP/2, async), <code>String.isBlank/lines/strip/repeat</code>, <code>Files.readString/writeString</code>, running a single-file source directly, ZGC (experimental), Flight Recorder open-sourced.</li>
 <li><strong>14</strong>: helpful NullPointerException messages, <code>switch</code> expressions.</li>
 <li><strong>15</strong>: text blocks.</li>
@@ -391,7 +391,7 @@ Collectors.teeing(minBy(cmp), maxBy(cmp), Range::new);   // Java 12, two collect
     public static CreateOrderRequest from(Order o) { ... }   // static factory
 }</code></pre>
 <p><strong>Where they fit:</strong> request/response DTOs, projections from Spring Data queries, value objects (<code>Money</code>, <code>Address</code>), events published to Kafka, and configuration via <code>@ConfigurationProperties</code> (constructor binding works out of the box).</p>
-<p><strong>Where they do not:</strong> JPA entities. Hibernate needs a no-arg constructor, mutable fields and non-final classes for proxying, so a record cannot be an <code>@Entity</code> — though it is excellent as a DTO projection target in a JPQL <code>select new</code>.</p>`
+<p><strong>Where they do not:</strong> JPA entities. Hibernate needs a no-arg constructor, mutable fields and non-final classes for proxying, so a record cannot be an <code>@Entity</code>: though it is excellent as a DTO projection target in a JPQL <code>select new</code>.</p>`
 },
 {
   q: "Explain lazy evaluation in streams with an example that proves it",

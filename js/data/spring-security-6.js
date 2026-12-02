@@ -55,7 +55,7 @@ spring.security.oauth2.client.registration.keycloak:
     return conv;
 }
 // Default prefixes: SCOPE_ from the "scope" claim, ROLE_ for hasRole().</code></pre>
-<p><strong>The two validations people skip:</strong> <code>aud</code> — a token minted for another service must not be accepted by yours; and the <code>alg</code> header. It must be <em>checked against what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
+<p><strong>The two validations people skip:</strong> <code>aud</code>: a token minted for another service must not be accepted by yours; and the <code>alg</code> header. It must be <em>checked against what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
 },
 {
   q: "How do you secure secrets and dependencies in a Java service?",

@@ -122,7 +122,7 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
 <tr><td>Discoverability</td><td>Uniform interface</td><td>Needs documentation or a schema</td></tr>
 <tr><td>Fit</td><td>CRUD-shaped domains, public APIs</td><td>Action-shaped domains, internal services</td></tr>
 </table>
-<p><strong>The honest observation:</strong> most real APIs are a hybrid. Even well-designed REST APIs need actions that are not CRUD — <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for login. Purists dislike them; every production API has them.</p>
+<p><strong>The honest observation:</strong> most real APIs are a hybrid. Even well-designed REST APIs need actions that are not CRUD: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for login. Purists dislike them; every production API has them.</p>
 <p><strong>How to keep it clean:</strong> model the action as a sub-resource representing the <em>result</em> of the action rather than the verb itself, so it still fits the resource model:</p>
 <pre><code>POST /orders/42/cancellation      // creates a cancellation resource
 POST /orders/42/refunds           // creates a refund; GET lists them

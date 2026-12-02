@@ -308,7 +308,7 @@ Contract.make {
 <li>The <strong>provider</strong> gets auto-generated tests from the contract; if a change breaks it, the provider's build fails immediately with a clear message.</li>
 <li>The <strong>consumer</strong> gets a generated stub (WireMock) that behaves exactly like the contract, so its tests run fast and offline but against a verified shape.</li>
 </ul>
-<p><strong>Why this is the highest-leverage test type in microservices:</strong> it gives you most of the confidence of end-to-end testing at unit-test speed, without needing a full environment. It turns "will this break someone?" from a hope into a build failure, and it lets teams deploy independently, which is the entire point of microservices.</p>
+<p><strong>Why this test type pays off most in microservices:</strong> it gives you most of the confidence of end-to-end testing at unit-test speed, without needing a full environment. It turns "will this break someone?" from a hope into a build failure, and it lets teams deploy independently, which is the entire point of microservices.</p>
 <p>Tools: Spring Cloud Contract (JVM-centric, generates both sides) and Pact (polyglot, with a broker that tracks which consumer versions are compatible with which provider versions. The "can-i-deploy" check).</p>`
 },
 {

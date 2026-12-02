@@ -47,7 +47,7 @@ while (cur != null || !st.isEmpty()) {
 // as "there is an O(1)-space version" even if you write the stack one.</code></pre>
 <table>
 <tr><th>Problem</th><th>Traversal</th></tr>
-<tr><td>Height / maximum depth</td><td>Post-order — <code>1 + max(left, right)</code></td></tr>
+<tr><td>Height / maximum depth</td><td>Post-order: <code>1 + max(left, right)</code></td></tr>
 <tr><td>Diameter</td><td>Post-order, returning height while updating a global best</td></tr>
 <tr><td>Balanced tree check</td><td>Post-order returning −1 as the "unbalanced" sentinel</td></tr>
 <tr><td>Lowest common ancestor</td><td>Post-order: the node where both sides return non-null</td></tr>
@@ -120,7 +120,7 @@ TreeNode lcaBst(TreeNode root, TreeNode p, TreeNode q) {
 <tr><td>Deepest leaves' LCA</td><td>Post-order returning <code>(depth, lca)</code> together</td></tr>
 <tr><td>Binary tree maximum path sum</td><td>Post-order; the "split" node is where the best path bends</td></tr>
 </table>
-<p><strong>The edge case to state before coding:</strong> is a node its own ancestor? By the standard definition, yes — <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what encodes that, and saying so out loud shows you understood the line rather than memorised it.</p>`
+<p><strong>The edge case to state before coding:</strong> is a node its own ancestor? By the standard definition, yes: <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what encodes that, and saying so out loud shows you understood the line rather than memorised it.</p>`
 },
 {
   q: "Tries, heaps and balanced trees. Which structure for which requirement?",
@@ -187,6 +187,6 @@ memory              contiguous array        node per entry + pointers
 <tr><td>Maximum XOR of two numbers</td><td>Binary trie over the 32 bits, greedily take the opposite bit</td></tr>
 <tr><td>Wildcard matching <code>.</code></td><td>Branch into all 26 children on a dot</td></tr>
 </table>
-<p><strong>Red-black vs AVL, if pushed:</strong> AVL is more strictly balanced, so lookups are marginally faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code> — and for the treeified <code>HashMap</code> buckets added in Java 8, because mixed read/write workloads are the common case.</p>`
+<p><strong>Red-black vs AVL, if pushed:</strong> AVL is more strictly balanced, so lookups are marginally faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code>, and for the treeified <code>HashMap</code> buckets added in Java 8, because mixed read/write workloads are the common case.</p>`
 }
 ]);

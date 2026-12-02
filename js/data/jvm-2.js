@@ -158,8 +158,8 @@ jfr print --events CPULoad,GarbageCollection /tmp/diag.jfr</code></pre>
 <p><strong>Common causes:</strong></p>
 <ul>
 <li>Unbounded or missing base case in recursion.</li>
-<li><strong>Mutual recursion</strong> — <code>equals</code> calling <code>hashCode</code> calling <code>equals</code>.</li>
-<li><strong>Cyclic <code>toString()</code></strong> across a bidirectional JPA relationship — <code>Order.toString()</code> prints items, each item prints its order. Lombok's <code>@ToString</code> and <code>@Data</code> cause this constantly.</li>
+<li><strong>Mutual recursion</strong>: <code>equals</code> calling <code>hashCode</code> calling <code>equals</code>.</li>
+<li><strong>Cyclic <code>toString()</code></strong> across a bidirectional JPA relationship: <code>Order.toString()</code> prints items, each item prints its order. Lombok's <code>@ToString</code> and <code>@Data</code> cause this constantly.</li>
 <li>A getter that accidentally calls itself: <code>public String getName() { return getName(); }</code>.</li>
 <li>Very deep object graphs during recursive serialisation.</li>
 </ul>
@@ -210,14 +210,14 @@ while (!stack.isEmpty()) {
   level: "advanced", tags: ["performance", "production"],
   a: `<p>Startup matters for autoscaling, rolling deploys, serverless and local development. Attack it in this order:</p>
 <ol>
-<li><strong>Measure first</strong> — <code>-Xlog:class+load</code> and Spring's <code>BufferingApplicationStartup</code> exposed at <code>/actuator/startup</code> tell you whether time goes to class loading, bean creation, or a slow external call.</li>
+<li><strong>Measure first</strong>: <code>-Xlog:class+load</code> and Spring's <code>BufferingApplicationStartup</code> exposed at <code>/actuator/startup</code> tell you whether time goes to class loading, bean creation, or a slow external call.</li>
 <li><strong>Reduce classes loaded</strong>: trim unused starters and dependencies. Each auto-configuration is evaluated at startup.</li>
 <li><strong>Class Data Sharing (CDS)</strong>: pre-parse class metadata into a shared archive so the JVM maps it instead of parsing:
 <pre><code>java -XX:ArchiveClassesAtExit=app.jsa -jar app.jar
 java -XX:SharedArchiveFile=app.jsa -jar app.jar     # typically 20-40% faster startup</code></pre>
 Spring Boot 3.3+ automates this with <code>-Dspring.aot.enabled</code> plus CDS.</li>
-<li><strong>Tiered compilation limit for short-lived processes</strong> — <code>-XX:TieredStopAtLevel=1</code> skips expensive C2 compilation. Great for CLI tools and tests; wrong for long-running servers, which need C2's peak performance.</li>
-<li><strong>Lazy initialisation</strong> — <code>spring.main.lazy-initialization=true</code>. Excellent for dev and tests; risky in production because it moves failures from startup to the first request.</li>
+<li><strong>Tiered compilation limit for short-lived processes</strong>: <code>-XX:TieredStopAtLevel=1</code> skips expensive C2 compilation. Great for CLI tools and tests; wrong for long-running servers, which need C2's peak performance.</li>
+<li><strong>Lazy initialisation</strong>: <code>spring.main.lazy-initialization=true</code>. Excellent for dev and tests; risky in production because it moves failures from startup to the first request.</li>
 <li><strong>Spring AOT + GraalVM native image</strong>: startup drops from seconds to tens of milliseconds and RSS by 5–10×. The trade-offs are long build times, restricted reflection (needs configuration), and lower peak throughput than a warmed-up JVM.</li>
 <li><strong>Defer non-essential work</strong>: do not warm caches or run migrations synchronously in <code>@PostConstruct</code>; let a readiness probe gate traffic instead.</li>
 <li><strong><code>-Djava.security.egd=file:/dev/./urandom</code></strong>: avoids entropy stalls that can add seconds on some containers.</li>
@@ -236,7 +236,7 @@ module com.acme.orders {
     opens com.acme.orders.dto to com.fasterxml.jackson.databind;  // reflection access
     provides OrderExporter with PdfExporter; // ServiceLoader
 }</code></pre>
-<p><strong>What it gives you:</strong> genuine encapsulation beyond <code>public</code> — a public class in a non-exported package is unreachable from outside the module; explicit, compile-time-checked dependencies; reliable configuration (missing or duplicate modules fail at startup, not at runtime); and <code>jlink</code>, which builds a minimal runtime image containing only the modules you use: very useful for small container images.</p>
+<p><strong>What it gives you:</strong> genuine encapsulation beyond <code>public</code>: a public class in a non-exported package is unreachable from outside the module; explicit, compile-time-checked dependencies; reliable configuration (missing or duplicate modules fail at startup, not at runtime); and <code>jlink</code>, which builds a minimal runtime image containing only the modules you use: very useful for small container images.</p>
 <p><strong>The honest assessment</strong>, which is what interviewers want:</p>
 <ul>
 <li><strong>Adoption in application code has been limited.</strong> Most Spring Boot services never write a <code>module-info.java</code>; they run everything on the classpath as the "unnamed module".</li>

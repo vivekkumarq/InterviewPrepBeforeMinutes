@@ -15,7 +15,7 @@ registerSheet("spring-core", [
   { h: "Bean lifecycle order", t: "list", items: [
     "Constructor (dependencies already available with constructor injection)",
     "<code>@Autowired</code> setters and fields",
-    "<code>@PostConstruct</code> — validation and warm-up belong here",
+    "<code>@PostConstruct</code>: validation and warm-up belong here",
     "<code>InitializingBean.afterPropertiesSet</code>, then <code>@Bean(initMethod)</code>",
     "<code>@PreDestroy</code> on shutdown: <b>singletons only</b>, never prototypes"
   ]},
@@ -38,7 +38,7 @@ registerSheet("spring-boot", [
   { h: "@Value vs @ConfigurationProperties", t: "table", rows: [
     ["", "<code>@Value</code>", "<code>@ConfigurationProperties</code>"],
     ["Type safety", "String parsing", "Full binding, nested, collections"],
-    ["Validation", "None", "<code>@Validated</code> — <b>fails at startup</b>"],
+    ["Validation", "None", "<code>@Validated</code>: <b>fails at startup</b>"],
     ["Relaxed binding", "No", "Yes"],
     ["IDE completion", "No", "Yes"],
     ["Use for", "One-off values", "<b>Everything else</b>"]
@@ -55,7 +55,7 @@ registerSheet("spring-boot", [
   { h: "Error handling", t: "code", lang: "java", code:
 "@RestControllerAdvice\nclass GlobalExceptionHandler {\n    @ExceptionHandler(OrderNotFoundException.class)\n    ProblemDetail notFound(OrderNotFoundException ex) {\n        var pd = ProblemDetail.forStatusAndDetail(NOT_FOUND, ex.getMessage());\n        pd.setProperty(\"orderId\", ex.getOrderId());\n        return pd;                      // RFC 7807, built in since Boot 3\n    }\n    @ExceptionHandler(Exception.class)\n    ProblemDetail unexpected(Exception ex) {\n        log.error(\"unhandled [{}]\", MDC.get(\"traceId\"), ex);   // detail in the LOG\n        return ProblemDetail.forStatusAndDetail(\n            INTERNAL_SERVER_ERROR, \"An unexpected error occurred\"); // generic to client\n    }\n}" },
   { h: "Production checklist", t: "list", items: [
-    "<code>spring.jpa.open-in-view=false</code> — Boot warns about this and teams ignore it.",
+    "<code>spring.jpa.open-in-view=false</code>: Boot warns about this and teams ignore it.",
     "<code>server.shutdown=graceful</code> plus a preStop delay.",
     "Actuator on a separate port, never internet-facing.",
     "Timeouts and bounded pools on <b>every</b> outbound client.",
@@ -66,13 +66,13 @@ registerSheet("spring-boot", [
 
 registerSheet("spring-security", [
   { h: "Filter chain order", t: "list", items: [
-    "<code>SecurityContextPersistenceFilter</code> — load the context",
-    "<code>HeaderWriterFilter</code> — security headers",
+    "<code>SecurityContextPersistenceFilter</code>: load the context",
+    "<code>HeaderWriterFilter</code>: security headers",
     "<code>CsrfFilter</code>",
     "<code>LogoutFilter</code>",
     "Authentication filters (<code>UsernamePasswordAuthenticationFilter</code>, <code>BearerTokenAuthenticationFilter</code>)",
-    "<code>ExceptionTranslationFilter</code> — turns exceptions into 401/403",
-    "<code>FilterSecurityInterceptor</code> / <code>AuthorizationFilter</code> — the decision"
+    "<code>ExceptionTranslationFilter</code>: turns exceptions into 401/403",
+    "<code>FilterSecurityInterceptor</code> / <code>AuthorizationFilter</code>: the decision"
   ]},
   { h: "Authentication vs authorization", t: "table", rows: [
     ["", "Authentication", "Authorization"],

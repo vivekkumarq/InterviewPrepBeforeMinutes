@@ -105,7 +105,7 @@ return lo;                                // first index where predicate is true
 <tr><td>Peak element</td><td>Move toward the higher neighbour: works on unsorted input</td></tr>
 <tr><td>Search a 2D matrix</td><td>Treat it as one array: <code>a[mid / cols][mid % cols]</code></td></tr>
 <tr><td>Median of two sorted arrays</td><td>Binary search the <em>partition point</em>, O(log min(m,n))</td></tr>
-<tr><td>Duplicates present</td><td>Worst case degrades to O(n) — <code>a[lo]==a[mid]==a[hi]</code> is undecidable</td></tr>
+<tr><td>Duplicates present</td><td>Worst case degrades to O(n): <code>a[lo]==a[mid]==a[hi]</code> is undecidable</td></tr>
 </table>
 <pre><code>// The three bugs that account for nearly every failed binary search
 1.  mid = (lo + hi) / 2            // overflows past 2^31; use lo + (hi-lo)/2

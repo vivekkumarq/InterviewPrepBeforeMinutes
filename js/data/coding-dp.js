@@ -51,7 +51,7 @@ public int rob(int[] nums) {
 <tr><td>House robber</td><td>Best loot up to i</td><td><code>max(dp[i-1], dp[i-2] + nums[i])</code></td></tr>
 <tr><td><strong>House robber II</strong> (circular)</td><td>Same</td><td>Run it twice: houses 0..n−2 and 1..n−1, take the max</td></tr>
 <tr><td>Decode ways</td><td>Decodings of the prefix</td><td><code>dp[i-1]</code> if valid single + <code>dp[i-2]</code> if valid pair</td></tr>
-<tr><td>Best time to buy/sell stock</td><td>Min price so far</td><td>Track <code>minPrice</code> and <code>maxProfit</code> — Kadane in disguise</td></tr>
+<tr><td>Best time to buy/sell stock</td><td>Min price so far</td><td>Track <code>minPrice</code> and <code>maxProfit</code>: Kadane in disguise</td></tr>
 <tr><td>Jump game</td><td>Furthest reachable index</td><td>Greedy beats DP here: worth saying</td></tr>
 </table>
 <p><strong>How to present a DP answer</strong>: the process matters more than the code:</p>

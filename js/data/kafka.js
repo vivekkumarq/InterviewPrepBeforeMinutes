@@ -87,7 +87,7 @@ max.poll.records: 500              # reduce this if processing is slow</code></p
 kafkaTemplate.send("order-events", order.getId(), event);</code></pre>
 <p><strong>Two things that silently break ordering even with a key:</strong></p>
 <ul>
-<li><code>max.in.flight.requests.per.connection &gt; 1</code> combined with <code>retries &gt; 0</code> — a failed request can be retried <em>after</em> a later one succeeded, reordering the log. Setting <code>enable.idempotence=true</code> (the default since 3.0) makes the broker deduplicate and preserve order even with up to 5 in-flight requests.</li>
+<li><code>max.in.flight.requests.per.connection &gt; 1</code> combined with <code>retries &gt; 0</code>: a failed request can be retried <em>after</em> a later one succeeded, reordering the log. Setting <code>enable.idempotence=true</code> (the default since 3.0) makes the broker deduplicate and preserve order even with up to 5 in-flight requests.</li>
 <li><strong>Adding partitions later</strong>: the hash changes, so an existing key can move to a different partition, and its old and new events are no longer ordered relative to each other. Over-provision partitions from the start.</li>
 </ul>
 <p>Also worth stating: concurrent processing <em>inside</em> the consumer (handing records to a thread pool) destroys the ordering Kafka gave you. If ordering matters, process a partition's records sequentially.</p>`
@@ -126,12 +126,12 @@ public void handle(PaymentEvent e, Acknowledgment ack) {
   level: "advanced", hot: true, tags: ["reliability", "replication"],
   a: `<p><strong><code>acks</code></strong>: how many acknowledgements the producer waits for:</p>
 <ul>
-<li><code>acks=0</code> — fire and forget. Fastest, loses data freely.</li>
-<li><code>acks=1</code> — the leader has written it. Lost if the leader dies before followers replicate.</li>
+<li><code>acks=0</code>: fire and forget. Fastest, loses data freely.</li>
+<li><code>acks=1</code>: the leader has written it. Lost if the leader dies before followers replicate.</li>
 <li><code>acks=all</code> (or <code>-1</code>), all <em>in-sync replicas</em> have it. The durable choice.</li>
 </ul>
 <p><strong>ISR (In-Sync Replicas)</strong>: the set of replicas that are caught up with the leader (within <code>replica.lag.time.max.ms</code>, default 30s). A follower that falls behind is removed from the ISR and re-added when it catches up. Only ISR members are eligible to become leader.</p>
-<p><strong><code>min.insync.replicas</code></strong>: the topic-level minimum ISR size required for an <code>acks=all</code> write to succeed. If the ISR shrinks below it, producers get <code>NotEnoughReplicasException</code> — the system chooses <em>consistency over availability</em>.</p>
+<p><strong><code>min.insync.replicas</code></strong>: the topic-level minimum ISR size required for an <code>acks=all</code> write to succeed. If the ISR shrinks below it, producers get <code>NotEnoughReplicasException</code>: the system chooses <em>consistency over availability</em>.</p>
 <pre><code>replication.factor = 3
 min.insync.replicas = 2
 acks = all

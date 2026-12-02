@@ -55,7 +55,7 @@ public class FastLookupException extends RuntimeException {
 <ul>
 <li><strong>Never use exceptions for normal control flow.</strong> Returning <code>Optional.empty()</code> or a result object is both faster and clearer than throwing on a cache miss.</li>
 <li><strong>Do not catch and rethrow without adding value</strong>: each rethrow of a new exception captures another stack trace.</li>
-<li><strong>Always preserve the cause</strong> — <code>throw new OrderFailedException(msg, e)</code>. Losing the original is the most common code-review comment and makes production debugging far harder.</li>
+<li><strong>Always preserve the cause</strong>: <code>throw new OrderFailedException(msg, e)</code>. Losing the original is the most common code-review comment and makes production debugging far harder.</li>
 <li><strong>Beware stackless exceptions in production</strong>: the JIT can optimise a repeatedly-thrown exception into a preallocated instance with <em>no</em> stack trace at all, producing the confusing "exception with no message and no trace" in logs. The flag is <code>-XX:-OmitStackTraceInFastThrow</code>, which is worth disabling in production so traces are always complete.</li>
 </ul>
 <pre><code>// The bug this flag causes: after thousands of NPEs at the same site,

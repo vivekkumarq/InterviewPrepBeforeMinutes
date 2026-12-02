@@ -17,7 +17,7 @@ FROM eclipse-temurin:\${JAVA_VERSION}-jre-alpine
 ARG GIT_SHA                       # passed with --build-arg GIT_SHA=abc123
 LABEL org.opencontainers.image.revision=\${GIT_SHA}
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0"</code></pre>
-<p><strong>The security point that matters:</strong> <strong>neither <code>ARG</code> nor <code>ENV</code> is safe for secrets.</strong> Both are recorded in the image history and visible via <code>docker history</code> — even if you delete the value in a later layer. Use BuildKit secret mounts instead:</p>
+<p><strong>The security point that matters:</strong> <strong>neither <code>ARG</code> nor <code>ENV</code> is safe for secrets.</strong> Both are recorded in the image history and visible via <code>docker history</code>: even if you delete the value in a later layer. Use BuildKit secret mounts instead:</p>
 <pre><code># syntax=docker/dockerfile:1
 RUN --mount=type=secret,id=npmrc \\
     npm ci --userconfig /run/secrets/npmrc
@@ -88,7 +88,7 @@ tcpdump -i any port 5432 -A</code></pre>
 cat /sys/fs/cgroup/memory.max
 cat /sys/fs/cgroup/cpu.max
 docker stats                       # live usage</code></pre>
-<p><strong>How the JVM behaves:</strong> since 8u191 the JVM is container-aware — <code>UseContainerSupport</code> is on by default, so it reads the cgroup limit rather than the host's total memory. Before that, a 512 MB container would set a multi-gigabyte heap and get OOM-killed with no Java error at all.</p>
+<p><strong>How the JVM behaves:</strong> since 8u191 the JVM is container-aware: <code>UseContainerSupport</code> is on by default, so it reads the cgroup limit rather than the host's total memory. Before that, a 512 MB container would set a multi-gigabyte heap and get OOM-killed with no Java error at all.</p>
 <pre><code># Correct configuration — percentage-based so one image works at any limit
 -XX:MaxRAMPercentage=75.0
 -XX:MaxMetaspaceSize=256m
