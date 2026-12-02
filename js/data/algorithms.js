@@ -14,7 +14,7 @@ registerTopic("algorithms", [
 <tr><td>Counting</td><td>O(n+k)</td><td>O(n+k)</td><td>O(n+k)</td><td>O(k)</td><td>Yes</td><td>No</td></tr>
 <tr><td>Radix</td><td>O(d(n+k))</td><td>O(d(n+k))</td><td>O(d(n+k))</td><td>O(n+k)</td><td>Yes</td><td>No</td></tr>
 </table>
-<p>* only with the early-exit swap flag.</p>
+<p>* only with the flag that stops early when a pass makes no swaps.</p>
 <pre><code>// QUICKSORT — Lomuto partition, with the randomisation that matters
 public void quickSort(int[] a, int lo, int hi) {
     if (lo &gt;= hi) return;
@@ -43,7 +43,7 @@ private void merge(int[] a, int lo, int mid, int hi, int[] buf) {
         else                         a[k] = buf[i++];   // &lt;= keeps LEFT first = STABLE
     }
 }</code></pre>
-<p><strong>Why Java ships two different sorts</strong>: this is the question behind the question:</p>
+<p><strong>Why Java comes with two different sorts</strong> is the question behind the question:</p>
 <table>
 <tr><th></th><th><code>Arrays.sort(int[])</code></th><th><code>Arrays.sort(Object[])</code> / <code>Collections.sort</code></th></tr>
 <tr><td>Algorithm</td><td>Dual-pivot quicksort</td><td><strong>TimSort</strong> (merge sort on natural runs + insertion sort)</td></tr>
@@ -51,15 +51,15 @@ private void merge(int[] a, int lo, int mid, int hi, int[] buf) {
 <tr><td>Extra space</td><td>O(log n)</td><td>O(n)</td></tr>
 <tr><td>Reason</td><td>Two equal <code>int</code>s are indistinguishable, so instability is unobservable. Take the speed and the O(1) space.</td><td>Two equal objects can differ in other fields. Sorting by department then by name must preserve the first sort: that requires stability.</td></tr>
 </table>
-<div class="cx"><b>Comparison lower bound: Ω(n log n)</b><span>any comparison sort must distinguish n! orderings, and log₂(n!) ≈ n log n</span></div>
-<p><strong>How to beat n log n:</strong> stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> as indices, so the lower bound does not apply, at the cost of assuming a bounded range. That is why radix sort is O(d·n) and not a contradiction.</p>
-<p><strong>The practical answer to "which would you use":</strong> the library's. It has been tuned for years, handles small-array cutoffs, presorted runs and cache behaviour, and is almost certainly faster than a hand-rolled version. Write your own only to answer an interview question or to sort by an unusual key that a comparator cannot express.</p>`
+<div class="cx"><b>Comparison lower bound: Ω(n log n)</b><span>any sort that only compares items must tell apart n! possible orders, and log₂(n!) ≈ n log n</span></div>
+<p><strong>How to beat n log n:</strong> stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> themselves as positions, so the lower bound does not apply. The price is that the values must fall in a limited range. That is why radix sort can be O(d·n) without breaking the rule.</p>
+<p><strong>The practical answer to "which would you use?":</strong> the library's sort. It has been tuned for years, handles small arrays, already-sorted runs and cache behaviour, and is almost certainly faster than one you write yourself. Only write your own to answer an interview question, or to sort by an unusual key that a comparator cannot express.</p>`
 },
 {
   q: "Binary search and its variants: first, last and rotated",
   level: "advanced", hot: true, tags: ["binary-search", "searching", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs", "Oracle"],
-  a: `<div class="cx"><b>O(log n) time</b><span>halve the range every step</span><b>O(1) space</b><span>iterative form</span></div>
+  a: `<div class="cx"><b>O(log n) time</b><span>cut the range in half every step</span><b>O(1) space</b><span>in the loop version</span></div>
 <pre><code>// EXACT MATCH
 public int search(int[] a, int target) {
     int lo = 0, hi = a.length - 1;
@@ -129,14 +129,14 @@ public int minEatingSpeed(int[] piles, int h) {
 <tr><td>Square root of x</td><td>Binary search on the answer, guard the multiplication with <code>long</code></td></tr>
 <tr><td>Split array / ship packages / Koko</td><td><strong>Binary search on the answer</strong> with a feasibility check</td></tr>
 </table>
-<p><strong>The overflow point is not academic:</strong> <code>(lo + hi) / 2</code> overflows once the sum exceeds <code>Integer.MAX_VALUE</code>. That exact bug lived in Java's own <code>Arrays.binarySearch</code> for nine years before it was found in 2006. Writing <code>lo + (hi - lo) / 2</code> costs nothing and signals that you know the history.</p>
-<p><strong>How to spot "binary search on the answer":</strong> the problem asks for a minimum or maximum, the answer lies in a numeric range, and there is a cheap way to test whether a candidate value works. If feasibility is monotonic in that value, you can binary search it: turning an O(n·range) scan into O(n log range).</p>`
+<p><strong>The overflow point is not just theory:</strong> <code>(lo + hi) / 2</code> overflows once the sum goes past <code>Integer.MAX_VALUE</code>. That exact bug sat in Java's own <code>Arrays.binarySearch</code> for nine years before it was found in 2006. Writing <code>lo + (hi - lo) / 2</code> costs nothing and shows you know the history.</p>
+<p><strong>How to spot "binary search on the answer":</strong> the problem asks for a smallest or largest value, the answer lies in a range of numbers, and there is a cheap way to test whether a candidate value works. If "works" only ever switches once as the value grows, you can binary search for it, turning an O(n·range) scan into O(n log range).</p>`
 },
 {
   q: "KMP string matching and the prefix function",
   level: "advanced", tags: ["string-matching", "strings", "algorithms"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Oracle", "Goldman Sachs", "Flipkart"],
-  a: `<div class="cx"><b>O(n + m) time</b><span>text plus pattern, no backtracking in the text</span><b>O(m) space</b><span>the prefix table</span></div>
+  a: `<div class="cx"><b>O(n + m) time</b><span>text plus pattern, and it never steps back in the text</span><b>O(m) space</b><span>the prefix table</span></div>
 <pre><code>// The LPS table: lps[i] = length of the longest proper prefix of pattern[0..i]
 // that is also a suffix of it. This is the entire algorithm.
 private int[] buildLps(String p) {
@@ -198,8 +198,8 @@ public int kmpSearch(String text, String pattern) {
 <tr><td>Aho-Corasick</td><td>O(n + total pattern length)</td><td>Thousands of patterns simultaneously: spam and virus scanners</td></tr>
 <tr><td>Z-algorithm</td><td>O(n+m)</td><td>Same guarantees as KMP, often easier to derive under pressure</td></tr>
 </table>
-<p><strong>Where the LPS table is worth more than the search:</strong> it solves several other problems directly. The shortest palindrome you can make by prepending characters, the smallest repeating unit of a string (<code>n − lps[n−1]</code> divides n), and counting how many times a pattern occurs. Those show up more often in interviews than KMP itself.</p>
-<p><strong>Be honest about when to use it:</strong> "Java's <code>indexOf</code> is naive but heavily optimised, and for typical short patterns it wins on constant factors. I would reach for KMP when the pattern is long, the text is a stream I cannot re-read, or I need a worst-case guarantee against adversarial input."</p>`
+<p><strong>Where the LPS table is worth more than the search itself:</strong> it directly solves several other problems. Finding the shortest palindrome you can make by adding characters to the front, the smallest repeating piece of a string (<code>n − lps[n−1]</code> divides n), and counting how often a pattern appears. Those come up in interviews more often than KMP itself.</p>
+<p><strong>Be honest about when to use it:</strong> "Java's <code>indexOf</code> uses the simple method, but it is heavily optimised, and for typical short patterns it is faster in practice. I would use KMP when the pattern is long, the text is a stream I cannot read twice, or I need a worst-case guarantee against input designed to be slow."</p>`
 },
 {
   q: "Bit manipulation tricks every interviewer expects",
@@ -276,7 +276,7 @@ for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
 <tr><td>Sum of two integers without <code>+</code></td><td><code>carry = (a &amp; b) &lt;&lt; 1</code>, <code>a = a ^ b</code>, repeat</td></tr>
 <tr><td>Subsets / travelling salesman</td><td>Bitmask DP for n ≤ ~20</td></tr>
 </table>
-<p><strong>The Java-specific pitfalls to name:</strong> <code>&gt;&gt;</code> is arithmetic and preserves the sign, so <code>-8 &gt;&gt; 1</code> is <code>-4</code> while <code>-8 &gt;&gt;&gt; 1</code> is a huge positive number: use <code>&gt;&gt;&gt;</code> in hash functions. Shift counts are taken mod 32 for <code>int</code>, so <code>1 &lt;&lt; 32</code> is <code>1</code>, not <code>0</code>. And <code>1 &lt;&lt; 31</code> is <code>Integer.MIN_VALUE</code>, which is why bitmask work over 32 items needs <code>1L &lt;&lt; i</code>.</p>`
+<p><strong>Java-specific traps to name:</strong> <code>&gt;&gt;</code> keeps the sign, so <code>-8 &gt;&gt; 1</code> is <code>-4</code>, while <code>-8 &gt;&gt;&gt; 1</code> is a huge positive number. Use <code>&gt;&gt;&gt;</code> in hash functions. Shift amounts wrap around at 32 for <code>int</code>, so <code>1 &lt;&lt; 32</code> is <code>1</code>, not <code>0</code>. And <code>1 &lt;&lt; 31</code> is <code>Integer.MIN_VALUE</code>, which is why a bitmask over more than 31 items needs <code>1L &lt;&lt; i</code>.</p>`
 },
 {
   q: "Quickselect, Floyd's cycle detection and other must-know algorithms",
@@ -365,7 +365,7 @@ long power(long base, long exp, long mod) {
     }
     return result;
 }</code></pre>
-<p><strong>The Fisher-Yates detail is a real interview filter:</strong> the random index must be drawn from the <em>unshuffled</em> remainder, <code>0..i</code>. Drawing from the whole array produces n<sup>n</sup> equally likely execution paths mapped onto n! permutations, and since n<sup>n</sup> is not divisible by n!, the distribution cannot be uniform. That argument is the answer, not the code.</p>`
+<p><strong>The Fisher-Yates detail really does separate candidates:</strong> the random position must be picked from the part that is <em>not yet shuffled</em>, <code>0..i</code>. Picking from the whole array gives n<sup>n</sup> equally likely runs spread over n! possible orders, and since n<sup>n</sup> cannot be divided evenly by n!, some orders must come up more often than others. That argument is the answer, not the code.</p>`
 },
 {
   q: "How do you analyse time and space complexity, including amortised cost?",
@@ -381,7 +381,7 @@ long power(long base, long exp, long mod) {
 <tr><td>O(2ⁿ)</td><td>hopeless past n ≈ 25</td><td>Subsets, naive recursion</td></tr>
 <tr><td>O(n!)</td><td>hopeless past n ≈ 11</td><td>Permutations, brute-force TSP</td></tr>
 </table>
-<p><strong>Reading the constraints backwards</strong> tells you the intended solution before you start:</p>
+<p><strong>Reading the limits in the problem backwards</strong> tells you the expected solution before you start:</p>
 <table>
 <tr><th>n up to</th><th>Target complexity</th></tr>
 <tr><td>10⁸+</td><td>O(n) or O(log n)</td></tr>
@@ -411,7 +411,7 @@ long power(long base, long exp, long mod) {
 <tr><td>Union-Find <code>find</code></td><td>O(log n) once</td><td>Amortised O(α(n)) ≈ O(1)</td></tr>
 <tr><td>Sliding window / two pointers</td><td>—</td><td>O(n) total, despite a nested loop</td></tr>
 </table>
-<p><strong>Space complexity is asked and usually answered badly.</strong> Count the <em>auxiliary</em> space: recursion depth counts (O(h) for a tree, O(n) for a skewed one), the output array usually does not, and a fixed 256-element counting array is O(1) not O(n). Saying "O(1) extra space, not counting the output" is precise and shows you have thought about it.</p>
+<p><strong>Space complexity gets asked, and usually answered badly.</strong> Count the <em>extra</em> space. Recursion depth counts (O(h) for a tree, O(n) for a lopsided one). The output array usually does not count. And a fixed counting array of 256 slots is O(1), not O(n). Saying "O(1) extra space, not counting the output" is precise and shows you have thought about it.</p>
 <pre><code>// The classic misreading — this is O(n), not O(n^2)
 int left = 0;
 for (int right = 0; right &lt; n; right++) {
@@ -419,6 +419,6 @@ for (int right = 0; right &lt; n; right++) {
 }
 // Each pointer advances at most n times across the entire run, so total work
 // is 2n. The nested loop is a red herring; count total pointer movement.</code></pre>
-<p><strong>What to say in an interview:</strong> state the complexity of your first solution before you optimise, name what dominates ("the sort is O(n log n), the scan is O(n), so it is O(n log n)"), and drop constants and lower-order terms without being asked. If a bound is amortised or average rather than worst case, say so. An interviewer who has to correct you on that has learned something they did not want to.</p>`
+<p><strong>What to say in an interview:</strong> give the complexity of your first solution before you improve it, say which part is the biggest cost ("the sort is O(n log n) and the scan is O(n), so overall it is O(n log n)"), and drop constants and smaller terms without being asked. If a bound is an average or amortised cost rather than the worst case, say so. An interviewer who has to correct you on that has learned something they did not want to.</p>`
 }
 ]);
