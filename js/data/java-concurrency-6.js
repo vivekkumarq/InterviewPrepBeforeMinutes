@@ -3,7 +3,7 @@ appendTopic("java-concurrency", [
   q: "Explain the Java Memory Model: happens-before, visibility and reordering",
   level: "advanced", hot: true, tags: ["jmm", "volatile", "memory-model", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Oracle", "Goldman Sachs", "SAP", "Adobe", "Flipkart"],
-  a: `<p>The JMM is not about locks. It answers one question: <strong>when is a write made by one thread guaranteed to be visible to another?</strong> Without a happens-before relationship, the answer is "never guaranteed", regardless of how much time passes.</p>
+  a: `<p>The JMM is not about locks. It answers one question: <strong>when is a write by one thread guaranteed to be visible to another?</strong> Without a happens-before link, the answer is "never guaranteed", however much time passes.</p>
 <pre><code>// The bug that runs fine for years and then does not
 class Worker {
     private boolean running = true;              // NOT volatile
@@ -64,7 +64,7 @@ class Holder {
 //
 // The simpler answer in real code: a static holder class, or an enum.
 // Say that too — recognising when NOT to write the clever version counts.</code></pre>
-<p><strong>A good way to put it:</strong> "Without a happens-before edge, there is no guarantee at all, not a weak one, not a delayed one. The JMM is a <em>contract about legal reorderings</em>, and it exists because CPUs and compilers must reorder to be fast. My job is to place the barriers where correctness actually depends on ordering."</p>`
+<p><strong>A good way to put it:</strong> "Without a happens-before link there is no guarantee at all: not a weak one, and not a late one. The JMM is a <em>set of rules about which reorderings are allowed</em>, and it exists because CPUs and compilers have to reorder things to be fast. My job is to put barriers wherever correctness really depends on the order."</p>`
 },
 {
   q: "CompletableFuture: composing async work without blocking",
@@ -121,7 +121,7 @@ CompletableFuture.supplyAsync(this::callDb, io);
 CompletableFuture.supplyAsync(() -&gt; inventory.check(sku), io)
     .completeOnTimeout(Stock.UNKNOWN, 300, TimeUnit.MILLISECONDS)
     .exceptionally(ex -&gt; { log.warn("inventory down", ex); return Stock.UNKNOWN; });</code></pre>
-<p><strong>In Java 21, say this:</strong> "Virtual threads plus structured concurrency cover most of what I used <code>CompletableFuture</code> for, and the code reads as ordinary sequential blocking calls. I would still reach for <code>CompletableFuture</code> for callback-style composition and when working with existing async APIs." Knowing when a tool has been superseded is worth as much as knowing the tool.</p>`
+<p><strong>For Java 21, say this:</strong> "Virtual threads plus structured concurrency cover most of what I used <code>CompletableFuture</code> for, and the code reads like ordinary blocking calls, one after another. I would still use <code>CompletableFuture</code> for callback-style chaining, and when working with existing async APIs." Knowing when a tool has been replaced is worth as much as knowing the tool.</p>`
 },
 {
   q: "Deadlock, livelock and starvation: causes, detection and prevention",
@@ -190,6 +190,6 @@ jcmd &lt;pid&gt; Thread.print | grep -c "java.lang.Thread.State"   # thread coun
 <tr><td>Use <code>ReentrantLock(true)</code> when starvation appears</td><td>Fair ordering, at a real throughput cost: measure it</td></tr>
 <tr><td>Name your threads</td><td>A dump full of <code>pool-1-thread-7</code> is unreadable at 3am</td></tr>
 </table>
-<p><strong>Something like:</strong> "The cheapest deadlock fix is not to share mutable state. Where I must, I take locks in a globally consistent order and never hold one across an I/O call or a callback. If contention is the real problem rather than correctness, I reach for a concurrent collection or partitioning before adding fairness, because fair locks trade a lot of throughput for the guarantee."</p>`
+<p><strong>Something like:</strong> "The cheapest deadlock fix is not to share changeable state. Where I have to, I take locks in the same order everywhere, and never hold one across an I/O call or a callback. If the real problem is threads fighting over a lock rather than correctness, I try a concurrent collection or splitting the data before adding fairness, because fair locks give up a lot of throughput for that guarantee."</p>`
 }
 ]);

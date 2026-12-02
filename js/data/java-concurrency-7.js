@@ -127,8 +127,8 @@ appendTopic("java-concurrency", [
   q: "Implement a thread-safe token bucket rate limiter",
   level: "advanced", hot: true, tags: ["rate-limiting", "synchronization", "lld", "must-know"],
   companies: ["Amazon", "Uber", "Google", "Flipkart", "Razorpay", "Microsoft", "Swiggy"],
-  a: `<p>A token bucket is the most common rate limiter, and a favourite machine-coding question because it tests concurrency, time handling and design in about forty lines.</p>
-<p>A bucket holds up to <em>capacity</em> tokens and refills at a steady rate. Each request takes one token. If the bucket is empty, the request is rejected. A full bucket allows a short <strong>burst</strong> up to the capacity, while the refill rate caps the <strong>long-run average</strong>.</p>
+  a: `<p>A token bucket is the most common rate limiter, and a favourite machine-coding question, because it tests concurrency, time handling and design in about forty lines.</p>
+<p>A bucket holds up to <em>capacity</em> tokens and refills at a steady rate. Each request takes one token, and if the bucket is empty, the request is rejected. A full bucket allows a short <strong>burst</strong> up to the capacity, while the refill rate caps the <strong>average over time</strong>.</p>
 <pre><code>public final class TokenBucket {
     private final long capacity;
     private final double refillPerNano;
@@ -188,13 +188,13 @@ boolean allow(String apiKey) {
 <tr><td>Sliding window log</td><td>No</td><td>Stores every timestamp; memory heavy</td></tr>
 <tr><td>Sliding window counter</td><td>A little</td><td>An approximation, but cheap and good enough almost everywhere</td></tr>
 </table>
-<p><strong>The follow-up you will get:</strong> "Now you have ten servers." An in-memory bucket per server lets a client make ten times the limit. The usual answer is to keep the bucket in <strong>Redis</strong> and do the refill-and-take in one Lua script, so it is atomic across servers. Or put the limit in the API gateway, which is where most teams end up.</p>`
+<p><strong>The follow-up you will get:</strong> "Now you have ten servers." With a separate in-memory bucket on each server, a client can make ten times the limit. The usual answer is to keep the bucket in <strong>Redis</strong> and do the refill-and-take in one Lua script, so it is atomic across servers. Or put the limit in the API gateway, which is where most teams end up.</p>`
 },
 {
   q: "Read this thread dump: why is the service stuck?",
   level: "advanced", hot: true, tags: ["thread-dump", "deadlock", "debugging", "production"],
   companies: ["Amazon", "Goldman Sachs", "Oracle", "Walmart", "Microsoft", "Uber", "SAP"],
-  a: `<p>A thread dump is a snapshot of what every thread is doing right now. It is the first thing to take when a Java service is <strong>up but not responding</strong>: the health check fails, requests time out, and CPU is often low (threads are waiting, not working).</p>
+  a: `<p>A thread dump is a snapshot of what every thread is doing right now. It is the first thing to take when a Java service is <strong>up but not responding</strong>: the health check fails, requests time out, and the CPU is often low (because threads are waiting, not working).</p>
 <pre><code># Take one (use the PID from 'jps -l' or 'ps')
 jcmd &lt;pid&gt; Thread.print &gt; dump1.txt
 # Take 3 dumps about 5 seconds apart. One snapshot shows a moment;
@@ -216,7 +216,7 @@ Found one Java-level deadlock:
 =============================
 "http-nio-8080-exec-7": waiting to lock monitor 0x...1c30 (Stock), held by "http-nio-8080-exec-3"
 "http-nio-8080-exec-3": waiting to lock monitor 0x...1d88 (Order), held by "http-nio-8080-exec-7"</code></pre>
-<p><strong>Reading it:</strong> thread 7 holds the <code>Order</code> lock and wants <code>Stock</code>. Thread 3 holds <code>Stock</code> and wants <code>Order</code>. Neither will ever let go. The JVM even detects this and prints "Found one Java-level deadlock" at the bottom, so always search the dump for that line first.</p>
+<p><strong>Reading it:</strong> thread 7 holds the <code>Order</code> lock and wants <code>Stock</code>. Thread 3 holds <code>Stock</code> and wants <code>Order</code>. Neither will ever let go. The JVM even spots this and prints "Found one Java-level deadlock" at the bottom, so always search the dump for that line first.</p>
 <table>
 <tr><th>State in the dump</th><th>Means</th><th>Many threads here usually points to</th></tr>
 <tr><td><code>RUNNABLE</code></td><td>Running, or in native I/O (reading a socket also shows as RUNNABLE)</td><td>A hot loop if CPU is high; a slow downstream if the stack ends in <code>socketRead</code></td></tr>
@@ -235,7 +235,7 @@ grep -A 12 "http-nio" dump1.txt | grep "at com.shop" | sort | uniq -c | sort -rn
 # Every request thread is waiting for a DB connection. The pool has 10, and
 # something is holding them: a slow query, or a connection leaked by code
 # that opens one outside a transaction and never closes it.</code></pre>
-<p><strong>Fixing the deadlock above:</strong> make every code path take the two locks in the <strong>same order</strong> (say, always Order before Stock), or use <code>ReentrantLock.tryLock(timeout)</code> so a thread gives up and retries instead of waiting forever. Better still, shrink the synchronised sections so that no code holds one lock while asking for another.</p>
-<p><strong>A good way to put it:</strong> "Three dumps a few seconds apart, then look for the deadlock banner, then count thread states, then group request threads by the frame of our own code they are stuck in. The pattern is almost always one of: a deadlock, everyone waiting on a pool, or everyone waiting on one slow downstream call."</p>`
+<p><strong>Fixing the deadlock above:</strong> make every code path take the two locks in the <strong>same order</strong> (say, always Order before Stock), or use <code>ReentrantLock.tryLock(timeout)</code>, so a thread gives up and retries instead of waiting forever. Better still, shrink the synchronised sections, so no code holds one lock while asking for another.</p>
+<p><strong>A good way to put it:</strong> "Three dumps a few seconds apart. Then look for the deadlock message, then count the thread states, then group the request threads by which line of our own code they are stuck on. The pattern is almost always one of three things: a deadlock, everyone waiting on a pool, or everyone waiting on one slow call to another service."</p>`
 }
 ]);
