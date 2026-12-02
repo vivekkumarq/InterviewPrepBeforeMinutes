@@ -104,8 +104,8 @@ appendTopic("jpa-hibernate", [
   q: "Your update saved nothing, or saved something you never asked for. Explain both",
   level: "advanced", hot: true, tags: ["dirty-checking", "persistence-context", "detached", "must-know"],
   companies: ["Amazon", "Goldman Sachs", "JPMorgan", "Walmart", "SAP", "Infosys", "TCS"],
-  a: `<p>Both bugs have the same root cause: not knowing whether an entity is <strong>managed</strong> (tracked, changes saved automatically at commit) or <strong>detached</strong> (not tracked, changes ignored). Walk through each.</p>
-<p><strong>Bug 1: the change silently disappears.</strong></p>
+  a: `<p>Both bugs have the same root cause: not knowing whether an entity is <strong>managed</strong> (tracked, so changes are saved automatically at commit) or <strong>detached</strong> (not tracked, so changes are ignored). Let us walk through each.</p>
+<p><strong>Bug 1: the change quietly disappears.</strong></p>
 <pre><code>// No @Transactional on this method or its class
 public void deactivate(long id) {
     User u = users.findById(id).orElseThrow();
@@ -126,7 +126,7 @@ public void deactivate(long id) {
 // Fix B: explicit save. Works, but hides the misunderstanding
 u.setActive(false);
 users.save(u);            // merge(): loads the row again and copies the state over</code></pre>
-<p><strong>Bug 2: something is saved that you did not intend.</strong></p>
+<p><strong>Bug 2: something gets saved that you never meant to save.</strong></p>
 <pre><code>@Transactional
 public PriceQuote quote(long productId, String coupon) {
     Product p = products.findById(productId).orElseThrow();   // MANAGED
@@ -137,7 +137,7 @@ public PriceQuote quote(long productId, String coupon) {
     return new PriceQuote(p.getId(), p.getPrice());
 }   // COMMIT: dirty check sees price changed -&gt; UPDATE product set price=...
     // Every quote now permanently cuts the real price by 10%.</code></pre>
-<p>Nobody called <code>save()</code>, so this is a nasty one to find in code review. The fix is to <strong>never use a managed entity as a scratch pad</strong>:</p>
+<p>Nobody called <code>save()</code>, so this one is hard to spot in a code review. The fix is to <strong>never use a managed entity as scratch paper</strong>:</p>
 <pre><code>@Transactional(readOnly = true)             // Hibernate skips dirty checking entirely,
 public PriceQuote quote(long productId, String coupon) {   // so accidental writes
     Product p = products.findById(productId).orElseThrow(); // are not flushed
@@ -152,19 +152,19 @@ public PriceQuote quote(long productId, String coupon) {   // so accidental writ
 <tr><td>Inside <code>@Transactional(readOnly = true)</code></td><td>Managed, not flushed</td><td>Not written (Hibernate turns off flushing)</td></tr>
 <tr><td>After <code>entityManager.clear()</code> or <code>detach()</code></td><td>Detached</td><td>Ignored</td></tr>
 </table>
-<p><strong>A third trap nearby: merge returns a different object.</strong></p>
+<p><strong>A third trap close by: merge returns a different object.</strong></p>
 <pre><code>User detached = ...;                       // e.g. deserialised from a request
 User managed = users.save(detached);       // merge copies INTO a managed instance
 detached.setEmail("x@y.com");              // WRONG object: this change is lost
 managed.setEmail("x@y.com");               // right: this one is tracked
 // Always carry on with the object save() returns.</code></pre>
-<p><strong>How to explain it in one breath:</strong> "Inside a transaction, a loaded entity is managed, and any change to it is written at commit whether or not I call save. Outside one, it is detached and changes are ignored. So I keep write methods transactional, mark read-only ones <code>readOnly = true</code>, and never modify an entity just to compute something."</p>`
+<p><strong>How to explain it in one breath:</strong> "Inside a transaction, a loaded entity is managed, and any change to it is written at commit, whether or not I call save. Outside one, it is detached, and changes are ignored. So I keep write methods transactional, mark read-only ones <code>readOnly = true</code>, and never change an entity just to work something out."</p>`
 },
 {
   q: "Page through a ten-million-row table without slowing down: offset vs keyset pagination",
   level: "advanced", hot: true, tags: ["pagination", "performance", "sql", "spring-data"],
   companies: ["Amazon", "Flipkart", "Walmart", "Uber", "Swiggy", "LinkedIn", "Atlassian"],
-  a: `<p>Spring Data makes pagination one line: <code>findAll(PageRequest.of(page, 50))</code>. It works perfectly in development and gets slower and slower in production, because of how <code>OFFSET</code> works.</p>
+  a: `<p>Spring Data makes pagination one line: <code>findAll(PageRequest.of(page, 50))</code>. It works perfectly in development, then gets slower and slower in production, because of how <code>OFFSET</code> works.</p>
 <pre><code>// Page 1:     select ... order by id limit 50 offset 0          fast
 // Page 1000:  select ... order by id limit 50 offset 49950      slow
 // The database cannot jump to row 49,950. It reads and throws away
@@ -173,7 +173,7 @@ managed.setEmail("x@y.com");               // right: this one is tracked
 // And Page&lt;T&gt; runs a SECOND query every time:
 //   select count(*) from orders where ...     on 10M rows, often slower
 //                                            than the page itself</code></pre>
-<p><strong>Keyset pagination</strong> (also called seek or cursor pagination) remembers where the last page ended and asks for rows <em>after</em> it. With an index on the sort column, the database jumps straight there, so page 1000 is as fast as page 1.</p>
+<p><strong>Keyset pagination</strong> (also called seek or cursor pagination) remembers where the last page ended, and asks for the rows <em>after</em> that point. With an index on the sort column, the database jumps straight there, so page 1000 is as fast as page 1.</p>
 <pre><code>// Page 1
 select * from orders where customer_id = ? order by id limit 50;
 
@@ -184,7 +184,7 @@ select * from orders where customer_id = ? and id &gt; :lastId order by id limit
 interface OrderRepository extends JpaRepository&lt;Order, Long&gt; {
     List&lt;Order&gt; findTop50ByCustomerIdAndIdGreaterThanOrderByIdAsc(String customerId, long afterId);
 }</code></pre>
-<p><strong>Sorting by a column that is not unique</strong> (say, newest first by <code>created_at</code>) needs a tie-breaker, or rows with the same timestamp get skipped or repeated across pages:</p>
+<p><strong>Sorting by a column that is not unique</strong> (say, newest first by <code>created_at</code>) needs a tie-breaker. Otherwise rows with the same timestamp get skipped or repeated between pages:</p>
 <pre><code>-- index: (customer_id, created_at DESC, id DESC)
 select * from orders
 where customer_id = :c
@@ -210,7 +210,7 @@ Window&lt;Order&gt; next = repo.findFirst50ByCustomerIdOrderByCreatedAtDescIdDes
 <tr><td>Rows inserted while paging</td><td>Items shift: duplicates or skipped rows</td><td>Stable</td></tr>
 <tr><td>Best for</td><td>Admin tables with page numbers, small data</td><td>Feeds, infinite scroll, APIs, exports, batch jobs</td></tr>
 </table>
-<p><strong>For offset pagination you must keep:</strong> return <code>Slice</code> instead of <code>Page</code> when the UI only needs "is there a next page" (no count query), cap the maximum page number, and consider an approximate count from database statistics for huge tables.</p>
-<p><strong>A good way to put it:</strong> "Offset pagination reads and discards every skipped row and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
+<p><strong>If you have to keep offset pagination:</strong> return a <code>Slice</code> instead of a <code>Page</code> when the UI only needs to know "is there a next page" (that skips the count query), put a cap on the highest page number, and consider an estimated count from the database's statistics for huge tables.</p>
+<p><strong>A good way to put it:</strong> "Offset pagination reads and throws away every skipped row, and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs, I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
 }
 ]);
