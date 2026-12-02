@@ -33,7 +33,7 @@ ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]</code></pre>
 <tr><td>Multi-stage: drop JDK, Maven, ~/.m2, source</td><td>~700 MB</td></tr>
 <tr><td><code>jre</code> instead of <code>jdk</code></td><td>~180 MB</td></tr>
 <tr><td>Alpine (or <code>-jammy</code> slim) base</td><td>~100 MB</td></tr>
-<tr><td><code>.dockerignore</code> — target/, .git, node_modules</td><td>Build context, so faster uploads too</td></tr>
+<tr><td><code>.dockerignore</code>: target/, .git, node_modules</td><td>Build context, so faster uploads too</td></tr>
 <tr><td>Spring Boot layered jar (<code>layertools extract</code>)</td><td>Dependencies cached separately from your code</td></tr>
 </table>
 <p><strong>The layer-ordering principle</strong> is worth more than the size saving: each instruction is a cache layer, and changing one invalidates every layer after it. Copy the dependency manifest and resolve dependencies <em>before</em> copying source, so a one-line code change does not re-download the world.</p>
@@ -94,7 +94,7 @@ volumes: { pgdata: }</code></pre>
 <p><strong>The mistakes this question is really testing:</strong></p>
 <ul>
 <li><code>localhost</code> inside a container means <em>that container</em>. To reach another service use its service name; to reach the host machine use <code>host.docker.internal</code> (Docker Desktop) or the gateway IP on Linux.</li>
-<li>Containers on the same user-defined network talk on the <strong>container port</strong> — <code>-p</code> is irrelevant between them. Publishing a database port is usually an unnecessary exposure.</li>
+<li>Containers on the same user-defined network talk on the <strong>container port</strong>: <code>-p</code> is irrelevant between them. Publishing a database port is usually an unnecessary exposure.</li>
 <li>The default <code>bridge</code> network has <strong>no DNS</strong>; name resolution only works on user-defined networks. That is the difference people trip over.</li>
 <li><code>depends_on</code> alone waits for <em>start</em>, not readiness. You need a healthcheck condition, or retry logic in the app.</li>
 </ul>`
@@ -119,7 +119,7 @@ docker run --tmpfs /tmp:size=64m               alpine       # RAM only
 docker volume ls
 docker volume inspect pgdata
 docker volume prune          # deletes every volume no container references — careful</code></pre>
-<p><strong>The core fact:</strong> a container's writable layer is deleted with the container. Anything written outside a volume is gone the moment you <code>docker rm</code> — and, more subtly, gone on every redeploy, since deploying a new image means a new container.</p>
+<p><strong>The core fact:</strong> a container's writable layer is deleted with the container. Anything written outside a volume is gone the moment you <code>docker rm</code>: and, more subtly, gone on every redeploy, since deploying a new image means a new container.</p>
 <pre><code># Backing up a volume without stopping to think about where it lives
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar czf /backup/pgdata-$(date +%F).tar.gz -C /data .
@@ -192,8 +192,8 @@ docker run \\
 <tr><th>Risk</th><th>Control</th></tr>
 <tr><td>Running as root</td><td><code>USER</code> in the Dockerfile. A container escape then lands as an unprivileged user</td></tr>
 <tr><td>Vulnerable base image</td><td><code>trivy image myapp:tag</code> in CI; fail the build on HIGH/CRITICAL; rebuild weekly</td></tr>
-<tr><td>Secrets baked into layers</td><td>Never <code>ENV PASSWORD=</code> or <code>COPY .env</code> — layers are readable by anyone with the image. Inject at runtime.</td></tr>
-<tr><td>Build-time secrets</td><td><code>RUN --mount=type=secret,id=npmrc ...</code> — not persisted in a layer</td></tr>
+<tr><td>Secrets baked into layers</td><td>Never <code>ENV PASSWORD=</code> or <code>COPY .env</code>: layers are readable by anyone with the image. Inject at runtime.</td></tr>
+<tr><td>Build-time secrets</td><td><code>RUN --mount=type=secret,id=npmrc ...</code>, not persisted in a layer</td></tr>
 <tr><td>Mutable tags</td><td>Deploy by digest; <code>:latest</code> means you cannot say what is running</td></tr>
 <tr><td>Oversized attack surface</td><td>Distroless or scratch: no shell, no package manager, nothing for an attacker to use</td></tr>
 <tr><td>Docker socket mounted</td><td><strong>Never</strong> mount <code>/var/run/docker.sock</code> into a container. It is root on the host, full stop</td></tr>

@@ -47,7 +47,7 @@ JOIN orders o ON o.customer_id = c.id AND o.total &gt; 1000;</code></pre>
 <ul>
 <li><strong><code>EXISTS</code></strong> when you only need to know <em>whether</em> a related row exists. It stops at the first match and never produces duplicates. Usually the clearest and safest choice.</li>
 <li><strong><code>JOIN</code></strong> when you need <em>columns</em> from the other table. Watch for row multiplication.</li>
-<li><strong><code>IN</code></strong> for a small, static list of values. Modern optimisers often rewrite <code>IN</code> as a semi-join, so performance is comparable to <code>EXISTS</code> — but there is one important exception.</li>
+<li><strong><code>IN</code></strong> for a small, static list of values. Modern optimisers often rewrite <code>IN</code> as a semi-join, so performance is comparable to <code>EXISTS</code>, but there is one important exception.</li>
 </ul>
 <p><strong>The <code>NOT IN</code> null trap</strong>: a genuine production bug that silently returns zero rows:</p>
 <pre><code>-- If ANY customer_id in orders is NULL, this returns NOTHING at all
@@ -90,7 +90,7 @@ WHERE id = (SELECT id FROM job WHERE status = 'PENDING'
 RETURNING *;</code></pre>
 <p><strong><code>SKIP LOCKED</code> is worth knowing well</strong>: it turns a relational table into a usable work queue without any external broker. Each worker atomically claims a different row, so ten workers get ten different jobs rather than nine of them blocking.</p>
 <p><strong>Rules for using locks safely:</strong> keep the transaction short (never do HTTP calls or user interaction while holding locks); acquire locks in a <strong>consistent order</strong> across the codebase to avoid deadlocks; set a <code>lock_timeout</code> so a pathological case fails fast rather than exhausting the connection pool; and prefer <strong>optimistic locking</strong> (a version column) when contention is low, since it takes no locks at all.</p>
-<p>Also worth stating: an atomic single statement — <code>UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance &gt;= 100</code> — needs no explicit lock at all and is usually the best option for simple counters and balances.</p>`
+<p>Also worth stating: an atomic single statement, <code>UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance &gt;= 100</code>, needs no explicit lock at all and is usually the best option for simple counters and balances.</p>`
 },
 {
   q: "What are database views, materialised views and CTEs. When do you use each?",
@@ -123,7 +123,7 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY daily_revenue;      -- no read lock durin
 <li><strong>Materialised view</strong>: dashboards and reports over expensive aggregates, where data that is an hour old is perfectly acceptable. The <code>CONCURRENTLY</code> refresh is essential in production; a plain refresh takes an exclusive lock and blocks readers.</li>
 <li><strong>CTE</strong>: readability within a single query, and recursion for hierarchies.</li>
 </ul>
-<p><strong>Caveats:</strong> nested views (a view over a view over a view) produce plans the optimiser handles badly and nobody can debug. And a materialised view must be refreshed by something. A scheduled job or <code>pg_cron</code> — with monitoring, or it silently serves month-old data.</p>`
+<p><strong>Caveats:</strong> nested views (a view over a view over a view) produce plans the optimiser handles badly and nobody can debug. And a materialised view must be refreshed by something. A scheduled job or <code>pg_cron</code>: with monitoring, or it silently serves month-old data.</p>`
 },
 {
   q: "How do you write an efficient pagination query for a large table?",

@@ -12,7 +12,7 @@ intro: `<p>A string is a sequence of characters, and in both Java and Python it 
 questions: [
 {
   slug: "valid-anagram", n: 32, title: "Valid Anagram", difficulty: "easy",
-  statement: `<p>Decide whether two strings are anagrams — same characters, same counts, different order.</p>`,
+  statement: `<p>Decide whether two strings are anagrams: same characters, same counts, different order.</p>`,
   approaches: [
     { name: "Sort both", time: "O(n log n)", space: "O(n)",
       note: "Anagrams sort to the same string. One line, and perfectly acceptable if you say the cost.",
@@ -41,7 +41,7 @@ questions: [
 def is_anagram(a: str, b: str) -> bool:
     return len(a) == len(b) and Counter(a) == Counter(b)` }
   ],
-  note: `<p>For Unicode, swap the <code>int[26]</code> for a hash map — an emoji or an accented character would index far outside a 26-slot array and throw.</p>`
+  note: `<p>For Unicode, swap the <code>int[26]</code> for a hash map: an emoji or an accented character would index far outside a 26-slot array and throw.</p>`
 },
 {
   slug: "first-non-repeating", n: 33, title: "First Non-Repeating Character", difficulty: "easy",
@@ -81,7 +81,7 @@ def first_unique(s: str) -> str:
             return ch
     return "_"` }
   ],
-  note: `<p>The second pass must walk the <strong>string</strong>, not the counter array — the array is in alphabet order, which is not the order asked for.</p>`
+  note: `<p>The second pass must walk the <strong>string</strong>, not the counter array: the array is in alphabet order, which is not the order asked for.</p>`
 },
 {
   slug: "longest-common-prefix", n: 34, title: "Longest Common Prefix", difficulty: "easy",
@@ -344,7 +344,7 @@ def group(words: list[str]) -> list[list[str]]:
         buckets[tuple(count)].append(w)
     return list(buckets.values())` }
   ],
-  note: `<p>Python needs a <code>tuple</code> rather than a list for the key — lists are mutable and therefore unhashable. The same rule bites in Java if you try to key on an <code>int[]</code>, which hashes by identity, not contents.</p>`
+  note: `<p>Python needs a <code>tuple</code> rather than a list for the key: lists are mutable and therefore unhashable. The same rule bites in Java if you try to key on an <code>int[]</code>, which hashes by identity, not contents.</p>`
 },
 {
   slug: "longest-palindromic-substring", n: 40, title: "Longest Palindromic Substring", difficulty: "medium",
@@ -388,7 +388,7 @@ private static int expand(String s, int l, int r) {
             start = i - (best - 1) // 2
     return s[start:start + length]` }
   ],
-  note: `<p>Manacher's algorithm does this in <strong>O(n)</strong> by reusing mirror information. Nobody expects it under pressure — but naming it shows you know the O(n²) is not the theoretical limit.</p>`
+  note: `<p>Manacher's algorithm does this in <strong>O(n)</strong> by reusing mirror information. Nobody expects it under pressure, but naming it shows you know the O(n²) is not the theoretical limit.</p>`
 },
 {
   slug: "minimum-window-substring", n: 41, title: "Minimum Window Substring", difficulty: "hard",
@@ -449,7 +449,7 @@ def min_window(s: str, t: str) -> str:
     return "" if best_len == float("inf") else s[best_start:best_start + best_len]` }
   ],
   note: `<p>Note the direction: most window problems shrink <em>while invalid</em> to stay legal. This one shrinks <em>while valid</em>, because it is minimising. Getting that backwards is the usual failure.</p>
-<p>In Java, compare the boxed counts with <code>.intValue()</code> or <code>.equals()</code> — <code>==</code> on two <code>Integer</code> objects compares references and breaks silently above 127.</p>`
+<p>In Java, compare the boxed counts with <code>.intValue()</code> or <code>.equals()</code>: <code>==</code> on two <code>Integer</code> objects compares references and breaks silently above 127.</p>`
 },
 {
   slug: "kmp-pattern-search", n: 42, title: "Find a Pattern in Text (KMP)", difficulty: "hard",

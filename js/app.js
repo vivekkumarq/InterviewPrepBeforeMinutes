@@ -1,5 +1,5 @@
 /* ============================================================
-   InterviewPrepBeforeMinutes — client-side app
+   InterviewPrepBeforeMinutes: client-side app
    Hash router, lazy topic loading, search, progress, theme.
    ============================================================ */
 (function () {
@@ -17,13 +17,13 @@
   var LS_PRIMER = "ipbm.primer.shut";
   var LS_SAVED = "ipbm.saved";        // { "topic:idx": savedAtMillis }
   var LS_ACT = "ipbm.activity";       // { "YYYY-MM-DD": actions that day }
-  var LS_LAST = "ipbm.last";          // { topic, idx, t } — the last question opened
+  var LS_LAST = "ipbm.last";          // { topic, idx, t }: the last question opened
 
   /* ---------------- typefaces ----------------
      'google' fonts are fetched only when the reader actually selects them (or
      hovers the row), so the default load stays at a single family.
      `cat` only groups the picker; it has no effect on rendering.
-     Families with a single weight must omit the wght axis — asking Google for
+     Families with a single weight must omit the wght axis: asking Google for
      a weight a family does not ship makes the whole request 400. */
   var FONT_CATS = [
     { id: "sans",  name: "Sans · clean & neutral" },
@@ -194,7 +194,7 @@
      `dark` drives the sun/moon toggle: it flips to whichever palette of the
      OPPOSITE kind you last chose, so picking Dracula and toggling twice brings
      Dracula back rather than dumping you on the default.
-     `bg` and `accent` are only for the swatch preview — the real colours live
+     `bg` and `accent` are only for the swatch preview: the real colours live
      in css/styles.css under [data-theme="<id>"]. Keep the two in step. */
   var THEMES = [
     { id: "dark",      name: "Dark",      dark: true,  bg: "#0b0e14", accent: "#7c8cff" },
@@ -770,7 +770,7 @@
     var theme = window.TOPIC_THEME;
     var picks = ["java-basics", "spring-boot", "sql", "kubernetes", "coding-dp", "react", "dsa"];
     return '<h2 class="sec-title">⚡ Cheatsheets</h2>' +
-      '<p class="sec-note">One condensed screen per stack — tables, syntax and rules for the last fifteen minutes.</p>' +
+      '<p class="sec-note">One condensed screen per stack: tables, syntax and rules for the last fifteen minutes.</p>' +
       '<div class="chip-row">' +
         picks.map(function (id) {
           var t = window.TOPIC_MAP[id];
@@ -1249,7 +1249,7 @@
     view.innerHTML =
       '<div class="crumbs"><a href="#/">Home</a> &nbsp;›&nbsp; Cheatsheets</div>' +
       '<section class="hero cs-hero"><h1>⚡ Cheatsheets</h1>' +
-      "<p>One condensed screen per stack — the tables, syntax and rules worth glancing at " +
+      "<p>One condensed screen per stack: the tables, syntax and rules worth glancing at " +
       "on the way in. Every topic has one.</p></section>" + groups;
   }
 
@@ -1329,7 +1329,7 @@
         " &nbsp;›&nbsp; " + esc(entry.name) + "</div>" +
         '<div class="topic-head"><h1><span>🏢</span>' + esc(entry.name) + "</h1>" +
         '<p class="blurb">' + entry.rows.length + " questions recorded as asked at " + esc(entry.name) +
-        ", spanning " + topicCount + " topics. Grouped in reading order — start at the top.</p></div>" +
+        ", spanning " + topicCount + " topics. Grouped in reading order. Start at the top.</p></div>" +
         '<div class="toolbar">' +
           '<div class="seg" id="levelSeg">' +
             '<button data-level="all">All</button>' +
@@ -1592,7 +1592,7 @@
       return '<button class="sr-item" data-id="' + h.id + '" data-idx="' + h.idx + '">' +
         '<span class="sr-q">' + highlight(h.q.q, term) + "</span>" +
         '<span class="sr-meta">' + t.icon + " " + esc(t.name) + " · " + h.q.level + "</span></button>";
-    }).join("") + (hits.length > 40 ? '<div class="sr-empty">+ ' + (hits.length - 40) + " more — refine your search</div>" : "");
+    }).join("") + (hits.length > 40 ? '<div class="sr-empty">+ ' + (hits.length - 40) + " more, refine your search</div>" : "");
     searchBox.hidden = false;
 
     cursor = -1;
@@ -1757,7 +1757,7 @@
 
   /* codeSearch holds exactly what was typed, so normalising happens HERE
      rather than on the way in. Every whitespace-separated word must appear
-     somewhere in the title, in any order — so "rotate array" and "array
+     somewhere in the title, in any order, so "rotate array" and "array
      rotate" both find "Rotate an Array". */
   function codeMatches(q) {
     if (codeDiff !== "all" && q.difficulty !== codeDiff) return false;
@@ -1816,7 +1816,7 @@
 
     /* The tools block is rendered ONCE and never replaced. Re-rendering it
        on every keystroke meant re-creating the search input from state,
-       which silently rewrote what you had typed — a trailing space was
+       which silently rewrote what you had typed: a trailing space was
        trimmed away before you could type the next word. Only the tree
        below it is redrawn, so the input keeps its own value and caret and
        no focus juggling is needed. */
@@ -1954,7 +1954,7 @@
     view.innerHTML =
       '<div class="code-hero">' +
         "<h1>Important Coding Questions</h1>" +
-        "<p>Every question shows several approaches, from the obvious one to the one you should actually write — each with its own time and space cost, in Java and Python. Read the topic introduction first, then work down the list.</p>" +
+        "<p>Every question shows several approaches, from the obvious one to the one you should actually write: each with its own time and space cost, in Java and Python. Read the topic introduction first, then work down the list.</p>" +
         '<div class="code-stats">' +
           '<div><b>' + total + "</b><span>Questions</span></div>" +
           '<div><b>' + ready.length + "</b><span>Topics</span></div>" +
@@ -2068,7 +2068,7 @@
   /* ================= quiz mode =================
      Reading an answer you can already see teaches far less than trying to
      recall it first. Quiz mode hides the answer, makes you commit, then
-     reveals — and what you mark as "needs work" feeds the same progress
+     reveals, and what you mark as "needs work" feeds the same progress
      store as the Mark-as-revised buttons, so the two stay in step. */
 
   var quiz = { topic: null, questions: [], order: [], at: 0, shown: false, knew: [], missed: [] };
@@ -2124,7 +2124,7 @@
           "<h1>" + esc(q.q) + "</h1>" +
           (quiz.shown
             ? '<div class="answer quiz-answer">' + simpleBox(quiz.topic, q) + q.a + "</div>"
-            : '<p class="quiz-prompt">Answer it out loud first — then reveal and compare. ' +
+            : '<p class="quiz-prompt">Answer it out loud first, then reveal and compare. ' +
               "Recalling it is what makes it stick.</p>") +
         "</article>" +
         '<div class="quiz-actions">' +

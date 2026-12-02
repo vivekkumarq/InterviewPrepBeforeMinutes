@@ -57,7 +57,7 @@ async def main() -> int:
         log.warning("failed, using default")
         return 0` }
   ],
-  note: `<p><strong>The default executor is a trap.</strong> Without an explicit executor, <code>supplyAsync</code> uses <code>ForkJoinPool.commonPool()</code> — sized to cores−1 and shared with parallel streams. One blocking JDBC call in there stalls unrelated work across the whole application.</p>
+  note: `<p><strong>The default executor is a trap.</strong> Without an explicit executor, <code>supplyAsync</code> uses <code>ForkJoinPool.commonPool()</code>: sized to cores−1 and shared with parallel streams. One blocking JDBC call in there stalls unrelated work across the whole application.</p>
 <p>Prefer <code>join()</code> to <code>get()</code> inside chains: it throws unchecked, so it composes with lambdas.</p>`
 },
 {
@@ -242,7 +242,7 @@ result = await loop.run_in_executor(None, cpu_heavy_transform, data)` }
 },
 {
   slug: "cancellation", n: 173, title: "Stop Work Early", difficulty: "medium",
-  statement: `<p>Cancel an in-flight operation — because the user navigated away, or a faster answer arrived.</p>`,
+  statement: `<p>Cancel an in-flight operation, because the user navigated away, or a faster answer arrived.</p>`,
   approaches: [
     { name: "Cooperative cancellation", time: "—", space: "O(1)", best: true,
       note: "Neither language can forcibly stop a thread safely. Cancellation is a REQUEST the task must check for; code that never checks cannot be cancelled.",
@@ -545,6 +545,6 @@ async def use() -> str:
         return "fallback"` }
   ],
   note: `<p>Three ways to get this wrong, all of which hang the caller: forgetting the failure path, letting the callback throw before completing the future, and a callback that never fires at all. Always pair it with a timeout at the call site.</p>
-<p>In Python the callback usually arrives on a different thread, so completing the future directly is unsafe — <code>call_soon_threadsafe</code> hops back onto the event loop.</p>`
+<p>In Python the callback usually arrives on a different thread, so completing the future directly is unsafe: <code>call_soon_threadsafe</code> hops back onto the event loop.</p>`
 }
 ]});

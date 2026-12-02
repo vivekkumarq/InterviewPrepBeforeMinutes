@@ -38,7 +38,7 @@ class Padded {
 // Fix 2: @Contended (JDK internal; needs -XX:-RestrictContended)
 @jdk.internal.vm.annotation.Contended
 volatile long counter;</code></pre>
-<p><strong>Where it matters in practice:</strong> this is precisely why <code>LongAdder</code> exists. Instead of one contended counter, it keeps an array of <code>Cell</code>s, each padded with <code>@Contended</code> — so different threads increment different cache lines and only <code>sum()</code> combines them. Under high write contention it dramatically outperforms <code>AtomicLong</code>.</p>
+<p><strong>Where it matters in practice:</strong> this is precisely why <code>LongAdder</code> exists. Instead of one contended counter, it keeps an array of <code>Cell</code>s, each padded with <code>@Contended</code>, so different threads increment different cache lines and only <code>sum()</code> combines them. Under high write contention it dramatically outperforms <code>AtomicLong</code>.</p>
 <pre><code>// Prefer this for hot metrics counters
 LongAdder requests = new LongAdder();
 requests.increment();      // striped, no shared cache line
@@ -71,8 +71,8 @@ public ThreadPoolTaskExecutor orderExecutor(MeterRegistry registry) {
 <p><strong>Rejection policies and what they mean operationally:</strong></p>
 <ul>
 <li><code>AbortPolicy</code> (default): throws <code>RejectedExecutionException</code>. Fail fast and visible.</li>
-<li><code>CallerRunsPolicy</code> — the submitting thread runs the task, which naturally slows producers. <strong>The best default for backpressure.</strong></li>
-<li><code>DiscardPolicy</code> / <code>DiscardOldestPolicy</code> — silently drop work. Only acceptable for genuinely optional tasks like metrics.</li>
+<li><code>CallerRunsPolicy</code>: the submitting thread runs the task, which naturally slows producers. <strong>The best default for backpressure.</strong></li>
+<li><code>DiscardPolicy</code> / <code>DiscardOldestPolicy</code>: silently drop work. Only acceptable for genuinely optional tasks like metrics.</li>
 </ul>
 <p><strong>What to say beyond the formula:</strong> the formula gives a starting point; the real answer comes from measuring queue depth, task latency and rejection count under load. Separate pools per workload class (fast API calls vs slow reports) so one cannot starve the other: that is the bulkhead pattern. And on Java 21, for I/O-bound work, virtual threads remove most of this tuning entirely.</p>`
 },
@@ -166,13 +166,13 @@ public double distanceFromOrigin() {
 <tr><th>Bug</th><th>Symptom</th><th>How to find it</th></tr>
 <tr><td>Race condition (check-then-act)</td><td>Occasional wrong values, duplicates</td><td>Code review of compound operations; stress tests</td></tr>
 <tr><td>Visibility (missing <code>volatile</code>)</td><td>Loop never exits; stale reads; works in debug, fails in prod</td><td>Look for shared non-volatile mutable flags</td></tr>
-<tr><td>Deadlock</td><td>Requests hang, threads pile up</td><td><code>jstack</code> — it explicitly reports "Found one Java-level deadlock"</td></tr>
+<tr><td>Deadlock</td><td>Requests hang, threads pile up</td><td><code>jstack</code>: it explicitly reports "Found one Java-level deadlock"</td></tr>
 <tr><td>Lock contention</td><td>High latency, low CPU</td><td>Many threads <code>BLOCKED</code> on one monitor in a thread dump; JFR lock events</td></tr>
 <tr><td>ThreadLocal leak</td><td>Memory grows, wrong tenant/user data</td><td>Heap dump; look for pool threads retaining values</td></tr>
 <tr><td>Non-thread-safe object in a singleton</td><td>Corrupt output under load</td><td><code>SimpleDateFormat</code>, <code>StringBuilder</code>, <code>Matcher</code> as instance fields of a bean</td></tr>
 <tr><td>Unbounded queue</td><td><code>OutOfMemoryError</code> under load</td><td>Heap dump shows a huge queue; review executor construction</td></tr>
 </table>
-<p><strong>The classic Spring bug worth calling out:</strong> a <code>@Service</code> is a singleton shared by every request thread. An instance field holding request state, or a <code>SimpleDateFormat</code> — is a data race that only appears under concurrent load, which is why it passes every test and fails in production.</p>
+<p><strong>The classic Spring bug worth calling out:</strong> a <code>@Service</code> is a singleton shared by every request thread. An instance field holding request state, or a <code>SimpleDateFormat</code>: is a data race that only appears under concurrent load, which is why it passes every test and fails in production.</p>
 <pre><code>@Service
 public class ReportService {
     private final SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");  // ✘ NOT thread-safe
@@ -238,7 +238,7 @@ if (ready) {                        // VOLATILE read = acquire fence
 // Without volatile on 'ready', thread B may see ready == true but stale 'data',
 // because the two writes can be reordered or cached independently.</code></pre>
 <p><strong>Why this is the mechanism behind everything else:</strong> the happens-before rules in the JMM are the abstract contract; barriers are how the JVM implements them on a given CPU. A <code>synchronized</code> block is an acquire on entry and a release on exit, which is exactly why it provides visibility as well as mutual exclusion.</p>
-<p><strong>Modern API:</strong> <code>VarHandle</code> (Java 9+) exposes these explicitly — <code>getAcquire</code>, <code>setRelease</code>, <code>getVolatile</code>, <code>compareAndSet</code>, <code>fullFence()</code> — letting you request the weakest ordering that is still correct, which is faster than full volatile semantics. It replaced the unsafe internal <code>Unsafe</code> API for this purpose.</p>`
+<p><strong>Modern API:</strong> <code>VarHandle</code> (Java 9+) exposes these explicitly, <code>getAcquire</code>, <code>setRelease</code>, <code>getVolatile</code>, <code>compareAndSet</code>, <code>fullFence()</code>, letting you request the weakest ordering that is still correct, which is faster than full volatile semantics. It replaced the unsafe internal <code>Unsafe</code> API for this purpose.</p>`
 },
 {
   q: "What is the difference between Executor, ExecutorService and ScheduledExecutorService?",
@@ -294,7 +294,7 @@ scheduleWithFixedDelay(task, 0, 10, SECONDS);               // 10s AFTER each fi
 <p><strong>What to actually use:</strong> the initialization-on-demand holder idiom is simpler, lazy, and needs no synchronisation at all, because the JVM guarantees class initialisation is thread-safe:</p>
 <pre><code>private static class Holder { static final Singleton INSTANCE = new Singleton(); }
 public static Singleton getInstance() { return Holder.INSTANCE; }</code></pre>
-<p>And in a Spring application, just declare a <code>@Component</code> — the container's singleton is testable and mockable, unlike a static one.</p>`
+<p>And in a Spring application, just declare a <code>@Component</code>: the container's singleton is testable and mockable, unlike a static one.</p>`
 },
 {
   q: "How do virtual threads change how you write concurrent code?",

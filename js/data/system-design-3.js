@@ -29,7 +29,7 @@ appendTopic("system-design", [
 <p><strong>The three decisions that matter:</strong></p>
 <ol>
 <li><strong>Location writes never touch the primary database.</strong> 25,000 writes/s of data that is worthless in 10 seconds. Store in Redis with a geospatial index and a 30s TTL; fire a copy to Kafka for analytics. Durability is not required. A lost position is corrected 4 seconds later.</li>
-<li><strong>Geospatial search needs a spatial index.</strong> Naive distance-to-every-partner is O(n). Use geohash, H3 cells or <code>GEOSEARCH</code> — query the partner's cell plus its neighbour ring. Rank by <strong>routing ETA, not straight-line distance</strong>, because a partner across a river is 200 m away and 15 minutes distant.</li>
+<li><strong>Geospatial search needs a spatial index.</strong> Naive distance-to-every-partner is O(n). Use geohash, H3 cells or <code>GEOSEARCH</code>: query the partner's cell plus its neighbour ring. Rank by <strong>routing ETA, not straight-line distance</strong>, because a partner across a river is 200 m away and 15 minutes distant.</li>
 <li><strong>Matching must prevent double-assignment.</strong> One partner, one order at a time. An atomic compare-and-set on partner state, exactly like seat booking:
 <pre><code>UPDATE partner SET status='ASSIGNED', order_id=:o
 WHERE id=:p AND status='AVAILABLE';        -- 0 rows = someone else won</code></pre>
@@ -111,7 +111,7 @@ Redis reservation succeeds -&gt; publish to Kafka -&gt; order service persists a
 <p><strong>The database-only alternative</strong>, for lower scale, is a single atomic statement. No locking, no race:</p>
 <pre><code>UPDATE inventory SET stock = stock - 1
 WHERE sku = :sku AND stock &gt; 0;          -- 0 rows updated = sold out</code></pre>
-<p><strong>Points that show experience:</strong> never <code>SELECT</code> then <code>UPDATE</code> — that is a check-then-act race. Overselling is far worse than underselling, so err toward strictness. And make the "sold out" response <em>fast and cacheable</em>: once stock hits zero, 499,000 users should get a cached response from the edge without touching Redis at all.</p>`
+<p><strong>Points that show experience:</strong> never <code>SELECT</code> then <code>UPDATE</code>: that is a check-then-act race. Overselling is far worse than underselling, so err toward strictness. And make the "sold out" response <em>fast and cacheable</em>: once stock hits zero, 499,000 users should get a cached response from the edge without touching Redis at all.</p>`
 },
 {
   q: "What is the difference between vertical and horizontal partitioning, and when do you use each?",

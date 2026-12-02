@@ -40,7 +40,7 @@ static &lt;T&gt; Gatherer&lt;T, ?, T&gt; distinctConsecutive() {
 <tr><th></th><th><code>Collector</code></th><th><code>Gatherer</code></th></tr>
 <tr><td>Position</td><td>Terminal: ends the pipeline</td><td><strong>Intermediate</strong>: the stream continues</td></tr>
 <tr><td>Emits</td><td>One result</td><td>Zero, one or many elements per input</td></tr>
-<tr><td>Can short-circuit</td><td>No</td><td><strong>Yes</strong> — <code>push</code> returning false stops upstream</td></tr>
+<tr><td>Can short-circuit</td><td>No</td><td><strong>Yes</strong>: <code>push</code> returning false stops upstream</td></tr>
 <tr><td>Keeps state</td><td>Yes, in the accumulator</td><td>Yes, and it is explicit and sequential-safe</td></tr>
 </table>
 <p><strong>Something like:</strong> "Most application code will use the four built-ins, fixed and sliding windows especially, for batching a stream into database round trips. Writing a custom gatherer is a library-author job. The thing worth knowing for an interview is <em>why</em> it exists: it is the missing half of the extension story that <code>Collector</code> started."</p>`
@@ -73,7 +73,7 @@ Set&lt;String&gt; set = Set.copyOf(list);            // ✔ build once, O(1) loo
 <tr><td><code>peek()</code> for side effects</td><td>May be <strong>skipped entirely</strong>: the JDK is free to elide it when the count is known</td></tr>
 <tr><td><code>parallelStream()</code> on IO</td><td>Blocks the shared common ForkJoinPool for the whole JVM</td></tr>
 <tr><td><code>collect(toList())</code> then a single <code>get(0)</code></td><td>Use <code>findFirst()</code> and short-circuit</td></tr>
-<tr><td>Reusing a stream</td><td><code>IllegalStateException</code> — a stream is single-use</td></tr>
+<tr><td>Reusing a stream</td><td><code>IllegalStateException</code>: a stream is single-use</td></tr>
 <tr><td><code>flatMap</code> creating a stream per element</td><td>Real allocation cost on large inputs; consider <code>mapMulti</code></td></tr>
 </table>
 <pre><code>// The short-circuiting that makes laziness pay

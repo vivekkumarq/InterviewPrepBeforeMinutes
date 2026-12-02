@@ -17,7 +17,7 @@ appendTopic("angular", [
   <rect class="dg-box" x="458" y="138" width="106" height="30" rx="6"/><text class="dg-s" x="511" y="158" text-anchor="middle">not checked</text>
 </svg>
 </figure>
-<p>Zone.js monkey-patches every async API — <code>setTimeout</code>, <code>addEventListener</code>, XHR, promises. When one completes, Angular runs change detection over the <strong>whole component tree, top to bottom</strong>, re-evaluating every template binding. On a large app that is thousands of expression evaluations per click.</p>
+<p>Zone.js monkey-patches every async API: <code>setTimeout</code>, <code>addEventListener</code>, XHR, promises. When one completes, Angular runs change detection over the <strong>whole component tree, top to bottom</strong>, re-evaluating every template binding. On a large app that is thousands of expression evaluations per click.</p>
 <p><strong><code>OnPush</code> narrows it.</strong> A component is only re-checked when one of these happens:</p>
 <ol>
 <li>An <code>@Input()</code> <strong>reference</strong> changes (<code>===</code> comparison: mutating an object in place does nothing)</li>
@@ -167,13 +167,13 @@ export const routes: Routes = [
 <table>
 <tr><th>Old</th><th>New equivalent</th></tr>
 <tr><td><code>NgModule</code> declarations</td><td><code>imports</code> on the component</td></tr>
-<tr><td><code>@Input() x</code></td><td><code>x = input&lt;T&gt;()</code> — a signal, works with <code>computed</code></td></tr>
+<tr><td><code>@Input() x</code></td><td><code>x = input&lt;T&gt;()</code>: a signal, works with <code>computed</code></td></tr>
 <tr><td><code>@Output() e = new EventEmitter()</code></td><td><code>e = output&lt;T&gt;()</code></td></tr>
-<tr><td><code>*ngIf / *ngFor / *ngSwitch</code></td><td><code>&#64;if / &#64;for / &#64;switch</code> — built in, no import, faster</td></tr>
+<tr><td><code>*ngIf / *ngFor / *ngSwitch</code></td><td><code>&#64;if / &#64;for / &#64;switch</code>: built in, no import, faster</td></tr>
 <tr><td><code>@ViewChild</code></td><td><code>viewChild()</code> signal query</td></tr>
-<tr><td>Constructor injection</td><td><code>inject()</code> — works in functions, guards and interceptors</td></tr>
+<tr><td>Constructor injection</td><td><code>inject()</code>: works in functions, guards and interceptors</td></tr>
 </table>
-<p><strong>The migration answer:</strong> "Standalone and NgModules interoperate, so I migrate incrementally — <code>ng generate @angular/core:standalone</code> automates most of it. New features go standalone from day one; old modules get converted when they are touched, not in a big-bang rewrite."</p>`
+<p><strong>The migration answer:</strong> "Standalone and NgModules interoperate, so I migrate incrementally: <code>ng generate @angular/core:standalone</code> automates most of it. New features go standalone from day one; old modules get converted when they are touched, not in a big-bang rewrite."</p>`
 },
 {
   q: "How does Angular's dependency injection hierarchy work?",

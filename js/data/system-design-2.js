@@ -101,7 +101,7 @@ CREATE TABLE ledger_entry (
   a: `<p>Observability is the ability to answer questions about your system that you did not anticipate. Design it in, because retrofitting it during an incident is impossible.</p>
 <ol>
 <li><strong>Correlation first.</strong> A trace ID generated at the edge, propagated through every HTTP call and message header (W3C <code>traceparent</code>), present in every log line, and returned to the client in error responses. Without this, nothing else composes.</li>
-<li><strong>Structured logs.</strong> JSON with consistent field names — <code>traceId</code>, <code>userId</code>, <code>tenantId</code>, <code>operation</code>, <code>durationMs</code>. Log events, not prose.</li>
+<li><strong>Structured logs.</strong> JSON with consistent field names: <code>traceId</code>, <code>userId</code>, <code>tenantId</code>, <code>operation</code>, <code>durationMs</code>. Log events, not prose.</li>
 <li><strong>The RED metrics per endpoint and per dependency</strong> (Rate, Errors, Duration) plus saturation signals: queue depth, connection pool usage, consumer lag, thread pool rejection count.</li>
 <li><strong>Business metrics alongside technical ones</strong>: orders placed per minute, payment success rate. These detect problems that technical metrics miss entirely: a deploy that leaves CPU and latency perfectly healthy while silently rejecting every order.</li>
 <li><strong>Distributed tracing with sensible sampling</strong>: head-based sampling at 1–10%, plus tail-based sampling that always keeps errors and slow requests.</li>

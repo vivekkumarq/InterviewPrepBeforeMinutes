@@ -151,7 +151,7 @@ public void onLogin(AuthenticationSuccessEvent e) {
 <tr><th></th><th>URL-based (<code>authorizeHttpRequests</code>)</th><th>Method-based (<code>@PreAuthorize</code>)</th></tr>
 <tr><td>Where</td><td>Filter chain, before the controller</td><td>AOP proxy around the bean</td></tr>
 <tr><td>Granularity</td><td>Path + HTTP method</td><td>Any method, with arguments and return value</td></tr>
-<tr><td>Sees business objects</td><td>No</td><td>Yes — <code>#order.customerId</code></td></tr>
+<tr><td>Sees business objects</td><td>No</td><td>Yes, <code>#order.customerId</code></td></tr>
 <tr><td>Protects non-web entry points</td><td>No</td><td><strong>Yes</strong>: schedulers, Kafka consumers, other services</td></tr>
 <tr><td>Cost</td><td>Cheap: rejects before controller work</td><td>Proxy indirection</td></tr>
 </table>
@@ -217,7 +217,7 @@ ProblemDetail unexpected(Exception ex) {
     pd.setProperty("traceId", traceId);                         // correlation for support
     return pd;
 }</code></pre>
-<p><strong>Also disable in production:</strong> <code>server.error.include-stacktrace=never</code>, <code>include-message=never</code>, and secure or disable <code>/actuator/env</code>, <code>/configprops</code>, <code>/heapdump</code> and <code>/threaddump</code> — <code>/env</code> alone will happily print your database password.</p>
+<p><strong>Also disable in production:</strong> <code>server.error.include-stacktrace=never</code>, <code>include-message=never</code>, and secure or disable <code>/actuator/env</code>, <code>/configprops</code>, <code>/heapdump</code> and <code>/threaddump</code>: <code>/env</code> alone will happily print your database password.</p>
 <p><strong>Logging rules:</strong></p>
 <ul>
 <li><strong>Never log</strong> passwords, tokens, API keys, full card numbers, OTPs, session IDs, or full request bodies on auth endpoints.</li>

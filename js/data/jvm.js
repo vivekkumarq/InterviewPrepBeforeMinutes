@@ -111,7 +111,7 @@ registerTopic("jvm", [
 <tr><td><strong>ZGC</strong></td><td><code>-XX:+UseZGC</code></td><td>Very large heaps, latency-critical</td><td>Sub-millisecond, scales to TBs</td></tr>
 <tr><td>Shenandoah</td><td><code>-XX:+UseShenandoahGC</code></td><td>Low latency, Red Hat builds</td><td>Concurrent compaction</td></tr>
 </table>
-<p><strong>G1 in one paragraph:</strong> it divides the heap into ~2048 equal regions, each dynamically labelled Eden, Survivor, Old or Humongous. It concurrently marks liveness, then collects the regions with the most garbage first ("garbage first"), copying survivors and compacting as it goes. You set a goal — <code>-XX:MaxGCPauseMillis=200</code> — and it sizes the collection set to try to meet it.</p>
+<p><strong>G1 in one paragraph:</strong> it divides the heap into ~2048 equal regions, each dynamically labelled Eden, Survivor, Old or Humongous. It concurrently marks liveness, then collects the regions with the most garbage first ("garbage first"), copying survivors and compacting as it goes. You set a goal, <code>-XX:MaxGCPauseMillis=200</code>, and it sizes the collection set to try to meet it.</p>
 <p><strong>Practical advice for the interview:</strong> "G1 is the default and right for almost everything; I would only move to ZGC if p99 latency requirements were tight and the heap large, and I would decide from GC logs rather than by reputation."</p>`
 },
 {
@@ -192,10 +192,10 @@ java -XX:+PrintFlagsFinal -version | grep -i maxheap</code></pre>
   level: "advanced", tags: ["memory", "gc"],
   a: `<table>
 <tr><th>Type</th><th>Collected when</th><th>Use case</th></tr>
-<tr><td><strong>Strong</strong> — <code>Object o = new Object()</code></td><td>Never while reachable</td><td>Everything normal</td></tr>
-<tr><td><strong>Soft</strong> — <code>SoftReference</code></td><td>Only when memory is tight, before OOM</td><td>Memory-sensitive caches</td></tr>
-<tr><td><strong>Weak</strong> — <code>WeakReference</code></td><td>At the next GC once no strong refs exist</td><td>Canonicalising maps, metadata (<code>WeakHashMap</code>)</td></tr>
-<tr><td><strong>Phantom</strong> — <code>PhantomReference</code></td><td>After finalisation; <code>get()</code> always returns null</td><td>Post-mortem cleanup of native resources (<code>Cleaner</code>)</td></tr>
+<tr><td><strong>Strong</strong>: <code>Object o = new Object()</code></td><td>Never while reachable</td><td>Everything normal</td></tr>
+<tr><td><strong>Soft</strong>: <code>SoftReference</code></td><td>Only when memory is tight, before OOM</td><td>Memory-sensitive caches</td></tr>
+<tr><td><strong>Weak</strong>: <code>WeakReference</code></td><td>At the next GC once no strong refs exist</td><td>Canonicalising maps, metadata (<code>WeakHashMap</code>)</td></tr>
+<tr><td><strong>Phantom</strong>: <code>PhantomReference</code></td><td>After finalisation; <code>get()</code> always returns null</td><td>Post-mortem cleanup of native resources (<code>Cleaner</code>)</td></tr>
 </table>
 <pre><code>ReferenceQueue&lt;LargeObject&gt; queue = new ReferenceQueue&lt;&gt;();
 WeakReference&lt;LargeObject&gt; ref = new WeakReference&lt;&gt;(obj, queue);

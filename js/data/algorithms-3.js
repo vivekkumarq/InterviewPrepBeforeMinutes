@@ -136,7 +136,7 @@ while (!heap.isEmpty()) {
 // for exactly this reason.</code></pre>
 <table>
 <tr><th>Ask before choosing</th></tr>
-<tr><td>Is an <strong>approximate</strong> answer acceptable? That single question unlocks HyperLogLog, Bloom and Count-Min: orders of magnitude less memory.</td></tr>
+<tr><td>Is an <strong>approximate</strong> answer acceptable? That single question opens the door to HyperLogLog, Bloom and Count-Min: orders of magnitude less memory.</td></tr>
 <tr><td>Can it be processed as a <strong>stream</strong>, one pass, bounded state?</td></tr>
 <tr><td>Can it be <strong>partitioned</strong> so each piece fits: and does the key let you partition without cross-talk?</td></tr>
 <tr><td>Is it already sorted, or cheaply sortable? Sorted input makes merge-based algorithms trivial.</td></tr>

@@ -100,7 +100,7 @@ WHERE relkind = 'r' ORDER BY 2 DESC LIMIT 10;</code></pre>
 <tr><th>What blocks vacuum</th><th>Fix</th></tr>
 <tr><td><strong>Long-running transactions</strong></td><td>Dead tuples still visible to them cannot be removed. Set <code>idle_in_transaction_session_timeout</code>.</td></tr>
 <tr><td>Abandoned replication slots</td><td>Hold the WAL <em>and</em> the xmin horizon. Bound with <code>max_slot_wal_keep_size</code>.</td></tr>
-<tr><td>Prepared transactions left hanging</td><td>Check <code>pg_prepared_xacts</code> — these are forgotten forever</td></tr>
+<tr><td>Prepared transactions left hanging</td><td>Check <code>pg_prepared_xacts</code>: these are forgotten forever</td></tr>
 <tr><td>Autovacuum too slow for the write rate</td><td>Raise <code>autovacuum_max_workers</code>, <code>autovacuum_vacuum_cost_limit</code></td></tr>
 <tr><td>Defaults tuned for small tables</td><td>The 20% threshold means a 500M-row table waits for 100M dead rows. Set a per-table <code>autovacuum_vacuum_scale_factor</code>.</td></tr>
 </table>

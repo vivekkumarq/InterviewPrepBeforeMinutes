@@ -104,7 +104,7 @@ spec:
   a: `<p>Pods are ephemeral with changing IPs. A <strong>Service</strong> provides a stable virtual IP and DNS name, load-balancing across the pods matching its label selector.</p>
 <table>
 <tr><th>Type</th><th>Exposes</th></tr>
-<tr><td><strong>ClusterIP</strong> (default)</td><td>Internal only — <code>api.default.svc.cluster.local</code></td></tr>
+<tr><td><strong>ClusterIP</strong> (default)</td><td>Internal only: <code>api.default.svc.cluster.local</code></td></tr>
 <tr><td><strong>NodePort</strong></td><td>A port on every node (30000–32767). Mostly for development</td></tr>
 <tr><td><strong>LoadBalancer</strong></td><td>Provisions a cloud load balancer. One per service: expensive at scale</td></tr>
 <tr><td><strong>ExternalName</strong></td><td>A CNAME to an external host: useful for migrating a dependency</td></tr>
@@ -170,7 +170,7 @@ readinessProbe:
 <li><strong>BestEffort</strong>: nothing set. <strong>Evicted first</strong>, so never do this in production.</li>
 </ul>
 <blockquote><p><strong>The opinion worth voicing:</strong> always set memory requests <em>and</em> limits equal, and set a CPU request but often <strong>no CPU limit</strong>. CPU limits cause throttling even when the node has idle capacity. A well-documented cause of p99 latency problems in JVM services, because GC threads get throttled. Set requests correctly so the scheduler packs properly, and let bursts use spare CPU.</p></blockquote>
-<p>Also mention that the JVM must be told about the limit — <code>-XX:MaxRAMPercentage=75</code> — and that <code>ActiveProcessorCount</code> matters when the CPU limit is fractional.</p>`
+<p>Also mention that the JVM must be told about the limit, <code>-XX:MaxRAMPercentage=75</code>, and that <code>ActiveProcessorCount</code> matters when the CPU limit is fractional.</p>`
 },
 {
   q: "How do ConfigMaps and Secrets work?",

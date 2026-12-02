@@ -47,7 +47,7 @@ export const env = Env.parse(process.env);   // crashes on boot if misconfigured
 <tr><td><code>unknown</code> over <code>any</code></td><td><code>unknown</code> forces you to narrow before use; <code>any</code> disables checking entirely and spreads</td></tr>
 <tr><td><code>satisfies</code></td><td>Checks a value against a type <em>without widening</em> it: keeps literal inference</td></tr>
 <tr><td>Branded types</td><td><code>type UserId = string &amp; { __brand: 'UserId' }</code> stops passing an OrderId where a UserId belongs</td></tr>
-<tr><td><code>strict: true</code></td><td>Non-negotiable. <code>noUncheckedIndexedAccess</code> too — <code>arr[0]</code> really can be undefined.</td></tr>
+<tr><td><code>strict: true</code></td><td>Non-negotiable. <code>noUncheckedIndexedAccess</code> too: <code>arr[0]</code> really can be undefined.</td></tr>
 </table>
 <p><strong>A good way to put it:</strong> "Parse, don't validate. Rather than checking a value and carrying on with the same loose type, I convert it into a type that <em>cannot</em> be invalid. After the parse boundary, the rest of the code needs no defensive checks, and the compiler enforces that."</p>`
 },

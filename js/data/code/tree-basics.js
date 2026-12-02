@@ -58,7 +58,7 @@ questions: [
             stack.append(node.left)
     return out` }
   ],
-  note: `<p>Pre-order is what you want when the parent must be processed before its children — copying a tree, or writing it out so it can be rebuilt in the same shape.</p>`
+  note: `<p>Pre-order is what you want when the parent must be processed before its children: copying a tree, or writing it out so it can be rebuilt in the same shape.</p>`
 },
 {
   slug: "inorder-traversal", n: 126, title: "Inorder Traversal", difficulty: "easy",
@@ -103,7 +103,7 @@ questions: [
         cur = cur.right
     return out` }
   ],
-  note: `<p><strong>Morris traversal</strong> does this in O(1) space by temporarily threading each node's rightmost predecessor back to it, then undoing the link. Worth naming — "there's an O(1)-space version" — even if you write the stack one.</p>`
+  note: `<p><strong>Morris traversal</strong> does this in O(1) space by temporarily threading each node's rightmost predecessor back to it, then undoing the link. Worth naming ("there's an O(1)-space version") even if you write the stack one.</p>`
 },
 {
   slug: "postorder-traversal", n: 127, title: "Postorder Traversal", difficulty: "easy",
@@ -243,7 +243,7 @@ def max_depth(root) -> int:
         depth += 1
     return depth` }
   ],
-  note: `<p><strong>Minimum depth is not symmetric.</strong> <code>1 + min(left, right)</code> is wrong: a node with only a right child would report 1, treating a missing child as a leaf. It is not a leaf, it is absent. Either special-case the null side, or use BFS and return at the first leaf — which is also faster on a skewed tree.</p>`
+  note: `<p><strong>Minimum depth is not symmetric.</strong> <code>1 + min(left, right)</code> is wrong: a node with only a right child would report 1, treating a missing child as a leaf. It is not a leaf, it is absent. Either special-case the null side, or use BFS and return at the first leaf, which is also faster on a skewed tree.</p>`
 },
 {
   slug: "count-nodes-leaves", n: 130, title: "Count Nodes and Leaves", difficulty: "easy",
@@ -308,7 +308,7 @@ private static int depthRight(TreeNode n) {
         return (1 << left) - 1
     return 1 + count_complete(root.left) + count_complete(root.right)` }
   ],
-  note: `<p>The complete-tree trick is the interesting follow-up: it beats O(n) by exploiting a structural guarantee. Mention it only if the problem actually promises completeness — applying it to an arbitrary tree gives wrong counts.</p>`
+  note: `<p>The complete-tree trick is the interesting follow-up: it beats O(n) by exploiting a structural guarantee. Mention it only if the problem actually promises completeness: applying it to an arbitrary tree gives wrong counts.</p>`
 },
 {
   slug: "same-tree", n: 131, title: "Are Two Trees the Same?", difficulty: "easy",
@@ -363,7 +363,7 @@ private static boolean isMirror(TreeNode a, TreeNode b) {
 
     return root is None or mirror(root.left, root.right)` }
   ],
-  note: `<p>Write <code>isMirror(a.left, b.left)</code> instead and you have written <code>isSame</code> — which returns true for every tree compared with itself, so the bug passes the obvious test cases.</p>`
+  note: `<p>Write <code>isMirror(a.left, b.left)</code> instead and you have written <code>isSame</code>, which returns true for every tree compared with itself, so the bug passes the obvious test cases.</p>`
 },
 {
   slug: "invert-tree", n: 133, title: "Invert (Mirror) a Binary Tree", difficulty: "easy",

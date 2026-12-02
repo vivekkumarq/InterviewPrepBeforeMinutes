@@ -35,16 +35,16 @@ registerTopic("spring-security", [
 <p><strong>Filters in order (the important ones):</strong></p>
 <ol>
 <li><code>DisableEncodeUrlFilter</code>, <code>WebAsyncManagerIntegrationFilter</code></li>
-<li><code>SecurityContextHolderFilter</code> — loads any existing context</li>
-<li><code>HeaderWriterFilter</code> — security headers</li>
+<li><code>SecurityContextHolderFilter</code>: loads any existing context</li>
+<li><code>HeaderWriterFilter</code>: security headers</li>
 <li><code>CorsFilter</code>, <code>CsrfFilter</code></li>
 <li><code>LogoutFilter</code></li>
-<li><strong>Authentication filters</strong> — <code>UsernamePasswordAuthenticationFilter</code>, <code>BearerTokenAuthenticationFilter</code>, or your custom JWT filter</li>
+<li><strong>Authentication filters</strong>: <code>UsernamePasswordAuthenticationFilter</code>, <code>BearerTokenAuthenticationFilter</code>, or your custom JWT filter</li>
 <li><code>AnonymousAuthenticationFilter</code></li>
-<li><code>ExceptionTranslationFilter</code> — converts security exceptions into 401/403</li>
-<li><code>AuthorizationFilter</code> — the last one; enforces the URL rules</li>
+<li><code>ExceptionTranslationFilter</code>: converts security exceptions into 401/403</li>
+<li><code>AuthorizationFilter</code>: the last one; enforces the URL rules</li>
 </ol>
-<p><strong>Why the order matters:</strong> <code>ExceptionTranslationFilter</code> sits <em>before</em> the authorization filter precisely so it can catch <code>AccessDeniedException</code>. Add a custom filter with <code>addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)</code> — put it in the wrong place and it either never runs or runs before CORS, breaking browsers.</p>`
+<p><strong>Why the order matters:</strong> <code>ExceptionTranslationFilter</code> sits <em>before</em> the authorization filter precisely so it can catch <code>AccessDeniedException</code>. Add a custom filter with <code>addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)</code>: put it in the wrong place and it either never runs or runs before CORS, breaking browsers.</p>`
 },
 {
   q: "How do you configure Spring Security in a modern Spring Boot 3 application?",
@@ -79,7 +79,7 @@ public class SecurityConfig {
         return c.getAuthenticationManager();
     }
 }</code></pre>
-<p><strong>Modern-API points to make:</strong> <code>WebSecurityConfigurerAdapter</code> is removed. You now declare a <code>SecurityFilterChain</code> bean. Rules are evaluated <strong>top to bottom, first match wins</strong>, so <code>anyRequest()</code> must be last. And <code>hasRole("ADMIN")</code> automatically expects the authority <code>ROLE_ADMIN</code> — the prefix mismatch is the single most common configuration bug.</p>`
+<p><strong>Modern-API points to make:</strong> <code>WebSecurityConfigurerAdapter</code> is removed. You now declare a <code>SecurityFilterChain</code> bean. Rules are evaluated <strong>top to bottom, first match wins</strong>, so <code>anyRequest()</code> must be last. And <code>hasRole("ADMIN")</code> automatically expects the authority <code>ROLE_ADMIN</code>: the prefix mismatch is the single most common configuration bug.</p>`
 },
 {
   q: "How does JWT authentication work? Walk through the flow.",
@@ -151,7 +151,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 {
   q: "How does OAuth2 work and what are the grant types?",
   level: "advanced", hot: true, tags: ["oauth2"],
-  a: `<p>OAuth 2.0 is an <strong>authorization delegation</strong> protocol: it lets an application act on a user's behalf without ever seeing their password. (OpenID Connect adds an identity layer. The <code>id_token</code> — on top; OAuth2 alone is not authentication.)</p>
+  a: `<p>OAuth 2.0 is an <strong>authorization delegation</strong> protocol: it lets an application act on a user's behalf without ever seeing their password. (OpenID Connect adds an identity layer. The <code>id_token</code>: on top; OAuth2 alone is not authentication.)</p>
 <p><strong>Roles:</strong> Resource Owner (the user), Client (your app), Authorization Server (Keycloak, Auth0, Google), Resource Server (the API).</p>
 <table>
 <tr><th>Grant</th><th>Use for</th><th>Status</th></tr>
@@ -381,7 +381,7 @@ boolean admin = auth.getAuthorities().stream()
 UserDto me(@AuthenticationPrincipal UserDetails principal) { ... }</code></pre>
 <p><strong>The threading consequences, which is what the question is really about:</strong></p>
 <ul>
-<li>The context is <strong>not visible in another thread</strong> — <code>@Async</code> methods, executor tasks and reactive chains see an empty context, and your <code>@PreAuthorize</code> silently fails or worse, sees an anonymous user.</li>
+<li>The context is <strong>not visible in another thread</strong>: <code>@Async</code> methods, executor tasks and reactive chains see an empty context, and your <code>@PreAuthorize</code> silently fails or worse, sees an anonymous user.</li>
 <li>Fixes: <code>DelegatingSecurityContextAsyncTaskExecutor</code>, <code>DelegatingSecurityContextRunnable</code>, or the strategy <code>MODE_INHERITABLETHREADLOCAL</code> (which propagates to child threads but is dangerous with pooled threads).</li>
 <li>In WebFlux the whole mechanism is different. The context lives in the Reactor <code>Context</code>, accessed via <code>ReactiveSecurityContextHolder</code>, because there is no thread affinity at all.</li>
 <li>Because pooled threads are reused, the filter chain <strong>clears the context in a finally block</strong> at the end of every request. If you set it manually somewhere, you must clear it too, or the next request on that thread inherits someone else's identity. A genuine and serious security bug.</li>

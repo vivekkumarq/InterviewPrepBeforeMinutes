@@ -48,10 +48,10 @@ registerTopic("java-basics", [
   level: "beginner", tags: ["basics"],
   a: `<pre><code>public static void main(String[] args)</code></pre>
 <ul>
-<li><code>public</code> — the JVM calls it from outside the class, so it must be visible everywhere.</li>
-<li><code>static</code> — the JVM must call it <em>without creating an object</em>; there is no instance yet.</li>
-<li><code>void</code> — nothing meaningful can be returned to the JVM; the exit status comes from <code>System.exit()</code>.</li>
-<li><code>String[] args</code> — command-line arguments. <code>String... args</code> is equally valid; so is <code>String args[]</code>.</li>
+<li><code>public</code>: the JVM calls it from outside the class, so it must be visible everywhere.</li>
+<li><code>static</code>: the JVM must call it <em>without creating an object</em>; there is no instance yet.</li>
+<li><code>void</code>: nothing meaningful can be returned to the JVM; the exit status comes from <code>System.exit()</code>.</li>
+<li><code>String[] args</code>: command-line arguments. <code>String... args</code> is equally valid; so is <code>String args[]</code>.</li>
 <li>The name <code>main</code> is fixed by the launcher specification.</li>
 </ul>
 <p>You <em>can</em> overload <code>main</code>, but the JVM only ever calls the <code>String[]</code> version. Since Java 21 (preview) / 25 (final), a simplified <code>void main()</code> without <code>public static</code> is allowed in unnamed classes for scripting-style programs.</p>`
@@ -176,9 +176,9 @@ System.out.println(c == d); // false  &lt;-- the classic trap</code></pre>
   q: "What is the difference between final, finally and finalize()?",
   level: "beginner", tags: ["basics"],
   a: `<ul>
-<li><code>final</code> — a modifier. On a variable: assign once. On a method: cannot be overridden. On a class: cannot be extended.</li>
-<li><code>finally</code> — a block that always executes after try/catch.</li>
-<li><code>finalize()</code> — an <code>Object</code> method the GC <em>might</em> have called before collecting. <strong>Deprecated since Java 9 and removed for removal in Java 18</strong>; it was unpredictable, could resurrect objects and delayed collection. Use <code>try-with-resources</code> or <code>java.lang.ref.Cleaner</code> instead.</li>
+<li><code>final</code>: a modifier. On a variable: assign once. On a method: cannot be overridden. On a class: cannot be extended.</li>
+<li><code>finally</code>: a block that always executes after try/catch.</li>
+<li><code>finalize()</code>: an <code>Object</code> method the GC <em>might</em> have called before collecting. <strong>Deprecated since Java 9 and removed for removal in Java 18</strong>; it was unpredictable, could resurrect objects and delayed collection. Use <code>try-with-resources</code> or <code>java.lang.ref.Cleaner</code> instead.</li>
 </ul>
 <p>Note <code>final</code> on a reference makes the <em>reference</em> immutable, not the object: <code>final List&lt;String&gt; l = new ArrayList&lt;&gt;(); l.add("x");</code> compiles fine.</p>`
 },
@@ -241,7 +241,7 @@ reassign(sb);  // sb still "hello world"</code></pre>
 <tr><th></th><th>Array</th><th>ArrayList</th></tr>
 <tr><td>Size</td><td>Fixed at creation</td><td>Grows (typically 1.5×) automatically</td></tr>
 <tr><td>Type</td><td>Primitives or objects</td><td>Objects only (autoboxes primitives)</td></tr>
-<tr><td>Type safety</td><td>Covariant — <code>Object[] o = new String[1]</code> compiles and can fail at runtime with <code>ArrayStoreException</code></td><td>Invariant generics: caught at compile time</td></tr>
+<tr><td>Type safety</td><td>Covariant: <code>Object[] o = new String[1]</code> compiles and can fail at runtime with <code>ArrayStoreException</code></td><td>Invariant generics: caught at compile time</td></tr>
 <tr><td>Length</td><td><code>arr.length</code> (field)</td><td><code>list.size()</code> (method)</td></tr>
 <tr><td>Performance</td><td>No boxing overhead, contiguous</td><td>Slight overhead, resizing copies</td></tr>
 </table>
@@ -251,10 +251,10 @@ reassign(sb);  // sb still "hello world"</code></pre>
   q: "Explain the this and super keywords",
   level: "beginner", tags: ["oop"],
   a: `<ul>
-<li><code>this</code> — reference to the current object. Used to disambiguate a shadowed field, pass the current object along, or chain to another constructor via <code>this(...)</code>.</li>
-<li><code>super</code> — reference to the parent. Used to call an overridden parent method (<code>super.save()</code>), a parent field, or the parent constructor via <code>super(...)</code>.</li>
+<li><code>this</code>: reference to the current object. Used to disambiguate a shadowed field, pass the current object along, or chain to another constructor via <code>this(...)</code>.</li>
+<li><code>super</code>: reference to the parent. Used to call an overridden parent method (<code>super.save()</code>), a parent field, or the parent constructor via <code>super(...)</code>.</li>
 </ul>
-<p>Both <code>this(...)</code> and <code>super(...)</code> must be the <em>first statement</em> in a constructor, so you can use only one of them. If you write neither, the compiler inserts an implicit <code>super()</code> — which is exactly why a parent without a no-arg constructor forces every child to call <code>super(args)</code> explicitly.</p>`
+<p>Both <code>this(...)</code> and <code>super(...)</code> must be the <em>first statement</em> in a constructor, so you can use only one of them. If you write neither, the compiler inserts an implicit <code>super()</code>, which is exactly why a parent without a no-arg constructor forces every child to call <code>super(args)</code> explicitly.</p>`
 },
 {
   q: "What is a marker interface? Are they still used?",
@@ -358,7 +358,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <li><strong>Allocation</strong>: space is reserved in the heap's Eden space, usually with a bump-the-pointer allocation in a thread-local allocation buffer (TLAB), so no locking.</li>
 <li><strong>Default initialisation</strong>: all fields zeroed (<code>0</code>, <code>false</code>, <code>null</code>).</li>
 <li><strong>Object header set</strong>: mark word (hash, GC age, lock state) plus klass pointer.</li>
-<li><strong>Constructor chain</strong> — <code>super()</code> runs first, then instance initialiser blocks and field initialisers in source order, then the constructor body.</li>
+<li><strong>Constructor chain</strong>: <code>super()</code> runs first, then instance initialiser blocks and field initialisers in source order, then the constructor body.</li>
 <li><strong>Reference assigned</strong> to the variable.</li>
 </ol>
 <p>Escape analysis can eliminate step 2 entirely: if the JIT proves an object never escapes the method, it may be scalar-replaced and never allocated on the heap at all.</p>`
@@ -408,7 +408,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <p><strong>Design guidance interviewers look for:</strong></p>
 <ul>
 <li>Throw the most <em>specific</em> exception you can; catch the most specific you can handle.</li>
-<li>Never <code>catch (Exception e) { }</code> — swallowing is how production incidents become unsolvable.</li>
+<li>Never <code>catch (Exception e) { }</code>: swallowing is how production incidents become unsolvable.</li>
 <li>Always preserve the cause: <code>throw new OrderFailedException("order " + id, e);</code> Losing the stack trace is the most common code-review comment.</li>
 <li>Do not use exceptions for control flow: they are expensive because filling in the stack trace is expensive.</li>
 <li>In a REST service, translate exceptions to HTTP semantics in one place (<code>@RestControllerAdvice</code>) and return an RFC 7807 problem detail.</li>
@@ -426,7 +426,7 @@ class ApiExceptionHandler {
 {
   q: "What are generics, type erasure, and PECS?",
   level: "advanced", hot: true, tags: ["generics"],
-  a: `<p>Generics give compile-time type safety and remove casts. At runtime the type parameters are <strong>erased</strong> — <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are both just <code>List</code>. That is why you cannot do <code>new T[]</code>, <code>instanceof List&lt;String&gt;</code>, or overload on <code>List&lt;String&gt;</code> vs <code>List&lt;Integer&gt;</code>.</p>
+  a: `<p>Generics give compile-time type safety and remove casts. At runtime the type parameters are <strong>erased</strong>: <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are both just <code>List</code>. That is why you cannot do <code>new T[]</code>, <code>instanceof List&lt;String&gt;</code>, or overload on <code>List&lt;String&gt;</code> vs <code>List&lt;Integer&gt;</code>.</p>
 <p><strong>PECS, Producer Extends, Consumer Super:</strong></p>
 <pre><code>// producer: you only READ Ts out of it
 void printAll(List&lt;? extends Number&gt; src) {

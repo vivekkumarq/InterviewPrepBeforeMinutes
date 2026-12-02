@@ -48,7 +48,7 @@ EnumSet&lt;Status&gt; closed = EnumSet.complementOf(open);    // set algebra, on
   a: `<table>
 <tr><th></th><th>Array</th><th><code>ArrayList</code></th></tr>
 <tr><td>Size</td><td><strong>Fixed</strong> at creation</td><td>Grows automatically</td></tr>
-<tr><td>Primitives</td><td><strong>Yes</strong> — <code>int[]</code> never boxes</td><td>No — <code>List&lt;Integer&gt;</code> boxes every element</td></tr>
+<tr><td>Primitives</td><td><strong>Yes</strong>: <code>int[]</code> never boxes</td><td>No: <code>List&lt;Integer&gt;</code> boxes every element</td></tr>
 <tr><td>Type safety</td><td><strong>Covariant</strong>: unsafe</td><td>Invariant: checked at compile time</td></tr>
 <tr><td>Length</td><td><code>a.length</code> (field)</td><td><code>list.size()</code> (method)</td></tr>
 <tr><td>Use for</td><td>Fixed size, primitives, hot loops</td><td>Everything else</td></tr>
@@ -80,6 +80,6 @@ Arrays.toString(a);          // "[1, 2, 3]"; plain toString gives [I@1b6d3586
 
 int[] grown = Arrays.copyOf(a, 5);
 System.arraycopy(src, 0, dst, 0, len);   // fastest — a JIT intrinsic</code></pre>
-<p><strong>The performance case:</strong> <code>int[]</code> stores values contiguously with no object headers, so a million ints cost about 4 MB against roughly 20 MB for <code>List&lt;Integer&gt;</code> — and the tight layout is far friendlier to the CPU cache. That is why DSA problems and hot numeric loops use arrays while application code uses collections.</p>`
+<p><strong>The performance case:</strong> <code>int[]</code> stores values contiguously with no object headers, so a million ints cost about 4 MB against roughly 20 MB for <code>List&lt;Integer&gt;</code>, and the tight layout is far friendlier to the CPU cache. That is why DSA problems and hot numeric loops use arrays while application code uses collections.</p>`
 }
 ]);

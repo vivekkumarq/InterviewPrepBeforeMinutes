@@ -77,7 +77,7 @@ new SpringApplicationBuilder(App.class)
 // 7. XML — legacy, still found in older enterprise codebases
 // &lt;bean id="orderService" class="com.acme.OrderService"/&gt;</code></pre>
 <p>Stereotypes for classes you own, <code>@Bean</code> for classes you do not (or that need construction logic), and programmatic registration only when the <em>set</em> of beans is genuinely dynamic: multi-tenant datasources, plugins.</p>
-<p><strong>The follow-up to expect:</strong> "what is the difference between <code>@Component</code> and <code>@Bean</code>?" — <code>@Component</code> is on the class and found by scanning, so you cannot use it for a third-party type you cannot annotate. <code>@Bean</code> is a factory method you control, which also lets you register several beans of the same type with different configuration.</p>`
+<p><strong>The follow-up to expect:</strong> "what is the difference between <code>@Component</code> and <code>@Bean</code>?": <code>@Component</code> is on the class and found by scanning, so you cannot use it for a third-party type you cannot annotate. <code>@Bean</code> is a factory method you control, which also lets you register several beans of the same type with different configuration.</p>`
 },
 {
   q: "How does Spring resolve a bean when there are multiple implementations of an interface?",
@@ -262,10 +262,10 @@ public class TimingBeanPostProcessor implements BeanPostProcessor, Ordered {
 }</code></pre>
 <p><strong>What Spring itself uses this mechanism for</strong>: which is the real answer to "what would you use it for":</p>
 <ul>
-<li><code>AutowiredAnnotationBeanPostProcessor</code> — processes <code>@Autowired</code> and <code>@Value</code>.</li>
-<li><code>CommonAnnotationBeanPostProcessor</code> — <code>@PostConstruct</code>, <code>@PreDestroy</code>, <code>@Resource</code>.</li>
-<li><code>AnnotationAwareAspectJAutoProxyCreator</code> — creates every AOP proxy, so <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Async</code> all flow through here.</li>
-<li><code>ConfigurationPropertiesBindingPostProcessor</code> — binds <code>@ConfigurationProperties</code>.</li>
+<li><code>AutowiredAnnotationBeanPostProcessor</code>: processes <code>@Autowired</code> and <code>@Value</code>.</li>
+<li><code>CommonAnnotationBeanPostProcessor</code>: <code>@PostConstruct</code>, <code>@PreDestroy</code>, <code>@Resource</code>.</li>
+<li><code>AnnotationAwareAspectJAutoProxyCreator</code>: creates every AOP proxy, so <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Async</code> all flow through here.</li>
+<li><code>ConfigurationPropertiesBindingPostProcessor</code>: binds <code>@ConfigurationProperties</code>.</li>
 </ul>
 <p><strong>The gotcha you must mention:</strong> a <code>BeanPostProcessor</code> is itself a bean, and it must exist <em>before</em> the beans it processes. So anything it depends on is instantiated very early (before other post-processors are registered) and therefore does <strong>not</strong> get post-processed itself. Spring logs a warning: <em>"is not eligible for getting processed by all BeanPostProcessors"</em>. In practice that means such a bean will not be proxied, so <code>@Transactional</code> on it silently does nothing.</p>
 <p>Keep <code>BeanPostProcessor</code>s dependency-free, or inject lazily via <code>ObjectProvider</code>. And prefer plain AOP (<code>@Aspect</code>) when it can express what you need. A post-processor is a much lower-level tool.</p>`

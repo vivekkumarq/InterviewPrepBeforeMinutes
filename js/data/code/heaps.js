@@ -285,7 +285,7 @@ def top_k(a: list[int], k: int) -> list[int]:
                 return out
     return out` }
   ],
-  note: `<p>Bucket sort works here only because frequencies are bounded by n. That is the same reason counting sort beats the comparison lower bound — a bounded key range lets you index instead of compare.</p>`
+  note: `<p>Bucket sort works here only because frequencies are bounded by n. That is the same reason counting sort beats the comparison lower bound: a bounded key range lets you index instead of compare.</p>`
 },
 {
   slug: "merge-k-sorted-lists", n: 95, title: "Merge K Sorted Lists", difficulty: "hard",

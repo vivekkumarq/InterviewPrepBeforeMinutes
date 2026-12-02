@@ -54,7 +54,7 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');   // fail loudly
   return ctx;
 }</code></pre>
-<p><strong>The main pitfall:</strong> <em>every</em> consumer of a context re-renders whenever the context value changes — <code>React.memo</code> does not help, because context bypasses props. Two consequences:</p>
+<p><strong>The main pitfall:</strong> <em>every</em> consumer of a context re-renders whenever the context value changes: <code>React.memo</code> does not help, because context bypasses props. Two consequences:</p>
 <ol>
 <li><strong>An unmemoised object literal as the value</strong> creates a new reference every render, so all consumers re-render constantly. The <code>useMemo</code> above is not optional.</li>
 <li><strong>Mixing fast-changing and slow-changing values in one context</strong> means a theme consumer re-renders when the cursor position updates. <strong>Split the contexts</strong> by change frequency:</li>
@@ -101,7 +101,7 @@ export function useAuth() {
 <p><strong>What error boundaries do NOT catch</strong>: this is the substance of the question:</p>
 <ul>
 <li><strong>Event handlers</strong>: an error in an <code>onClick</code> is a normal JavaScript error. Use try/catch.</li>
-<li><strong>Asynchronous code</strong> — <code>setTimeout</code>, promises, <code>async</code> functions.</li>
+<li><strong>Asynchronous code</strong>: <code>setTimeout</code>, promises, <code>async</code> functions.</li>
 <li><strong>Server-side rendering.</strong></li>
 <li><strong>Errors thrown in the boundary itself.</strong></li>
 </ul>

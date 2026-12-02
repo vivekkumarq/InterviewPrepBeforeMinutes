@@ -98,7 +98,7 @@ class Foo:
         self._second_done.wait()
         r()` }
   ],
-  note: `<p>A busy-wait on a <code>volatile</code> flag would also "work" and is the wrong answer: it burns a core spinning. Say why you rejected it — that reasoning is what is being graded.</p>`
+  note: `<p>A busy-wait on a <code>volatile</code> flag would also "work" and is the wrong answer: it burns a core spinning. Say why you rejected it: that reasoning is what is being graded.</p>`
 },
 {
   slug: "odd-even-threads", n: 191, title: "Two Threads Take Turns: Odd and Even", difficulty: "medium",
@@ -172,7 +172,7 @@ class OddEven:
 },
 {
   slug: "fizzbuzz-threads", n: 192, title: "FizzBuzz With Four Threads", difficulty: "medium",
-  statement: `<p>Four threads — fizz, buzz, fizzbuzz and number — cooperate to print FizzBuzz from 1 to n in order.</p>`,
+  statement: `<p>Four threads, fizz, buzz, fizzbuzz and number, cooperate to print FizzBuzz from 1 to n in order.</p>`,
   approaches: [
     { name: "One shared counter, four predicates", time: "—", space: "O(1)", best: true,
       note: "Each thread waits until the counter is a value it owns. Only one predicate can be true at a time, so exactly one thread proceeds per number.",
@@ -314,7 +314,7 @@ class H2O:
             self._oxygen.release()` }
   ],
   note: `<p>Both mechanisms are needed and they do different jobs. The <strong>semaphores</strong> control who may join the current molecule; the <strong>barrier</strong> stops anyone leaving until all three have arrived. Drop the barrier and two hydrogens could be emitted before any oxygen shows up.</p>
-<p>Release the permit only <em>after</em> the barrier, in a <code>finally</code> — releasing earlier lets a fourth thread into a molecule that is still forming.</p>`
+<p>Release the permit only <em>after</em> the barrier, in a <code>finally</code>: releasing earlier lets a fourth thread into a molecule that is still forming.</p>`
 },
 {
   slug: "dining-philosophers", n: 194, title: "Dining Philosophers", difficulty: "hard",

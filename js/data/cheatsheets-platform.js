@@ -28,7 +28,7 @@ registerSheet("rest-api", [
   { h: "Idempotency", t: "code", lang: "http", code:
 "POST /api/payments\nIdempotency-Key: 4f3a2b1c-...      # CLIENT generates one per logical op\n\n# Store the key WITH the response, in the same transaction as the effect.\n# Same key + different body -> 422. Key still in flight -> 409 + Retry-After.\n# Use a unique constraint, not check-then-insert: two retries race." },
   { h: "Versioning", t: "list", items: [
-    "URI path <code>/api/v1/...</code> — most common, visible, cacheable.",
+    "URI path <code>/api/v1/...</code>: most common, visible, cacheable.",
     "<b>Non-breaking</b>: adding an optional field, a new endpoint, relaxing validation.",
     "<b>Breaking</b>: removing/renaming a field, changing a type, tightening validation.",
     "Tolerant reader: clients must ignore unknown fields, so the server can add freely.",
@@ -69,7 +69,7 @@ registerSheet("kafka", [
   { h: "Core model", t: "list", items: [
     "A <b>topic</b> is split into <b>partitions</b>; a partition is an ordered, append-only log.",
     "Ordering is guaranteed <b>per partition</b>, never across a topic.",
-    "The partition is chosen by <code>hash(key) % partitions</code> — same key, same partition.",
+    "The partition is chosen by <code>hash(key) % partitions</code>: same key, same partition.",
     "<b>Max parallelism = number of partitions.</b> Extra consumers sit idle.",
     "Consumers in a group each own partitions; offsets are committed per group."
   ]},
@@ -170,7 +170,7 @@ registerSheet("system-design", [
 registerSheet("design-patterns", [
   { h: "Creational", t: "table", rows: [
     ["Pattern", "Use when", "In the JDK"],
-    ["Singleton", "Exactly one instance", "<code>Runtime</code> — prefer DI"],
+    ["Singleton", "Exactly one instance", "<code>Runtime</code>: prefer DI"],
     ["Factory Method", "Subclass decides the type", "<code>Calendar.getInstance()</code>"],
     ["Abstract Factory", "Families of related objects", "<code>DocumentBuilderFactory</code>"],
     ["<b>Builder</b>", "Many optional params, immutability", "<code>StringBuilder</code>, <code>HttpRequest</code>"],

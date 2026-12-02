@@ -113,7 +113,7 @@ appendTopic("typescript", [
 <tr><th>#</th><th>Call form</th><th><code>this</code> is</th></tr>
 <tr><td>1</td><td><code>new Fn()</code></td><td>The newly created object</td></tr>
 <tr><td>2</td><td><code>fn.call(x)</code> / <code>.apply(x)</code> / <code>.bind(x)</code></td><td><code>x</code></td></tr>
-<tr><td>3</td><td><code>obj.fn()</code></td><td><code>obj</code> — whatever is left of the dot</td></tr>
+<tr><td>3</td><td><code>obj.fn()</code></td><td><code>obj</code>: whatever is left of the dot</td></tr>
 <tr><td>4</td><td><code>fn()</code> standalone</td><td><code>undefined</code> in strict mode / modules, else <code>globalThis</code></td></tr>
 <tr><td>5</td><td><strong>Arrow function</strong></td><td><strong>Whatever it was where the arrow was written</strong>: it has no <code>this</code></td></tr>
 <tr><td>6</td><td>Class field arrow</td><td>The instance, permanently</td></tr>

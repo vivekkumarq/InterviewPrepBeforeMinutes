@@ -64,6 +64,6 @@ void ship(Postcode postcode) { }     // instead of taking an Order and digging</
 <tr><td>Getters that only feed other getters</td><td>An anaemic model: behaviour lives outside the data</td></tr>
 </table>
 <p><strong>The important exception:</strong> fluent APIs chain deliberately. <code>stream().filter().map()</code> and <code>HttpRequest.newBuilder().uri(u).build()</code> return <em>the same abstraction</em> at each step, so there is no hidden structural coupling. The rule is about traversing a data structure, not about counting dots.</p>
-<p><strong>You could say:</strong> "It is a coupling heuristic, not a law. When I see a long navigation chain I ask whether the caller should be asking a question instead of fetching data to answer it itself — <code>order.canShipTo(country)</code> rather than pulling the address apart from outside."</p>`
+<p><strong>You could say:</strong> "It is a coupling heuristic, not a law. When I see a long navigation chain I ask whether the caller should be asking a question instead of fetching data to answer it itself: <code>order.canShipTo(country)</code> rather than pulling the address apart from outside."</p>`
 }
 ]);

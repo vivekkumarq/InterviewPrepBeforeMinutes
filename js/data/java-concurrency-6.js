@@ -151,7 +151,7 @@ void transfer(Account a, Account b, BigDecimal amt) {
 <tr><th>Coffman condition</th><th>Break it by</th></tr>
 <tr><td>Mutual exclusion</td><td>Immutable data, or lock-free structures</td></tr>
 <tr><td>Hold and wait</td><td>Acquire everything at once, or nothing</td></tr>
-<tr><td>No pre-emption</td><td><code>tryLock(timeout)</code> — back off and retry</td></tr>
+<tr><td>No pre-emption</td><td><code>tryLock(timeout)</code>: back off and retry</td></tr>
 <tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong>: the practical fix, and the one to name</td></tr>
 </table>
 <pre><code>// tryLock — break the "no pre-emption" condition instead

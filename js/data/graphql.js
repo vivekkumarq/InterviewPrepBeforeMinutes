@@ -5,7 +5,7 @@ registerTopic("graphql", [
   a: `<p>GraphQL is a query language and runtime for APIs. The client sends a query describing exactly the data it wants, and the server returns exactly that shape.</p>
 <p><strong>The two problems it solves:</strong></p>
 <ul>
-<li><strong>Over-fetching</strong> — <code>GET /users/1</code> returns 40 fields when the mobile screen needs 3.</li>
+<li><strong>Over-fetching</strong>: <code>GET /users/1</code> returns 40 fields when the mobile screen needs 3.</li>
 <li><strong>Under-fetching</strong>: the client makes 5 sequential REST calls to build one screen (user → orders → items → product → reviews), each round trip adding latency.</li>
 </ul>
 <pre><code>query {
@@ -290,7 +290,7 @@ query Search($q: String!) {
     ... on Customer { name email }
   }
 }</code></pre>
-<p><strong>Built-in directives:</strong> <code>@include(if:)</code> and <code>@skip(if:)</code> for conditional fields, <code>@deprecated(reason:)</code> in the schema. You can define custom ones — <code>@auth(requires: ADMIN)</code>, <code>@rateLimit</code>, <code>@cacheControl</code> — implemented as schema wiring or instrumentation.</p>
+<p><strong>Built-in directives:</strong> <code>@include(if:)</code> and <code>@skip(if:)</code> for conditional fields, <code>@deprecated(reason:)</code> in the schema. You can define custom ones, <code>@auth(requires: ADMIN)</code>, <code>@rateLimit</code>, <code>@cacheControl</code>, implemented as schema wiring or instrumentation.</p>
 <p>The <code>__typename</code> meta-field is essential when working with unions and interfaces; client caches like Apollo rely on it plus <code>id</code> for normalisation.</p>`
 },
 {
@@ -368,7 +368,7 @@ class OrderControllerTest {
   level: "advanced", tags: ["production", "observability"],
   a: `<p>The hard part is that every request hits the same endpoint with the same status code, so ordinary HTTP metrics tell you nothing.</p>
 <ol>
-<li><strong>Name every operation</strong> and require it — <code>query GetOrderDetails { ... }</code>. Then tag metrics and traces by operation name, so you have per-operation latency and error rates instead of one meaningless <code>/graphql</code> aggregate.</li>
+<li><strong>Name every operation</strong> and require it: <code>query GetOrderDetails { ... }</code>. Then tag metrics and traces by operation name, so you have per-operation latency and error rates instead of one meaningless <code>/graphql</code> aggregate.</li>
 <li><strong>Field-level tracing</strong>: an <code>Instrumentation</code> that records resolver duration reveals which field is slow. This is where you find the resolver quietly making 400 database calls.</li>
 <li><strong>Track resolver counts per request</strong>: a sudden jump means a DataLoader stopped batching.</li>
 <li><strong>Log the errors array</strong>, not just HTTP status; alert on error <em>rate per operation</em>, since a 200 response can be entirely errors.</li>

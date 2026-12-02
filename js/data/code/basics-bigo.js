@@ -58,7 +58,7 @@ questions: [
         j -= 1
     return "".join(c)` }
   ],
-  note: `<p><strong>Follow-up they like:</strong> reverse the <em>words</em> instead of the characters. Split, reverse the list, join — but ask first whether multiple spaces must be preserved, because that single question changes the whole implementation.</p>`
+  note: `<p><strong>Follow-up they like:</strong> reverse the <em>words</em> instead of the characters. Split, reverse the list, join, but ask first whether multiple spaces must be preserved, because that single question changes the whole implementation.</p>`
 },
 {
   slug: "palindrome-check", n: 2, title: "Palindrome Check", difficulty: "easy",
@@ -162,7 +162,7 @@ questions: [
             out += "Buzz"
         print(out or i)` }
   ],
-  note: `<p><strong>The follow-up is the real test:</strong> "now add 7 becomes Bazz". With the first approach you need every combination — 21, 35, 105. With the second you add two lines. Mention that trade-off unprompted.</p>`
+  note: `<p><strong>The follow-up is the real test:</strong> "now add 7 becomes Bazz". With the first approach you need every combination: 21, 35, 105. With the second you add two lines. Mention that trade-off unprompted.</p>`
 },
 {
   slug: "factorial", n: 4, title: "Factorial", difficulty: "easy",
@@ -250,7 +250,7 @@ def fib(n: int) -> int:
         a, b = b, a + b
     return a` }
   ],
-  note: `<p>There is also an O(log n) form using matrix exponentiation. Worth naming — "there's a log-n matrix-power version if n is huge" — but nobody expects you to write it under time pressure.</p>`
+  note: `<p>There is also an O(log n) form using matrix exponentiation. Worth naming ("there's a log-n matrix-power version if n is huge"), but nobody expects you to write it under time pressure.</p>`
 },
 {
   slug: "is-prime", n: 6, title: "Is It a Prime Number?", difficulty: "easy",
@@ -330,7 +330,7 @@ def fib(n: int) -> int:
             composite[j] = True
     return out` }
   ],
-  note: `<p><strong>The trade-off to state:</strong> the sieve buys speed with O(n) memory. For n = 10⁹ that array does not fit, and you would need a segmented sieve — worth naming even if you do not write it.</p>`
+  note: `<p><strong>The trade-off to state:</strong> the sieve buys speed with O(n) memory. For n = 10⁹ that array does not fit, and you would need a segmented sieve: worth naming even if you do not write it.</p>`
 },
 {
   slug: "gcd", n: 8, title: "Greatest Common Divisor (GCD)", difficulty: "easy",
@@ -370,7 +370,7 @@ public static long lcm(int a, int b) {
 def lcm(a: int, b: int) -> int:
     return a // gcd(a, b) * b` }
   ],
-  note: `<p>In the LCM, dividing before multiplying is not stylistic — <code>a * b</code> can overflow even when the correct answer fits comfortably.</p>`
+  note: `<p>In the LCM, dividing before multiplying is not stylistic: <code>a * b</code> can overflow even when the correct answer fits comfortably.</p>`
 },
 {
   slug: "power", n: 9, title: "Power (x to the n)", difficulty: "medium",
@@ -454,6 +454,6 @@ def lcm(a: int, b: int) -> int:
     result *= sign
     return 0 if result < -2**31 or result > 2**31 - 1 else result` }
   ],
-  note: `<p>Java's <code>%</code> keeps the sign of the left operand, so this handles negatives without a special case. Python's <code>%</code> does not — which is exactly why the Python version strips the sign first and reapplies it. That difference catches people who translate the code literally between the two languages.</p>`
+  note: `<p>Java's <code>%</code> keeps the sign of the left operand, so this handles negatives without a special case. Python's <code>%</code> does not, which is exactly why the Python version strips the sign first and reapplies it. That difference catches people who translate the code literally between the two languages.</p>`
 }
 ]});

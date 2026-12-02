@@ -48,7 +48,7 @@ questions: [
             best = x
     return best` }
   ],
-  note: `<p>Seeding with <code>Integer.MIN_VALUE</code> works too, but seeding with <code>0</code> is the classic bug — it silently returns 0 for <code>[-5, -2, -9]</code>.</p>`
+  note: `<p>Seeding with <code>Integer.MIN_VALUE</code> works too, but seeding with <code>0</code> is the classic bug: it silently returns 0 for <code>[-5, -2, -9]</code>.</p>`
 },
 {
   slug: "second-largest", n: 12, title: "Second Largest Number", difficulty: "easy",
@@ -193,7 +193,7 @@ private static void reverse(int[] a, int i, int j) {
             write += 1
     return write` }
   ],
-  note: `<p>The read/write pointer pair is the same shape as <em>move zeroes</em> and <em>remove element</em> — one traversal, one compaction. Recognise it once and three problems collapse into one.</p>`
+  note: `<p>The read/write pointer pair is the same shape as <em>move zeroes</em> and <em>remove element</em>: one traversal, one compaction. Recognise it once and three problems collapse into one.</p>`
 },
 {
   slug: "move-zeroes", n: 16, title: "Move Zeroes to the End", difficulty: "easy",
@@ -420,7 +420,7 @@ out = [total // x for x in a]` },
         right *= a[i]
     return out` }
   ],
-  note: `<p>Handles zeros for free — nothing is ever divided, so a zero simply contributes a zero factor wherever it belongs.</p>`
+  note: `<p>Handles zeros for free: nothing is ever divided, so a zero simply contributes a zero factor wherever it belongs.</p>`
 },
 {
   slug: "majority-element", n: 21, title: "Majority Element", difficulty: "easy",
@@ -458,7 +458,7 @@ def majority(a: list[int]) -> int:
         count += 1 if x == candidate else -1
     return candidate` }
   ],
-  note: `<p>Boyer–Moore assumes a majority exists. If it might not, add a second pass to verify the candidate really does occur more than n/2 times — interviewers ask this follow-up almost every time.</p>`
+  note: `<p>Boyer–Moore assumes a majority exists. If it might not, add a second pass to verify the candidate really does occur more than n/2 times: interviewers ask this follow-up almost every time.</p>`
 },
 {
   slug: "missing-number", n: 22, title: "Missing Number", difficulty: "easy",
@@ -494,7 +494,7 @@ def majority(a: list[int]) -> int:
 },
 {
   slug: "sort-colors", n: 23, title: "Sort 0s, 1s and 2s", difficulty: "medium",
-  statement: `<p>Sort an array containing only 0, 1 and 2 — in a single pass, in place.</p>`,
+  statement: `<p>Sort an array containing only 0, 1 and 2: in a single pass, in place.</p>`,
   approaches: [
     { name: "Count and overwrite", time: "O(n)", space: "O(1)",
       note: "Count each value, then rewrite the array. Two passes, and it fails if the elements are objects carrying other data.",
@@ -542,7 +542,7 @@ private static void swap(int[] a, int i, int j) {
             a[mid], a[high] = a[high], a[mid]
             high -= 1          # mid stays put` }
   ],
-  note: `<p>That one line — not advancing <code>mid</code> after a swap with <code>high</code> — <em>is</em> the interview question. Advancing it skips an unexamined value and the array comes out subtly wrong.</p>`
+  note: `<p>That one line, not advancing <code>mid</code> after a swap with <code>high</code>, <em>is</em> the interview question. Advancing it skips an unexamined value and the array comes out subtly wrong.</p>`
 },
 {
   slug: "merge-intervals", n: 24, title: "Merge Overlapping Intervals", difficulty: "medium",
@@ -626,7 +626,7 @@ def count(a: list[int], k: int) -> int:
         seen[running] += 1
     return total` }
   ],
-  note: `<p><strong>Why not a sliding window?</strong> Because negatives are allowed. Growing the window no longer increases the sum monotonically, so "shrink while too big" is unsound. Ask about negatives before choosing — that single question decides the algorithm.</p>`
+  note: `<p><strong>Why not a sliding window?</strong> Because negatives are allowed. Growing the window no longer increases the sum monotonically, so "shrink while too big" is unsound. Ask about negatives before choosing: that single question decides the algorithm.</p>`
 },
 {
   slug: "container-most-water", n: 26, title: "Container With Most Water", difficulty: "medium",
@@ -667,7 +667,7 @@ def count(a: list[int], k: int) -> int:
             j -= 1
     return best` }
   ],
-  note: `<p>That argument — "moving the taller line cannot help" — is the proof the interviewer wants. Say it before you write the loop.</p>`
+  note: `<p>That argument, "moving the taller line cannot help", is the proof the interviewer wants. Say it before you write the loop.</p>`
 },
 {
   slug: "three-sum", n: 27, title: "Three Numbers That Sum to Zero (3Sum)", difficulty: "medium",
@@ -727,7 +727,7 @@ def count(a: list[int], k: int) -> int:
                 k -= 1
     return out` }
   ],
-  note: `<p>The three duplicate skips are the whole difficulty. Without them the answer is right but contains repeats — and that is exactly what the test cases check.</p>`
+  note: `<p>The three duplicate skips are the whole difficulty. Without them the answer is right but contains repeats, and that is exactly what the test cases check.</p>`
 },
 {
   slug: "trapping-rain-water", n: 28, title: "Trapping Rain Water", difficulty: "hard",
@@ -809,7 +809,7 @@ def count(a: list[int], k: int) -> int:
             j -= 1
     return total` }
   ],
-  note: `<p>There is also a monotonic-stack solution that fills basin by basin — same O(n), and worth naming if the interviewer asks for another angle.</p>`
+  note: `<p>There is also a monotonic-stack solution that fills basin by basin: same O(n), and worth naming if the interviewer asks for another angle.</p>`
 },
 {
   slug: "spiral-matrix", n: 29, title: "Spiral Order of a Matrix", difficulty: "medium",

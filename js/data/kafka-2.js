@@ -15,7 +15,7 @@ acks: all
 enable.idempotence: true
 max.in.flight.requests.per.connection: 5</code></pre>
 <p><strong>The <code>linger.ms</code> trade-off is the heart of this question:</strong> the default is 0, meaning "send immediately", which produces many small requests. Setting it to 5–20 ms lets batches fill, which dramatically improves throughput and compression ratio at the cost of a few milliseconds of latency. For most event pipelines that is an excellent trade; for a low-latency request path it is not.</p>
-<p><strong>Compression matters more than people expect:</strong> it applies to the whole batch, so bigger batches compress far better. <code>lz4</code> and <code>zstd</code> are the usual choices — <code>gzip</code> costs too much CPU, <code>snappy</code> is fast but compresses less. Compressed batches also stay compressed on disk and are served compressed to consumers, so you save network and storage on every hop.</p>
+<p><strong>Compression matters more than people expect:</strong> it applies to the whole batch, so bigger batches compress far better. <code>lz4</code> and <code>zstd</code> are the usual choices: <code>gzip</code> costs too much CPU, <code>snappy</code> is fast but compresses less. Compressed batches also stay compressed on disk and are served compressed to consumers, so you save network and storage on every hop.</p>
 <pre><code>// send() is ASYNC and returns a Future — never ignore the result
 producer.send(record, (metadata, exception) -&gt; {
     if (exception != null) log.error("publish failed key={}", record.key(), exception);
@@ -44,7 +44,7 @@ public void consume(List&lt;OrderEvent&gt; events, Acknowledgment ack) {
 <li><strong>Add partitions</strong> if you have hit the ceiling, but remember this breaks key-to-partition affinity for existing keys.</li>
 <li><strong>Increase <code>concurrency</code></strong> in Spring Kafka, which creates that many consumer threads in one application instance.</li>
 <li><strong>Parallelise within a partition</strong>: only if ordering does not matter, since handing records to a thread pool destroys the ordering guarantee Kafka gave you.</li>
-<li><strong>Tune the poll loop</strong> — <code>max.poll.records</code>, <code>fetch.min.bytes</code>, <code>max.partition.fetch.bytes</code>.</li>
+<li><strong>Tune the poll loop</strong>: <code>max.poll.records</code>, <code>fetch.min.bytes</code>, <code>max.partition.fetch.bytes</code>.</li>
 </ol>
 <p><strong>Alert on lag, not on throughput</strong>: and alert on lag <em>trend</em> rather than an absolute number, since a healthy service often has bursty lag. Use Kafka Lag Exporter or Burrow, and consider <strong>KEDA</strong> to autoscale consumer pods on lag directly, which is far more responsive than CPU-based scaling.</p>`
 },

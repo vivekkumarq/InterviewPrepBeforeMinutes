@@ -101,7 +101,7 @@ java -jar app.jar --debug
 # Turn one off
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
 spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</code></pre>
-<p><strong>Writing your own starter, briefly:</strong> an <code>@AutoConfiguration</code> class with the right conditions, a <code>@ConfigurationProperties</code> type for its settings, and an entry in <code>AutoConfiguration.imports</code>. The convention is two artefacts — <code>x-spring-boot-starter</code> (dependencies only) and <code>x-spring-boot-autoconfigure</code> (the code).</p>
+<p><strong>Writing your own starter, briefly:</strong> an <code>@AutoConfiguration</code> class with the right conditions, a <code>@ConfigurationProperties</code> type for its settings, and an entry in <code>AutoConfiguration.imports</code>. The convention is two artefacts: <code>x-spring-boot-starter</code> (dependencies only) and <code>x-spring-boot-autoconfigure</code> (the code).</p>
 <p><strong>The modern wrinkle:</strong> Boot 3's AOT processing evaluates these conditions at <em>build</em> time for native images, which is why a native binary starts in milliseconds. The whole condition-evaluation phase has already happened.</p>`
 }
 ]);

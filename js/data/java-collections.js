@@ -53,8 +53,8 @@ registerTopic("java-collections", [
   level: "beginner", hot: true, tags: ["hashmap", "internals"],
   a: `<p>A <code>HashMap</code> is an array of buckets; each bucket holds a linked list (or, from Java 8, a red-black tree).</p>
 <ol>
-<li><code>hash(key)</code> = <code>h = key.hashCode(); h ^ (h &gt;&gt;&gt; 16)</code> — the XOR spreads high bits down, because the index only uses the low bits.</li>
-<li><code>index = hash &amp; (n - 1)</code> — a bitmask instead of modulo, which is why capacity is always a power of two.</li>
+<li><code>hash(key)</code> = <code>h = key.hashCode(); h ^ (h &gt;&gt;&gt; 16)</code>: the XOR spreads high bits down, because the index only uses the low bits.</li>
+<li><code>index = hash &amp; (n - 1)</code>: a bitmask instead of modulo, which is why capacity is always a power of two.</li>
 <li>If the bucket is empty, store the node. If occupied, walk the chain comparing <code>hash</code> first, then <code>equals()</code>. Match → replace value; no match → append.</li>
 <li>When a chain reaches <strong>8</strong> nodes <em>and</em> the table is at least <strong>64</strong> buckets, it converts to a red-black tree, making worst-case lookup O(log n) instead of O(n). It untreeifies below 6.</li>
 <li>When <code>size &gt; capacity × loadFactor</code> (default 0.75), the table <strong>resizes to 2×</strong> and rehashes. Java 8 splits each bucket into a "lo" and "hi" list without recomputing hashes.</li>
@@ -136,8 +136,8 @@ list.removeIf(s -&gt; s.startsWith("x"));                  // best, Java 8+
 
 Iterator&lt;String&gt; it = list.iterator();                  // classic
 while (it.hasNext()) if (it.next().startsWith("x")) it.remove();</code></pre>
-<p><strong>Fail-safe</strong> (more accurately <em>weakly consistent</em>) iterators — <code>ConcurrentHashMap</code>, <code>CopyOnWriteArrayList</code> — iterate over a snapshot or tolerate concurrent change, never throw CME, but may not reflect the very latest state.</p>
-<blockquote><p><strong>Trick question:</strong> removing the second-to-last element in a for-each on an <code>ArrayList</code> does <em>not</em> throw — <code>hasNext()</code> returns false early and the loop exits silently. Proof that fail-fast is best-effort.</p></blockquote>`
+<p><strong>Fail-safe</strong> (more accurately <em>weakly consistent</em>) iterators, <code>ConcurrentHashMap</code>, <code>CopyOnWriteArrayList</code>, iterate over a snapshot or tolerate concurrent change, never throw CME, but may not reflect the very latest state.</p>
+<blockquote><p><strong>Trick question:</strong> removing the second-to-last element in a for-each on an <code>ArrayList</code> does <em>not</em> throw: <code>hasNext()</code> returns false early and the loop exits silently. Proof that fail-fast is best-effort.</p></blockquote>`
 },
 {
   q: "Comparable vs Comparator",
@@ -162,7 +162,7 @@ var bySalaryDescThenName = Comparator
 
 list.sort(bySalaryDescThenName);
 list.sort(Comparator.comparing(Employee::joined, Comparator.nullsLast(naturalOrder())));</code></pre>
-<p>Both must be consistent with <code>equals()</code> if the objects go into a <code>TreeSet</code>/<code>TreeMap</code> — otherwise the set will treat "equal by comparator" objects as duplicates and drop them.</p>`
+<p>Both must be consistent with <code>equals()</code> if the objects go into a <code>TreeSet</code>/<code>TreeMap</code>: otherwise the set will treat "equal by comparator" objects as duplicates and drop them.</p>`
 },
 {
   q: "What is the load factor and initial capacity? How do you size a HashMap correctly?",
@@ -241,13 +241,13 @@ Map&lt;K,V&gt; cache = Collections.synchronizedMap(new LruCache&lt;&gt;(1000));<
   q: "How do you make a collection thread-safe? Compare the options.",
   level: "advanced", tags: ["concurrency"],
   a: `<ol>
-<li><strong>Concurrent collections (best)</strong> — <code>ConcurrentHashMap</code>, <code>ConcurrentLinkedQueue</code>, <code>CopyOnWriteArrayList</code>, <code>ConcurrentSkipListMap</code> (sorted + concurrent). Purpose-built, fine-grained locking.</li>
-<li><strong>Synchronized wrappers</strong> — <code>Collections.synchronizedList(list)</code>. One global lock, and <em>iteration still needs manual synchronisation on the wrapper</em>, which people forget:
+<li><strong>Concurrent collections (best)</strong>: <code>ConcurrentHashMap</code>, <code>ConcurrentLinkedQueue</code>, <code>CopyOnWriteArrayList</code>, <code>ConcurrentSkipListMap</code> (sorted + concurrent). Purpose-built, fine-grained locking.</li>
+<li><strong>Synchronized wrappers</strong>: <code>Collections.synchronizedList(list)</code>. One global lock, and <em>iteration still needs manual synchronisation on the wrapper</em>, which people forget:
 <pre><code>List&lt;String&gt; sync = Collections.synchronizedList(new ArrayList&lt;&gt;());
 synchronized (sync) {              // required!
     for (String s : sync) { ... }
 }</code></pre></li>
-<li><strong>Immutable collections</strong> — <code>List.of()</code>, <code>Map.of()</code>, <code>List.copyOf()</code>. Thread-safe by construction and the cheapest correct answer when the data does not change.</li>
+<li><strong>Immutable collections</strong>: <code>List.of()</code>, <code>Map.of()</code>, <code>List.copyOf()</code>. Thread-safe by construction and the cheapest correct answer when the data does not change.</li>
 <li><strong>Confinement</strong>: keep the collection inside one thread (e.g. a per-request scope) and never share it. No synchronisation needed at all.</li>
 </ol>
 <p>Critical point: making individual operations atomic does <em>not</em> make compound operations atomic. <code>if (!list.contains(x)) list.add(x)</code> is racy on any of these.</p>`
@@ -286,7 +286,7 @@ Task t = queue.take();   // blocks until an element arrives</code></pre>
 <tr><td>Applies to</td><td>Vector, Hashtable</td><td>All collections</td><td><code>List</code> only</td></tr>
 <tr><td>Fail-fast</td><td>No</td><td>Yes</td><td>Yes</td></tr>
 </table>
-<p>Since Java 8 you also have <code>Iterable.forEach(Consumer)</code> and <code>Spliterator</code> — the latter powers parallel streams by supporting <code>trySplit()</code> to divide the source across threads.</p>`
+<p>Since Java 8 you also have <code>Iterable.forEach(Consumer)</code> and <code>Spliterator</code>: the latter powers parallel streams by supporting <code>trySplit()</code> to divide the source across threads.</p>`
 },
 {
   q: "How would you sort a Map by its values?",
@@ -336,7 +336,7 @@ EnumSet&lt;OrderStatus&gt; terminal = EnumSet.of(DELIVERED, CANCELLED);</code></
   level: "advanced", tags: ["queue", "legacy"],
   a: `<p><code>Stack</code> extends <code>Vector</code>, which brings three problems:</p>
 <ul>
-<li>Every method is <code>synchronized</code> — you pay for locking you almost never need.</li>
+<li>Every method is <code>synchronized</code>: you pay for locking you almost never need.</li>
 <li>It inherits <code>Vector</code>'s list API, so <code>stack.get(0)</code> and <code>insertElementAt</code> are exposed. An LSP violation that lets callers break stack semantics.</li>
 <li>Iteration order is bottom-to-top, the opposite of what a stack should give you.</li>
 </ul>
@@ -391,7 +391,7 @@ rates.descendingMap();</code></pre>
   q: "What is a Spliterator and how do parallel streams use it?",
   level: "advanced", tags: ["streams", "internals"],
   a: `<p><code>Spliterator</code> ("splittable iterator", Java 8) is the source abstraction behind streams. Beyond <code>tryAdvance</code> (one element), it offers <code>trySplit()</code>, which hands back a second Spliterator covering part of the data so the fork/join pool can process halves in parallel.</p>
-<p>It also reports <strong>characteristics</strong> — <code>SIZED</code>, <code>ORDERED</code>, <code>DISTINCT</code>, <code>SORTED</code>, <code>IMMUTABLE</code>, <code>NONNULL</code>, <code>CONCURRENT</code> — that the stream pipeline uses to optimise (e.g. skip a <code>distinct()</code> on an already-<code>DISTINCT</code> source, or size the output array exactly).</p>
+<p>It also reports <strong>characteristics</strong>, <code>SIZED</code>, <code>ORDERED</code>, <code>DISTINCT</code>, <code>SORTED</code>, <code>IMMUTABLE</code>, <code>NONNULL</code>, <code>CONCURRENT</code>, that the stream pipeline uses to optimise (e.g. skip a <code>distinct()</code> on an already-<code>DISTINCT</code> source, or size the output array exactly).</p>
 <p><strong>Why it matters practically:</strong> splitting quality determines parallel speedup. <code>ArrayList</code> and arrays split perfectly in half (O(1), SIZED); <code>LinkedList</code> and <code>Stream.iterate</code> split badly or not at all, so <code>.parallelStream()</code> on them is usually slower than sequential. That is the answer to "why did my parallel stream get slower?"</p>`
 },
 {
@@ -400,7 +400,7 @@ rates.descendingMap();</code></pre>
   a: `<p>Talk through constraints first. This is a design question disguised as a collections one.</p>
 <ol>
 <li><strong>Stream the file, never load it.</strong> <code>Files.lines(path)</code> in a try-with-resources; it is lazy and backed by a buffered reader.</li>
-<li><strong>Accumulate into a <code>HashMap&lt;String,Integer&gt;</code></strong> using <code>merge(word, 1, Integer::sum)</code> — one hash lookup, no boxing churn from get/put pairs.</li>
+<li><strong>Accumulate into a <code>HashMap&lt;String,Integer&gt;</code></strong> using <code>merge(word, 1, Integer::sum)</code>: one hash lookup, no boxing churn from get/put pairs.</li>
 <li><strong>Memory bound is the distinct word count, not the file size.</strong> Natural language tops out around a few million distinct tokens. A few hundred MB. Fine.</li>
 <li><strong>If distinct keys do not fit</strong>: shard by <code>hash(word) % N</code> into N spill files, count each independently, then merge. The classic external map-reduce.</li>
 <li><strong>Top-K results</strong>: a bounded <code>PriorityQueue</code> of size K, O(n log k), instead of sorting the whole map.</li>

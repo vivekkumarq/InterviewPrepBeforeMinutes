@@ -292,7 +292,7 @@ class OrdersRepositoryConfig { }</code></pre>
 <p><strong>The three things that go wrong:</strong></p>
 <ul>
 <li><strong>Forgetting <code>@Primary</code></strong>: Spring Boot's auto-configuration cannot decide which <code>DataSource</code> to use and fails at startup.</li>
-<li><strong>Forgetting to qualify the transaction manager</strong> — <code>@Transactional</code> silently uses the primary one, so writes to the second datasource are never in a transaction. Always write <code>@Transactional("reportingTx")</code> for the non-primary side.</li>
+<li><strong>Forgetting to qualify the transaction manager</strong>: <code>@Transactional</code> silently uses the primary one, so writes to the second datasource are never in a transaction. Always write <code>@Transactional("reportingTx")</code> for the non-primary side.</li>
 <li><strong>Expecting atomicity across both</strong>: there is none without XA/JTA, and distributed two-phase commit is best avoided. Design so a business transaction touches one datasource, and use the outbox pattern or a saga if it genuinely spans both.</li>
 </ul>
 <p><strong>A simpler alternative to mention:</strong> for read replicas or multi-tenancy, <code>AbstractRoutingDataSource</code> switches datasource per request based on a ThreadLocal key. One EMF, one transaction manager, far less configuration.</p>`

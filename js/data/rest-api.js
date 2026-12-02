@@ -102,8 +102,8 @@ public ResponseEntity&lt;PaymentDto&gt; pay(
 ✘  POST /api/orders/42/delete            verb + wrong method
 ✘  GET  /api/order                       inconsistent singular
 ✘  GET  /api/v1/Orders/42                mixed case</code></pre>
-<p><strong>Rules:</strong> plural nouns for collections, lowercase with hyphens (<code>/purchase-orders</code>), no verbs (the HTTP method is the verb), no file extensions (use <code>Accept</code>), filtering and pagination in the query string, and nesting no more than one level deep — <code>/customers/1/orders/42/items/7</code> should be <code>/order-items/7</code>.</p>
-<p><strong>The honest exception:</strong> some operations are genuinely not CRUD — <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>. Purists dislike it; every real API has them. Model them as sub-resources representing the action or its result, and be consistent.</p>`
+<p><strong>Rules:</strong> plural nouns for collections, lowercase with hyphens (<code>/purchase-orders</code>), no verbs (the HTTP method is the verb), no file extensions (use <code>Accept</code>), filtering and pagination in the query string, and nesting no more than one level deep: <code>/customers/1/orders/42/items/7</code> should be <code>/order-items/7</code>.</p>
+<p><strong>The honest exception:</strong> some operations are genuinely not CRUD: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>. Purists dislike it; every real API has them. Model them as sub-resources representing the action or its result, and be consistent.</p>`
 },
 {
   q: "What is HATEOAS and is it worth implementing?",
@@ -179,7 +179,7 @@ Content-Type: application/problem+json
   "content": [ ... ],
   "page":    { "number": 0, "size": 20, "totalElements": 1543, "totalPages": 78 }
 }</code></pre>
-<p><strong>Offset pagination</strong> (<code>page</code>/<code>size</code>) is simple and lets users jump to page 50, but it degrades — <code>OFFSET 100000</code> forces the database to scan and discard 100,000 rows, and rows shift under the user when data changes concurrently.</p>
+<p><strong>Offset pagination</strong> (<code>page</code>/<code>size</code>) is simple and lets users jump to page 50, but it degrades: <code>OFFSET 100000</code> forces the database to scan and discard 100,000 rows, and rows shift under the user when data changes concurrently.</p>
 <p><strong>Keyset / cursor pagination</strong> stays O(log n) at any depth and is stable:</p>
 <pre><code>GET /api/v1/orders?limit=20&amp;cursor=eyJjcmVhdGVkQXQiOiIyMDI2LTA5LTAxIiwiaWQiOjkxfQ
 

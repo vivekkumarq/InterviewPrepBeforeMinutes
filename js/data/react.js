@@ -192,7 +192,7 @@ function UncontrolledInput() {
 <tr><td>File inputs</td><td>Not possible</td><td>Required</td></tr>
 </table>
 <p><strong>Default to controlled</strong>: it makes the form's state explicit and testable. Reach for uncontrolled when performance matters on a very large form (every keystroke re-rendering 60 fields is noticeable), or for file inputs, which are always uncontrolled.</p>
-<p><strong>The common bug to mention:</strong> switching between the two produces React's "A component is changing an uncontrolled input to be controlled" warning. It happens when <code>value</code> starts as <code>undefined</code> — always initialise to <code>''</code>, never <code>undefined</code> or <code>null</code>.</p>
+<p><strong>The common bug to mention:</strong> switching between the two produces React's "A component is changing an uncontrolled input to be controlled" warning. It happens when <code>value</code> starts as <code>undefined</code>: always initialise to <code>''</code>, never <code>undefined</code> or <code>null</code>.</p>
 <p>In practice, libraries like React Hook Form use the uncontrolled approach deliberately for performance while still giving you validation and typed values.</p>`
 },
 {
@@ -248,7 +248,7 @@ function CancelButton({ id }) {
 <li><strong>Actions</strong>: async functions in transitions with built-in pending, error and optimistic state; <code>useActionState</code>, <code>useFormStatus</code>, <code>useOptimistic</code>.</li>
 <li><strong><code>use()</code></strong>: read a promise or context conditionally, integrating with Suspense.</li>
 <li><strong>The React Compiler</strong>: automatic memoisation, removing most manual <code>useMemo</code>/<code>useCallback</code>.</li>
-<li><strong>Ref as a prop</strong> — <code>forwardRef</code> is no longer needed.</li>
+<li><strong>Ref as a prop</strong>: <code>forwardRef</code> is no longer needed.</li>
 <li>Native support for document metadata, stylesheets and async scripts in components.</li>
 </ul>`
 },
@@ -260,8 +260,8 @@ function CancelButton({ id }) {
 <li><strong>Fix the cause of re-renders</strong>: usually state living too high in the tree. Moving state <em>down</em> to the component that needs it is often a bigger win than any memoisation.</li>
 <li><strong>Stable keys</strong> in lists, never the index for dynamic lists.</li>
 <li><strong><code>React.memo</code> + <code>useCallback</code>/<code>useMemo</code></strong> for expensive children, but only where measured.</li>
-<li><strong>Code splitting</strong> — <code>React.lazy</code> + <code>Suspense</code> per route, so the initial bundle is small.</li>
-<li><strong>Virtualise long lists</strong> — <code>react-window</code> / TanStack Virtual renders only visible rows.</li>
+<li><strong>Code splitting</strong>: <code>React.lazy</code> + <code>Suspense</code> per route, so the initial bundle is small.</li>
+<li><strong>Virtualise long lists</strong>: <code>react-window</code> / TanStack Virtual renders only visible rows.</li>
 <li><strong>Debounce expensive handlers</strong>: search inputs, resize, scroll.</li>
 <li><strong>Split contexts</strong> so a frequently changing value does not re-render every consumer of a stable one.</li>
 <li><strong><code>useTransition</code> / <code>useDeferredValue</code></strong> to keep typing responsive while an expensive list filters in the background.</li>

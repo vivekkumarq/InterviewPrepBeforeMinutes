@@ -238,7 +238,7 @@ class OrderSaga {
 <li><strong>Expand and contract (parallel change)</strong> for breaking changes: add the new field alongside the old → dual-write both → migrate consumers → monitor until the old field has zero usage → remove. Never do it in one deployment.</li>
 <li><strong>Consumer-driven contract tests</strong> (Pact, Spring Cloud Contract). Each consumer publishes what it expects; the provider's CI verifies every consumer contract before merge. This is the single most effective control. It turns "will this break someone?" from a guess into a build failure.</li>
 <li><strong>Backwards-compatible events.</strong> Same rules for Kafka: schema registry with BACKWARD compatibility, defaults on new fields, never rename or retype.</li>
-<li><strong>Deprecation with data</strong> — <code>Deprecation</code> and <code>Sunset</code> headers, usage metrics per client and per version, direct communication with consuming teams, and a real removal date.</li>
+<li><strong>Deprecation with data</strong>: <code>Deprecation</code> and <code>Sunset</code> headers, usage metrics per client and per version, direct communication with consuming teams, and a real removal date.</li>
 <li><strong>Never break during a rolling deploy.</strong> Both versions run simultaneously, so version N+1 must work with data written by N, and vice versa. The same applies to database migrations.</li>
 </ol>
 <p>The organisational point matters as much as the technical one: with many teams, you cannot coordinate a synchronised release. The entire design goal is to make <em>uncoordinated</em> deployment safe.</p>`

@@ -94,8 +94,8 @@ list.add(500, item);      // O(n) — it must walk 500 nodes first, THEN insert 
 <table>
 <tr><th>Need</th><th>Use</th></tr>
 <tr><td>Almost anything</td><td><code>ArrayList</code></td></tr>
-<tr><td>Queue or deque</td><td><code>ArrayDeque</code> — faster than <code>LinkedList</code> for both</td></tr>
-<tr><td>Fixed size, never changes</td><td><code>List.of(...)</code> — immutable and compact</td></tr>
+<tr><td>Queue or deque</td><td><code>ArrayDeque</code>: faster than <code>LinkedList</code> for both</td></tr>
+<tr><td>Fixed size, never changes</td><td><code>List.of(...)</code>: immutable and compact</td></tr>
 <tr><td>Heavy concurrent reads, rare writes</td><td><code>CopyOnWriteArrayList</code></td></tr>
 <tr><td>Producer/consumer handoff</td><td><code>LinkedBlockingQueue</code> / <code>ArrayBlockingQueue</code></td></tr>
 </table>
@@ -171,7 +171,7 @@ for (String s : l) { if (s.equals("a")) l.remove(s); }
 // No exception! Removing the SECOND-TO-LAST element makes cursor == size,
 // so hasNext() returns false and the loop exits early — silently skipping "b".
 // A missing exception here is worse than a thrown one.</code></pre>
-<p><strong>Something like:</strong> "In single-threaded code I use <code>removeIf</code> — it is one line, it cannot throw CME, and for an <code>ArrayList</code> it compacts in a single pass instead of shifting on every removal. In concurrent code I use a concurrent collection and accept weakly consistent iteration, because the alternative is locking the whole collection for the duration of the loop."</p>`
+<p><strong>Something like:</strong> "In single-threaded code I use <code>removeIf</code>: it is one line, it cannot throw CME, and for an <code>ArrayList</code> it compacts in a single pass instead of shifting on every removal. In concurrent code I use a concurrent collection and accept weakly consistent iteration, because the alternative is locking the whole collection for the duration of the loop."</p>`
 },
 {
   q: "Comparable vs Comparator, and how do you sort by multiple fields?",

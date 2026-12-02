@@ -61,7 +61,7 @@ registry.forTypePair(String.class, Customer.class)
 public List&lt;Order&gt; orders(@AuthenticationPrincipal Jwt jwt) {
     return repo.findByTenantId(jwt.getClaim("tenant"));   // the database enforces it
 }</code></pre>
-<p><strong>The structural point:</strong> GraphQL's flexibility means a client can reach sensitive data through a path you never designed — <code>order → customer → orders → customer → ssn</code>. So authorization must live <strong>at the field or resolver level</strong>, not only at the entry point. But applying it naively multiplies the cost by the result-set size.</p>
+<p><strong>The structural point:</strong> GraphQL's flexibility means a client can reach sensitive data through a path you never designed: <code>order → customer → orders → customer → ssn</code>. So authorization must live <strong>at the field or resolver level</strong>, not only at the entry point. But applying it naively multiplies the cost by the result-set size.</p>
 <p><strong>The three techniques in order of preference:</strong> push filtering into the data source so unauthorised rows are never loaded; authorise per batch inside the DataLoader; and cache decisions per request for anything left over.</p>
 <p><strong>The error-shape detail:</strong> when a field is denied, return <code>null</code> with an entry in the <code>errors</code> array rather than a message naming the resource: "not authorised to view order 42" confirms order 42 exists. And remember that a denied <strong>non-nullable</strong> field nulls its entire parent object through null propagation, so mark sensitive fields nullable in the schema.</p>`
 },

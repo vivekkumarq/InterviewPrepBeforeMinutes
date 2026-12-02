@@ -89,7 +89,7 @@ List&lt;Order&gt; findByStatus(Status status);
 // 4. DTO projection — fetch only what you need, no entities at all
 @Query("SELECT new com.acme.OrderSummary(o.id, o.total, c.name) FROM Order o JOIN o.customer c")
 List&lt;OrderSummary&gt; summaries();</code></pre>
-<p><strong>Caveats worth raising:</strong> you cannot <code>JOIN FETCH</code> two collections in one query (it produces a Cartesian product — <code>MultipleBagFetchException</code>); use one fetch plus <code>@BatchSize</code> for the second. And <code>JOIN FETCH</code> with <code>Pageable</code> makes Hibernate paginate <em>in memory</em>, with a warning in the logs: use an entity graph or a two-query approach instead.</p>
+<p><strong>Caveats worth raising:</strong> you cannot <code>JOIN FETCH</code> two collections in one query (it produces a Cartesian product: <code>MultipleBagFetchException</code>); use one fetch plus <code>@BatchSize</code> for the second. And <code>JOIN FETCH</code> with <code>Pageable</code> makes Hibernate paginate <em>in memory</em>, with a warning in the logs: use an entity graph or a two-query approach instead.</p>
 <p><strong>How to catch it:</strong> enable <code>spring.jpa.show-sql</code> in tests, or better, assert query counts with <strong>datasource-proxy</strong> so a regression fails the build.</p>`
 },
 {
@@ -117,7 +117,7 @@ private Customer customer;</code></pre>
 <tr><td><code>persist()</code></td><td>JPA</td><td>Transient → managed. Returns void. Throws if the entity already has an ID and exists.</td></tr>
 <tr><td><code>merge()</code></td><td>JPA</td><td>Copies detached state into a managed instance and <strong>returns that managed copy</strong>. The argument stays detached.</td></tr>
 <tr><td><code>save()</code></td><td>Spring Data</td><td>Calls <code>persist()</code> if the entity is new (ID null / version null), else <code>merge()</code>.</td></tr>
-<tr><td><code>saveAndFlush()</code></td><td>Spring Data</td><td><code>save()</code> then immediate <code>flush()</code> — forces the SQL now.</td></tr>
+<tr><td><code>saveAndFlush()</code></td><td>Spring Data</td><td><code>save()</code> then immediate <code>flush()</code>, forces the SQL now.</td></tr>
 </table>
 <pre><code>// The merge trap — a very common bug
 Order detached = ...;
@@ -231,7 +231,7 @@ Optional&lt;Product&gt; findByIdForUpdate(@Param("id") Long id);
            maxAttempts = 3, backoff = @Backoff(delay = 50, multiplier = 2))
 @Transactional
 public void decrementStock(Long id, int qty) { ... }</code></pre>
-<p>A third option worth naming for simple counters: an atomic SQL update — <code>UPDATE product SET stock = stock - ? WHERE id = ? AND stock &gt;= ?</code> — which needs no locking or retry at all.</p>`
+<p>A third option worth naming for simple counters: an atomic SQL update, <code>UPDATE product SET stock = stock - ? WHERE id = ? AND stock &gt;= ?</code>, which needs no locking or retry at all.</p>`
 },
 {
   q: "What are the transaction isolation levels and their anomalies?",
@@ -325,7 +325,7 @@ public void importAll(List&lt;Product&gt; products) {
 <ul>
 <li><strong>Do not use <code>GenerationType.IDENTITY</code></strong>: it silently disables insert batching entirely. Use <code>SEQUENCE</code> with a pooled <code>allocationSize</code>.</li>
 <li>Flush and clear periodically, or you will run out of heap.</li>
-<li>Verify with <code>hibernate.generate_statistics=true</code> — do not assume it worked.</li>
+<li>Verify with <code>hibernate.generate_statistics=true</code>: do not assume it worked.</li>
 </ul>
 <p><strong>For genuinely large volumes, skip JPA:</strong></p>
 <pre><code>// Bulk JPQL — one statement, but it bypasses the persistence context and the cache
@@ -342,7 +342,7 @@ jdbcTemplate.batchUpdate(sql, batchArgs);</code></pre>`
   a: `<p>It is thrown when you access a lazy association after the persistence context has closed, typically in the controller or during JSON serialisation, after the <code>@Transactional</code> service method returned.</p>
 <p><strong>The right fixes:</strong></p>
 <ol>
-<li><strong>Fetch what you need inside the transaction</strong> — <code>JOIN FETCH</code> or <code>@EntityGraph</code>, driven by the use case.</li>
+<li><strong>Fetch what you need inside the transaction</strong>: <code>JOIN FETCH</code> or <code>@EntityGraph</code>, driven by the use case.</li>
 <li><strong>Return DTOs, not entities.</strong> Map inside the transactional boundary. This solves the problem structurally and also stops you leaking the database model into the API.</li>
 <li><strong>Use projections</strong>: let the query return exactly the shape you need.</li>
 </ol>

@@ -6,8 +6,8 @@ registerTopic("postgresql", [
 <p><strong>The key benefit:</strong> <em>readers never block writers, and writers never block readers.</em> That is the single most important property to state.</p>
 <p><strong>How it works:</strong> every row (tuple) carries hidden system columns:</p>
 <ul>
-<li><code>xmin</code> — the transaction ID that inserted it.</li>
-<li><code>xmax</code> — the transaction ID that deleted or superseded it (0 if live).</li>
+<li><code>xmin</code>: the transaction ID that inserted it.</li>
+<li><code>xmax</code>: the transaction ID that deleted or superseded it (0 if live).</li>
 </ul>
 <pre><code>SELECT xmin, xmax, ctid, * FROM orders WHERE id = 1;</code></pre>
 <p>An <code>UPDATE</code> does not modify the row in place. It writes a <strong>new tuple</strong> and marks the old one's <code>xmax</code>. A transaction sees a tuple only if <code>xmin</code> is committed and visible to its snapshot, and <code>xmax</code> is not.</p>
@@ -103,7 +103,7 @@ FROM orders o, jsonb_array_elements(o.data-&gt;'items') AS item;</code></pre>
 {
   q: "What are the isolation levels in PostgreSQL and how do they differ from the standard?",
   level: "advanced", tags: ["transactions"],
-  a: `<p>PostgreSQL implements three of the four standard levels — <code>READ UNCOMMITTED</code> behaves identically to <code>READ COMMITTED</code>, because MVCC never exposes uncommitted data.</p>
+  a: `<p>PostgreSQL implements three of the four standard levels: <code>READ UNCOMMITTED</code> behaves identically to <code>READ COMMITTED</code>, because MVCC never exposes uncommitted data.</p>
 <table>
 <tr><th>Level</th><th>PostgreSQL behaviour</th></tr>
 <tr><td>READ UNCOMMITTED</td><td>Treated as READ COMMITTED: dirty reads are impossible</td></tr>
@@ -141,7 +141,7 @@ CREATE INDEX ON events_2026_09 (occurred_at);   -- indexes are per partition</co
 <p><strong>Strategies:</strong> <code>RANGE</code> (time series. The most common), <code>LIST</code> (region, tenant, status), <code>HASH</code> (even distribution when there is no natural range).</p>
 <p><strong>What you actually gain:</strong></p>
 <ul>
-<li><strong>Cheap data lifecycle</strong> — <code>DROP TABLE events_2025_01</code> deletes a month instantly, versus a <code>DELETE</code> that takes hours and bloats the table. This is often the main reason to partition.</li>
+<li><strong>Cheap data lifecycle</strong>: <code>DROP TABLE events_2025_01</code> deletes a month instantly, versus a <code>DELETE</code> that takes hours and bloats the table. This is often the main reason to partition.</li>
 <li><strong>Smaller indexes per partition</strong>, so they stay in memory.</li>
 <li><strong>Partition pruning</strong>: a query filtered on the partition key skips the rest.</li>
 <li><strong>Parallel maintenance</strong>: vacuum and reindex per partition.</li>
@@ -184,8 +184,8 @@ FROM pg_stat_replication;</code></pre>
   leak-detection-threshold: 60000</code></pre></li>
 <li><strong>Server-side (PgBouncer)</strong>: multiplexes many application connections onto few database connections. Essential when you run many service instances, since 20 pods × 20 connections = 400 backends.</li>
 </ol>
-<p><strong>The counter-intuitive sizing rule:</strong> the right pool size is small. A common formula is <code>connections = cores × 2 + effective_spindles</code> — often 10 to 20, not 100. Beyond the point where the database is saturated, more connections add context-switching and lock contention and make <em>everything</em> slower. Queueing in the application pool is better than thrashing in the database.</p>
-<p><strong>PgBouncer pool modes:</strong> <code>session</code> (a connection for the client's whole session), <code>transaction</code> (returned after each transaction. The most efficient and the usual choice), <code>statement</code> (aggressive, breaks multi-statement transactions). With transaction mode, be aware that session-level features: prepared statements, advisory locks, <code>SET</code> — behave differently; that caveat is a good detail to mention.</p>`
+<p><strong>The counter-intuitive sizing rule:</strong> the right pool size is small. A common formula is <code>connections = cores × 2 + effective_spindles</code>: often 10 to 20, not 100. Beyond the point where the database is saturated, more connections add context-switching and lock contention and make <em>everything</em> slower. Queueing in the application pool is better than thrashing in the database.</p>
+<p><strong>PgBouncer pool modes:</strong> <code>session</code> (a connection for the client's whole session), <code>transaction</code> (returned after each transaction. The most efficient and the usual choice), <code>statement</code> (aggressive, breaks multi-statement transactions). With transaction mode, be aware that session-level features: prepared statements, advisory locks, <code>SET</code>: behave differently; that caveat is a good detail to mention.</p>`
 },
 {
   q: "What is the difference between UPSERT approaches: ON CONFLICT?",
@@ -270,12 +270,12 @@ CROSS JOIN LATERAL (
   level: "beginner", tags: ["features"],
   a: `<ul>
 <li><strong>JSONB with GIN indexes</strong>: document-database capability inside a relational database, with real transactions.</li>
-<li><strong>Array and composite types</strong> — <code>text[]</code>, <code>int[]</code> with containment operators and GIN indexes.</li>
-<li><strong>Range types</strong> — <code>tstzrange</code> plus <strong>exclusion constraints</strong>, which let the database itself prevent overlapping bookings:
+<li><strong>Array and composite types</strong>: <code>text[]</code>, <code>int[]</code> with containment operators and GIN indexes.</li>
+<li><strong>Range types</strong>: <code>tstzrange</code> plus <strong>exclusion constraints</strong>, which let the database itself prevent overlapping bookings:
 <pre><code>ALTER TABLE reservation ADD CONSTRAINT no_overlap
 EXCLUDE USING gist (room_id WITH =, during WITH &amp;&amp;);</code></pre>
 This is a genuinely elegant feature nothing else offers as cleanly.</li>
-<li><strong>Full-text search</strong> — <code>tsvector</code>/<code>tsquery</code> with ranking, often enough to avoid running Elasticsearch.</li>
+<li><strong>Full-text search</strong>: <code>tsvector</code>/<code>tsquery</code> with ranking, often enough to avoid running Elasticsearch.</li>
 <li><strong><code>LISTEN</code>/<code>NOTIFY</code></strong>: lightweight pub/sub inside the database.</li>
 <li><strong>Rich extensions</strong>: PostGIS (the best geospatial engine anywhere), <code>pg_trgm</code> for fuzzy matching, <code>pgvector</code> for embeddings and semantic search, <code>pg_cron</code>, TimescaleDB, <code>pg_stat_statements</code>.</li>
 <li><strong>Row-level security</strong>: enforce multi-tenant isolation in the database so an application bug cannot leak data.</li>

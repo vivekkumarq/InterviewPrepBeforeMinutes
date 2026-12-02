@@ -50,7 +50,7 @@ Map&lt;String, Integer&gt; byValue = scores.entrySet().stream()
                                                 //     and your ordering is thrown away</code></pre>
 <p><strong>The two mistakes interviewers watch for:</strong></p>
 <ol>
-<li><strong>Forgetting <code>LinkedHashMap::new</code></strong> — <code>Collectors.toMap</code> returns a <code>HashMap</code> by default, so all that careful sorting is discarded the moment you collect. This is the single most common bug in this answer.</li>
+<li><strong>Forgetting <code>LinkedHashMap::new</code></strong>: <code>Collectors.toMap</code> returns a <code>HashMap</code> by default, so all that careful sorting is discarded the moment you collect. This is the single most common bug in this answer.</li>
 <li><strong>Forgetting the merge function</strong>: the two-argument <code>toMap</code> throws <code>IllegalStateException</code> on duplicate keys. Keys are unique here so it is safe, but stating the four-argument form shows you know why.</li>
 </ol>
 <p><strong>The generics detail:</strong> <code>Map.Entry.comparingByValue().reversed()</code> alone fails to compile because type inference cannot resolve it after <code>reversed()</code>. The explicit type witness <code>Map.Entry.&lt;String, Integer&gt;comparingByValue()</code> fixes it. A genuinely confusing error that catches people in a live coding round.</p>
@@ -91,7 +91,7 @@ Map&lt;String, Integer&gt; byValue = scores.entrySet().stream()
 <tr><td>Resize</td><td>Per segment</td><td><strong>Cooperative</strong>: several threads help transfer</td></tr>
 </table>
 <p><strong>Why nulls are forbidden</strong>: a favourite follow-up: <code>map.get(k) == null</code> would be ambiguous between "absent" and "present with a null value". In a single-threaded map you can disambiguate with <code>containsKey</code>; in a concurrent map another thread can change the answer between the two calls, so the API removes the ambiguity by banning nulls entirely.</p>
-<p><strong>Always use the atomic composite methods</strong> — <code>computeIfAbsent</code>, <code>merge</code>, <code>putIfAbsent</code> — because thread-safe <em>operations</em> do not compose into thread-safe <em>logic</em>. And never do I/O or call the same map inside <code>computeIfAbsent</code>: it holds the bucket lock and can deadlock.</p>`
+<p><strong>Always use the atomic composite methods</strong>: <code>computeIfAbsent</code>, <code>merge</code>, <code>putIfAbsent</code>, because thread-safe <em>operations</em> do not compose into thread-safe <em>logic</em>. And never do I/O or call the same map inside <code>computeIfAbsent</code>: it holds the bucket lock and can deadlock.</p>`
 },
 {
   q: "Find the first non-repeating character in a string",
@@ -131,10 +131,10 @@ public static Character firstNonRepeatingFast(String s) {
   a: `<table>
 <tr><th></th><th><code>Iterator</code></th><th><code>ListIterator</code></th></tr>
 <tr><td>Applies to</td><td>Any <code>Collection</code></td><td><code>List</code> only</td></tr>
-<tr><td>Direction</td><td>Forward only</td><td>Both — <code>hasPrevious()</code>, <code>previous()</code></td></tr>
+<tr><td>Direction</td><td>Forward only</td><td>Both: <code>hasPrevious()</code>, <code>previous()</code></td></tr>
 <tr><td>Modify</td><td><code>remove()</code></td><td><code>remove()</code>, <code>set()</code>, <code>add()</code></td></tr>
 <tr><td>Index access</td><td>No</td><td><code>nextIndex()</code>, <code>previousIndex()</code></td></tr>
-<tr><td>Start position</td><td>Beginning</td><td>Any index — <code>list.listIterator(5)</code></td></tr>
+<tr><td>Start position</td><td>Beginning</td><td>Any index: <code>list.listIterator(5)</code></td></tr>
 </table>
 <pre><code>// Replacing elements in place — Iterator CANNOT do this
 ListIterator&lt;String&gt; it = list.listIterator();
@@ -170,7 +170,7 @@ hm.put(null, 1);          // ✔ allowed — one null key, stored in bucket 0
 TreeMap&lt;String, Integer&gt; safe =
         new TreeMap&lt;&gt;(Comparator.nullsFirst(Comparator.naturalOrder()));
 safe.put(null, 1);        // ✔ now fine</code></pre>
-<p><strong>The deeper trap — <code>TreeMap</code> uses <code>compareTo</code>, not <code>equals</code>, to decide key identity:</strong></p>
+<p><strong>The deeper trap: <code>TreeMap</code> uses <code>compareTo</code>, not <code>equals</code>, to decide key identity:</strong></p>
 <pre><code>record Person(String name, int age) { }
 
 TreeMap&lt;Person, String&gt; byAge = new TreeMap&lt;&gt;(comparing(Person::age));
@@ -182,7 +182,7 @@ byAge.get(new Person("Carol", 30));               // "second" — matches by age
 <p>Two objects that are not <code>equals</code> are treated as the same key because the comparator says they compare to zero. The <code>SortedMap</code> contract explicitly warns that a comparator inconsistent with <code>equals</code> makes the map behave "strangely". This is what that means in practice, and it silently loses data.</p>
 <p><strong>The fix</strong> is always to make the comparator total by adding a tie-breaker:</p>
 <pre><code>new TreeMap&lt;&gt;(comparing(Person::age).thenComparing(Person::name));</code></pre>
-<p><strong>Worth adding:</strong> <code>TreeMap</code>'s real value is the <code>NavigableMap</code> API — <code>floorEntry</code>, <code>ceilingKey</code>, <code>headMap</code>, <code>subMap</code>, <code>descendingMap</code>. <code>floorEntry(date)</code> on a date-keyed map is the clean answer to "which price/rate/config version applied at time T", which no <code>HashMap</code> can do.</p>`
+<p><strong>Worth adding:</strong> <code>TreeMap</code>'s real value is the <code>NavigableMap</code> API: <code>floorEntry</code>, <code>ceilingKey</code>, <code>headMap</code>, <code>subMap</code>, <code>descendingMap</code>. <code>floorEntry(date)</code> on a date-keyed map is the clean answer to "which price/rate/config version applied at time T", which no <code>HashMap</code> can do.</p>`
 },
 {
   q: "Which collection would you choose for each of these scenarios?",
@@ -246,7 +246,7 @@ List&lt;String&gt; frozen = List.copyOf(source);
 <ol>
 <li><strong>Lost updates</strong>: two threads write to the same bucket and one overwrites the other's node.</li>
 <li><strong>Stale reads</strong>: the table reference is not <code>volatile</code>, so a thread may not see a resize performed by another.</li>
-<li><strong>Corrupted size</strong> — <code>size++</code> is read-modify-write, so the count drifts from reality.</li>
+<li><strong>Corrupted size</strong>: <code>size++</code> is read-modify-write, so the count drifts from reality.</li>
 <li><strong>Infinite loop (Java 7)</strong>: concurrent resize could form a <strong>circular linked list</strong>, so a later <code>get()</code> spun forever at 100% CPU. A famous production hang, and still worth knowing because it explains why the resize algorithm changed.</li>
 <li><strong>Data loss on resize (Java 8)</strong>: the circular-list bug was fixed, but concurrent writes during a resize can still drop entries silently. The failure is quieter, which arguably makes it worse.</li>
 </ol>

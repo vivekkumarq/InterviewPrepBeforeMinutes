@@ -88,7 +88,7 @@ def shortest_hops(adj: list[list[int]], start: int, goal: int) -> int:
         distance += 1
     return -1` }
   ],
-  note: `<p>BFS finds the shortest path only on an <strong>unweighted</strong> graph, because every edge costs the same. Add weights and the first arrival is no longer the cheapest — that is where Dijkstra begins.</p>`
+  note: `<p>BFS finds the shortest path only on an <strong>unweighted</strong> graph, because every edge costs the same. Add weights and the first arrival is no longer the cheapest: that is where Dijkstra begins.</p>`
 },
 {
   slug: "dfs", n: 113, title: "Depth-First Search (DFS)", difficulty: "easy",
@@ -272,7 +272,7 @@ def sink(grid: list[list[str]], sr: int, sc: int) -> None:
                 grid[nr][nc] = "0"
                 queue.append((nr, nc))` }
   ],
-  note: `<p>Mutating the grid saves the visited array, but it destroys the caller's input. Say "I'm assuming I may modify the grid" — that sentence turns a shortcut into a stated trade-off.</p>`
+  note: `<p>Mutating the grid saves the visited array, but it destroys the caller's input. Say "I'm assuming I may modify the grid": that sentence turns a shortcut into a stated trade-off.</p>`
 },
 {
   slug: "rotting-oranges", n: 116, title: "Rotting Oranges", difficulty: "medium",

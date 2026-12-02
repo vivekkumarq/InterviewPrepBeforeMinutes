@@ -53,7 +53,7 @@ for (int right = 0; right &lt; n; right++) {
 }
 // For a MINIMUM window, record inside the while instead — you want the
 // smallest valid window, not the largest.</code></pre>
-<p><strong>The bug to watch for:</strong> <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window drags <code>left</code> backwards, the window grows wrongly and the answer is too large. Test with <code>"abba"</code> — that input exists specifically to catch it.</p>`
+<p><strong>The bug to watch for:</strong> <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window drags <code>left</code> backwards, the window grows wrongly and the answer is too large. Test with <code>"abba"</code>: that input exists specifically to catch it.</p>`
 },
 {
   q: "Merge intervals, and the interval problems built on it",
@@ -112,6 +112,6 @@ while (i &lt; n &amp;&amp; intervals[i][0] &lt;= newInterval[1]) {              
 }
 out.add(newInterval);
 while (i &lt; n) out.add(intervals[i++]);                                      // after</code></pre>
-<p><strong>Always ask:</strong> do touching intervals count as overlapping? <code>[1,3]</code> and <code>[3,5]</code> merge into <code>[1,5]</code> if closed, stay separate if half-open. It is one character — <code>&lt;=</code> versus <code>&lt;</code> — and it flips the answer, so confirm it before you write the comparison.</p>`
+<p><strong>Always ask:</strong> do touching intervals count as overlapping? <code>[1,3]</code> and <code>[3,5]</code> merge into <code>[1,5]</code> if closed, stay separate if half-open. It is one character, <code>&lt;=</code> versus <code>&lt;</code>, and it flips the answer, so confirm it before you write the comparison.</p>`
 }
 ]);

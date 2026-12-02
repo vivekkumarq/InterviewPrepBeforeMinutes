@@ -22,7 +22,7 @@ kubectl debug -it &lt;pod&gt; --image=nicolaka/netshoot --target=&lt;container&g
 kubectl run tmp --rm -it --image=myapp:tag --command -- sh</code></pre>
 <table>
 <tr><th>Status</th><th>Meaning</th><th>Where to look</th></tr>
-<tr><td><strong>CrashLoopBackOff</strong></td><td>Container starts then exits, repeatedly</td><td><code>logs --previous</code> — an app failure until proven otherwise</td></tr>
+<tr><td><strong>CrashLoopBackOff</strong></td><td>Container starts then exits, repeatedly</td><td><code>logs --previous</code>: an app failure until proven otherwise</td></tr>
 <tr><td><strong>ImagePullBackOff</strong></td><td>Cannot fetch the image</td><td>Wrong tag, private registry without <code>imagePullSecrets</code>, wrong architecture</td></tr>
 <tr><td><strong>Pending</strong></td><td>Never scheduled</td><td><code>describe</code> events: insufficient CPU/memory, taints, unbound PVC</td></tr>
 <tr><td><strong>OOMKilled (137)</strong></td><td>Exceeded its memory limit</td><td>Raise the limit or fix the leak, for the JVM, <code>MaxRAMPercentage</code></td></tr>
@@ -214,7 +214,7 @@ kubectl rollout history deployment/api</code></pre>
   a: `<table>
 <tr><th>Controller</th><th>Pod identity</th><th>Storage</th><th>Use for</th></tr>
 <tr><td><strong>Deployment</strong></td><td>Random names, interchangeable</td><td>Shared or none</td><td>Stateless APIs, web apps. The default</td></tr>
-<tr><td><strong>StatefulSet</strong></td><td><code>db-0, db-1</code> — stable and ordered</td><td>Its own PVC per pod</td><td>Databases, Kafka, ZooKeeper, anything with peer identity</td></tr>
+<tr><td><strong>StatefulSet</strong></td><td><code>db-0, db-1</code>: stable and ordered</td><td>Its own PVC per pod</td><td>Databases, Kafka, ZooKeeper, anything with peer identity</td></tr>
 <tr><td><strong>DaemonSet</strong></td><td>Exactly one per node</td><td>Usually host paths</td><td>Log shippers, node exporters, CNI agents</td></tr>
 <tr><td><strong>Job</strong></td><td>Runs to completion</td><td>Any</td><td>Migrations, batch imports</td></tr>
 <tr><td><strong>CronJob</strong></td><td>Job on a schedule</td><td>Any</td><td>Nightly reports, cleanup</td></tr>
@@ -234,8 +234,8 @@ spec:
         resources: { requests: { storage: 20Gi } }</code></pre>
 <p><strong>The three StatefulSet guarantees</strong>, which is the real content of this question:</p>
 <ol>
-<li><strong>Stable network identity</strong> — <code>pg-0</code> is always <code>pg-0</code>, with a resolvable DNS name, across restarts and rescheduling.</li>
-<li><strong>Stable storage</strong> — <code>pg-0</code> reattaches to <em>its own</em> volume, not any volume.</li>
+<li><strong>Stable network identity</strong>: <code>pg-0</code> is always <code>pg-0</code>, with a resolvable DNS name, across restarts and rescheduling.</li>
+<li><strong>Stable storage</strong>: <code>pg-0</code> reattaches to <em>its own</em> volume, not any volume.</li>
 <li><strong>Ordered operations</strong>: pods start 0,1,2 and terminate 2,1,0, each waiting for the previous to be Ready. This is what lets a cluster elect a leader deterministically.</li>
 </ol>
 <p>Those guarantees make rollouts slow and rescheduling fragile. A StatefulSet pod cannot simply move to another node if its volume is zone-locked. Use a Deployment unless you genuinely need identity. And the honest production position: most teams run databases as managed services and use StatefulSets only for things like Kafka that have no good managed equivalent in their environment.</p>

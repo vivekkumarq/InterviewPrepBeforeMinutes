@@ -552,7 +552,7 @@ public int findMin(int[] nums) {
 <tr><td>Peak element</td><td>Same shape: compare <code>nums[mid]</code> with <code>nums[mid+1]</code> and walk uphill</td></tr>
 <tr><td>Search in a sorted 2D matrix</td><td>Treat it as one flat array: <code>row = mid / cols</code>, <code>col = mid % cols</code></td></tr>
 </table>
-<p><strong>Two habits to demonstrate:</strong> write <code>mid = lo + (hi - lo) / 2</code> rather than <code>(lo + hi) / 2</code> — the latter overflows for large arrays, and it was a real bug in Java's own binary search for nine years. And be deliberate about <code>while (lo &lt;= hi)</code> versus <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "converge on a boundary".</p>`
+<p><strong>Two habits to demonstrate:</strong> write <code>mid = lo + (hi - lo) / 2</code> rather than <code>(lo + hi) / 2</code>: the latter overflows for large arrays, and it was a real bug in Java's own binary search for nine years. And be deliberate about <code>while (lo &lt;= hi)</code> versus <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "converge on a boundary".</p>`
 },
 {
   q: "Set matrix zeros and spiral-order traversal",
@@ -689,7 +689,7 @@ public int minMeetingRooms(int[][] intervals) {
     }
     return endTimes.size();     // peak concurrency = rooms needed
 }</code></pre>
-<p><strong>Ask this before coding:</strong> do intervals that merely <em>touch</em> — <code>[1,3]</code> and <code>[3,5]</code> — count as overlapping? It flips the comparison between <code>&lt;=</code> and <code>&lt;</code> and changes the answer. Interviewers deliberately leave it unstated to see whether you notice.</p>`
+<p><strong>Ask this before coding:</strong> do intervals that merely <em>touch</em>, <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? It flips the comparison between <code>&lt;=</code> and <code>&lt;</code> and changes the answer. Interviewers deliberately leave it unstated to see whether you notice.</p>`
 },
 {
   q: "Longest consecutive sequence in an unsorted array",

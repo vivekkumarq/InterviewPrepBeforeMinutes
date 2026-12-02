@@ -64,7 +64,7 @@ assertAll(
 <tr><td>Logic in the test (loops, ifs)</td><td>Use a parameterised test: a bug in the test is invisible</td></tr>
 <tr><td>Tests depend on execution order</td><td>Real isolation. Randomise the order to expose it.</td></tr>
 <tr><td>Asserting on log output</td><td>Assert on the return value or a collaborator interaction</td></tr>
-<tr><td>Copy-pasted setup everywhere</td><td>Test data builders — <code>anOrder().withTotal(...)</code></td></tr>
+<tr><td>Copy-pasted setup everywhere</td><td>Test data builders: <code>anOrder().withTotal(...)</code></td></tr>
 </table>
 <pre><code>// The question to ask of every test: WHAT WOULD BREAK IT?
 // - A refactor with no behaviour change breaks it -> testing implementation.

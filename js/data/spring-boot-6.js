@@ -53,7 +53,7 @@ spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</
 <tr><th>Property source, highest precedence first</th></tr>
 <tr><td>Command-line arguments <code>--server.port=9090</code></td></tr>
 <tr><td><code>SPRING_APPLICATION_JSON</code></td></tr>
-<tr><td>OS environment variables (<code>SERVER_PORT</code> — relaxed binding)</td></tr>
+<tr><td>OS environment variables (<code>SERVER_PORT</code>: relaxed binding)</td></tr>
 <tr><td>Java system properties <code>-Dserver.port</code></td></tr>
 <tr><td><code>application-{profile}.yml</code> <em>outside</em> the jar</td></tr>
 <tr><td><code>application-{profile}.yml</code> inside the jar</td></tr>
@@ -92,7 +92,7 @@ spring.lifecycle.timeout-per-shutdown-phase=30s
 <tr><td><strong>Logging</strong></td><td>JSON to stdout, trace id in the MDC, never log PII or tokens</td></tr>
 <tr><td><strong>Errors</strong></td><td><code>@RestControllerAdvice</code> returning RFC 7807 <code>ProblemDetail</code></td></tr>
 <tr><td><strong>Connection pool</strong></td><td>HikariCP sized deliberately, with a <code>leakDetectionThreshold</code></td></tr>
-<tr><td><strong>Timeouts</strong></td><td>On every outbound client — <code>RestClient</code>, <code>WebClient</code>, JDBC</td></tr>
+<tr><td><strong>Timeouts</strong></td><td>On every outbound client, <code>RestClient</code>, <code>WebClient</code>, JDBC</td></tr>
 <tr><td><strong>Secrets</strong></td><td>Environment or a vault, never <code>application.yml</code> in git</td></tr>
 <tr><td><strong>Container</strong></td><td><code>-XX:MaxRAMPercentage=75</code>, not a hard-coded <code>-Xmx</code></td></tr>
 </table>

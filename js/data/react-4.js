@@ -186,6 +186,6 @@ const [items, setItems] = useState(['Apple', 'Banana', 'Cherry']);
 <tr><td>Array index</td><td>Only if the list never reorders, filters or deletes</td></tr>
 <tr><td><code>Math.random()</code></td><td>Never: remounts every row on every render, the worst case</td></tr>
 </table>
-<p><strong>The trick worth knowing:</strong> because a key change remounts a component, you can use it deliberately — <code>&lt;ProfileForm key={userId} /&gt;</code> resets the entire form when you switch user, with no reset logic at all.</p>`
+<p><strong>The trick worth knowing:</strong> because a key change remounts a component, you can use it deliberately: <code>&lt;ProfileForm key={userId} /&gt;</code> resets the entire form when you switch user, with no reset logic at all.</p>`
 }
 ]);

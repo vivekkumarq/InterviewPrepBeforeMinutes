@@ -127,7 +127,7 @@ jdbcTemplate.query("SELECT ...");  // raw JDBC bypasses Hibernate -> sees nothin
 <tr><td>An UPDATE you never asked for</td><td>Dirty checking on a mutated managed entity</td></tr>
 <tr><td>Updates appearing in an odd order</td><td>Hibernate orders by operation type at flush, not by your call order</td></tr>
 <tr><td><code>OptimisticLockException</code></td><td><code>@Version</code> mismatch: someone else committed first</td></tr>
-<tr><td>Memory growth in a batch job</td><td>Every entity stays managed — <code>flush()</code> then <code>clear()</code> every N rows</td></tr>
+<tr><td>Memory growth in a batch job</td><td>Every entity stays managed: <code>flush()</code> then <code>clear()</code> every N rows</td></tr>
 </table>
 <pre><code>// BATCH INSERT that does not exhaust the heap
 for (int i = 0; i &lt; records.size(); i++) {

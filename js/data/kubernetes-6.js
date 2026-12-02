@@ -11,7 +11,7 @@ kubectl get events --sort-by=.lastTimestamp</code></pre>
 <tr><th>Status</th><th>Means</th><th>Check</th></tr>
 <tr><td><strong>Pending</strong></td><td>Not scheduled onto any node</td><td><code>describe</code> → insufficient CPU/memory, taints, node selector, unbound PVC</td></tr>
 <tr><td><strong>ImagePullBackOff</strong></td><td>Cannot fetch the image</td><td>Wrong name or tag, private registry without <code>imagePullSecrets</code></td></tr>
-<tr><td><strong>CrashLoopBackOff</strong></td><td>Starts, then exits repeatedly</td><td><code>logs --previous</code> — it is almost always config or a missing dependency</td></tr>
+<tr><td><strong>CrashLoopBackOff</strong></td><td>Starts, then exits repeatedly</td><td><code>logs --previous</code>: it is almost always config or a missing dependency</td></tr>
 <tr><td><strong>OOMKilled</strong> (exit 137)</td><td>Exceeded its memory limit</td><td>Raise the limit, or fix the leak. Check <code>MaxRAMPercentage</code>.</td></tr>
 <tr><td><strong>Error</strong> / exit 1</td><td>The process failed</td><td>Application logs</td></tr>
 <tr><td><strong>Running but not Ready</strong></td><td>Readiness probe failing</td><td>Probe path, port, and whether a dependency is down</td></tr>
@@ -45,7 +45,7 @@ kubectl describe svc orders</code></pre>
   <defs><marker id="kd1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The OOMKilled nuance worth knowing:</strong> exit 137 means the <em>kernel</em> killed it, not the JVM. If you set <code>-Xmx</code> equal to the pod's memory limit you will be OOMKilled long before you ever see a Java <code>OutOfMemoryError</code> — because metaspace, thread stacks, code cache and direct buffers all live outside the heap but inside the limit. That is exactly what <code>MaxRAMPercentage=75</code> leaves room for.</p>`
+<p><strong>The OOMKilled nuance worth knowing:</strong> exit 137 means the <em>kernel</em> killed it, not the JVM. If you set <code>-Xmx</code> equal to the pod's memory limit you will be OOMKilled long before you ever see a Java <code>OutOfMemoryError</code>, because metaspace, thread stacks, code cache and direct buffers all live outside the heap but inside the limit. That is exactly what <code>MaxRAMPercentage=75</code> leaves room for.</p>`
 },
 {
   q: "How do you manage Kubernetes manifests across environments: Helm, Kustomize or GitOps?",

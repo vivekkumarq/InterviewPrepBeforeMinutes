@@ -110,7 +110,7 @@ DateTimeFormatter.ISO_INSTANT.format(instant);      // explicit formatter
   level: "beginner", tags: ["orchestration"],
   a: `<table>
 <tr><th></th><th>Docker Swarm</th><th>Kubernetes</th></tr>
-<tr><td>Setup</td><td><code>docker swarm init</code> — minutes</td><td>Managed service, or significant effort</td></tr>
+<tr><td>Setup</td><td><code>docker swarm init</code>: minutes</td><td>Managed service, or significant effort</td></tr>
 <tr><td>Learning curve</td><td>Gentle: it is Compose syntax</td><td>Steep</td></tr>
 <tr><td>Autoscaling</td><td>Manual only</td><td>HPA, VPA, Cluster Autoscaler</td></tr>
 <tr><td>Ecosystem</td><td>Minimal</td><td>Enormous: operators, Helm, meshes, CRDs</td></tr>

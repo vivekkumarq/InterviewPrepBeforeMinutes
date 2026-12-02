@@ -6,7 +6,7 @@ appendTopic("testing", [
   a: `<p>A flaky test passes and fails on the same code. It is worse than a failing test, because it destroys the signal: once people expect red, nobody investigates red.</p>
 <table>
 <tr><th>Cause</th><th>Fix</th></tr>
-<tr><td><strong>Timing</strong> — <code>Thread.sleep</code>, races</td><td>Await a condition: <code>await().atMost(5, SECONDS).untilAsserted(...)</code></td></tr>
+<tr><td><strong>Timing</strong>: <code>Thread.sleep</code>, races</td><td>Await a condition: <code>await().atMost(5, SECONDS).untilAsserted(...)</code></td></tr>
 <tr><td><strong>Shared state between tests</strong></td><td>Reset it; randomise execution order to expose it</td></tr>
 <tr><td><strong>Order dependence</strong></td><td>Test B only passes after A ran. Each test must set up its own world.</td></tr>
 <tr><td>Real clock / time zone</td><td>Inject a <code>Clock</code>; pin the zone and locale in the build</td></tr>

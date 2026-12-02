@@ -54,7 +54,7 @@ public class Game {
     }
 }</code></pre>
 <p><strong>The patterns and why each is there:</strong> <strong>Strategy</strong> for piece movement (adding a piece is a new class, no existing file edited); <strong>Command</strong> for move history, enabling undo and replay; <strong>Observer</strong> so the UI, a logger and an AI can all react without <code>Game</code> knowing about them; <strong>State</strong> for the game status; and a <strong>Factory</strong> for board setup.</p>
-<p><strong>The separation to articulate:</strong> <code>Board</code> holds state, <code>Piece</code> holds movement rules, <code>Game</code> holds game rules. That is why "does this move leave my king in check?" belongs in <code>Game</code> and not in <code>Piece</code> — it is a game rule, not a movement rule.</p>
+<p><strong>The separation to articulate:</strong> <code>Board</code> holds state, <code>Piece</code> holds movement rules, <code>Game</code> holds game rules. That is why "does this move leave my king in check?" belongs in <code>Game</code> and not in <code>Piece</code>: it is a game rule, not a movement rule.</p>
 <p><strong>Extensions to volunteer:</strong> castling and en passant need move history (which the Command stack already gives you); a timer per player; and an AI opponent that plugs in as another <code>Player</code> implementation, which is only possible because the rules engine is independent of the UI.</p>`
 },
 {

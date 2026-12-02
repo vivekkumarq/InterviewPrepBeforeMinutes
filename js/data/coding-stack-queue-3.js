@@ -139,7 +139,7 @@ class CircularQueue {
 // "is it full or empty?" ambiguity when head == tail.</code></pre>
 <table>
 <tr><th>In real Java, use</th><th>Not</th><th>Because</th></tr>
-<tr><td><code>ArrayDeque</code></td><td><code>Stack</code></td><td><code>Stack</code> extends <code>Vector</code> — synchronised, legacy, iterates bottom-up</td></tr>
+<tr><td><code>ArrayDeque</code></td><td><code>Stack</code></td><td><code>Stack</code> extends <code>Vector</code>: synchronised, legacy, iterates bottom-up</td></tr>
 <tr><td><code>ArrayDeque</code></td><td><code>LinkedList</code></td><td>Contiguous, no per-node allocation, better cache behaviour</td></tr>
 <tr><td><code>ArrayBlockingQueue</code></td><td>Hand-rolled locking</td><td>Bounded, blocking, correct under contention</td></tr>
 <tr><td><code>PriorityQueue</code></td><td>Sorting repeatedly</td><td>O(log n) insert versus O(n log n) re-sort</td></tr>

@@ -18,14 +18,14 @@ registerSheet("java-basics", [
     "Integer cache covers <b>−128 … 127</b>; outside it <code>==</code> on wrappers is false.",
     "Mixing a wrapper with a primitive <b>unboxes</b>, so it becomes a value comparison.",
     "Unboxing a <code>null</code> wrapper throws NPE with no visible dereference.",
-    "Use <code>Objects.equals(a, b)</code> — it is null-safe on both sides."
+    "Use <code>Objects.equals(a, b)</code>: it is null-safe on both sides."
   ]},
   { h: "String essentials", t: "code", lang: "java", code:
 "String a = \"hi\", b = \"hi\";       // both from the pool -> a == b\nString c = new String(\"hi\");     // new object    -> a != c\nc.intern() == a;                 // true\n\n\"  x  \".strip();                 // Unicode-aware (11+); trim() is ASCII-only\n\"\".isBlank();                    // whitespace-only counts as blank\n\"ab\".repeat(3);                  // \"ababab\"\nString.join(\", \", list);\n\"a,b\".split(\",\", -1);            // -1 keeps trailing empty strings\n\ns += x  // inside a loop is O(n^2) -> use StringBuilder" },
   { h: "Exception hierarchy", t: "list", items: [
     "<code>Throwable</code> → <code>Error</code> (don't catch) and <code>Exception</code>.",
     "<b>Checked</b>: compiler forces catch-or-declare (IOException, SQLException).",
-    "<b>Unchecked</b>: <code>RuntimeException</code> — programming errors.",
+    "<b>Unchecked</b>: <code>RuntimeException</code>: programming errors.",
     "Rollback in Spring happens on unchecked only, unless <code>rollbackFor</code> is set.",
     "<code>finally</code> runs even on return; a <code>return</code> inside it swallows exceptions.",
     "try-with-resources closes in <b>reverse</b> order and attaches suppressed exceptions."
@@ -39,7 +39,7 @@ registerSheet("java-oop", [
   { h: "The four pillars", t: "table", rows: [
     ["Pillar", "Means", "In code"],
     ["Encapsulation", "Hide state behind behaviour", "private fields + methods that enforce invariants"],
-    ["Inheritance", "IS-A reuse", "<code>extends</code> — use sparingly"],
+    ["Inheritance", "IS-A reuse", "<code>extends</code>: use sparingly"],
     ["Polymorphism", "One interface, many types", "Overriding + dynamic dispatch"],
     ["Abstraction", "Expose what, hide how", "interface / abstract class"]
   ]},
@@ -81,7 +81,7 @@ registerSheet("java-collections", [
     ["Many reads, rare writes", "<code>CopyOnWriteArrayList</code>", "O(1) read"]
   ]},
   { h: "HashMap internals", t: "list", items: [
-    "<code>index = (n − 1) &amp; (h ^ (h >>> 16))</code> — the spread mixes high bits down.",
+    "<code>index = (n − 1) &amp; (h ^ (h >>> 16))</code>: the spread mixes high bits down.",
     "Table length is a <b>power of two</b>, which is what makes the mask work.",
     "Default capacity 16, load factor 0.75 → resizes at 12 entries, doubling each time.",
     "Java 8+: a bucket becomes a <b>red-black tree</b> at 8 entries (table ≥ 64), back to a list at 6.",
@@ -134,7 +134,7 @@ registerSheet("java-concurrency", [
     "Hold and wait → take all locks at once, or none.",
     "No pre-emption → <code>tryLock</code> with a timeout, then back off.",
     "<b>Circular wait → global lock ordering.</b> This is the practical fix.",
-    "Detect with <code>jcmd &lt;pid&gt; Thread.print</code> — symptom is zero throughput at <b>idle</b> CPU."
+    "Detect with <code>jcmd &lt;pid&gt; Thread.print</code>: symptom is zero throughput at <b>idle</b> CPU."
   ]},
   { h: "Virtual threads (21+)", t: "code", lang: "java", code:
 "try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {\n    ids.forEach(id -> ex.submit(() -> client.fetch(id)));   // blocking is fine\n}\nspring.threads.virtual.enabled=true\n\n// Caveats: synchronized PINS the carrier (prefer ReentrantLock);\n// no help for CPU-bound work; never pool them; downstream pools still cap you." }

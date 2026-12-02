@@ -33,9 +33,9 @@ com.acme.audit.AuditAutoConfiguration</code></pre>
 <p><strong>The four rules that make a starter well-behaved:</strong></p>
 <ul>
 <li><strong>Always <code>@ConditionalOnMissingBean</code></strong> so an application can replace your bean without excluding your auto-configuration.</li>
-<li><strong>Provide a property to disable it entirely</strong> — <code>@ConditionalOnProperty</code> with <code>matchIfMissing</code>.</li>
+<li><strong>Provide a property to disable it entirely</strong>: <code>@ConditionalOnProperty</code> with <code>matchIfMissing</code>.</li>
 <li><strong>Add <code>spring-boot-configuration-processor</code></strong> so users get IDE autocompletion and documentation for your properties.</li>
-<li><strong>Name it <code>xxx-spring-boot-starter</code></strong> — <code>spring-boot-starter-xxx</code> is reserved for the Spring team.</li>
+<li><strong>Name it <code>xxx-spring-boot-starter</code></strong>: <code>spring-boot-starter-xxx</code> is reserved for the Spring team.</li>
 </ul>
 <p>Use <code>@AutoConfigureAfter</code>/<code>@AutoConfigureBefore</code> when your configuration must see another one's beans, and test with <code>ApplicationContextRunner</code>, which lets you assert exactly which beans appear under which properties.</p>`
 },
@@ -144,9 +144,9 @@ public class OrderService {
 <ul>
 <li><strong>Structured JSON logging</strong> (logstash-logback-encoder) so fields are queryable in ELK/Loki rather than parsed from prose.</li>
 <li><strong>MDC for correlation</strong>: put <code>traceId</code>, <code>userId</code> and <code>tenantId</code> in the MDC and include them in the pattern, so one request is traceable across every line. Micrometer Tracing populates these automatically.</li>
-<li><strong>Change levels without a restart</strong> — <code>POST /actuator/loggers/com.acme {"configuredLevel":"DEBUG"}</code>. Invaluable during an incident.</li>
+<li><strong>Change levels without a restart</strong>: <code>POST /actuator/loggers/com.acme {"configuredLevel":"DEBUG"}</code>. Invaluable during an incident.</li>
 <li><strong>Never log secrets or PII</strong>: tokens, passwords, card numbers, full request bodies. Watch out for <code>toString()</code> on entities.</li>
-<li><strong>Guard expensive calls</strong> — <code>if (log.isDebugEnabled())</code> only when building the argument is costly; parameterised logging already avoids the common case.</li>
+<li><strong>Guard expensive calls</strong>: <code>if (log.isDebugEnabled())</code> only when building the argument is costly; parameterised logging already avoids the common case.</li>
 </ul>`
 },
 {
@@ -186,7 +186,7 @@ class PaymentConfig { }</code></pre>
 <li><strong>Fails fast at startup</strong>: a missing or invalid property stops the deployment instead of failing at 2am on the first request that reads it.</li>
 <li><strong>Type-safe and immutable</strong> with records; no strings to typo at every usage site.</li>
 <li><strong>Relaxed binding</strong>: kebab-case, camelCase and <code>SCREAMING_SNAKE</code> environment variables all bind, which is what makes container configuration painless.</li>
-<li><strong>Rich conversions</strong> — <code>Duration</code>, <code>DataSize</code>, enums, <code>List</code>, <code>Map</code> and nested objects out of the box.</li>
+<li><strong>Rich conversions</strong>: <code>Duration</code>, <code>DataSize</code>, enums, <code>List</code>, <code>Map</code> and nested objects out of the box.</li>
 <li><strong>IDE autocompletion</strong> via <code>spring-boot-configuration-processor</code>.</li>
 </ul>
 <p>Constructor binding (automatic for records) makes the properties object genuinely immutable, so nothing can mutate configuration at runtime.</p>`

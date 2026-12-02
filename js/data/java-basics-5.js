@@ -54,7 +54,7 @@ RoundingMode.FLOOR / CEILING / DOWN / UP
 // In JPA, always pin precision and scale or the column becomes a plain NUMERIC
 @Column(precision = 19, scale = 4)
 private BigDecimal amount;</code></pre>
-<p><strong>Something like:</strong> "Never <code>double</code> for money. I default to storing minor units in a <code>long</code> — it is exact, cheap, and dodges the scale and rounding questions entirely. Where the domain needs percentages or division I use <code>BigDecimal</code> built from a <code>String</code>, with an explicit <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code> rather than <code>equals</code>."</p>`
+<p><strong>Something like:</strong> "Never <code>double</code> for money. I default to storing minor units in a <code>long</code>: it is exact, cheap, and dodges the scale and rounding questions entirely. Where the domain needs percentages or division I use <code>BigDecimal</code> built from a <code>String</code>, with an explicit <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code> rather than <code>equals</code>."</p>`
 },
 {
   q: "How do you work with dates, times and time zones correctly?",

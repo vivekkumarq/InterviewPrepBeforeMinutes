@@ -7,7 +7,7 @@ appendTopic("angular", [
 <tr><th></th><th>Reactive</th><th>Template-driven</th></tr>
 <tr><td>Model defined in</td><td>The component class</td><td>The template</td></tr>
 <tr><td>Validation</td><td>Functions, composable and unit-testable</td><td>Directives in the markup</td></tr>
-<tr><td>Dynamic fields</td><td><strong>Natural</strong> — <code>FormArray</code></td><td>Awkward</td></tr>
+<tr><td>Dynamic fields</td><td><strong>Natural</strong>: <code>FormArray</code></td><td>Awkward</td></tr>
 <tr><td>Testable without the DOM</td><td><strong>Yes</strong></td><td>No</td></tr>
 <tr><td>Synchronous access to values</td><td>Yes</td><td>No: updates are async</td></tr>
 <tr><td>Use for</td><td>Anything beyond trivial</td><td>A two-field login box</td></tr>
@@ -74,7 +74,7 @@ emailTaken(): AsyncValidatorFn {
 <table>
 <tr><th>Trap</th><th>Fix</th></tr>
 <tr><td>Async validator on every keystroke</td><td><code>updateOn: 'blur'</code> plus a <code>timer</code> debounce</td></tr>
-<tr><td>Async validator never completes</td><td>Add <code>first()</code> — the form stays <code>pending</code> forever otherwise</td></tr>
+<tr><td>Async validator never completes</td><td>Add <code>first()</code>: the form stays <code>pending</code> forever otherwise</td></tr>
 <tr><td><code>disable()</code> removes the value from <code>form.value</code></td><td>Use <code>form.getRawValue()</code> when you need disabled fields too</td></tr>
 <tr><td><code>setValue</code> requires every control</td><td><code>patchValue</code> for partial updates</td></tr>
 <tr><td>Double submission</td><td>Disable on submit, or <code>exhaustMap</code> on the click stream</td></tr>

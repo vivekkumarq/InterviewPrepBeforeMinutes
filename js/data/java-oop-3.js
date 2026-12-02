@@ -244,9 +244,9 @@ public final class Money {
 }</code></pre>
 <p><strong>Why static factories beat public constructors</strong> (Effective Java, Item 1). A strong follow-up answer:</p>
 <ul>
-<li><strong>They have names</strong> — <code>Money.of()</code> and <code>Money.zero()</code> are clearer than two constructors with different signatures.</li>
+<li><strong>They have names</strong>: <code>Money.of()</code> and <code>Money.zero()</code> are clearer than two constructors with different signatures.</li>
 <li><strong>They need not create a new object</strong>: they can return a cached or interned instance, which is exactly what <code>Integer.valueOf</code> and <code>Boolean.valueOf</code> do.</li>
-<li><strong>They can return a subtype</strong> — <code>List.of()</code> returns a different implementation depending on the number of elements.</li>
+<li><strong>They can return a subtype</strong>: <code>List.of()</code> returns a different implementation depending on the number of elements.</li>
 <li><strong>They can be constrained</strong>: validation happens before any object exists, so an invalid instance is impossible.</li>
 </ul>
 <p>The builder pattern also relies on a private constructor, so that <code>build()</code> is the only construction path and can validate cross-field invariants.</p>`
@@ -377,9 +377,9 @@ RetryPolicy policy = RetryPolicy.exponential(ofMillis(100)).cappedAt(ofSeconds(3
 <p><strong>Details worth knowing:</strong></p>
 <ul>
 <li><code>@FunctionalInterface</code> is optional but makes the compiler <em>enforce</em> exactly one abstract method, so nobody breaks every lambda by adding a second.</li>
-<li><code>default</code>, <code>static</code> and <code>private</code> methods do not count toward the SAM rule, nor do public overrides of <code>Object</code> methods like <code>equals</code> — which is how <code>Comparator</code> stays functional despite declaring <code>equals</code>.</li>
+<li><code>default</code>, <code>static</code> and <code>private</code> methods do not count toward the SAM rule, nor do public overrides of <code>Object</code> methods like <code>equals</code>, which is how <code>Comparator</code> stays functional despite declaring <code>equals</code>.</li>
 <li><strong>A lambda is not an anonymous class.</strong> It compiles to <code>invokedynamic</code> with no extra class file, and <code>this</code> inside it refers to the <em>enclosing</em> instance rather than the lambda.</li>
 </ul>
-<p><strong>Prefer the built-ins</strong> — <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code> — so your API composes with the JDK. Define your own only when the name adds domain meaning (<code>RetryPolicy</code>, <code>Validator</code>) or you need default combinators.</p>`
+<p><strong>Prefer the built-ins</strong>: <code>Function</code>, <code>Predicate</code>, <code>Supplier</code>, <code>Consumer</code>, so your API composes with the JDK. Define your own only when the name adds domain meaning (<code>RetryPolicy</code>, <code>Validator</code>) or you need default combinators.</p>`
 }
 ]);

@@ -15,7 +15,7 @@ function applyDiscount(order: Order, rate: number): Order {
   return { ...order, total: order.total * (1 - rate) };
 }
 applyDiscount(order, "10");     // ✘ compile error: string is not assignable to number</code></pre>
-<p><strong>The limitation to state honestly:</strong> because types are erased, data crossing a boundary. An API response, <code>JSON.parse</code>, <code>localStorage</code> — is <em>not</em> validated. Declaring <code>const user = await res.json() as User</code> is a promise, not a check. Use a runtime validator such as <strong>Zod</strong> at the boundary and infer the type from the schema, so the compile-time and runtime shapes cannot diverge.</p>`
+<p><strong>The limitation to state honestly:</strong> because types are erased, data crossing a boundary. An API response, <code>JSON.parse</code>, <code>localStorage</code>: is <em>not</em> validated. Declaring <code>const user = await res.json() as User</code> is a promise, not a check. Use a runtime validator such as <strong>Zod</strong> at the boundary and infer the type from the schema, so the compile-time and runtime shapes cannot diverge.</p>`
 },
 {
   q: "What is the difference between interface and type?",
@@ -245,7 +245,7 @@ const o = { x: 1 };
 o.x = 2;          // ✔ allowed — const freezes the BINDING, not the object
 o = {};           // ✘ TypeError</code></pre>
 <p><strong>Rule:</strong> <code>const</code> by default, <code>let</code> when you must reassign, <code>var</code> never in new code. Defaulting to <code>const</code> makes reassignment visible in review, which catches a surprising number of bugs.</p>
-<p>The <strong>temporal dead zone</strong> is worth naming: <code>let</code> and <code>const</code> <em>are</em> hoisted, but accessing them before the declaration throws instead of silently giving <code>undefined</code> — which turns a subtle bug into a clear error.</p>`
+<p>The <strong>temporal dead zone</strong> is worth naming: <code>let</code> and <code>const</code> <em>are</em> hoisted, but accessing them before the declaration throws instead of silently giving <code>undefined</code>, which turns a subtle bug into a clear error.</p>`
 },
 {
   q: "How does 'this' work in JavaScript?",
@@ -345,15 +345,15 @@ Object.groupBy(orders, o =&gt; o.status);      // ES2024
 array.at(-1);                                // last element
 array.flatMap(o =&gt; o.items);
 structuredClone(obj);                        // real deep clone, handles Dates/Maps</code></pre>
-<p><strong>The distinction worth raising:</strong> <code>??</code> is not <code>||</code>. <code>||</code> falls through on any falsy value, so <code>count || 10</code> gives 10 when count is <code>0</code> — a real bug. <code>??</code> only falls through on <code>null</code> and <code>undefined</code>, which is almost always what you meant.</p>
+<p><strong>The distinction worth raising:</strong> <code>??</code> is not <code>||</code>. <code>||</code> falls through on any falsy value, so <code>count || 10</code> gives 10 when count is <code>0</code>: a real bug. <code>??</code> only falls through on <code>null</code> and <code>undefined</code>, which is almost always what you meant.</p>
 <p>Also note that spread is a <em>shallow</em> copy: nested objects are still shared. <code>structuredClone</code> is the modern deep-copy answer, and it handles Dates, Maps, Sets and cycles that <code>JSON.parse(JSON.stringify(x))</code> destroys.</p>`
 },
 {
   q: "What is the difference between == and ===, and how does type coercion work?",
   level: "beginner", tags: ["javascript", "gotcha"],
   a: `<ul>
-<li><code>===</code> — strict equality. No coercion; different types are never equal.</li>
-<li><code>==</code> — loose equality. Coerces operands, following rules almost nobody remembers correctly.</li>
+<li><code>===</code>: strict equality. No coercion; different types are never equal.</li>
+<li><code>==</code>: loose equality. Coerces operands, following rules almost nobody remembers correctly.</li>
 </ul>
 <pre><code>0 == '0'            // true
 0 == []             // true
@@ -365,8 +365,8 @@ NaN == NaN          // false — NaN is not equal to anything, including itself
 
 Object.is(NaN, NaN)      // true — the correct way to test for NaN
 Number.isNaN(value)      // safe check (unlike the global isNaN, which coerces)</code></pre>
-<p><strong>Rule: always use <code>===</code>.</strong> The single documented exception is <code>x == null</code>, which conveniently tests for both <code>null</code> and <code>undefined</code> — and many teams still forbid even that for consistency. Enable the <code>eqeqeq</code> lint rule.</p>
-<p><strong>Falsy values</strong>: worth memorising, because they cause real bugs: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>''</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, <em>including</em> <code>[]</code>, <code>{}</code> and <code>'0'</code> — which is why <code>if (array)</code> never tells you whether an array has elements.</p>`
+<p><strong>Rule: always use <code>===</code>.</strong> The single documented exception is <code>x == null</code>, which conveniently tests for both <code>null</code> and <code>undefined</code>, and many teams still forbid even that for consistency. Enable the <code>eqeqeq</code> lint rule.</p>
+<p><strong>Falsy values</strong>: worth memorising, because they cause real bugs: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>''</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, <em>including</em> <code>[]</code>, <code>{}</code> and <code>'0'</code>, which is why <code>if (array)</code> never tells you whether an array has elements.</p>`
 },
 {
   q: "What are decorators and how are they used in Angular/NestJS?",
@@ -404,6 +404,6 @@ function LogTime(target: any, key: string, descriptor: PropertyDescriptor) {
   };
   return descriptor;
 }</code></pre>
-<p><strong>Worth noting:</strong> TC39 decorators reached Stage 3 and TypeScript 5 supports the standard version, but the syntax and semantics differ from the legacy experimental ones, Angular and NestJS still use the legacy form. If you come from Java, the mental model is close to annotations plus a small amount of AOP, which is a useful way to explain it.</p>`
+<p><strong>Note:</strong> TC39 decorators reached Stage 3 and TypeScript 5 supports the standard version, but the syntax and semantics differ from the legacy experimental ones, Angular and NestJS still use the legacy form. If you come from Java, the mental model is close to annotations plus a small amount of AOP, which is a useful way to explain it.</p>`
 }
 ]);

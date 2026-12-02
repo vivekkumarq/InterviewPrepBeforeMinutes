@@ -91,7 +91,7 @@ questions: [
         parent.right = fresh
     return root` }
   ],
-  note: `<p><strong>Ask what duplicates should do.</strong> Ignore them, keep a count on the node, or always send them one way — all three are defensible, and the question does not answer itself.</p>`
+  note: `<p><strong>Ask what duplicates should do.</strong> Ignore them, keep a count on the node, or always send them one way: all three are defensible, and the question does not answer itself.</p>`
 },
 {
   slug: "delete-bst", n: 149, title: "Delete From a BST", difficulty: "medium",
@@ -250,7 +250,7 @@ public static boolean isValid(TreeNode node) {
         cur = cur.right
     raise ValueError("k is larger than the tree")` }
   ],
-  note: `<p><strong>The follow-up:</strong> "what if the tree is modified often and this is queried constantly?" Store a subtree-size count on every node. Then the k-th smallest is an O(h) descent — compare k with the left subtree's size and go one way or the other.</p>`
+  note: `<p><strong>The follow-up:</strong> "what if the tree is modified often and this is queried constantly?" Store a subtree-size count on every node. Then the k-th smallest is an O(h) descent: compare k with the left subtree's size and go one way or the other.</p>`
 },
 {
   slug: "lca-bst", n: 152, title: "Lowest Common Ancestor in a BST", difficulty: "easy",

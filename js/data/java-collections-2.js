@@ -20,14 +20,14 @@ Set&lt;Point&gt; set = new HashSet&lt;&gt;();
 set.add(new Point(1,1));
 set.add(new Point(1,1));
 System.out.println(set.size());     // 2 — both "unique"</code></pre>
-<p><code>LinkedHashSet</code> and <code>TreeSet</code> follow the same delegation pattern over <code>LinkedHashMap</code> and <code>TreeMap</code>. <code>TreeSet</code> is the exception to the rule above: it decides uniqueness by <code>compareTo</code>/<code>Comparator</code> returning 0, <em>not</em> by <code>equals</code> — which is why a comparator inconsistent with equals silently drops elements.</p>`
+<p><code>LinkedHashSet</code> and <code>TreeSet</code> follow the same delegation pattern over <code>LinkedHashMap</code> and <code>TreeMap</code>. <code>TreeSet</code> is the exception to the rule above: it decides uniqueness by <code>compareTo</code>/<code>Comparator</code> returning 0, <em>not</em> by <code>equals</code>, which is why a comparator inconsistent with equals silently drops elements.</p>`
 },
 {
   q: "What happens when a HashMap resizes, and why was Java 8's change important?",
   level: "advanced", hot: true, tags: ["hashmap", "internals"],
   a: `<p>When <code>size &gt; capacity × loadFactor</code>, the table doubles and every entry is redistributed.</p>
 <p><strong>Java 7</strong> rehashed each entry and inserted it at the <em>head</em> of the new bucket's list, reversing the order. Under concurrent access this could create a <strong>circular linked list</strong>, making a later <code>get()</code> spin forever at 100% CPU. A famous production hang.</p>
-<p><strong>Java 8</strong> exploits the fact that capacity is always a power of two. When capacity doubles, exactly one extra hash bit becomes significant, so each entry either stays at index <code>i</code> or moves to <code>i + oldCapacity</code> — nothing else. The bucket is split into a "lo" and "hi" list in one pass, order is preserved, and no hash is recomputed:</p>
+<p><strong>Java 8</strong> exploits the fact that capacity is always a power of two. When capacity doubles, exactly one extra hash bit becomes significant, so each entry either stays at index <code>i</code> or moves to <code>i + oldCapacity</code>: nothing else. The bucket is split into a "lo" and "hi" list in one pass, order is preserved, and no hash is recomputed:</p>
 <pre><code>if ((e.hash &amp; oldCapacity) == 0) {   // the newly significant bit
     // stays at index i
 } else {
@@ -62,7 +62,7 @@ map.entrySet().removeIf(e -&gt; e.getValue() == null);
 map.values().removeIf(Objects::isNull);
 Iterator&lt;Map.Entry&lt;K,V&gt;&gt; mi = map.entrySet().iterator();
 while (mi.hasNext()) { var e = mi.next(); if (test(e)) mi.remove(); }</code></pre>
-<p><strong>Two traps worth naming:</strong> a forward index loop skips elements, because removing index <code>i</code> shifts everything left while <code>i</code> still increments. And <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code>'s result may be immutable or fixed-size — <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
+<p><strong>Two traps worth naming:</strong> a forward index loop skips elements, because removing index <code>i</code> shifts everything left while <code>i</code> still increments. And <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code>'s result may be immutable or fixed-size: <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
 <p>Note <code>ArrayList.removeIf</code> is also faster than repeated <code>remove()</code>: it does a single compacting pass rather than an O(n) shift per removal.</p>`
 },
 {
@@ -87,9 +87,9 @@ d.offerFirst(x); d.offerLast(x); d.pollFirst(); d.pollLast(); d.peekFirst(); d.p
 <li><strong><code>LinkedList</code></strong>: implements both <code>List</code> and <code>Deque</code>, but has worse constants than <code>ArrayDeque</code>.</li>
 <li><strong><code>PriorityQueue</code></strong>: a binary heap; <code>poll()</code> returns the smallest, but iteration order is <em>not</em> sorted.</li>
 <li><strong><code>Stack</code></strong>: legacy, synchronised, extends <code>Vector</code>. Avoid.</li>
-<li><strong>Blocking variants</strong> — <code>ArrayBlockingQueue</code>, <code>LinkedBlockingDeque</code> for producer/consumer.</li>
+<li><strong>Blocking variants</strong>: <code>ArrayBlockingQueue</code>, <code>LinkedBlockingDeque</code> for producer/consumer.</li>
 </ul>
-<p><strong>Practical tip:</strong> in a real codebase prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code> — the intent is unmistakable to the next reader.</p>`
+<p><strong>Practical tip:</strong> in a real codebase prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code>: the intent is unmistakable to the next reader.</p>`
 },
 {
   q: "How do you choose the right collection for a given problem?",
@@ -204,7 +204,7 @@ Comparator.comparing(Employee::name).reversed();   // only the name</code></pre>
 map.entrySet().stream().sorted(Map.Entry.comparingByValue().reversed())
 // ✔
 map.entrySet().stream().sorted(Map.Entry.&lt;String,Integer&gt;comparingByValue().reversed())</code></pre>
-<p><strong>Contract reminder:</strong> a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code> — most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
+<p><strong>Contract reminder:</strong> a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code>: most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
 },
 {
   q: "What are the collection view methods and how do they behave?",
@@ -232,8 +232,8 @@ fixed.add(4);                   // ✘ UnsupportedOperationException — fixed s
 {
   q: "What are the sequenced collections added in Java 21?",
   level: "advanced", tags: ["modern-java"],
-  a: `<p>Before Java 21 there was no common way to say "first element" or "last element" across ordered collections — <code>list.get(0)</code>, <code>deque.getFirst()</code>, <code>sortedSet.first()</code>, and <code>LinkedHashSet</code> had no way at all short of iterating.</p>
-<p>Java 21 added three interfaces — <code>SequencedCollection</code>, <code>SequencedSet</code>, <code>SequencedMap</code> — retrofitted onto <code>List</code>, <code>Deque</code>, <code>LinkedHashSet</code>, <code>LinkedHashMap</code> and <code>SortedSet</code>/<code>SortedMap</code>.</p>
+  a: `<p>Before Java 21 there was no common way to say "first element" or "last element" across ordered collections: <code>list.get(0)</code>, <code>deque.getFirst()</code>, <code>sortedSet.first()</code>, and <code>LinkedHashSet</code> had no way at all short of iterating.</p>
+<p>Java 21 added three interfaces, <code>SequencedCollection</code>, <code>SequencedSet</code>, <code>SequencedMap</code>, retrofitted onto <code>List</code>, <code>Deque</code>, <code>LinkedHashSet</code>, <code>LinkedHashMap</code> and <code>SortedSet</code>/<code>SortedMap</code>.</p>
 <pre><code>List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("a","b","c"));
 list.getFirst();            // "a"    — was list.get(0)
 list.getLast();             // "c"    — was list.get(list.size()-1)

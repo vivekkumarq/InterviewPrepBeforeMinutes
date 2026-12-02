@@ -69,7 +69,7 @@ private void sinkBFS(char[][] g, int sr, int sc) {
 <tr><td>Word search in a grid</td><td>DFS with backtracking: unmark on the way out</td></tr>
 <tr><td>Diagonal connectivity too</td><td>8 directions instead of 4, always ask which is meant</td></tr>
 </table>
-<p><strong>If you must not mutate the input</strong>, use a separate <code>boolean[][] visited</code> — it costs O(m·n) memory but leaves the caller's grid intact. Mutating is faster and uses no extra space; say which trade-off you are making rather than doing it silently, because a function that destroys its argument is a real API problem.</p>`
+<p><strong>If you must not mutate the input</strong>, use a separate <code>boolean[][] visited</code>: it costs O(m·n) memory but leaves the caller's grid intact. Mutating is faster and uses no extra space; say which trade-off you are making rather than doing it silently, because a function that destroys its argument is a real API problem.</p>`
 },
 {
   q: "Course schedule: topological sort and cycle detection",

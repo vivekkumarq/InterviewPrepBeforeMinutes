@@ -14,7 +14,7 @@ WHERE o.created_at &gt;= now() - interval '7 days';
 <table>
 <tr><th>In the plan, look for</th><th>Meaning</th></tr>
 <tr><td><strong>Seq Scan</strong> on a large table</td><td>No usable index, or the planner thinks a scan is cheaper</td></tr>
-<tr><td><strong>rows=1000 … actual rows=2000000</strong></td><td>Stale statistics. The plan was chosen on a wrong estimate — <code>ANALYZE</code> the table</td></tr>
+<tr><td><strong>rows=1000 … actual rows=2000000</strong></td><td>Stale statistics. The plan was chosen on a wrong estimate: <code>ANALYZE</code> the table</td></tr>
 <tr><td><strong>Nested Loop</strong> with a big inner side</td><td>Fine for a few rows, catastrophic for millions</td></tr>
 <tr><td><strong>Hash Join</strong> spilling to disk</td><td><code>work_mem</code> too small</td></tr>
 <tr><td><strong>Sort</strong> with "external merge Disk"</td><td>Same, or index the sort column</td></tr>

@@ -100,7 +100,7 @@ POST /api/v1/products/search
 { "filters": [{ "field": "price", "op": "between", "value": [2000, 8000] }],
   "sort": [{ "field": "rating", "dir": "desc" }], "page": 0, "size": 20 }</code></pre>
 <p><strong>The trade-off to state:</strong> <code>POST /search</code> breaks REST semantics (a read that uses POST) and loses HTTP caching, but URLs have a practical length limit around 2000 characters, and a filter object with twenty conditions does not fit. Most large APIs end up offering both: query parameters for the common case, a search endpoint for the complex one.</p>
-<p><strong>The security points that must be mentioned:</strong> validate sort fields against an allowlist (they cannot be parameter-bound and go straight into <code>ORDER BY</code> — a real SQL injection vector); cap the page size server-side or <code>?size=1000000</code> is a free denial of service; and rate-limit search endpoints separately, since full-text queries are far more expensive than a key lookup.</p>`
+<p><strong>The security points that must be mentioned:</strong> validate sort fields against an allowlist (they cannot be parameter-bound and go straight into <code>ORDER BY</code>: a real SQL injection vector); cap the page size server-side or <code>?size=1000000</code> is a free denial of service; and rate-limit search endpoints separately, since full-text queries are far more expensive than a key lookup.</p>`
 },
 {
   q: "What is the difference between synchronous request-response and webhooks for integration?",
@@ -214,7 +214,7 @@ X-RateLimit-Reset: 1757153400
 Retry-After: 30</code></pre></li>
 <li><strong>Quotas as well as rate limits</strong>: 10 requests/second <em>and</em> 100,000/day. A scraper obeying your rate limit can still drain your catalogue in a week.</li>
 <li><strong>Pagination caps</strong>: a maximum page size, and a maximum reachable offset. Without a cap, <code>?size=1000000</code> is a free denial of service.</li>
-<li><strong>Do not expose sequential IDs</strong> — <code>/orders/1001</code> tells a competitor your order volume. Use an opaque public identifier.</li>
+<li><strong>Do not expose sequential IDs</strong>: <code>/orders/1001</code> tells a competitor your order volume. Use an opaque public identifier.</li>
 <li><strong>Cost-based limiting for expensive operations</strong>: weight search, export and report endpoints more heavily than a simple GET.</li>
 <li><strong>Detect anomalies</strong>: a client suddenly requesting sequential IDs, or hitting endpoints in an order no real UI would produce.</li>
 <li><strong>Bot mitigation at the edge</strong>: CAPTCHA on signup and login, a WAF, and TLS fingerprinting for high-value endpoints.</li>

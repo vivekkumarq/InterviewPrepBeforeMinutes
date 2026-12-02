@@ -143,7 +143,7 @@ bus.emit('user:login', { total: 5 });       // ✗ wrong payload, caught at comp
   a: `<table>
 <tr><th></th><th><code>interface</code></th><th><code>type</code></th></tr>
 <tr><td>Object shapes</td><td>Yes</td><td>Yes</td></tr>
-<tr><td>Unions</td><td><strong>No</strong></td><td>Yes — <code>type A = B | C</code></td></tr>
+<tr><td>Unions</td><td><strong>No</strong></td><td>Yes, <code>type A = B | C</code></td></tr>
 <tr><td>Primitives, tuples</td><td>No</td><td>Yes</td></tr>
 <tr><td>Mapped / conditional types</td><td>No</td><td>Yes</td></tr>
 <tr><td>Declaration merging</td><td><strong>Yes</strong></td><td>No: duplicate name is an error</td></tr>

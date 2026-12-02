@@ -59,7 +59,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 http.sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
     .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);</code></pre>
 <p><strong>The details interviewers probe:</strong> extend <code>OncePerRequestFilter</code> so it does not run twice on a forward; <code>STATELESS</code> so no <code>JSESSIONID</code> is created; place the filter <em>before</em> <code>UsernamePasswordAuthenticationFilter</code>; and on a bad token <strong>clear the context and continue</strong> rather than throwing, so the <code>AuthenticationEntryPoint</code> produces a clean JSON 401 instead of an HTML error page.</p>
-<p><strong>What to validate in the token:</strong> signature, <code>exp</code>, <code>iss</code>, <code>aud</code> — and pin the expected algorithm so an attacker cannot supply <code>alg: none</code> or downgrade RS256 to HS256.</p>`
+<p><strong>What to validate in the token:</strong> signature, <code>exp</code>, <code>iss</code>, <code>aud</code>, and pin the expected algorithm so an attacker cannot supply <code>alg: none</code> or downgrade RS256 to HS256.</p>`
 },
 {
   q: "How do you implement role-based and permission-based access control together?",
@@ -225,11 +225,11 @@ class OrderServiceSecurityTest {
 public @interface WithCustomUser { String id(); String[] authorities() default {}; }</code></pre>
 <p><strong>The three things people forget to test:</strong></p>
 <ol>
-<li><strong><code>@Import(SecurityConfig.class)</code></strong> — <code>@WebMvcTest</code> does <em>not</em> load your security configuration by default, so without it every endpoint appears open and your tests prove nothing.</li>
+<li><strong><code>@Import(SecurityConfig.class)</code></strong>: <code>@WebMvcTest</code> does <em>not</em> load your security configuration by default, so without it every endpoint appears open and your tests prove nothing.</li>
 <li><strong>The negative case.</strong> Testing that an admin <em>can</em> delete is easy; testing that a normal user <em>cannot</em> is the test that catches the regression.</li>
 <li><strong>Ownership (IDOR).</strong> Authenticated user B requesting user A's resource must fail. This is the most commonly exploited API vulnerability and the least commonly tested.</li>
 </ol>
-<p><code>spring-security-test</code> provides <code>@WithMockUser</code>, <code>@WithAnonymousUser</code>, and the request post-processors <code>csrf()</code>, <code>jwt()</code>, <code>oauth2Login()</code> and <code>user()</code> — worth naming the dependency, since the annotations do nothing without it.</p>`
+<p><code>spring-security-test</code> provides <code>@WithMockUser</code>, <code>@WithAnonymousUser</code>, and the request post-processors <code>csrf()</code>, <code>jwt()</code>, <code>oauth2Login()</code> and <code>user()</code>: worth naming the dependency, since the annotations do nothing without it.</p>`
 },
 {
   q: "What is the difference between stateless and stateful authentication at scale?",

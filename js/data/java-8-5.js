@@ -35,7 +35,7 @@ Map&lt;String, Long&gt; sorted =
 <tr><td><code>toList()</code> / <code>toSet()</code></td><td>A mutable list or set (use <code>stream.toList()</code> for an immutable one)</td></tr>
 <tr><td><code>toMap(k, v)</code></td><td>A map: <strong>throws on duplicate keys</strong> unless you supply a merge function</td></tr>
 <tr><td><code>groupingBy</code></td><td><code>Map&lt;K, List&lt;T&gt;&gt;</code>, with any downstream collector</td></tr>
-<tr><td><code>partitioningBy</code></td><td><code>Map&lt;Boolean, List&lt;T&gt;&gt;</code> — always has both keys, unlike <code>groupingBy</code></td></tr>
+<tr><td><code>partitioningBy</code></td><td><code>Map&lt;Boolean, List&lt;T&gt;&gt;</code>: always has both keys, unlike <code>groupingBy</code></td></tr>
 <tr><td><code>joining(", ", "[", "]")</code></td><td>A single delimited string</td></tr>
 <tr><td><code>summarizingInt</code></td><td>count, sum, min, max and average in one pass</td></tr>
 <tr><td><code>teeing(c1, c2, merger)</code></td><td>Java 12+: two collectors over one stream, merged</td></tr>
@@ -89,7 +89,7 @@ User user = repo.findById(id)
 <table>
 <tr><th>Method</th><th>Use for</th></tr>
 <tr><td><code>map</code></td><td>Transform the value if present</td></tr>
-<tr><td><code>flatMap</code></td><td>When the mapper itself returns an <code>Optional</code> — avoids nesting</td></tr>
+<tr><td><code>flatMap</code></td><td>When the mapper itself returns an <code>Optional</code>: avoids nesting</td></tr>
 <tr><td><code>filter</code></td><td>Keep it only if it satisfies a predicate</td></tr>
 <tr><td><code>orElse(v)</code></td><td>Default value, <strong>always evaluated</strong>, even when present</td></tr>
 <tr><td><code>orElseGet(supplier)</code></td><td>Lazy default: use this whenever the default is expensive</td></tr>
@@ -120,7 +120,7 @@ List&lt;User&gt; found = ids.stream().map(repo::findById).flatMap(Optional::stre
 <tr><td>To make "may be missing" visible in the signature</td><td>For collections: return an empty list, not <code>Optional&lt;List&gt;</code></td></tr>
 <tr><td>—</td><td>To wrap something that is never null</td></tr>
 </table>
-<p><strong>You could say:</strong> "<code>Optional</code> is a documentation tool in the type system, not a null-safety mechanism. It tells the caller 'this can legitimately be absent, handle it' and stops them writing <code>.getName()</code> on a null. It is not a replacement for validating input, and it should not appear in every signature — <code>List&lt;T&gt;</code> returning empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
+<p><strong>You could say:</strong> "<code>Optional</code> is a documentation tool in the type system, not a null-safety mechanism. It tells the caller 'this can legitimately be absent, handle it' and stops them writing <code>.getName()</code> on a null. It is not a replacement for validating input, and it should not appear in every signature: <code>List&lt;T&gt;</code> returning empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
 },
 {
   q: "When should you use a parallel stream, and when does it make things worse?",
@@ -144,7 +144,7 @@ urls.parallelStream().map(this::httpGet).toList();
 <tr><th>Good fit</th><th>Bad fit</th></tr>
 <tr><td>Large data: tens of thousands of elements or more</td><td>Small collections: the split and merge cost dominates</td></tr>
 <tr><td>Cheap, independent, CPU-bound operations</td><td>Any blocking IO</td></tr>
-<tr><td><code>ArrayList</code>, arrays, <code>IntStream.range</code> — splits evenly</td><td><code>LinkedList</code>, <code>Stream.iterate</code> — cannot split cheaply</td></tr>
+<tr><td><code>ArrayList</code>, arrays, <code>IntStream.range</code>: splits evenly</td><td><code>LinkedList</code>, <code>Stream.iterate</code>: cannot split cheaply</td></tr>
 <tr><td>Stateless, side-effect-free lambdas</td><td>Anything touching shared mutable state</td></tr>
 <tr><td>Reduction with an associative operation</td><td>Order-dependent work, or <code>forEach</code> where order matters</td></tr>
 </table>

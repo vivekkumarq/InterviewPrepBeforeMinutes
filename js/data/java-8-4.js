@@ -42,7 +42,7 @@ Map&lt;String, List&lt;String&gt;&gt; namesSorted = emps.stream().collect(
     groupingBy(Employee::dept, TreeMap::new,
                mapping(Employee::name, toList())));</code></pre>
 <p><strong>The mental model to explain:</strong> <code>groupingBy</code> takes a <em>classifier</em> and an optional <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every variation above is just swapping the downstream, and downstreams nest arbitrarily, which is how you get multi-level aggregation with no loops.</p>
-<p><strong>The two follow-ups to be ready for:</strong> "what if two employees tie on salary?" — <code>maxBy</code> returns the first encountered, so add a tie-break comparator if it matters. And "how would you do this without streams?": a <code>HashMap</code> with <code>merge(dept, emp, (a,b) -&gt; a.salary().compareTo(b.salary()) &gt;= 0 ? a : b)</code>, which is worth knowing because it is often faster and always debuggable.</p>`
+<p><strong>The two follow-ups to be ready for:</strong> "what if two employees tie on salary?": <code>maxBy</code> returns the first encountered, so add a tie-break comparator if it matters. And "how would you do this without streams?": a <code>HashMap</code> with <code>merge(dept, emp, (a,b) -&gt; a.salary().compareTo(b.salary()) &gt;= 0 ? a : b)</code>, which is worth knowing because it is often faster and always debuggable.</p>`
 },
 {
   q: "What is the difference between Collection.stream().forEach() and Collection.forEach()?",
@@ -72,7 +72,7 @@ list.parallelStream().forEach(System.out::println);        // interleaved, any o
 list.parallelStream().forEachOrdered(System.out::println); // ordered, but slower</code></pre>
 <p><strong>The performance point:</strong> <code>stream().forEach()</code> with no intermediate operations is pure overhead. You construct a pipeline to do what a for-each loop already does. It is a common code-review comment.</p>
 <p><strong>The subtler difference:</strong> <code>ArrayList.forEach</code> checks <code>modCount</code> and throws <code>ConcurrentModificationException</code> if the list is structurally modified during iteration. The stream version's behaviour when the source is modified is explicitly <em>undefined</em> by the specification. You might get an exception, a wrong result, or silence. That unpredictability is worth mentioning.</p>
-<p><strong>And the design note:</strong> <code>forEach</code> is a terminal <em>side-effect</em> operation. If you are accumulating into a collection inside it, you almost certainly want <code>collect()</code> instead — <code>forEach</code> with a shared mutable accumulator is a data race in parallel.</p>`
+<p><strong>And the design note:</strong> <code>forEach</code> is a terminal <em>side-effect</em> operation. If you are accumulating into a collection inside it, you almost certainly want <code>collect()</code> instead: <code>forEach</code> with a shared mutable accumulator is a data race in parallel.</p>`
 },
 {
   q: "How do you flatten a list of lists and a Map of lists using Streams?",
@@ -133,7 +133,7 @@ long count = names.stream().peek(System.out::println).count();
 <ol>
 <li><strong>No terminal operation</strong>: the pipeline is lazy, so nothing executes:
 <pre><code>list.stream().peek(this::save);      // does absolutely nothing</code></pre></li>
-<li><strong>Elision</strong> — <code>.peek(...).count()</code> on a sized source skips traversal entirely.</li>
+<li><strong>Elision</strong>: <code>.peek(...).count()</code> on a sized source skips traversal entirely.</li>
 <li><strong>Short-circuiting</strong>: with <code>findFirst</code> or <code>limit</code>, peek runs only for the elements actually consumed.</li>
 </ol>
 <pre><code>// ✘ Business logic in peek — the anti-pattern
@@ -185,7 +185,7 @@ emps.stream().collect(toMap(Employee::id, Employee::manager));
 emps.stream().filter(e -&gt; e.manager() != null)
              .collect(toMap(Employee::id, Employee::manager));</code></pre>
 <p><strong>Why <code>toMap</code> throws on duplicates by design:</strong> silently overwriting would hide a data problem. Forcing you to supply a merge function makes the decision explicit, which is the same philosophy as <code>Optional</code> making absence explicit.</p>
-<p><strong>Interview follow-up:</strong> "invert a map" — <code>map.entrySet().stream().collect(toMap(Entry::getValue, Entry::getKey, (a,b) -&gt; a))</code>, and the merge function is mandatory there because duplicate <em>values</em> become duplicate keys.</p>`
+<p><strong>Interview follow-up:</strong> "invert a map": <code>map.entrySet().stream().collect(toMap(Entry::getValue, Entry::getKey, (a,b) -&gt; a))</code>, and the merge function is mandatory there because duplicate <em>values</em> become duplicate keys.</p>`
 },
 {
   q: "Explain lazy evaluation and short-circuiting in Streams with a measurable example",
@@ -219,7 +219,7 @@ list.stream().filter(x -&gt; x &gt; 100).map(this::expensive).findFirst();   // 
 <p><strong>Two properties, often conflated:</strong></p>
 <ul>
 <li><strong>Laziness</strong>: intermediate operations do nothing until a terminal operation runs, and elements flow through the whole pipeline <em>one at a time</em> rather than stage by stage.</li>
-<li><strong>Short-circuiting</strong> — <code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code> and <code>limit</code> stop consuming as soon as the answer is determined.</li>
+<li><strong>Short-circuiting</strong>: <code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code> and <code>limit</code> stop consuming as soon as the answer is determined.</li>
 </ul>
 <p><strong>The practical rules that follow:</strong> put the cheapest, most selective <code>filter</code> first so you transform fewer elements; never put <code>sorted()</code> or <code>distinct()</code> before a <code>limit</code> on a large or infinite stream, because they are <em>stateful</em> and must buffer everything: that hangs forever on an infinite source.</p>
 <p><strong>Interview trap:</strong> <code>Stream.iterate(1, n -&gt; n + 1).sorted().limit(5)</code> never terminates. <code>.limit(5).sorted()</code> works fine. Being able to explain why demonstrates you understand stateful versus stateless operations.</p>`
@@ -280,7 +280,7 @@ repo.findByEmail(email)
         .ifPresentOrElse(this::send, () -&gt; log.warn("no customer for {}", email));</code></pre>
 <p><strong>Where Optional does NOT help. The important half of the answer:</strong></p>
 <ul>
-<li><strong>It does not prevent NPEs.</strong> <code>optional.get()</code> on an empty Optional throws <code>NoSuchElementException</code> — you replaced one runtime failure with another. Use <code>orElseThrow()</code> with a meaningful exception.</li>
+<li><strong>It does not prevent NPEs.</strong> <code>optional.get()</code> on an empty Optional throws <code>NoSuchElementException</code>: you replaced one runtime failure with another. Use <code>orElseThrow()</code> with a meaningful exception.</li>
 <li><strong>An Optional can itself be null.</strong> <code>Optional&lt;X&gt; o = null;</code> compiles. Never return null from a method returning Optional.</li>
 <li><strong>It does nothing for fields or parameters.</strong> It is not <code>Serializable</code>, costs an object per field, and as a parameter forces every caller to wrap. Overload instead.</li>
 <li><strong>It does not validate data crossing a boundary</strong>: a JSON field absent from the payload still arrives as a null field on your DTO.</li>

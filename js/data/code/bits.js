@@ -24,7 +24,7 @@ x ^ (1 &lt;&lt; i)     flip bit i
 questions: [
 {
   slug: "count-set-bits", n: 89, title: "Count the 1 Bits", difficulty: "easy",
-  statement: `<p>Count how many bits are set in an integer — its Hamming weight.</p>`,
+  statement: `<p>Count how many bits are set in an integer: its Hamming weight.</p>`,
   approaches: [
     { name: "Check every bit", time: "O(32)", space: "O(1)",
       note: "Shift through all 32 positions. Constant time, but it always does 32 iterations even for the value 1.",
@@ -65,7 +65,7 @@ questions: [
     return n.bit_count()      # Python 3.10+, or bin(n).count("1")` }
   ],
   note: `<p>Why does <code>n &amp; (n-1)</code> clear the lowest set bit? Subtracting 1 flips that bit to 0 and turns every zero below it into 1. AND-ing keeps only the bits above, which is everything except the one you removed.</p>
-<p>In Java use <code>&gt;&gt;&gt;</code> if you loop on a negative number — <code>&gt;&gt;</code> keeps the sign bit and the loop never ends.</p>`
+<p>In Java use <code>&gt;&gt;&gt;</code> if you loop on a negative number: <code>&gt;&gt;</code> keeps the sign bit and the loop never ends.</p>`
 },
 {
   slug: "power-of-two", n: 90, title: "Is It a Power of Two?", difficulty: "easy",
@@ -93,7 +93,7 @@ questions: [
     return n > 0 and n & (n - 1) == 0` }
   ],
   note: `<p>Without <code>n &gt; 0</code>: zero passes because <code>0 &amp; -1 == 0</code>, and <code>Integer.MIN_VALUE</code> passes too, since it has a single (sign) bit set. Both are wrong and both are what interviewers test.</p>
-<p>Same trick for a power of four: one bit set <em>and</em> it sits in an even position — <code>(n &amp; 0x55555555) != 0</code>.</p>`
+<p>Same trick for a power of four: one bit set <em>and</em> it sits in an even position: <code>(n &amp; 0x55555555) != 0</code>.</p>`
 },
 {
   slug: "single-number", n: 91, title: "Find the Number That Appears Once", difficulty: "easy",
