@@ -34,8 +34,8 @@ appendTopic("angular", [
 &lt;!-- Passing a template INTO a component — the customisation escape hatch --&gt;
 &lt;app-table [rowTemplate]="customRow"&gt;&lt;/app-table&gt;
 &lt;ng-template #customRow let-order&gt;&lt;strong&gt;{{ order.reference }}&lt;/strong&gt;&lt;/ng-template&gt;</code></pre>
-<p><strong>Why content projection matters:</strong> it lets you build genuinely reusable components. Without it, a card component would need an input for every possible piece of content and would grow a new <code>@Input</code> for every use case. With projection, the consumer supplies the markup and the component supplies the structure and behaviour.</p>
-<p><strong>The <code>ng-template</code> point worth making:</strong> <code>*ngIf</code> and <code>*ngFor</code> are syntactic sugar that Angular desugars into <code>&lt;ng-template&gt;</code>: the asterisk is the giveaway. Understanding that explains why a structural directive can only appear once per element.</p>`
+<p><strong>Why content projection matters:</strong> it lets you build components that can really be reused. Without it, a card component would need an input for every possible piece of content, and would grow a new <code>@Input</code> for every new use. With projection, whoever uses the component supplies the markup, and the component supplies the layout and behaviour.</p>
+<p><strong>A point worth making about <code>ng-template</code>:</strong> <code>*ngIf</code> and <code>*ngFor</code> are shorthand that Angular expands into <code>&lt;ng-template&gt;</code>, and the asterisk is the clue. Knowing that explains why you can only put one structural directive on an element.</p>`
 },
 {
   q: "How do custom directives and pipes work?",
@@ -74,12 +74,12 @@ export class MoneyPipe implements PipeTransform {
   }
 }
 // {{ order.total | money:'USD' }}</code></pre>
-<p><strong>The performance point about pipes:</strong> a <strong>pure</strong> pipe is memoised, Angular calls <code>transform</code> only when the input reference changes, so it is far cheaper than calling a method in the template (which runs on every change detection cycle). An <strong>impure</strong> pipe (<code>pure: false</code>) runs on <em>every</em> cycle and should be avoided; the built-in <code>async</code> pipe is the notable justified exception.</p>
+<p><strong>The performance point about pipes:</strong> a <strong>pure</strong> pipe remembers its result. Angular only calls <code>transform</code> again when the input reference changes, so it is far cheaper than calling a method in the template, which runs on every change detection cycle. An <strong>impure</strong> pipe (<code>pure: false</code>) runs on <em>every</em> cycle and should be avoided. The built-in <code>async</code> pipe is the well-known exception with a good reason.</p>
 <pre><code>&lt;!-- ✘ runs on every change detection cycle --&gt;
 {{ formatMoney(order.total) }}
 &lt;!-- ✔ memoised --&gt;
 {{ order.total | money }}</code></pre>
-<p><strong>Security note worth raising:</strong> a directive writing to <code>innerHTML</code> bypasses Angular's built-in sanitisation. Use the <code>Renderer2</code> API rather than touching <code>nativeElement</code> directly where possible. It also keeps the directive working with server-side rendering, where the DOM does not exist.</p>`
+<p><strong>A security note worth raising:</strong> a directive that writes to <code>innerHTML</code> skips Angular's built-in sanitising. Where you can, use the <code>Renderer2</code> API instead of touching <code>nativeElement</code> directly. It also keeps the directive working with server-side rendering, where there is no DOM.</p>`
 },
 {
   q: "How does Angular handle server-side rendering and hydration?",
@@ -93,27 +93,27 @@ bootstrapApplication(AppComponent, {
     withEventReplay()                 // replay clicks that happened before hydration
   )]
 });</code></pre>
-<p><strong>What SSR gives you:</strong> the server renders the initial HTML, so the browser paints real content immediately instead of an empty <code>&lt;app-root&gt;</code>. That improves First Contentful Paint and Largest Contentful Paint, and makes the page indexable by crawlers that do not execute JavaScript.</p>
-<p><strong>Hydration</strong> is the follow-up step: Angular reuses the server-rendered DOM rather than destroying and re-creating it. Before hydration existed, SSR caused a visible flicker as Angular threw away the server HTML, which largely negated the benefit.</p>
-<p><strong>The constraints SSR imposes on your code. This is the practical content:</strong></p>
+<p><strong>What SSR gives you:</strong> the server builds the first HTML, so the browser shows real content straight away instead of an empty <code>&lt;app-root&gt;</code>. That improves First Contentful Paint and Largest Contentful Paint, and lets search crawlers that do not run JavaScript read the page.</p>
+<p><strong>Hydration</strong> is the next step: Angular reuses the DOM the server built instead of throwing it away and building it again. Before hydration, SSR caused a visible flicker as Angular discarded the server HTML, which cancelled out much of the benefit.</p>
+<p><strong>The limits SSR puts on your code, which is the practical part:</strong></p>
 <ul>
-<li><strong>No direct DOM or browser API access</strong> during rendering: <code>window</code>, <code>document</code>, <code>localStorage</code> do not exist on the server:
+<li><strong>No direct use of the DOM or browser APIs</strong> while rendering, because <code>window</code>, <code>document</code> and <code>localStorage</code> do not exist on the server:
 <pre><code>private platformId = inject(PLATFORM_ID);
 ngOnInit() {
   if (isPlatformBrowser(this.platformId)) {
     localStorage.getItem('token');           // browser only
   }
 }</code></pre></li>
-<li><strong><code>setTimeout</code> and <code>setInterval</code> keep the server waiting</strong>: clean them up, or the response hangs.</li>
-<li><strong>State transfer</strong>: without it the client re-fetches everything the server already loaded, doubling the API calls. <code>provideClientHydration()</code> includes HTTP transfer cache by default in recent versions.</li>
-<li><strong>Memory and CPU cost on the server</strong>: rendering is per request, so SSR needs capacity planning and caching that a static SPA does not.</li>
+<li><strong><code>setTimeout</code> and <code>setInterval</code> keep the server waiting</strong>: clear them, or the response hangs.</li>
+<li><strong>State transfer</strong>: without it, the browser fetches everything the server already loaded all over again, doubling the API calls. In recent versions <code>provideClientHydration()</code> includes the HTTP transfer cache by default.</li>
+<li><strong>Memory and CPU on the server</strong>: every request is rendered separately, so SSR needs capacity planning and caching that a static single-page app does not.</li>
 </ul>
-<p><strong>Also worth naming:</strong> <strong>SSG</strong> (prerendering at build time) is better than SSR for content that does not change per user. It is a static file with zero server cost. Angular supports both, and choosing prerendering where possible is usually the right answer for marketing pages, docs and blogs.</p>`
+<p><strong>Also worth naming:</strong> <strong>SSG</strong> (building pages ahead of time) is better than SSR for content that is the same for every user. It is just a static file, with no server cost. Angular supports both, and building ahead of time where you can is usually the right answer for marketing pages, docs and blogs.</p>`
 },
 {
   q: "What are the Angular security features you should know?",
   level: "advanced", hot: true, tags: ["security"],
-  a: `<p><strong>Angular sanitises by default</strong>: interpolation escapes HTML, so <code>{{ userInput }}</code> can never inject markup. That covers the majority of XSS risk automatically.</p>
+  a: `<p><strong>Angular sanitises by default</strong>: interpolation escapes HTML, so <code>{{ userInput }}</code> can never inject markup. That covers most XSS risk automatically.</p>
 <pre><code>&lt;!-- Safe: escaped --&gt;
 &lt;div&gt;{{ userComment }}&lt;/div&gt;
 
@@ -123,7 +123,7 @@ ngOnInit() {
 &lt;!-- DANGEROUS: bypasses sanitisation entirely --&gt;
 &lt;div [innerHTML]="trusted"&gt;&lt;/div&gt;
 this.trusted = this.sanitizer.bypassSecurityTrustHtml(userInput);   // review every use</code></pre>
-<p><strong>Security contexts Angular understands:</strong> HTML, style, URL, resource URL and script. <code>bypassSecurityTrust*</code> should be treated as a code-review flag. It is occasionally necessary (rendering a trusted rich-text field), and it is exactly how XSS gets reintroduced.</p>
+<p><strong>The kinds of value Angular checks:</strong> HTML, style, URL, resource URL and script. Treat any <code>bypassSecurityTrust*</code> as something to look at hard in code review. It is sometimes needed (showing a trusted rich-text field), and it is exactly how XSS gets back in.</p>
 <pre><code>// XSRF protection — built in for cookie-based auth
 provideHttpClient(withXsrfConfiguration({
   cookieName: 'XSRF-TOKEN',
@@ -131,14 +131,14 @@ provideHttpClient(withXsrfConfiguration({
 }))
 // Angular reads the cookie and sets the header on mutating requests automatically;
 // the server compares them. Requires the cookie to be readable by JS (not HttpOnly).</code></pre>
-<p><strong>Other practices worth listing:</strong></p>
+<p><strong>Other good practices to list:</strong></p>
 <ul>
-<li><strong>Never build templates by string concatenation</strong>: offline template compilation (AOT, the default) prevents template injection entirely.</li>
-<li><strong>Content Security Policy</strong> as defence in depth; Angular supports strict CSP with nonces.</li>
-<li><strong>Do not store JWTs in <code>localStorage</code></strong> if you can avoid it: any XSS reads them. An <code>HttpOnly</code> cookie plus XSRF protection is the safer combination.</li>
-<li><strong>Route guards are UX, not security</strong>: they hide a route, they do not protect data. Every check must be enforced server-side; a user can always call the API directly.</li>
-<li><strong>Never put secrets in the frontend bundle</strong>: <code>environment.ts</code> is shipped to the browser and trivially readable.</li>
-<li><strong>Keep dependencies patched</strong>: <code>npm audit</code> in CI; most frontend vulnerabilities arrive through transitive packages.</li>
+<li><strong>Never build templates by gluing strings together</strong>: compiling templates ahead of time (AOT, the default) rules out template injection completely.</li>
+<li><strong>Content Security Policy</strong> as an extra layer of defence. Angular supports strict CSP with nonces.</li>
+<li><strong>Avoid storing JWTs in <code>localStorage</code></strong> if you can, because any XSS can read them. An <code>HttpOnly</code> cookie plus XSRF protection is the safer pair.</li>
+<li><strong>Route guards are for user experience, not security</strong>: they hide a route, but they do not protect data. Every check must also happen on the server, because a user can always call the API directly.</li>
+<li><strong>Never put secrets in the frontend bundle</strong>: <code>environment.ts</code> is sent to the browser, where anyone can read it.</li>
+<li><strong>Keep dependencies up to date</strong>: run <code>npm audit</code> in CI. Most frontend security holes come in through packages of packages.</li>
 </ul>`
 },
 {
@@ -162,13 +162,13 @@ provideHttpClient(withXsrfConfiguration({
 └── app.routes.ts</code></pre>
 <p><strong>The organising principles:</strong></p>
 <ol>
-<li><strong>Group by feature, not by type.</strong> A folder of 200 components is unnavigable; a change to "orders" should touch one folder, not five.</li>
-<li><strong>Lazy load every feature route</strong>: <code>loadChildren</code>/<code>loadComponent</code>, so the initial bundle contains only what the first screen needs. This is the single biggest performance lever in a large Angular app.</li>
-<li><strong>Separate smart from presentational components.</strong> Smart components inject services and hold state; presentational ones take inputs and emit outputs, have no dependencies, and are trivially testable and reusable.</li>
-<li><strong>All HTTP lives in <code>data-access</code>.</strong> Components never call <code>HttpClient</code> directly: that keeps caching, error handling and retries in one place.</li>
-<li><strong>Enforce boundaries.</strong> Features must not import from each other; shared code goes to <code>shared</code>, cross-feature communication goes through <code>core</code> or a router navigation. ESLint boundary rules or Nx tags make this a build failure rather than a code-review comment.</li>
+<li><strong>Group by feature, not by type.</strong> A folder of 200 components is impossible to find your way around. A change to "orders" should touch one folder, not five.</li>
+<li><strong>Lazy-load every feature route</strong> with <code>loadChildren</code>/<code>loadComponent</code>, so the first bundle only has what the first screen needs. This is the single biggest performance lever in a large Angular app.</li>
+<li><strong>Keep smart components apart from presentational ones.</strong> Smart components inject services and hold state. Presentational ones take inputs and emit outputs, have no dependencies, and are easy to test and reuse.</li>
+<li><strong>All HTTP calls live in <code>data-access</code>.</strong> Components never call <code>HttpClient</code> directly, which keeps caching, error handling and retries in one place.</li>
+<li><strong>Enforce the boundaries.</strong> Features must not import from each other. Shared code goes in <code>shared</code>, and features talk to each other through <code>core</code> or by navigating. ESLint boundary rules or Nx tags turn a broken rule into a build failure instead of a code review comment.</li>
 </ol>
-<p><strong>For genuinely large applications</strong>, mention an <strong>Nx monorepo</strong> with libraries per feature and enforced dependency constraints. It gives you affected-project builds, so CI only tests what changed, and the module boundaries are checked automatically.</p>
-<p><strong>The modern additions:</strong> standalone components remove <code>NgModule</code> boilerplate entirely, and signals in a feature-level service are now the simplest state management for most cases: reach for NgRx only when shared state complexity genuinely justifies the ceremony.</p>`
+<p><strong>For really large applications</strong>, mention an <strong>Nx monorepo</strong> with a library per feature and enforced rules about what may depend on what. It only rebuilds the projects a change affects, so CI only tests what changed, and the boundaries are checked automatically.</p>
+<p><strong>The modern additions:</strong> standalone components remove the <code>NgModule</code> boilerplate completely, and signals in a feature-level service are now the simplest state management for most cases. Only reach for NgRx when complicated shared state really justifies the extra ceremony.</p>`
 }
 ]);
