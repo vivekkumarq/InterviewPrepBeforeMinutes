@@ -45,22 +45,22 @@ public void reserve(OrderPlaced event, Acknowledgment ack) {
     inventoryService.reserve(event.orderId(), event.items());
     ack.acknowledge();
 }</code></pre>
-<p><strong>The design decisions to justify:</strong></p>
+<p><strong>The design decisions to explain:</strong></p>
 <ul>
-<li><strong>Key by <code>orderId</code></strong> so every event for one order lands on the same partition and stays ordered relative to itself.</li>
-<li><strong>One topic per aggregate</strong> (<code>orders.placed</code>, <code>orders.cancelled</code> on the same topic) rather than per event type: otherwise there is no ordering relationship between "placed" and "cancelled".</li>
-<li><strong>Separate consumer groups</strong> so inventory, payment and notification each get every event and fail independently.</li>
-<li><strong><code>acks=all</code> + <code>min.insync.replicas=2</code> + idempotent producer</strong> for no data loss.</li>
-<li><strong>DLT with the original headers</strong> (topic, partition, offset, exception) so a poison message is diagnosable and replayable.</li>
+<li><strong>Key by <code>orderId</code></strong>, so every event for one order lands on the same partition and stays in order.</li>
+<li><strong>One topic per aggregate</strong> (<code>orders.placed</code> and <code>orders.cancelled</code> on the same topic) instead of one per event type. Otherwise "placed" and "cancelled" have no order relative to each other.</li>
+<li><strong>Separate consumer groups</strong>, so inventory, payment and notification each get every event and can fail on their own.</li>
+<li><strong><code>acks=all</code> + <code>min.insync.replicas=2</code> + an idempotent producer</strong>, so no data is lost.</li>
+<li><strong>A DLT that keeps the original headers</strong> (topic, partition, offset, exception), so a poison message can be diagnosed and replayed.</li>
 </ul>
-<p><strong>The question they follow up with:</strong> "what if payment succeeds but inventory fails?": that is a saga. Publish <code>PaymentCompleted</code>, and on <code>StockReservationFailed</code> emit a compensating <code>RefundRequested</code>. There is no distributed transaction; you compensate forward with new events.</p>`
+<p><strong>The follow-up question they ask:</strong> "What if payment succeeds but inventory fails?" That is a saga. Publish <code>PaymentCompleted</code>, and when you get <code>StockReservationFailed</code>, send a compensating <code>RefundRequested</code>. There is no distributed transaction; you fix things by moving forward with new events.</p>`
 },
 {
   q: "How do you guarantee exactly-once processing when writing to a database?",
   level: "advanced", hot: true, tags: ["semantics", "reliability"],
   companies: ["Amazon", "Goldman Sachs", "PayPal", "Walmart", "Barclays", "Maersk"],
-  a: `<p><strong>Start by correcting the premise</strong>: that is what the interviewer is testing.</p>
-<blockquote><p>Kafka's transactions give exactly-once only for <strong>Kafka-to-Kafka</strong> flows, where the offset commit and the output records are in the same transaction. The moment you write to an external system (a database, an email provider, a payment gateway) exactly-once <em>delivery</em> is impossible, because there is no atomic commit spanning both systems.</p></blockquote>
+  a: `<p><strong>Start by correcting the question's assumption.</strong> That is what the interviewer is testing.</p>
+<blockquote><p>Kafka's transactions only give exactly-once for <strong>Kafka-to-Kafka</strong> flows, where the offset commit and the output records are in the same transaction. The moment you write to an outside system (a database, an email provider, a payment gateway), exactly-once <em>delivery</em> is impossible, because no single commit covers both systems.</p></blockquote>
 <p><strong>What you build instead: at-least-once delivery + idempotent processing = effectively-once.</strong></p>
 <pre><code>@KafkaListener(topics = "payments")
 @Transactional                                   // ONE database transaction
@@ -85,7 +85,7 @@ WHERE id = :id AND status = 'PENDING';           -- second attempt affects 0 row
 
 -- Or let a business unique constraint do the work
 ALTER TABLE ledger_entry ADD CONSTRAINT uq UNIQUE (account_id, payment_reference);</code></pre>
-<p><strong>For Kafka-to-Kafka, transactions genuinely do give exactly-once:</strong></p>
+<p><strong>For Kafka-to-Kafka, transactions really do give exactly-once:</strong></p>
 <pre><code>processing.guarantee: exactly_once_v2        # Kafka Streams
 # or manually:
 producer.initTransactions();
@@ -94,8 +94,8 @@ producer.send(outputRecord);
 producer.sendOffsetsToTransaction(offsets, groupMetadata);   // offsets INSIDE the transaction
 producer.commitTransaction();
 # Consumers must set isolation.level=read_committed to skip aborted records.</code></pre>
-<p><strong>The three things that make the database version correct:</strong> the dedupe record and the effect share one transaction; the offset is committed only after that transaction succeeds; and the dedupe table has a TTL matching your maximum redelivery window, or it becomes the largest table in the database.</p>
-<p><strong>You could say:</strong> "I would say we achieve <em>effectively-once processing</em>, not exactly-once delivery. Being precise about that distinction matters, because designing as though delivery were exactly-once is how duplicate charges reach production."</p>`
+<p><strong>The three things that make the database version correct:</strong> the dedupe record and the business change share one transaction; the offset is only committed after that transaction succeeds; and the dedupe table has an expiry that matches the longest redelivery window, or it becomes the biggest table in the database.</p>
+<p><strong>You could say:</strong> "I would say we get <em>effectively-once processing</em>, not exactly-once delivery. Being precise about that matters, because designing as if delivery were exactly-once is how duplicate charges reach production."</p>`
 },
 {
   q: "A consumer is lagging badly in production. How do you diagnose and fix it?",
@@ -125,19 +125,19 @@ max.poll.interval.ms: 300000     # broker declares the consumer dead if exceeded
 # -> rebalance -> offsets not committed -> messages REPROCESSED -> lag grows further</code></pre>
 <p><strong>The fixes, in the order I would try them:</strong></p>
 <ol>
-<li><strong>Batch the work.</strong> Process the whole poll batch in one bulk database write instead of 500 individual ones: frequently a 10× improvement with no new infrastructure.</li>
-<li><strong>Lower <code>max.poll.records</code></strong> so each batch completes well inside the poll interval, breaking the rebalance loop.</li>
-<li><strong>Add consumers</strong>: up to the partition count. Beyond that they sit idle.</li>
+<li><strong>Process in batches.</strong> Handle the whole poll batch with one bulk database write instead of 500 separate ones. That is often a 10× improvement, with no new infrastructure.</li>
+<li><strong>Lower <code>max.poll.records</code></strong>, so each batch finishes well inside the poll interval, which breaks the rebalance loop.</li>
+<li><strong>Add consumers</strong>, up to the number of partitions. Beyond that they sit idle.</li>
 <li><strong>Increase <code>concurrency</code></strong> in Spring Kafka (more consumer threads per instance).</li>
-<li><strong>Add partitions</strong> only if you have hit the ceiling, and note it breaks key-to-partition affinity for existing keys.</li>
-<li><strong>Move slow work off the poll thread</strong>: but only if ordering does not matter, since a thread pool destroys the per-partition ordering Kafka gave you.</li>
+<li><strong>Add partitions</strong> only if you have hit that ceiling, and note that it breaks the link between existing keys and their partitions.</li>
+<li><strong>Move slow work off the polling thread</strong>, but only if order does not matter, because a thread pool destroys the per-partition ordering Kafka gave you.</li>
 </ol>
 <pre><code>@KafkaListener(topics = "orders", batch = "true", concurrency = "6")
 public void consume(List&lt;OrderEvent&gt; batch, Acknowledgment ack) {
     repo.saveAll(map(batch));        // ONE round trip instead of 500
     ack.acknowledge();
 }</code></pre>
-<p><strong>Alert on lag <em>trend</em>, not an absolute number</strong>: healthy services have bursty lag. Use Kafka Lag Exporter or Burrow, and consider KEDA to autoscale consumer pods on lag directly, which is far more responsive than CPU-based scaling.</p>`
+<p><strong>Alert on the <em>trend</em> of the lag, not a fixed number</strong>: healthy services have lag that comes in bursts. Use Kafka Lag Exporter or Burrow, and consider KEDA to scale consumer pods directly on lag, which reacts much faster than scaling on CPU.</p>`
 },
 {
   q: "What happens when a consumer in a group fails, explain rebalancing in detail",
@@ -154,7 +154,7 @@ Then:
   3. One member is elected LEADER and computes the assignment
   4. SyncGroup distributes it
   5. Consumers resume from their last COMMITTED offsets</code></pre>
-<p><strong>Why rebalances hurt:</strong> under the classic (eager) protocol the <em>whole group</em> stops consuming while reassignment happens. A stop-the-world pause across every partition, not just the failed one. Frequent rebalances mean the group spends more time reassigning than consuming.</p>
+<p><strong>Why rebalances hurt:</strong> with the classic (eager) protocol, the <em>whole group</em> stops reading while partitions are reassigned. Every partition pauses, not just the failed one. With frequent rebalances, the group spends more time reassigning than reading.</p>
 <table>
 <tr><th>Setting</th><th>Purpose</th><th>Typical problem</th></tr>
 <tr><td><code>session.timeout.ms</code></td><td>Heartbeat deadline</td><td>Too low → spurious rebalances on GC pauses</td></tr>
@@ -169,8 +169,8 @@ partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStic
 group.instance.id: billing-pod-0
 # STATIC membership: a rolling restart within session.timeout does NOT trigger
 # a rebalance at all, because the member keeps its identity.</code></pre>
-<p><strong>The production bug this explains:</strong> processing takes longer than <code>max.poll.interval.ms</code>, so the broker evicts the consumer mid-batch. The consumer then fails to commit ("Commit cannot be completed since the group has already rebalanced"), the partition is reassigned, and those messages are <strong>reprocessed</strong>. Symptoms are duplicate side effects and a group that never stabilises, and it looks like a Kafka problem when it is actually a slow handler.</p>
-<p><strong>Handle partition revocation cleanly</strong> so in-flight work is committed before you lose the partition:</p>
+<p><strong>The production bug this explains:</strong> processing takes longer than <code>max.poll.interval.ms</code>, so the broker throws the consumer out halfway through a batch. The consumer then fails to commit ("Commit cannot be completed since the group has already rebalanced"), the partition goes to someone else, and those messages are <strong>processed again</strong>. The symptoms are duplicate side effects and a group that never settles, and it looks like a Kafka problem when it is really a slow handler.</p>
+<p><strong>Handle losing a partition cleanly</strong>, so work in progress is committed before the partition is taken away:</p>
 <pre><code>@Component
 class RebalanceListener implements ConsumerAwareRebalanceListener {
     public void onPartitionsRevokedBeforeCommit(Consumer&lt;?,?&gt; c, Collection&lt;TopicPartition&gt; p) {
@@ -206,10 +206,10 @@ WHERE id = (
 RETURNING *;</code></pre>
 <p><strong>How I would choose:</strong></p>
 <ul>
-<li><strong>Database table</strong>: until you have a measured reason not to. Under a few thousand jobs a minute it is simpler, transactional with your business data (no dual-write problem at all), and needs nothing to operate. Most "we need a message queue" situations are this.</li>
-<li><strong>RabbitMQ</strong>: task distribution with rich routing, per-message priority, delayed delivery, or request/reply. It is a smart router.</li>
-<li><strong>Kafka</strong>: event streaming: many independent consumers of the same data, replay and reprocessing, high volume, and as the durable backbone between services. It is a log you read, not a queue you drain.</li>
+<li><strong>A database table</strong>, until you have a measured reason not to. Under a few thousand jobs a minute it is simpler, shares a transaction with your business data (so there is no dual-write problem at all), and needs nothing extra to run. Most "we need a message queue" situations are really this.</li>
+<li><strong>RabbitMQ</strong>: sharing out tasks with rich routing, per-message priority, delayed delivery, or request/reply. It is a smart router.</li>
+<li><strong>Kafka</strong>: event streaming, with many independent consumers of the same data, replay and reprocessing, high volume, and a durable backbone between services. It is a log you read, not a queue you empty.</li>
 </ul>
-<p><strong>The one-line summary:</strong> "Kafka for events, RabbitMQ for tasks, a database table for jobs, and the database is a perfectly respectable answer that people skip past because it is unglamorous."</p>`
+<p><strong>The one-line summary:</strong> "Kafka for events, RabbitMQ for tasks, a database table for jobs. And the database is a perfectly good answer that people skip past because it is not exciting."</p>`
 }
 ]);
