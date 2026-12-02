@@ -99,9 +99,9 @@ appendTopic("algorithms", [
   q: "Count inversions in an array with a modified merge sort",
   level: "advanced", hot: true, tags: ["divide-and-conquer", "merge-sort", "counting", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Goldman Sachs", "Adobe", "Samsung", "Flipkart"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>merge sort's recurrence</span><b>O(n) space</b><span>the merge buffer</span></div>
-<p>An <strong>inversion</strong> is a pair <code>i &lt; j</code> with <code>a[i] &gt; a[j]</code>: two elements in the wrong order. <code>[2, 4, 1, 3, 5]</code> has 3: (2,1), (4,1), (4,3). The count measures how far an array is from sorted; it is used to compare rankings (how similar are two users' movie orderings?).</p>
-<p><strong>Checking every pair is O(n²).</strong> The O(n log n) solution piggybacks on merge sort. Split the array in half: every inversion is either inside the left half, inside the right half, or <em>across</em> the halves. The first two are counted recursively. The cross ones are counted during the merge, cheaply, because both halves are sorted by then.</p>
+  a: `<div class="cx"><b>O(n log n) time</b><span>the same as merge sort</span><b>O(n) space</b><span>the buffer used for merging</span></div>
+<p>An <strong>inversion</strong> is a pair <code>i &lt; j</code> with <code>a[i] &gt; a[j]</code>: two items in the wrong order. <code>[2, 4, 1, 3, 5]</code> has 3 of them: (2,1), (4,1) and (4,3). The count tells you how far an array is from sorted. It is used to compare rankings, for example how similar two users' movie orderings are.</p>
+<p><strong>Checking every pair is O(n²).</strong> The O(n log n) solution rides on merge sort. Split the array in half. Every inversion is either inside the left half, inside the right half, or <em>across</em> the two halves. The first two kinds are counted by recursion. The ones across the halves are counted cheaply during the merge, because by then both halves are sorted.</p>
 <pre><code>Merging left = [2, 4] and right = [1, 3, 5]  (both sorted)
 
 compare 2 vs 1: 1 is smaller, so 1 comes from the RIGHT.
@@ -143,14 +143,14 @@ static long sortCount(int[] a, int[] tmp, int lo, int hi) {
 <tr><td><code>mid - i + 1</code></td><td>The left half is sorted, so if <code>a[i]</code> beats <code>a[j]</code>, everything after <code>a[i]</code> in the left half does too</td></tr>
 <tr><td>One shared <code>tmp</code> buffer</td><td>Avoids allocating new arrays at every level</td></tr>
 </table>
-<p><strong>The broader lesson:</strong> "count pairs with some order property" often means "sort, and count while merging". The same shape solves "count of smaller numbers after self" and "reverse pairs" (<code>a[i] &gt; 2 · a[j]</code>). A Fenwick tree over compressed values is the other standard O(n log n) approach, and is worth naming as an alternative.</p>`
+<p><strong>The bigger lesson:</strong> "count pairs that are in some order" often means "sort, and count while merging". The same idea solves "count of smaller numbers after self" and "reverse pairs" (<code>a[i] &gt; 2 · a[j]</code>). A Fenwick tree over compressed values is the other standard O(n log n) approach, and is worth naming as an alternative.</p>`
 },
 {
   q: "Convert a recursive DFS into an iterative one with an explicit stack, and say when you would",
   level: "advanced", tags: ["recursion", "stack", "dfs", "stack-overflow"],
   companies: ["Google", "Amazon", "Microsoft", "Oracle", "Goldman Sachs", "Adobe"],
   a: `<div class="cx"><b>Same O(n) time</b><span>as the recursive version</span><b>O(n) heap space</b><span>instead of O(n) call-stack space</span></div>
-<p>Every recursive algorithm uses the <strong>call stack</strong> to remember where it was. You can always replace it with a stack data structure that you manage yourself. The main reason to do it: Java's call stack is small (typically a few thousand to tens of thousands of frames by default), while a <code>Deque</code> on the heap can hold millions of entries. A recursive DFS on a 100,000-node path graph, or a very unbalanced tree, throws <code>StackOverflowError</code>.</p>
+<p>Every recursive algorithm uses the <strong>call stack</strong> to remember where it was. You can always swap that for a stack you manage yourself. The main reason to do it: Java's call stack is small (usually a few thousand to tens of thousands of calls by default), while a <code>Deque</code> on the heap can hold millions of entries. A recursive DFS on a path of 100,000 nodes, or on a very lopsided tree, throws <code>StackOverflowError</code>.</p>
 <pre><code>// Recursive pre-order traversal
 static void preorder(TreeNode n, List&lt;Integer&gt; out) {
     if (n == null) return;
@@ -172,7 +172,7 @@ static List&lt;Integer&gt; preorderIter(TreeNode root) {
     }
     return out;
 }</code></pre>
-<p><strong>Graphs work the same way.</strong> One subtle difference: the recursive version marks a node visited when it <em>enters</em> it; with an explicit stack you should mark it when you <em>pop</em> it, or you may visit neighbours in a different order.</p>
+<p><strong>Graphs work the same way.</strong> One small difference: the recursive version marks a node as visited when it <em>enters</em> it. With your own stack you should mark it when you <em>pop</em> it, or you may visit the neighbours in a different order.</p>
 <pre><code>static List&lt;Integer&gt; dfs(List&lt;List&lt;Integer&gt;&gt; adj, int start) {
     boolean[] seen = new boolean[adj.size()];
     List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
@@ -189,7 +189,7 @@ static List&lt;Integer&gt; preorderIter(TreeNode root) {
     }
     return order;
 }</code></pre>
-<p><strong>The hard case: post-order</strong>, where work happens <em>after</em> the children return (heights, topological sort, freeing memory). The explicit stack must remember whether a node's children are done. The cleanest trick is to push each node twice, with a flag:</p>
+<p><strong>The hard case is post-order</strong>, where the work happens <em>after</em> the children return (heights, topological sort, freeing memory). Your stack has to remember whether a node's children are finished. The neatest trick is to push each node twice, with a flag:</p>
 <pre><code>static List&lt;Integer&gt; postorderIter(TreeNode root) {
     List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
     Deque&lt;Object[]&gt; stack = new ArrayDeque&lt;&gt;();
@@ -210,6 +210,6 @@ static List&lt;Integer&gt; preorderIter(TreeNode root) {
 <tr><td>Clarity matters most (most interviews)</td><td>Production code on untrusted or very large input</td></tr>
 <tr><td>The logic needs post-processing on return (DP on trees)</td><td>Simple pre-order or level-order work</td></tr>
 </table>
-<p><strong>Other options worth naming:</strong> <code>-Xss</code> raises the thread stack size (a workaround, not a fix), running the recursion in a <code>new Thread(null, task, "dfs", 256 &lt;&lt; 20)</code> gives that one thread a bigger stack, and Java does <em>not</em> do tail-call elimination, so rewriting as tail recursion does not help.</p>`
+<p><strong>Other options worth naming:</strong> <code>-Xss</code> makes the thread stack bigger (a workaround, not a fix). Running the recursion in a <code>new Thread(null, task, "dfs", 256 &lt;&lt; 20)</code> gives that one thread a bigger stack. And Java does <em>not</em> optimise tail calls, so rewriting it as tail recursion does not help.</p>`
 }
 ]);

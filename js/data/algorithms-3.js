@@ -40,13 +40,13 @@ O(log2 n)       -> O(log n)      the base is a constant factor
 // Careful: sorting strings is O(n log n · k), not O(n log n) — each of the
 // n log n comparisons costs O(k) to compare k characters. Interviewers ask
 // this one specifically because the k is easy to drop.</code></pre>
-<p><strong>Where asymptotics lie:</strong> O(n) with a huge constant loses to O(n log n) with a small one at real sizes. Insertion sort beats quicksort under ~30 elements, which is exactly why every production sort switches to it for small partitions. Big-O describes <em>growth</em>, not speed, and on modern hardware cache locality often matters more than the exponent.</p>`
+<p><strong>Where Big-O misleads you:</strong> at real sizes, O(n) with a huge constant loses to O(n log n) with a small one. Insertion sort beats quicksort below about 30 items, which is exactly why every real-world sort switches to it for small pieces. Big-O describes how the cost <em>grows</em>, not how fast the code is, and on modern hardware, keeping data close together in memory often matters more than the exponent.</p>`
 },
 {
   q: "Prefix sums, difference arrays and the two-pointer family",
   level: "advanced", hot: true, tags: ["prefix-sum", "arrays", "technique", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(n) preprocess</b><span>then O(1) per range query</span><b>Replaces</b><span>an O(n) scan per query</span></div>
+  a: `<div class="cx"><b>O(n) setup</b><span>then O(1) for each range question</span><b>Replaces</b><span>an O(n) scan for every question</span></div>
 <pre><code>// PREFIX SUM — answer "sum of a[i..j]" in O(1) after one pass
 long[] pre = new long[n + 1];
 for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + a[i];
@@ -94,13 +94,13 @@ for (int i = 1; i < n; i++) diff[i] += diff[i - 1];
 <tr><td>Sliding window</td><td>Contiguous, <strong>non-negative</strong> values</td><td>O(n)</td></tr>
 <tr><td>Two pointers</td><td>Sorted input, or a monotone condition</td><td>O(n)</td></tr>
 </table>
-<p><strong>The decision that catches people:</strong> sliding window only works when growing the window moves the metric in one direction. Add negative numbers and "shrink until valid" is no longer sound. The answer may lie in a window you already shrank past. That is precisely when you switch to prefix sums plus a hash map.</p>`
+<p><strong>The choice that trips people up:</strong> a sliding window only works when growing the window always pushes the total in one direction. Add negative numbers, and "shrink until it is valid" stops being safe, because the answer may be in a window you already shrank past. That is exactly when you switch to prefix sums plus a hash map.</p>`
 },
 {
   q: "How do you choose an algorithm when the input does not fit in memory?",
   level: "advanced", tags: ["algorithms", "scaling", "external", "design"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Goldman Sachs", "Walmart"],
-  a: `<p>A favourite follow-up: "now the file is 100 GB and you have 4 GB of RAM." The answer is always one of three shapes, <strong>stream it, chunk it, or approximate it.</strong></p>
+  a: `<p>A favourite follow-up: "now the file is 100 GB and you have 4 GB of RAM." The answer always takes one of three forms: <strong>stream it, split it into chunks, or estimate it.</strong></p>
 <table>
 <tr><th>Problem</th><th>In memory</th><th>Out of memory</th></tr>
 <tr><td>Sort</td><td><code>Arrays.sort</code></td><td><strong>External merge sort</strong>: sort chunks to disk, k-way merge with a heap</td></tr>
@@ -141,6 +141,6 @@ while (!heap.isEmpty()) {
 <tr><td>Can it be <strong>partitioned</strong> so each piece fits: and does the key let you partition without cross-talk?</td></tr>
 <tr><td>Is it already sorted, or cheaply sortable? Sorted input makes merge-based algorithms trivial.</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "In-memory algorithms optimise comparisons. Out-of-core algorithms optimise <em>passes over the data</em>, because the disk or network read dominates everything else. That is the same reason databases use B+trees rather than binary trees: identical asymptotics, completely different real cost."</p>`
+<p><strong>A good way to put it:</strong> "Algorithms that work in memory try to make fewer comparisons. Algorithms for data that does not fit in memory try to make fewer <em>passes over the data</em>, because reading from disk or network costs far more than anything else. That is the same reason databases use B+trees instead of binary trees: the Big-O is the same, but the real cost is completely different."</p>`
 }
 ]);
