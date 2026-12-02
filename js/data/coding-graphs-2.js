@@ -3,7 +3,7 @@ appendTopic("coding-graphs", [
   q: "Multi-source BFS and shortest path in a grid",
   level: "advanced", hot: true, tags: ["bfs", "grid", "graphs", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart"],
-  a: `<p>Seed the queue with <em>every</em> source before the loop starts. BFS then expands from all of them simultaneously, and the first time it reaches a cell, that is the distance to the nearest source, with no extra passes.</p>
+  a: `<p>Put <em>every</em> starting point in the queue before the loop begins. BFS then spreads out from all of them at once, and the first time it reaches a cell, that is the distance to the nearest starting point, with no extra passes needed.</p>
 <pre><code>// ROTTING ORANGES — how many minutes until every fresh orange rots?
 public int orangesRotting(int[][] g) {
     Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
@@ -74,7 +74,7 @@ public int orangesRotting(int[][] g) {
 // When the grid has WEIGHTS (cost to enter a cell), BFS is wrong: use
 // Dijkstra with a priority queue. If the weights are only 0 and 1, use
 // 0-1 BFS with a deque — addFirst for a 0 edge, addLast for a 1 edge.</code></pre>
-<p><strong>The edge case that catches people:</strong> if there are no fresh oranges at all, the answer is 0, not the number of levels BFS happens to run. And if some fresh orange is walled off, the answer is −1. Both come from state you must check <em>after</em> the loop, which is why the fresh counter is worth maintaining rather than rescanning the grid.</p>`
+<p><strong>The edge case that catches people:</strong> if there are no fresh oranges at all, the answer is 0, not however many levels BFS happens to run. And if a fresh orange is walled off, the answer is −1. Both depend on things you must check <em>after</em> the loop, which is why it is worth keeping a count of fresh oranges instead of scanning the grid again.</p>`
 },
 {
   q: "Detect and use strongly connected components and bipartite checks",
@@ -131,6 +131,6 @@ public boolean isBipartite(int[][] adj) {
 // of failure. Found with one DFS tracking discovery time and low-link:
 //   edge (u,v) is a bridge  iff  low[v] > disc[u]
 // Real use: which network link, if it fails, partitions the cluster?</code></pre>
-<p><strong>Interview framing:</strong> bipartite checking comes up far more often than SCCs and is genuinely easy, 2-colour with BFS and look for a conflict. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering Tarjan's low-link arithmetic.</p>`
+<p><strong>How to frame it in an interview:</strong> checking whether a graph is bipartite comes up far more often than SCCs, and it really is easy: colour it with two colours using BFS, and look for a clash. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering the low-link maths in Tarjan's algorithm.</p>`
 }
 ]);
