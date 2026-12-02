@@ -3,7 +3,7 @@ appendTopic("dsa", [
   q: "How do you approach a coding problem you have never seen before?",
   level: "beginner", hot: true, tags: ["strategy", "problem-solving", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs", "Walmart"],
-  a: `<p>Interviewers grade the <em>process</em> at least as much as the answer. A candidate who narrates a clear method and gets 90% there usually scores above one who silently produces a perfect solution.</p>
+  a: `<p>Interviewers mark <em>how you work</em> at least as much as the answer. A candidate who talks through a clear method and gets 90% of the way there usually scores higher than one who produces a perfect solution in silence.</p>
 <table>
 <tr><th>Step</th><th>What to actually say and do</th></tr>
 <tr><td><strong>1. Restate and clarify</strong></td><td>"So given an array of integers, I return the two indices that sum to the target. Can values repeat? Is there exactly one answer? Can the array be empty? Are values signed?"</td></tr>
@@ -46,14 +46,14 @@ appendTopic("dsa", [
 <tr><td>Cycle, or "is it connected"</td><td>DFS with states, or union-find</td></tr>
 <tr><td>"In place, O(1) space"</td><td>Two pointers, index-as-hash, or bit tricks</td></tr>
 </table>
-<p><strong>What to do when you are genuinely stuck</strong>: this is the part worth rehearsing, because it will happen:</p>
+<p><strong>What to do when you really are stuck.</strong> This is the part worth practising, because it will happen:</p>
 <ul>
-<li><strong>Say what you know.</strong> "I can see this needs the previous state, so it smells like DP. I am working out what the state should be." Silence gives the interviewer nothing to help with.</li>
-<li><strong>Solve a smaller version.</strong> Two elements instead of n. One dimension instead of two.</li>
+<li><strong>Say what you know.</strong> "I can see this needs the previous state, so it feels like DP. I am working out what the state should be." Silence gives the interviewer nothing to help with.</li>
+<li><strong>Solve a smaller version.</strong> Two items instead of n. One dimension instead of two.</li>
 <li><strong>Ask for a hint.</strong> It costs less than five silent minutes, and it is what you would do with a colleague.</li>
 <li><strong>Write the brute force.</strong> A working O(n²) beats an unfinished O(n) every time.</li>
 </ul>
-<p><strong>The single highest-value habit:</strong> think out loud continuously. The interviewer cannot award marks for reasoning they cannot hear, and most of the signal they are looking for (how you decompose a problem, how you handle ambiguity, whether you check your own work) is invisible unless you narrate it.</p>`
+<p><strong>The single most valuable habit:</strong> think out loud the whole time. The interviewer cannot give marks for reasoning they cannot hear. Most of what they are looking for (how you break a problem down, how you handle vague requirements, whether you check your own work) is invisible unless you say it.</p>`
 },
 {
   q: "How do you pick the right data structure for a problem?",
@@ -69,7 +69,7 @@ appendTopic("dsa", [
 <tr><td>Trie</td><td>—</td><td><strong>O(L)</strong></td><td>O(L)</td><td>O(L)</td><td>Lexicographic</td></tr>
 <tr><td>Deque (ArrayDeque)</td><td>O(1) ends</td><td>O(n)</td><td>O(1) ends</td><td>O(1) ends</td><td>Insertion</td></tr>
 </table>
-<p>* only when you already hold the node: reaching it is O(n).</p>
+<p>* only when you already have the node; getting to it is O(n).</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="Decision path from access pattern to data structure">
   <rect class="dg-fill" x="16" y="60" width="128" height="34" rx="6"/><text class="dg-s" x="80" y="82" text-anchor="middle">what do I need?</text>
@@ -126,6 +126,6 @@ class RandomizedSet {
     }
     int getRandom() { return values.get(rnd.nextInt(values.size())); }
 }</code></pre>
-<p><strong>The way to answer this in an interview:</strong> "I start from the operations, not the data. If the dominant operation is lookup by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the extreme, a heap. Then I check whether one structure can serve every required operation in the required time, and if not, I combine two, which is exactly what an LRU cache is."</p>`
+<p><strong>How to answer this in an interview:</strong> "I start from the operations, not the data. If the main operation is looking things up by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the biggest or smallest, a heap. Then I check whether one structure can do every operation I need in the time I need. If not, I combine two, which is exactly what an LRU cache is."</p>`
 }
 ]);
