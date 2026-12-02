@@ -2,17 +2,17 @@ registerTopic("kubernetes", [
 {
   q: "What is Kubernetes and what problem does it solve?",
   level: "beginner", hot: true, tags: ["basics"],
-  a: `<p>Kubernetes is a container orchestrator. Docker runs a container on one machine; Kubernetes runs thousands across a fleet and keeps them running.</p>
+  a: `<p>Kubernetes is a container orchestrator. Docker runs a container on one machine; Kubernetes runs thousands of them across many machines and keeps them running.</p>
 <p><strong>What it gives you:</strong></p>
 <ul>
-<li><strong>Declarative desired state</strong>: you describe what you want, controllers continuously reconcile reality toward it. This is the core idea; everything else follows from it.</li>
-<li><strong>Self-healing</strong>: restarts failed containers, replaces unhealthy pods, reschedules off dead nodes.</li>
-<li><strong>Scaling</strong>: manual, or automatic on CPU/memory/custom metrics.</li>
-<li><strong>Service discovery and load balancing</strong>: stable DNS names for ephemeral pods.</li>
-<li><strong>Rolling updates and rollbacks</strong> with zero downtime.</li>
-<li><strong>Configuration and secret management</strong>, storage orchestration, bin-packing across nodes.</li>
+<li><strong>Desired state, declared up front</strong>: you describe what you want, and controllers keep nudging reality towards it. This is the core idea, and everything else follows from it.</li>
+<li><strong>Self-healing</strong>: it restarts failed containers, replaces unhealthy pods, and moves work off dead nodes.</li>
+<li><strong>Scaling</strong>: by hand, or automatically on CPU, memory or custom metrics.</li>
+<li><strong>Service discovery and load balancing</strong>: stable DNS names for pods that come and go.</li>
+<li><strong>Rolling updates and rollbacks</strong> with no downtime.</li>
+<li><strong>Managing configuration and secrets</strong>, attaching storage, and packing work efficiently onto nodes.</li>
 </ul>
-<blockquote><p><strong>Balanced framing:</strong> Kubernetes is powerful but genuinely complex. For a handful of services, a managed platform (ECS, Cloud Run, App Runner, Heroku) delivers most of the value with a fraction of the operational cost. Kubernetes earns its complexity at scale, or when you need its extensibility.</p></blockquote>`
+<blockquote><p><strong>A balanced view:</strong> Kubernetes is powerful, but really complex. For a handful of services, a managed platform (ECS, Cloud Run, App Runner, Heroku) gives you most of the value for a small part of the running cost. Kubernetes is worth its complexity at scale, or when you need its extensibility.</p></blockquote>`
 },
 {
   q: "Explain the Kubernetes architecture",
@@ -43,19 +43,19 @@ registerTopic("kubernetes", [
 </figure>
 <p><strong>Control plane:</strong></p>
 <ul>
-<li><strong>kube-apiserver</strong>: the REST front end. Everything (kubectl, kubelet, controllers) talks only to it; it handles authentication, authorisation and admission.</li>
-<li><strong>etcd</strong>: the distributed key-value store holding <em>all</em> cluster state. Back it up; losing it loses the cluster.</li>
-<li><strong>kube-scheduler</strong>: picks a node for each unscheduled pod based on resource requests, affinity, taints and constraints.</li>
-<li><strong>kube-controller-manager</strong>: runs the reconciliation loops (Deployment, ReplicaSet, Node, Job controllers).</li>
-<li><strong>cloud-controller-manager</strong>: integrates with the cloud provider for load balancers and volumes.</li>
+<li><strong>kube-apiserver</strong>: the REST front door. Everything (kubectl, kubelet, controllers) talks only to it, and it handles authentication, authorisation and admission checks.</li>
+<li><strong>etcd</strong>: the distributed key-value store that holds <em>all</em> of the cluster's state. Back it up: lose it and you lose the cluster.</li>
+<li><strong>kube-scheduler</strong>: picks a node for each pod that has none yet, based on resource requests, affinity, taints and other rules.</li>
+<li><strong>kube-controller-manager</strong>: runs the loops that keep things in line (the Deployment, ReplicaSet, Node and Job controllers).</li>
+<li><strong>cloud-controller-manager</strong>: connects to the cloud provider for load balancers and volumes.</li>
 </ul>
-<p><strong>Worker node:</strong> <strong>kubelet</strong> (ensures the containers in its assigned pods are running and healthy), <strong>kube-proxy</strong> (implements Service networking via iptables/IPVS), and the <strong>container runtime</strong> (containerd or CRI-O, Docker itself was removed as a runtime in 1.24).</p>
-<p><strong>The unifying concept:</strong> every controller runs the same loop, observe actual state, compare with desired state in etcd, act to close the gap. Understanding that makes the whole system predictable.</p>`
+<p><strong>Worker node:</strong> the <strong>kubelet</strong> (makes sure the containers in the pods given to its node are running and healthy), <strong>kube-proxy</strong> (sets up Service networking using iptables or IPVS), and the <strong>container runtime</strong> (containerd or CRI-O; Docker itself stopped being supported as a runtime in 1.24).</p>
+<p><strong>The idea that ties it together:</strong> every controller runs the same loop. Look at the actual state, compare it with the desired state in etcd, and act to close the gap. Once you understand that, the whole system becomes predictable.</p>`
 },
 {
   q: "What is a Pod, and why not just run containers?",
   level: "beginner", hot: true, tags: ["workloads"],
-  a: `<p>A <strong>Pod</strong> is the smallest deployable unit. One or more containers that share a network namespace (same IP and port space, so they reach each other on <code>localhost</code>), storage volumes, and a lifecycle. They are always scheduled onto the same node.</p>
+  a: `<p>A <strong>Pod</strong> is the smallest unit you can deploy: one or more containers that share a network (the same IP and ports, so they reach each other on <code>localhost</code>), storage volumes, and a lifecycle. They are always placed on the same node.</p>
 <pre><code>apiVersion: v1
 kind: Pod
 metadata: { name: api, labels: { app: api } }
@@ -71,8 +71,8 @@ spec:
     - name: migrate
       image: ghcr.io/acme/api:1.4.2
       command: ["java","-jar","app.jar","--migrate-only"]</code></pre>
-<p><strong>Why the extra abstraction:</strong> some helper processes genuinely need to be co-located and share resources with the main one. The <strong>sidecar pattern</strong>: a log shipper, a service-mesh proxy (Envoy in Istio), a config reloader, or a metrics adapter. Modelling that as "a group of containers that live and die together" is cleaner than special-casing it.</p>
-<p><strong>Key practical points:</strong> you almost never create a bare Pod. A Deployment manages them for you, because a Pod is mortal and is never resurrected once deleted. Pods are ephemeral, get a new IP each time, and should be treated as cattle, not pets. Init containers are the standard way to run migrations or wait for a dependency before the app starts.</p>`
+<p><strong>Why the extra layer:</strong> some helper processes really do need to sit next to the main one and share its resources. That is the <strong>sidecar pattern</strong>: a log shipper, a service-mesh proxy (Envoy in Istio), a config reloader or a metrics adapter. Modelling that as "a group of containers that live and die together" is cleaner than treating it as a special case.</p>
+<p><strong>Key practical points:</strong> you almost never create a bare Pod. A Deployment manages them for you, because a Pod is mortal and is never brought back once deleted. Pods come and go, get a new IP each time, and should be treated as cattle, not pets. Init containers are the standard way to run migrations, or wait for a dependency, before the app starts.</p>`
 },
 {
   q: "Deployment vs StatefulSet vs DaemonSet vs Job",
@@ -86,7 +86,7 @@ spec:
 <tr><td><strong>CronJob</strong></td><td>Scheduled tasks</td><td>Creates Jobs on a cron schedule</td></tr>
 <tr><td><strong>ReplicaSet</strong></td><td>—</td><td>Managed by Deployments; you rarely create one directly</td></tr>
 </table>
-<p>Deployment pods are anonymous and replaceable: pod <code>api-7d9f-x2k</code> is identical to any other, so it can be killed and rescheduled anywhere. StatefulSet pods have identity: <code>kafka-0</code> keeps its name, its DNS record and <em>its own volume</em> across restarts, which is exactly what a clustered database needs to find its own data again.</p>
+<p>Deployment pods are anonymous and replaceable: pod <code>api-7d9f-x2k</code> is identical to any other, so it can be killed and started again anywhere. StatefulSet pods have an identity: <code>kafka-0</code> keeps its name, its DNS record and <em>its own volume</em> across restarts, which is exactly what a clustered database needs to find its own data again.</p>
 <pre><code>kind: StatefulSet
 spec:
   serviceName: kafka-headless          # headless Service gives per-pod DNS
@@ -96,12 +96,12 @@ spec:
       spec:
         accessModes: [ ReadWriteOnce ]
         resources: { requests: { storage: 100Gi } }</code></pre>
-<p>Worth adding: a Deployment creates a new ReplicaSet per revision, which is what makes <code>kubectl rollout undo</code> possible.</p>`
+<p>Worth adding: a Deployment creates a new ReplicaSet for each revision, which is what makes <code>kubectl rollout undo</code> possible.</p>`
 },
 {
   q: "What is a Service and what are the service types?",
   level: "beginner", hot: true, tags: ["networking"],
-  a: `<p>Pods are ephemeral with changing IPs. A <strong>Service</strong> provides a stable virtual IP and DNS name, load-balancing across the pods matching its label selector.</p>
+  a: `<p>Pods come and go, and their IPs change. A <strong>Service</strong> gives you a stable virtual IP and DNS name, and spreads traffic across the pods that match its label selector.</p>
 <table>
 <tr><th>Type</th><th>Exposes</th></tr>
 <tr><td><strong>ClusterIP</strong> (default)</td><td>Internal only: <code>api.default.svc.cluster.local</code></td></tr>
@@ -119,8 +119,8 @@ spec:
     - port: 80                    # the service port
       targetPort: 8080            # the container port
 # From any pod: http://api  or  http://api.default.svc.cluster.local</code></pre>
-<p><strong>How it actually works:</strong> kube-proxy programs iptables (or IPVS) rules on every node so that traffic to the ClusterIP is DNAT'd to a randomly chosen healthy pod IP. There is no proxy process in the data path, which is why it is fast, and also why the load balancing is connection-level rather than request-level (an important limitation for long-lived HTTP/2 or gRPC connections, which a service mesh solves).</p>
-<p><strong>Ingress</strong> sits above Services: one load balancer routing many hostnames and paths to different Services, with TLS termination. Its successor is the Gateway API.</p>`
+<p><strong>How it really works:</strong> kube-proxy writes iptables (or IPVS) rules on every node, so traffic to the ClusterIP is redirected to a randomly chosen healthy pod IP. There is no proxy process in the path, which is why it is fast. It is also why the load balancing happens per connection, not per request. That is an important limit for long-lived HTTP/2 or gRPC connections, and a service mesh is what solves it.</p>
+<p><strong>Ingress</strong> sits above Services: one load balancer that routes many hostnames and paths to different Services, and handles TLS. Its successor is the Gateway API.</p>`
 },
 {
   q: "How do liveness, readiness and startup probes differ?",
@@ -145,32 +145,32 @@ readinessProbe:
   httpGet: { path: /actuator/health/readiness, port: 8081 }
   periodSeconds: 5
   failureThreshold: 2</code></pre>
-<p><strong>The mistake that causes real outages:</strong> pointing the <em>liveness</em> probe at a health check that includes downstream dependencies. If the database has a hiccup, every pod fails liveness, Kubernetes restarts all of them simultaneously, and a recoverable blip becomes a full outage: restarting does not fix someone else's database.</p>
-<p>Liveness should test only "is this process itself healthy?": cheap, local, no dependencies. Readiness may check dependencies, because removing a pod from load balancing is safe and reversible. Spring Boot's <code>/health/liveness</code> and <code>/health/readiness</code> groups are designed for exactly this split.</p>`
+<p><strong>The mistake that causes real outages:</strong> pointing the <em>liveness</em> probe at a health check that includes other services you depend on. If the database has a brief problem, every pod fails liveness, Kubernetes restarts all of them at once, and a blip you would have recovered from becomes a full outage. Restarting your pods does not fix someone else's database.</p>
+<p>Liveness should only test "is this process itself healthy?": cheap, local, with no dependencies. Readiness may check dependencies, because taking a pod out of load balancing is safe and reversible. Spring Boot's <code>/health/liveness</code> and <code>/health/readiness</code> groups were built for exactly this split.</p>`
 },
 {
   q: "What are resource requests and limits, and what happens when you exceed them?",
   level: "advanced", hot: true, tags: ["resources", "production"],
   a: `<ul>
-<li><strong>Requests</strong>: the guaranteed reservation. The <em>scheduler</em> uses this to decide which node a pod fits on.</li>
-<li><strong>Limits</strong>: the hard ceiling enforced at runtime by cgroups.</li>
+<li><strong>Requests</strong>: the amount reserved for you. The <em>scheduler</em> uses this to decide which node a pod fits on.</li>
+<li><strong>Limits</strong>: the hard ceiling, enforced while running by cgroups.</li>
 </ul>
 <pre><code>resources:
   requests: { cpu: 200m, memory: 512Mi }   # 200m = 0.2 of a core
   limits:   {            memory: 1Gi }</code></pre>
-<p><strong>What happens when you exceed them, and they differ crucially:</strong></p>
+<p><strong>What happens when you go over them, and the two are very different:</strong></p>
 <ul>
-<li><strong>CPU is compressible</strong>: exceeding the CPU limit causes <strong>throttling</strong>, not termination. The process just runs slower, which shows up as mysterious latency spikes.</li>
-<li><strong>Memory is not compressible</strong>: exceeding the memory limit means the container is <strong>OOM-killed</strong> (exit code 137). No warning, no graceful shutdown.</li>
+<li><strong>CPU can be squeezed</strong>: going over the CPU limit causes <strong>throttling</strong>, not termination. The process just runs slower, which shows up as mysterious latency spikes.</li>
+<li><strong>Memory cannot be squeezed</strong>: going over the memory limit means the container is <strong>OOM-killed</strong> (exit code 137). No warning, no graceful shutdown.</li>
 </ul>
-<p><strong>Quality of Service classes</strong>, which determine eviction order under node pressure:</p>
+<p><strong>Quality of Service classes</strong>, which decide who gets evicted first when a node runs short:</p>
 <ul>
 <li><strong>Guaranteed</strong>: requests equal limits for every resource. Evicted last.</li>
-<li><strong>Burstable</strong>: requests set, limits higher or absent.</li>
+<li><strong>Burstable</strong>: requests set, with limits higher or not set.</li>
 <li><strong>BestEffort</strong>: nothing set. <strong>Evicted first</strong>, so never do this in production.</li>
 </ul>
-<blockquote><p><strong>The opinion worth voicing:</strong> always set memory requests <em>and</em> limits equal, and set a CPU request but often <strong>no CPU limit</strong>. CPU limits cause throttling even when the node has idle capacity. A well-documented cause of p99 latency problems in JVM services, because GC threads get throttled. Set requests correctly so the scheduler packs properly, and let bursts use spare CPU.</p></blockquote>
-<p>Also mention that the JVM must be told about the limit, <code>-XX:MaxRAMPercentage=75</code>, and that <code>ActiveProcessorCount</code> matters when the CPU limit is fractional.</p>`
+<blockquote><p><strong>The opinion worth sharing:</strong> always set memory requests <em>and</em> limits to the same value, and set a CPU request but often <strong>no CPU limit</strong>. CPU limits cause throttling even when the node has spare capacity. That is a well-known cause of p99 latency problems in JVM services, because the GC threads get throttled. Set requests correctly so the scheduler packs pods well, and let bursts use spare CPU.</p></blockquote>
+<p>Also mention that the JVM must be told about the limit, with <code>-XX:MaxRAMPercentage=75</code>, and that <code>ActiveProcessorCount</code> matters when the CPU limit is a fraction.</p>`
 },
 {
   q: "How do ConfigMaps and Secrets work?",
@@ -201,10 +201,10 @@ spec:
   volumes:
     - name: config
       configMap: { name: api-config }</code></pre>
-<p><strong>The critical caveat about Secrets:</strong> they are only <strong>base64-encoded, not encrypted</strong>. Anyone with read access to the namespace can decode them. To make them meaningful you need encryption at rest in etcd, tight RBAC, and ideally an external secret store: Vault, AWS Secrets Manager, or the External Secrets Operator syncing them in. Sealed Secrets lets you commit encrypted secrets to Git safely.</p>
-<p><strong>Two practical points:</strong> values injected as <em>environment variables</em> are fixed at pod start, so changing the ConfigMap requires a restart, mounted <em>volumes</em> update automatically (with a delay), though your application must watch the file. And add a checksum annotation on the Deployment so a config change triggers a rolling restart automatically:</p>
+<p><strong>The critical warning about Secrets:</strong> they are only <strong>base64-encoded, not encrypted</strong>. Anyone who can read the namespace can decode them. To make them mean something you need encryption at rest in etcd, tight RBAC, and ideally an outside secret store: Vault, AWS Secrets Manager, or the External Secrets Operator syncing them in. Sealed Secrets lets you commit encrypted secrets to Git safely.</p>
+<p><strong>Two practical points:</strong> values passed in as <em>environment variables</em> are fixed when the pod starts, so changing the ConfigMap needs a restart. Mounted <em>volumes</em> update by themselves (after a delay), but your app must watch the file. And add a checksum annotation on the Deployment, so a config change triggers a rolling restart automatically:</p>
 <pre><code>annotations:
-  checksum/config: "{{ include (print $.Template.BasePath \"/configmap.yaml\") . | sha256sum }}"</code></pre>`
+  checksum/config: "{{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}"</code></pre>`
 },
 {
   q: "How do rolling updates and rollbacks work?",
@@ -223,23 +223,23 @@ kubectl rollout history deployment/api
 kubectl rollout undo deployment/api                       # previous revision
 kubectl rollout undo deployment/api --to-revision=3
 kubectl rollout pause deployment/api                      # for a manual canary</code></pre>
-<p><strong>How it works:</strong> a Deployment creates a new ReplicaSet for the new pod template and scales it up while scaling the old one down, respecting <code>maxSurge</code> and <code>maxUnavailable</code>. The old ReplicaSet is kept (scaled to zero), which is exactly what makes <code>rollout undo</code> instant.</p>
-<p><strong>What zero downtime actually requires</strong>: this is the substance of the answer:</p>
+<p><strong>How it works:</strong> a Deployment creates a new ReplicaSet for the new pod template, and scales it up while scaling the old one down, within the limits of <code>maxSurge</code> and <code>maxUnavailable</code>. The old ReplicaSet is kept (scaled to zero), which is exactly what makes <code>rollout undo</code> instant.</p>
+<p><strong>What zero downtime really needs.</strong> This is the meat of the answer:</p>
 <ul>
 <li><code>maxUnavailable: 0</code> and a correct <strong>readiness probe</strong>, so traffic only goes to pods that can serve it.</li>
-<li><strong>Graceful shutdown</strong>: SIGTERM handled, in-flight requests finished, plus a <code>preStop</code> sleep so the endpoint is removed from the load balancer before the process stops (endpoint propagation is asynchronous. This race causes most "we still see 502s during deploys").</li>
-<li><strong>Backwards-compatible database migrations and API contracts</strong>, because both versions run simultaneously.</li>
-<li>A <strong>PodDisruptionBudget</strong> so node drains do not take down too many replicas at once.</li>
+<li><strong>Graceful shutdown</strong>: handle SIGTERM, finish requests already in progress, and add a <code>preStop</code> sleep so the pod is removed from the load balancer before the process stops. (Removing endpoints happens in the background; this race causes most "we still see 502s during deploys" complaints.)</li>
+<li><strong>Database migrations and API contracts that stay backwards-compatible</strong>, because both versions run at the same time.</li>
+<li>A <strong>PodDisruptionBudget</strong>, so draining a node does not take down too many replicas at once.</li>
 </ul>
-<p>For higher-risk changes, mention progressive delivery with Argo Rollouts or Flagger: automated canary analysis with rollback on metric regression.</p>`
+<p>For riskier changes, mention progressive delivery with Argo Rollouts or Flagger: automated canary analysis that rolls back if the metrics get worse.</p>`
 },
 {
   q: "How does autoscaling work: HPA, VPA and Cluster Autoscaler?",
   level: "advanced", tags: ["scaling"],
   a: `<ul>
 <li><strong>HPA (Horizontal Pod Autoscaler)</strong>: adds or removes <em>pods</em> based on metrics.</li>
-<li><strong>VPA (Vertical Pod Autoscaler)</strong>: adjusts requests/limits of existing pods. Note it must restart pods to apply changes, and it conflicts with HPA on the same metric.</li>
-<li><strong>Cluster Autoscaler</strong>: adds or removes <em>nodes</em> when pods cannot be scheduled or nodes are underused. Karpenter is the modern alternative on AWS.</li>
+<li><strong>VPA (Vertical Pod Autoscaler)</strong>: changes the requests and limits of existing pods. Note that it must restart pods to apply changes, and it clashes with HPA if both use the same metric.</li>
+<li><strong>Cluster Autoscaler</strong>: adds or removes <em>nodes</em> when pods cannot be placed, or nodes are underused. Karpenter is the modern alternative on AWS.</li>
 </ul>
 <pre><code>apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -260,7 +260,7 @@ spec:
       policies: [ { type: Percent, value: 50, periodSeconds: 60 } ]
     scaleUp:
       policies: [ { type: Percent, value: 100, periodSeconds: 30 } ]   # scale up fast</code></pre>
-<p><strong>Points that show operational experience:</strong> HPA scales on <em>utilisation relative to requests</em>, so wrong requests make autoscaling meaningless. This is the most common misconfiguration. CPU is often a poor proxy for load in I/O-bound Java services; queue depth, request rate or Kafka consumer lag (via KEDA) are much better signals. Scale up aggressively and down conservatively, because the cost of being under-provisioned is an outage while over-provisioning is just money. And autoscaling only works if the application starts quickly and is genuinely stateless.</p>`
+<p><strong>Points that show you have run this for real:</strong> HPA scales on <em>usage compared with requests</em>, so wrong requests make autoscaling meaningless; this is the most common misconfiguration. CPU is often a poor stand-in for load in Java services that mostly wait on I/O; queue depth, request rate or Kafka consumer lag (via KEDA) are much better signals. Scale up quickly and down slowly, because being under-provisioned costs you an outage, while over-provisioning only costs money. And autoscaling only works if the app starts quickly and really is stateless.</p>`
 },
 {
   q: "How do you debug a failing pod?",
@@ -285,12 +285,12 @@ kubectl port-forward pod/api-7d9f-x2k 8080:8080   # reach it locally</code></pre
 <tr><td><code>Running</code> but not <code>Ready</code></td><td>Readiness probe failing: check the path, port and any dependency it tests</td></tr>
 <tr><td><code>Terminating</code> forever</td><td>A finalizer, or the process ignoring SIGTERM</td></tr>
 </table>
-<p><strong>The procedure to state:</strong> <code>describe</code> for events (scheduling and probe failures live there), then <code>logs --previous</code> for application errors, then <code>exec</code> or <code>debug</code> to inspect from inside. Most incidents are answered by the first two commands, which is worth saying. It shows you debug systematically rather than randomly.</p>`
+<p><strong>The steps to state:</strong> <code>describe</code> for events (scheduling and probe failures show up there), then <code>logs --previous</code> for application errors, then <code>exec</code> or <code>debug</code> to look around from inside. Most incidents are answered by the first two commands, which is worth saying: it shows you debug step by step, not at random.</p>`
 },
 {
   q: "What is a Namespace, and how do RBAC and network policies work?",
   level: "advanced", tags: ["security", "multi-tenancy"],
-  a: `<p><strong>Namespaces</strong> are virtual clusters within a cluster. A scope for names, resource quotas, RBAC and network policies. They are an organisational and policy boundary, <em>not</em> a hard security boundary.</p>
+  a: `<p><strong>Namespaces</strong> are virtual clusters inside a cluster: a scope for names, resource quotas, RBAC and network policies. They are a boundary for organisation and policy, <em>not</em> a hard security boundary.</p>
 <pre><code># RBAC: least privilege for a service account
 kind: Role                                   # namespaced (ClusterRole is cluster-wide)
 rules:
@@ -316,8 +316,8 @@ spec:
     - from:
         - podSelector: { matchLabels: { app: gateway } }
       ports: [ { port: 8080 } ]</code></pre>
-<p><strong>The default that surprises people:</strong> without a NetworkPolicy, <em>every pod can talk to every other pod in the cluster</em>. A compromised sidecar in one namespace can reach your database pod directly. Default-deny plus explicit allows is the baseline for any regulated environment, and it requires a CNI that supports it (Calico, Cilium; the basic kubenet does not).</p>
-<p><strong>Round it out with:</strong> ResourceQuota and LimitRange per namespace to stop one team starving others, Pod Security Standards (replacing PodSecurityPolicy) to forbid privileged containers, and dedicated ServiceAccounts per workload rather than the default one.</p>`
+<p><strong>The default that surprises people:</strong> without a NetworkPolicy, <em>every pod can talk to every other pod in the cluster</em>. A compromised sidecar in one namespace can reach your database pod directly. Deny everything by default, then allow specific traffic: that is the baseline for any regulated environment, and it needs a network plugin (CNI) that supports it (Calico, Cilium; the basic kubenet does not).</p>
+<p><strong>Round it off with:</strong> a ResourceQuota and LimitRange per namespace, so one team cannot starve the others; Pod Security Standards (which replaced PodSecurityPolicy) to forbid privileged containers; and a separate ServiceAccount for each workload instead of the default one.</p>`
 },
 {
   q: "How do you manage Kubernetes manifests: Helm, Kustomize, GitOps?",
@@ -334,21 +334,21 @@ spec:
   kustomization.yaml             resources.yaml       # patch: bigger limits
 
 kubectl apply -k overlays/prod</code></pre>
-<p><strong>GitOps is the important concept:</strong> Git is the single source of truth for the desired state, and a controller in the cluster continuously reconciles toward it. Benefits: every change is a reviewed, audited commit; rollback is <code>git revert</code>; drift is detected and corrected automatically; and CI never needs cluster credentials, which removes a serious attack path.</p>
+<p><strong>GitOps is the important idea:</strong> Git is the single source of truth for the desired state, and a controller inside the cluster keeps bringing the cluster in line with it. The benefits: every change is a reviewed, recorded commit; rollback is <code>git revert</code>; drift is spotted and fixed automatically; and CI never needs cluster credentials, which closes off a serious way in for attackers.</p>
 <pre><code># The GitOps flow
 CI: build image -&gt; push -&gt; commit new tag to the config repo
 CD: Argo CD sees the commit -&gt; syncs the cluster -&gt; reports health</code></pre>
-<p><strong>My preference, and the reasoning:</strong> Helm for third-party charts (where you want the packaging and the community's parameters), Kustomize for our own manifests (templated YAML becomes unreadable quickly, and overlays stay honest), and Argo CD to apply both. That combination is common and defensible.</p>`
+<p><strong>My preference, and why:</strong> Helm for third-party charts (where you want the packaging and the settings the community already exposes), Kustomize for our own manifests (templated YAML quickly becomes unreadable, while overlays stay clear), and Argo CD to apply both. That combination is common and easy to defend.</p>`
 },
 {
   q: "What are taints, tolerations, affinity and node selectors?",
   level: "advanced", tags: ["scheduling"],
-  a: `<p>These control <em>where</em> pods land.</p>
+  a: `<p>These control <em>where</em> pods end up.</p>
 <ul>
-<li><strong>nodeSelector</strong>: the simplest: schedule only on nodes with a matching label.</li>
-<li><strong>Node affinity</strong>: a richer version with <code>required</code> (hard) and <code>preferred</code> (soft, weighted) rules.</li>
-<li><strong>Taints and tolerations</strong>: the inverse: a taint on a node <em>repels</em> pods unless they carry a matching toleration. Used to reserve nodes (GPU, spot instances) or to cordon them.</li>
-<li><strong>Pod affinity/anti-affinity</strong>: schedule relative to other <em>pods</em>.</li>
+<li><strong>nodeSelector</strong>: the simplest option: only place the pod on nodes with a matching label.</li>
+<li><strong>Node affinity</strong>: a richer version, with <code>required</code> (hard) and <code>preferred</code> (soft, weighted) rules.</li>
+<li><strong>Taints and tolerations</strong>: the opposite: a taint on a node <em>pushes away</em> pods unless they carry a matching toleration. Used to reserve nodes (GPU, spot instances) or to keep pods off them.</li>
+<li><strong>Pod affinity/anti-affinity</strong>: place pods based on where other <em>pods</em> are.</li>
 <li><strong>Topology spread constraints</strong>: the modern, preferred way to spread replicas evenly across zones and nodes.</li>
 </ul>
 <pre><code># Spread replicas across zones so one AZ failure does not take the service down
@@ -369,7 +369,7 @@ affinity:
 # node:  kubectl taint nodes gpu-1 hardware=gpu:NoSchedule
 tolerations:
   - { key: hardware, operator: Equal, value: gpu, effect: NoSchedule }</code></pre>
-<p>Anti-affinity or topology spread for high availability. Without it, the scheduler may cheerfully place all three replicas of your service on one node, and that node's failure is a full outage. A redundancy that only exists on paper.</p>
-<p>Taint effects: <code>NoSchedule</code> (no new pods), <code>PreferNoSchedule</code> (soft), <code>NoExecute</code> (also evicts existing pods. This is how node problem detectors drain a failing node).</p>`
+<p>Use anti-affinity or topology spread for high availability. Without it, the scheduler may happily put all three replicas of your service on one node, and losing that node is a full outage. That is redundancy that only exists on paper.</p>
+<p>Taint effects: <code>NoSchedule</code> (no new pods), <code>PreferNoSchedule</code> (soft), and <code>NoExecute</code> (also evicts pods already running there; this is how node problem detectors drain a failing node).</p>`
 }
 ]);
