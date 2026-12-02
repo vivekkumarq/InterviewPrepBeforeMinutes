@@ -3,7 +3,7 @@ appendTopic("graphql", [
   q: "What is federation, and how do you run GraphQL across many teams?",
   level: "advanced", tags: ["federation", "architecture", "graphql"],
   companies: ["Amazon", "Flipkart", "Adobe", "Walmart", "SAP", "Salesforce", "Swiggy"],
-  a: `<p>A single monolithic schema owned by one team becomes the bottleneck every other team queues behind. <strong>Federation</strong> lets each service own its slice, and a gateway composes them into one graph.</p>
+  a: `<p>One big schema owned by one team becomes the bottleneck every other team waits behind. <strong>Federation</strong> lets each service own its own part, and a gateway combines them into one graph.</p>
 <pre><code># Orders service owns Order, and EXTENDS User with its own fields
 type Order @key(fields: "id") {
   id: ID!
@@ -51,14 +51,14 @@ type User @key(fields: "id") {
 <tr><td>BFF per client</td><td>Simpler and often enough: one backend per frontend, no federation machinery</td></tr>
 <tr><td>One monolithic graph</td><td>Simplest to operate; fine until several teams contend for it</td></tr>
 </table>
-<p><strong>What goes wrong in practice:</strong> a subgraph deploy that removes a field breaks the composed schema, so composition checks must run in CI, not at deploy. Tracing gets harder because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call, which is exactly what <code>@provides</code> and entity batching exist to reduce.</p>
-<p><strong>A good way to put it:</strong> "Federation solves an organisational problem, several teams contributing to one graph. With two or three services I would use a BFF instead; the gateway, the composition pipeline and the extra operational surface are not free."</p>`
+<p><strong>What goes wrong in practice:</strong> a subgraph deploy that removes a field breaks the combined schema, so composition checks must run in CI, not at deploy time. Tracing gets harder, because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call. That is exactly what <code>@provides</code> and entity batching are there to reduce.</p>
+<p><strong>A good way to put it:</strong> "Federation solves a people problem: several teams adding to one graph. With two or three services I would use a BFF instead, because the gateway, the composition pipeline and the extra things to run all have a cost."</p>`
 },
 {
   q: "How do you cache and paginate a GraphQL API?",
   level: "advanced", tags: ["caching", "pagination", "performance", "graphql"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Walmart", "Persistent", "Publicis Sapient"],
-  a: `<p><strong>Why HTTP caching does not work:</strong> every GraphQL request is a <code>POST</code> to one URL with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to key on. You lose the caching REST gets for free.</p>
+  a: `<p><strong>Why HTTP caching does not work:</strong> every GraphQL request is a <code>POST</code> to one URL, with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to cache on. You lose the caching that REST gets for free.</p>
 <table>
 <tr><th>Layer</th><th>Approach</th></tr>
 <tr><td>CDN / HTTP</td><td><strong>Persisted queries over GET</strong>: the query hash becomes the URL, so it is cacheable again</td></tr>
@@ -104,6 +104,6 @@ query { orders(first: 20, after: "eyJpZCI6NDIxfQ==") { edges { node { id } } } }
 }
 // And cap 'first': reject first > 100 in the resolver. A nested connection
 // with first:1000 at three levels is a billion rows.</code></pre>
-<p><strong>Something like:</strong> "GraphQL moves work from the server to the client, and caching is the bill for that. Persisted queries are the single highest-value fix. They restore CDN caching, shrink requests, and as a side effect stop arbitrary queries entirely, which is also the strongest security control available."</p>`
+<p><strong>Something like:</strong> "GraphQL moves work from the server to the client, and caching is the price you pay for that. Persisted queries are the single most valuable fix. They bring back CDN caching, shrink requests, and as a bonus stop arbitrary queries completely, which is also the strongest security control there is."</p>`
 }
 ]);

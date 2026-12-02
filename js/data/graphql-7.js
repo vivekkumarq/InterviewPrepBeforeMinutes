@@ -119,7 +119,7 @@ appendTopic("graphql", [
   q: "Design a GraphQL schema for a product catalogue from scratch",
   level: "advanced", hot: true, tags: ["schema-design", "nullability", "pagination", "mutations", "must-know"],
   companies: ["Shopify", "Meta", "Atlassian", "Amazon", "Flipkart", "Myntra", "Airbnb"],
-  a: `<p>Schema design is where GraphQL projects succeed or fail, because a published schema is hard to change once mobile apps depend on it. Walk through the decisions, not only the final SDL.</p>
+  a: `<p>Schema design is where GraphQL projects succeed or fail, because a published schema is hard to change once mobile apps rely on it. Walk through the decisions, not just the final SDL.</p>
 <pre><code>type Query {
   product(id: ID!): Product                               # null = not found
   products(filter: ProductFilter, first: Int = 20, after: String): ProductConnection!
@@ -154,7 +154,7 @@ input ProductFilter {
   inStockOnly: Boolean = false
   search: String
 }</code></pre>
-<p><strong>Pagination follows the Connection pattern</strong> (from the Relay spec), which most GraphQL clients understand out of the box:</p>
+<p><strong>Pagination follows the Connection pattern</strong> (from the Relay spec), which most GraphQL clients understand straight away:</p>
 <pre><code>type ProductConnection {
   edges: [ProductEdge!]!
   pageInfo: PageInfo!
@@ -184,15 +184,15 @@ enum UserErrorCode { OUT_OF_STOCK  QUANTITY_TOO_HIGH  VARIANT_NOT_FOUND }</code>
 <tr><td>IDs</td><td>Opaque <code>ID</code> strings</td><td>Lets you change the backing key later without a schema change</td></tr>
 <tr><td>Naming</td><td>Domain words (<code>addToCart</code>), not table names</td><td>The schema is a product API, not a view of the database</td></tr>
 </table>
-<p><strong>What to design against:</strong> a query like <code>categories { products(first: 100) { reviews(first: 100) { author { orders { ... } } } } }</code> can ask for millions of objects. Cap <code>first</code> at a maximum, limit query depth, and assign a cost to list fields so the server can reject a query before running it.</p>
-<p><strong>You could say:</strong> "Design the schema from what the screens need, not from the database tables. Additive changes are free in GraphQL; removals are expensive. So start small, make fields nullable where failure is possible, and add fields as clients ask for them."</p>`
+<p><strong>What to design against:</strong> a query like <code>categories { products(first: 100) { reviews(first: 100) { author { orders { ... } } } } }</code> can ask for millions of objects. Cap <code>first</code> at a maximum, limit query depth, and give list fields a cost, so the server can reject a query before running it.</p>
+<p><strong>You could say:</strong> "Design the schema from what the screens need, not from the database tables. Adding things is free in GraphQL, but removing them is expensive. So start small, make fields nullable where they might fail, and add fields as clients ask for them."</p>`
 },
 {
   q: "What are persisted queries, and why do production GraphQL APIs use them?",
   level: "advanced", tags: ["persisted-queries", "security", "caching", "performance"],
   companies: ["Meta", "Shopify", "Netflix", "Airbnb", "Atlassian", "Expedia"],
-  a: `<p>In plain GraphQL the client sends the full query text with every request. That has three costs: large request bodies, no HTTP caching (it is a POST with a body), and a server that must be ready to execute <strong>any</strong> query anyone can type, including deliberately expensive ones. Persisted queries solve all three.</p>
-<p>Query texts are registered ahead of time and identified by a hash. The client sends only the hash and the variables.</p>
+  a: `<p>In plain GraphQL the client sends the whole query text with every request. That costs three things: big request bodies, no HTTP caching (because it is a POST with a body), and a server that must be ready to run <strong>any</strong> query anyone can type, including ones made expensive on purpose. Persisted queries fix all three.</p>
+<p>Query texts are registered in advance and identified by a hash. The client sends only the hash and the variables.</p>
 <pre><code>// Without: the whole query, every time (often several KB)
 POST /graphql
 { "query": "query ProductPage($id: ID!) { product(id: $id) { name price { amount currency } images { url alt } variants { sku inStock } reviews(first: 5) { ... } } }",
@@ -213,13 +213,13 @@ GET /graphql?extensions={"persistedQuery":{"version":1,"sha256Hash":"ecf4edb4…
   3. Uploads the manifest to the GraphQL server (or gateway) before release
   4. In production, the server runs ONLY hashes it has in the manifest.
      Anything else -&gt; rejected before parsing.</code></pre>
-<p><strong>Why the allow-list matters for security:</strong> depth limits and cost analysis try to guess whether an unknown query is dangerous. An allow-list removes the question: the only queries that can run are the ones your own apps contain, and each was reviewed and load-tested. Introspection abuse, batch attacks, and deeply nested queries simply fail.</p>
+<p><strong>Why the allow-list matters for security:</strong> depth limits and cost analysis try to guess whether an unknown query is dangerous. An allow-list removes the question: the only queries that can run are the ones in your own apps, and each one was reviewed and load-tested. Introspection abuse, batch attacks and deeply nested queries simply fail.</p>
 <table>
 <tr><th>Trade-off</th><th>Detail</th></tr>
 <tr><td>Deploy coupling</td><td>A new app version's queries must be registered <em>before</em> that version is released, and old versions' queries kept until those apps are gone</td></tr>
 <tr><td>Public APIs</td><td>An allow-list does not fit an API where third parties write their own queries. Use cost limits and rate limits there instead</td></tr>
 <tr><td>Debugging</td><td>Logs show hashes; keep the manifest searchable so you can see what a hash means</td></tr>
 </table>
-<p><strong>Something like:</strong> "Persisted queries replace the query text with a hash. Automatic ones shrink payloads and enable GET caching. Trusted documents also turn the API into an allow-list of the app's own queries, which is the strongest protection there is for a first-party GraphQL API."</p>`
+<p><strong>Something like:</strong> "Persisted queries swap the query text for a hash. Automatic ones shrink payloads and allow GET caching. Trusted documents also turn the API into an allow-list of the app's own queries, which is the strongest protection there is for a GraphQL API that only your own apps use."</p>`
 }
 ]);
