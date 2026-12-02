@@ -112,7 +112,7 @@ appendTopic("jvm", [
   q: "The container was OOMKilled but the heap was only half full. Where did the memory go?",
   level: "advanced", hot: true, tags: ["memory", "containers", "kubernetes", "production", "must-know"],
   companies: ["Amazon", "Walmart", "Uber", "Flipkart", "Microsoft", "Swiggy", "Atlassian"],
-  a: `<p>This is one of the most common production surprises with Java on Kubernetes. The pod restarts with <strong>exit code 137</strong> (killed by the kernel for using too much memory), yet the heap graphs show plenty of room and there is no <code>OutOfMemoryError</code> in the logs. The reason: <strong>the heap is only part of a Java process's memory</strong>, and the container limit applies to all of it.</p>
+  a: `<p>This is one of the most common production surprises with Java on Kubernetes. The pod restarts with <strong>exit code 137</strong> (killed by the kernel for using too much memory), yet the heap graphs show plenty of room, and there is no <code>OutOfMemoryError</code> in the logs. The reason: <strong>the heap is only part of a Java process's memory</strong>, and the container limit applies to all of it.</p>
 <pre><code>Container limit: 2 GiB.   JVM flag: -Xmx1536m   ("leave 512 MB spare, that's plenty")
 
 Where the memory really goes, for a typical Spring Boot service:
@@ -128,7 +128,7 @@ Where the memory really goes, for a typical Spring Boot service:
                                              ~2156 MB   &gt; 2048 MB -&gt; OOMKilled
 
 The heap never filled up. Everything AROUND it pushed the process over.</code></pre>
-<p><strong>How to find out instead of guessing:</strong> turn on Native Memory Tracking, which makes the JVM account for every area.</p>
+<p><strong>How to find out instead of guessing:</strong> turn on Native Memory Tracking, which makes the JVM report how much each area uses.</p>
 <pre><code>java -XX:NativeMemoryTracking=summary -jar app.jar
 jcmd &lt;pid&gt; VM.native_memory summary
 
@@ -156,14 +156,14 @@ JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:MaxMetaspaceSize=256m \\
                    -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps"
 # ExitOnOutOfMemoryError: a JVM that has hit OOM is in an unknown state.
 # Exit, let Kubernetes restart it cleanly, and keep the heap dump.</code></pre>
-<p><strong>The distinction to state clearly:</strong> <code>OutOfMemoryError</code> is the <em>JVM</em> saying the heap (or metaspace) is full, and you get a stack trace. Exit code 137 is the <em>kernel</em> killing the process from outside, and you get nothing in the logs. Different problems, different fixes.</p>`
+<p><strong>The difference to state clearly:</strong> <code>OutOfMemoryError</code> is the <em>JVM</em> saying the heap (or metaspace) is full, and you get a stack trace. Exit code 137 is the <em>kernel</em> killing the process from outside, and you get nothing in the logs. They are different problems with different fixes.</p>`
 },
 {
   q: "Why did adding one more implementation slow down a hot method? Explain inlining and megamorphic calls",
   level: "advanced", tags: ["jit", "inlining", "performance", "polymorphism"],
   companies: ["Goldman Sachs", "Morgan Stanley", "Google", "Amazon", "Oracle", "LinkedIn"],
-  a: `<p>This is a real performance mystery that experienced Java developers hit: code gets measurably slower after a change that looks harmless, like adding a third implementation of an interface. The explanation is how the JIT makes interface calls fast.</p>
-<p><strong>Inlining is the JIT's most important trick.</strong> Instead of calling a small method, it copies the method's body into the caller. That removes the call overhead, but more importantly it lets the JIT optimise the caller and callee <em>together</em>: removing checks, keeping values in registers, even avoiding allocations. But it can only inline if it knows <strong>which</strong> method will run.</p>
+  a: `<p>This is a real performance mystery that experienced Java developers run into: code gets noticeably slower after a change that looks harmless, like adding a third implementation of an interface. The explanation lies in how the JIT makes interface calls fast.</p>
+<p><strong>Inlining is the JIT's most important trick.</strong> Instead of calling a small method, it copies the method's body into the caller. That removes the cost of the call, but more importantly, it lets the JIT optimise the caller and the called method <em>together</em>: removing checks, keeping values in registers, even avoiding allocations. But it can only inline if it knows <strong>which</strong> method will run.</p>
 <pre><code>interface Shape { double area(); }
 
 double total(List&lt;Shape&gt; shapes) {
@@ -171,7 +171,7 @@ double total(List&lt;Shape&gt; shapes) {
     for (Shape s : shapes) sum += s.area();    // a virtual call: which area()?
     return sum;
 }</code></pre>
-<p>The JIT watches this call site while the code is still being interpreted and records which classes actually show up:</p>
+<p>While the code is still being interpreted, the JIT watches this call site and records which classes really show up:</p>
 <table>
 <tr><th>Classes seen at the call site</th><th>Name</th><th>What the JIT does</th></tr>
 <tr><td>1</td><td><strong>Monomorphic</strong></td><td>Inlines <code>Circle.area()</code> directly, guarded by one cheap type check</td></tr>
@@ -184,7 +184,7 @@ double total(List&lt;Shape&gt; shapes) {
 //   Circles, Squares and Triangles           ~3.0 ns per element  &lt;- the cliff
 // Illustrative numbers: the size of the jump varies by CPU and JDK, but the
 // cliff between two and three types is the consistent part.</code></pre>
-<p>The cost is not the virtual call itself, which is only a few nanoseconds. It is everything that inlining would have unlocked and now cannot: the loop can no longer be unrolled or vectorised, and objects that escape into the call can no longer be eliminated by escape analysis.</p>
+<p>The cost is not the virtual call itself, which takes only a few nanoseconds. It is everything that inlining would have made possible and now cannot: the loop can no longer be unrolled or vectorised, and objects passed into the call can no longer be removed by escape analysis.</p>
 <p><strong>What to do about it, if a profiler shows it matters:</strong></p>
 <pre><code>// Option 1: keep hot call sites monomorphic by splitting the data by type
 double total = circles.stream().mapToDouble(Circle::area).sum()
@@ -204,6 +204,6 @@ double area(Shape s) {
 java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -jar app.jar
 #   @ 12  Circle::area (10 bytes)   inline (hot)
 #   @ 12  Shape::area               not inlineable: megamorphic call site</code></pre>
-<p>This matters in tight loops that run millions of times: parsers, pricing engines, serialisers. In a normal web service the database call is thousands of times slower than any of this. "Measure first with a profiler, and only then restructure for inlining" is the answer interviewers want to hear.</p>`
+<p>This matters in tight loops that run millions of times: parsers, pricing engines, serialisers. In a normal web service, the database call is thousands of times slower than any of this. "Measure first with a profiler, and only then restructure the code for inlining" is the answer interviewers want to hear.</p>`
 }
 ]);
