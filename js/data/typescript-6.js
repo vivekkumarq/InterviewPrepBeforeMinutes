@@ -3,7 +3,7 @@ appendTopic("typescript", [
   q: "How do you validate external data at the TypeScript boundary?",
   level: "advanced", hot: true, tags: ["types", "validation", "runtime", "best-practice"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Optum", "EPAM", "Walmart"],
-  a: `<p><strong>The fundamental gap:</strong> TypeScript types are erased at compile time. They describe what you <em>believe</em>; they enforce nothing at runtime. Every value entering your program from outside is unverified.</p>
+  a: `<p><strong>The basic gap:</strong> TypeScript types are removed when the code is compiled. They describe what you <em>believe</em> the data looks like, and nothing checks them while the program runs. Every value that comes in from outside is unchecked.</p>
 <pre><code>// ✗ A lie the compiler happily accepts
 const user = await res.json() as User;
 user.profile.name.toUpperCase();       // TypeError if the API changed anything
@@ -49,7 +49,7 @@ export const env = Env.parse(process.env);   // crashes on boot if misconfigured
 <tr><td>Branded types</td><td><code>type UserId = string &amp; { __brand: 'UserId' }</code> stops passing an OrderId where a UserId belongs</td></tr>
 <tr><td><code>strict: true</code></td><td>Non-negotiable. <code>noUncheckedIndexedAccess</code> too: <code>arr[0]</code> really can be undefined.</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Parse, don't validate. Rather than checking a value and carrying on with the same loose type, I convert it into a type that <em>cannot</em> be invalid. After the parse boundary, the rest of the code needs no defensive checks, and the compiler enforces that."</p>`
+<p><strong>A good way to put it:</strong> "Parse, don't validate. Instead of checking a value and carrying on with the same loose type, I turn it into a type that <em>cannot</em> be invalid. After that point, the rest of the code needs no defensive checks, and the compiler makes sure of it."</p>`
 },
 {
   q: "Explain async/await, promise combinators and error handling in JavaScript",
@@ -102,6 +102,6 @@ try {
 
 // Shorthand, where supported:
 await fetch(url, { signal: AbortSignal.timeout(5000) });</code></pre>
-<p><strong>Something like:</strong> "<code>await</code> does not block. It returns control to the caller and schedules the rest of the function as a microtask. That is why two sequential awaits of independent work waste time for no reason, and why <code>Promise.all</code> is usually the fix. And every <code>await</code> is a point where the world can change underneath you, which is where stale-closure bugs come from."</p>`
+<p><strong>Something like:</strong> "<code>await</code> does not block. It hands control back to the caller and schedules the rest of the function as a microtask. That is why awaiting two independent jobs one after the other wastes time for no reason, and why <code>Promise.all</code> is usually the fix. And every <code>await</code> is a moment where things can change underneath you, which is where stale-closure bugs come from."</p>`
 }
 ]);
