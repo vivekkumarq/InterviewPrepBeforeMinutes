@@ -2,7 +2,7 @@ appendTopic("dsa", [
 {
   q: "Explain backtracking with the classic problems",
   level: "advanced", hot: true, tags: ["backtracking", "recursion"],
-  a: `<p>Backtracking builds candidates incrementally and abandons a partial candidate as soon as it cannot lead to a solution. The universal template is: <em>choose → explore → un-choose</em>.</p>
+  a: `<p>Backtracking builds possible answers step by step, and gives up on a half-built answer as soon as it cannot lead to a solution. The template is always the same: <em>choose, explore, then undo the choice</em>.</p>
 <pre><code>// SUBSETS — the simplest backtracking shape
 void backtrack(int[] nums, int start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; result) {
     result.add(new ArrayList&lt;&gt;(path));           // every path is a valid subset
@@ -32,9 +32,9 @@ boolean isSafe(int[] queens, int row, int col) {
     }
     return true;
 }</code></pre>
-<p><strong>The insight that separates backtracking from brute force is pruning.</strong> N-Queens has 8⁸ ≈ 16 million naive placements; checking safety before recursing cuts it to a few thousand. Always state the pruning condition explicitly. It is the algorithmic content of the answer.</p>
-<p><strong>The problems in this family:</strong> subsets, subsets with duplicates, permutations, combination sum, palindrome partitioning, word search in a grid, N-Queens, Sudoku solver, and generating balanced parentheses.</p>
-<p><strong>Two implementation details interviewers watch for:</strong> copying the path when adding to the result (<code>new ArrayList&lt;&gt;(path)</code>): adding the reference means every result mutates together; and handling duplicates by sorting first, then skipping <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
+<p><strong>What separates backtracking from brute force is pruning.</strong> N-Queens has 8⁸, about 16 million, simple placements. Checking that a square is safe before recursing cuts that to a few thousand. Always state the pruning rule clearly, because it is the real algorithm in the answer.</p>
+<p><strong>The problems in this family:</strong> subsets, subsets with duplicates, permutations, combination sum, palindrome partitioning, word search in a grid, N-Queens, the Sudoku solver, and generating balanced brackets.</p>
+<p><strong>Two implementation details interviewers watch for:</strong> copying the path when adding it to the result (<code>new ArrayList&lt;&gt;(path)</code>), because adding the reference means every result changes together. And handling duplicates by sorting first, then skipping when <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
 },
 {
   q: "What are bit manipulation tricks worth knowing?",
@@ -72,40 +72,40 @@ int singleNumber(int[] nums) {
 
 // Swap without a temp (a party trick, not production code)
 a ^= b; b ^= a; a ^= b;</code></pre>
-<p><strong>Where bit manipulation genuinely earns its place</strong>: beyond puzzle questions:</p>
+<p><strong>Where bit manipulation really earns its place</strong>, beyond puzzle questions:</p>
 <ul>
-<li><strong>Bitmask DP</strong>: representing a subset of up to ~20 items as an integer, which is how the travelling salesman DP works.</li>
-<li><strong>Flags and permissions</strong>: <code>READ | WRITE | DELETE</code> in one integer; Java's <code>EnumSet</code> is a bitset under the hood, which is why it is so fast.</li>
-<li><strong>Bloom filters and bitsets</strong> for compact membership at scale.</li>
-<li><strong>Hash functions</strong>: <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> spreads high bits into the low bits used for the bucket index.</li>
+<li><strong>Bitmask DP</strong>: storing a subset of up to about 20 items as one integer, which is how the travelling salesman DP works.</li>
+<li><strong>Flags and permissions</strong>: <code>READ | WRITE | DELETE</code> in one integer. Java's <code>EnumSet</code> is a bitset inside, which is why it is so fast.</li>
+<li><strong>Bloom filters and bitsets</strong> for checking membership compactly at scale.</li>
+<li><strong>Hash functions</strong>: <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> mixes the high bits into the low bits that pick the bucket.</li>
 </ul>
-<p><strong>The Java caveat worth mentioning:</strong> Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) rather than <code>&gt;&gt;</code> when the sign bit should not propagate: <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That distinction causes real bugs in hashing and midpoint calculations.</p>`
+<p><strong>The Java catch worth mentioning:</strong> Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) instead of <code>&gt;&gt;</code> when the sign bit should not be copied: <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That difference causes real bugs in hashing and when working out midpoints.</p>`
 },
 {
   q: "How do you approach a problem you have never seen before?",
   level: "advanced", hot: true, tags: ["strategy", "process"],
-  a: `<p>Interviewers deliberately ask unfamiliar questions to watch your <em>process</em>. Having a method is more valuable than having memorised solutions.</p>
+  a: `<p>Interviewers ask unfamiliar questions on purpose, to watch <em>how</em> you work. Having a method is worth more than having memorised solutions.</p>
 <ol>
-<li><strong>Restate and clarify.</strong> Input size, types, duplicates, negatives, empty input, sorted or not, memory constraints. The problem is usually underspecified on purpose.</li>
-<li><strong>Work a small example by hand.</strong> This is the highest-value step and the one people skip. Solving n=4 on paper usually reveals the pattern, and it exposes misunderstandings before you write code.</li>
-<li><strong>State the brute force and its complexity.</strong> "I could check every pair: that is O(n²)." You now have a working baseline and have shown you can analyse complexity.</li>
-<li><strong>Ask where the waste is.</strong> This is the actual optimisation step:
+<li><strong>Say it back and ask questions.</strong> Input size, types, duplicates, negative numbers, empty input, sorted or not, memory limits. The problem is usually left vague on purpose.</li>
+<li><strong>Work a small example by hand.</strong> This is the most valuable step, and the one people skip. Solving n=4 on paper usually shows you the pattern, and it exposes misunderstandings before you write code.</li>
+<li><strong>Give the brute force and its complexity.</strong> "I could check every pair, which is O(n²)." Now you have a working starting point, and you have shown you can work out complexity.</li>
+<li><strong>Ask where the wasted work is.</strong> This is the real optimisation step:
   <ul>
-  <li>Recomputing the same thing → <strong>memoise</strong> (DP).</li>
-  <li>Repeated lookups → <strong>hash map</strong> for O(1).</li>
-  <li>Repeated "is it there?" on sorted data → <strong>binary search</strong>.</li>
-  <li>Recomputing over a moving range → <strong>sliding window</strong> or <strong>prefix sums</strong>.</li>
-  <li>Repeatedly needing the min or max → <strong>heap</strong>.</li>
-  <li>Sorting makes a two-pointer sweep possible → <strong>sort first</strong>.</li>
+  <li>Working out the same thing again and again: <strong>memoise</strong> (DP).</li>
+  <li>Looking things up again and again: a <strong>hash map</strong> for O(1).</li>
+  <li>Asking "is it there?" again and again on sorted data: <strong>binary search</strong>.</li>
+  <li>Recalculating over a range that moves: a <strong>sliding window</strong> or <strong>prefix sums</strong>.</li>
+  <li>Needing the min or max again and again: a <strong>heap</strong>.</li>
+  <li>Sorting would allow a two-pointer sweep: <strong>sort first</strong>.</li>
   </ul>
 </li>
-<li><strong>Match to a known pattern.</strong> Most interview problems are a variation of about a dozen patterns. Say which one you think it is and why.</li>
-<li><strong>Confirm the approach before coding.</strong> "I will use a sliding window with a frequency map: does that sound reasonable?" This saves twenty wasted minutes.</li>
-<li><strong>Code cleanly, then trace it</strong> with your example.</li>
-<li><strong>Discuss complexity and edge cases</strong> unprompted.</li>
+<li><strong>Match it to a known pattern.</strong> Most interview problems are a variation of about a dozen patterns. Say which one you think it is, and why.</li>
+<li><strong>Agree the approach before coding.</strong> "I will use a sliding window with a count map. Does that sound reasonable?" This saves twenty wasted minutes.</li>
+<li><strong>Write clean code, then trace it</strong> with your example.</li>
+<li><strong>Discuss complexity and edge cases</strong> without being asked.</li>
 </ol>
-<p><strong>When you are genuinely stuck, say so productively:</strong> "I do not immediately see the optimal approach. Let me start with the brute force and look for the redundant work." That is a far stronger signal than silence, and interviewers will usually offer a hint once you have shown a direction.</p>
-<blockquote><p><strong>The meta-point:</strong> they are hiring someone to solve problems they have not encountered yet. Demonstrating a repeatable method matters more than producing the optimal solution in silence.</p></blockquote>`
+<p><strong>When you really are stuck, say so in a useful way:</strong> "I do not see the best approach straight away. Let me start with the brute force and look for the wasted work." That says far more than silence, and interviewers will usually offer a hint once you have shown a direction.</p>
+<blockquote><p><strong>The bigger point:</strong> they are hiring someone to solve problems they have not met yet. Showing a method you can repeat matters more than producing the best solution in silence.</p></blockquote>`
 },
 {
   q: "What are the string algorithms and problems worth knowing?",
@@ -144,7 +144,7 @@ boolean isPalindrome(String s) {
 
 // Longest palindromic substring — EXPAND AROUND CENTRE, O(n^2) time, O(1) space
 // (2n-1 centres: n single characters + n-1 gaps between them)</code></pre>
-<p><strong>Algorithms worth naming if the problem calls for them:</strong> <strong>KMP</strong> for substring search in O(n+m) using a prefix table (the JDK's <code>indexOf</code> is naive O(n·m)); <strong>Rabin-Karp</strong> with rolling hashes for multiple-pattern search and plagiarism detection; and a <strong>Trie</strong> for prefix problems, autocomplete and word dictionaries.</p>
-<p><strong>The Java-specific detail that catches people:</strong> <code>String</code> is immutable, so concatenation in a loop is O(n²): build with <code>StringBuilder</code>. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character: emoji and many CJK characters are surrogate pairs, so <code>length()</code> is not the visible character count. Use <code>s.codePoints()</code> when correctness with real user input matters: that answer stands out.</p>`
+<p><strong>Algorithms worth naming if the problem needs them:</strong> <strong>KMP</strong> for finding a substring in O(n+m) using a prefix table (the JDK's <code>indexOf</code> uses the simple O(n·m) method). <strong>Rabin-Karp</strong> with rolling hashes for searching for several patterns at once and for plagiarism detection. And a <strong>Trie</strong> for prefix problems, autocomplete and word dictionaries.</p>
+<p><strong>The Java detail that catches people:</strong> <code>String</code> cannot be changed, so joining strings in a loop is O(n²). Build with <code>StringBuilder</code> instead. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character. Emoji and many Chinese, Japanese and Korean characters take two units, so <code>length()</code> is not the number of visible characters. Use <code>s.codePoints()</code> when you must handle real user input correctly. That answer stands out.</p>`
 }
 ]);
