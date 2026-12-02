@@ -4,7 +4,7 @@ appendTopic("coding-stack-queue", [
   level: "advanced", hot: true, tags: ["two-pointers", "monotonic", "arrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Uber"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>with two pointers</span></div>
-<p>The water above any position is <code>min(tallest on the left, tallest on the right) − own height</code>. Every solution is a different way of knowing those two maxima.</p>
+<p>The water above any position is <code>min(tallest on the left, tallest on the right) − own height</code>. Every solution is just a different way of knowing those two maximums.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="Water trapped between bars bounded by the shorter side">
   <rect class="dg-fill" x="30" y="110" width="24" height="24"/>
@@ -62,7 +62,7 @@ for (int i = 0; i &lt; h.length; i++) {
     }
     st.push(i);
 }</code></pre>
-<p>State the <code>min(leftMax, rightMax) − height</code> insight first: that is the actual answer. Then the O(n) space version, which is easy to justify. Then offer the two-pointer refinement and explain <em>why</em> it is valid: when <code>h[left] &lt; h[right]</code> you already know a wall at least that tall exists on the right, so you never need <code>rightMax</code> to decide the left side.</p>`
+<p>Say the <code>min(leftMax, rightMax) − height</code> idea first, because that is the real answer. Then give the O(n) space version, which is easy to justify. Then offer the two-pointer improvement and explain <em>why</em> it works: when <code>h[left] &lt; h[right]</code>, you already know there is a wall at least that tall on the right, so you never need <code>rightMax</code> to decide the left side.</p>`
 },
 {
   q: "Implement a rate limiter and an LFU cache",
@@ -123,6 +123,6 @@ class TokenBucket {
 // put(k):  if full, evict the FIRST entry of bucket[minFreq] — least frequent,
 //          and among those the least recently used. Insert with freq 1 and
 //          set minFreq = 1.</code></pre>
-<p><strong>Why LFU is harder than LRU:</strong> LRU needs one ordering, so a HashMap plus one linked list is enough. LFU needs ordering <em>within</em> each frequency class and a way to find the minimum frequency instantly. A heap would make it O(log n). The bucketed-list design is what keeps every operation O(1), and the <code>minFreq</code> counter only ever moves up by one on a get or resets to 1 on a put, which is why maintaining it is cheap.</p>`
+<p><strong>Why LFU is harder than LRU:</strong> LRU needs one order, so a HashMap plus one linked list is enough. LFU needs an order <em>inside</em> each usage count, plus a way to find the lowest count instantly. A heap would make that O(log n). Keeping a list for each count is what keeps every operation O(1). And the <code>minFreq</code> counter only ever goes up by one on a get, or resets to 1 on a put, which is why keeping it up to date is cheap.</p>`
 }
 ]);
