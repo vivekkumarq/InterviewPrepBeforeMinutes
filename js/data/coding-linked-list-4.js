@@ -97,8 +97,8 @@ appendTopic("coding-linked-list", [
   q: "Reorder a list as first, last, second, second-last, and so on",
   level: "advanced", hot: true, tags: ["linked-list", "fast-slow-pointers", "reversal", "must-know"],
   companies: ["Amazon", "Microsoft", "Meta", "Adobe", "Flipkart", "Uber", "Walmart"],
-  a: `<div class="cx"><b>O(n) time</b><span>three linear passes</span><b>O(1) space</b><span>in place</span></div>
-<p>Turn <code>1 → 2 → 3 → 4 → 5</code> into <code>1 → 5 → 2 → 4 → 3</code>, in place. This is a favourite because it needs <strong>three</strong> basic techniques combined: find the middle, reverse a half, and merge two lists by alternating.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>three straight passes</span><b>O(1) space</b><span>in place</span></div>
+<p>Turn <code>1 → 2 → 3 → 4 → 5</code> into <code>1 → 5 → 2 → 4 → 3</code>, in place. This is a favourite because it combines <strong>three</strong> basic techniques: find the middle, reverse one half, and merge two lists by taking turns.</p>
 <pre><code>1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5
 
 Step 1  find the middle (slow/fast)    first half: 1 -&gt; 2 -&gt; 3
@@ -147,16 +147,16 @@ static ListNode reverse(ListNode head) {
 <tr><td>Wrong middle for even lengths</td><td>Order off by one</td><td>The loop condition picks the first or second middle. With the one above, for 1-2-3-4 the first half is 1-2</td></tr>
 <tr><td>Not saving <code>first.next</code> before relinking</td><td>Nodes vanish</td><td>The rest of the first list is lost</td></tr>
 </table>
-<p><strong>Something like:</strong> "It is three problems I already know: middle of a list, reverse a list, merge two lists. Solving it as a combination is easier to get right than a new algorithm, and each part is O(n) with O(1) extra space." The same three pieces also check whether a list is a palindrome.</p>
-<p><strong>The simpler alternative, if memory is allowed:</strong> copy the nodes into an <code>ArrayList</code> and relink them with two indexes from both ends. O(n) space, harder to get wrong. Mention it, then do the O(1) version.</p>`
+<p><strong>Something like:</strong> "It is three problems I already know: the middle of a list, reversing a list, and merging two lists. Solving it as a combination is easier to get right than a brand-new algorithm, and each part is O(n) with O(1) extra space." The same three pieces also check whether a list is a palindrome.</p>
+<p><strong>The simpler option, if you can use extra memory:</strong> copy the nodes into an <code>ArrayList</code> and relink them with two indexes moving in from both ends. It is O(n) space and harder to get wrong. Mention it, then do the O(1) version.</p>`
 },
 {
   q: "Partition a list around a value, and group odd and even positions together",
   level: "beginner", hot: true, tags: ["linked-list", "dummy-node", "partition"],
   companies: ["Amazon", "Microsoft", "Adobe", "Infosys", "TCS", "Samsung", "Oracle"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>relinks existing nodes</span></div>
-<p>Both problems split one list into two and join them again. The tool that makes them easy is the <strong>dummy head</strong>: start each new list with a fake node, so you never need an "is this the first node?" special case.</p>
-<p><strong>Problem 1: partition.</strong> Move every node with value less than <code>x</code> before the others, keeping the original order within each group. <code>1 → 4 → 3 → 2 → 5 → 2</code>, <code>x = 3</code> gives <code>1 → 2 → 2 → 4 → 3 → 5</code>.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>relinks the existing nodes</span></div>
+<p>Both problems split one list into two and then join them again. The tool that makes them easy is the <strong>dummy head</strong>: start each new list with a fake node, so you never need an "is this the first node?" special case.</p>
+<p><strong>Problem 1: partition.</strong> Move every node with a value below <code>x</code> in front of the others, keeping the original order inside each group. <code>1 → 4 → 3 → 2 → 5 → 2</code> with <code>x = 3</code> gives <code>1 → 2 → 2 → 4 → 3 → 5</code>.</p>
 <pre><code>static ListNode partition(ListNode head, int x) {
     ListNode lessDummy = new ListNode(0), moreDummy = new ListNode(0);
     ListNode less = lessDummy, more = moreDummy;
@@ -179,7 +179,7 @@ static ListNode reverse(ListNode head) {
   5    more      1 2              4 3 5
   2    less      1 2 2            4 3 5
  join: 1 -&gt; 2 -&gt; 2 -&gt; 4 -&gt; 3 -&gt; 5</code></pre>
-<p><strong>Problem 2: odd-even list.</strong> Group the nodes at odd <em>positions</em> first, then the even positions. <code>1 → 2 → 3 → 4 → 5</code> becomes <code>1 → 3 → 5 → 2 → 4</code>. Here the two lists interleave perfectly, so two pointers are enough, without dummies.</p>
+<p><strong>Problem 2: odd-even list.</strong> Put the nodes at odd <em>positions</em> first, then the ones at even positions. <code>1 → 2 → 3 → 4 → 5</code> becomes <code>1 → 3 → 5 → 2 → 4</code>. Here the two lists alternate perfectly, so two pointers are enough, without dummies.</p>
 <pre><code>static ListNode oddEvenList(ListNode head) {
     if (head == null) return null;
     ListNode odd = head, even = head.next, evenHead = even;
@@ -199,6 +199,6 @@ static ListNode reverse(ListNode head) {
 <tr><td>Cutting the tail (<code>more.next = null</code>)</td><td>Reused nodes keep their old <code>next</code>, which can point back into the list</td></tr>
 <tr><td>Appending in order</td><td>Keeps the relative order stable, which the problem requires</td></tr>
 </table>
-<p><strong>Related:</strong> this partition is the linked-list step of quicksort, and the same two-dummy pattern splits a list into k groups, separates negatives from positives, or sorts a list of 0s, 1s and 2s in one pass.</p>`
+<p><strong>Related:</strong> this partition is the linked-list step of quicksort. The same two-dummy pattern splits a list into k groups, separates negative numbers from positive ones, or sorts a list of 0s, 1s and 2s in one pass.</p>`
 }
 ]);

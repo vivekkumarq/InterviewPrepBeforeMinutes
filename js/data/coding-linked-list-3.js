@@ -3,7 +3,7 @@ appendTopic("coding-linked-list", [
   q: "The fast and slow pointer family: cycles, middles, and the k-th from the end",
   level: "beginner", hot: true, tags: ["linked-list", "two-pointers", "floyd", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "TCS", "Flipkart", "Oracle", "Walmart"],
-  a: `<p>One idea (two pointers moving at different speeds) answers most linked-list questions in one pass with O(1) space.</p>
+  a: `<p>One idea, two pointers moving at different speeds, answers most linked-list questions in one pass with O(1) space.</p>
 <pre><code>// DETECT A CYCLE — Floyd's tortoise and hare
 boolean hasCycle(ListNode head) {
     ListNode slow = head, fast = head;
@@ -72,7 +72,7 @@ return slow;
   <text class="dg-s" x="380" y="70">so it must reach 0 — they cannot cross</text>
 </svg>
 </figure>
-<p><strong>Why not just use a HashSet of visited nodes?</strong> It works and it is O(n) time, but it is O(n) space. Floyd is O(1). Offer the set first if it gets you moving, then say "the O(1)-space version uses two pointers at different speeds": showing both, and knowing which is better, is the full answer.</p>`
+<p><strong>Why not just use a HashSet of visited nodes?</strong> It works and it is O(n) time, but it is also O(n) space. Floyd's is O(1). Offer the set first if it gets you started, then say "the O(1)-space version uses two pointers at different speeds". Showing both, and knowing which is better, is the full answer.</p>`
 },
 {
   q: "Reversal patterns: whole list, in groups of k, and between two positions",
@@ -140,13 +140,13 @@ return dummy.next;</code></pre>
 <tr><td>Swap nodes in pairs</td><td>Reverse in groups of k with k = 2</td></tr>
 <tr><td>Rotate list by k</td><td>Close it into a ring, walk <code>n − k%n</code>, then break</td></tr>
 </table>
-<p><strong>The recursive reversal</strong> is four lines and worth knowing, but it is O(n) stack space, so on a million-node list it overflows. If you write it, say that. "Recursive is cleaner, iterative is O(1) space and will not blow the stack" is the kind of trade-off sentence interviewers are listening for.</p>`
+<p><strong>The recursive reversal</strong> is four lines and worth knowing, but it uses O(n) stack space, so on a million-node list it overflows. If you write it, say so. "Recursive is cleaner, but the loop version is O(1) space and will not blow the stack" is the kind of trade-off sentence interviewers are listening for.</p>`
 },
 {
   q: "Designing an LRU cache, and why the doubly linked list is mandatory",
   level: "advanced", hot: true, tags: ["lru", "design", "linked-list", "hashmap", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Goldman Sachs"],
-  a: `<p>The requirement is <strong>O(1) get and O(1) put</strong>. That single constraint forces the structure: a hash map for lookup, plus a doubly linked list for recency ordering.</p>
+  a: `<p>The requirement is <strong>O(1) get and O(1) put</strong>. That one requirement decides the structure: a hash map for lookup, plus a doubly linked list to keep track of what was used most recently.</p>
 <pre><code>class LRUCache {
     private static class Node { int key, val; Node prev, next; }
 
@@ -219,6 +219,6 @@ new LinkedHashMap&lt;K,V&gt;(capacity, 0.75f, true) {          // true = ACCESS 
 // - Distributed? Redis with maxmemory-policy allkeys-lru; per-node LRU
 //   otherwise means each node caches a different working set.
 // - TTL as well? A second index by expiry, or lazy expiry checked on read.</code></pre>
-<p><strong>A good way to put it:</strong> "Neither structure can do this alone. A hash map has no order, a list has no O(1) lookup. Combining them is the point, and that pattern, an index plus an ordered structure, is the same one behind a database index over a heap file."</p>`
+<p><strong>A good way to put it:</strong> "Neither structure can do this on its own. A hash map has no order, and a list has no O(1) lookup. Combining them is the point. That pattern, an index plus an ordered structure, is the same one behind a database index over a table's data file."</p>`
 }
 ]);
