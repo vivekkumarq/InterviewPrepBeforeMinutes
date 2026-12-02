@@ -63,7 +63,7 @@ a == c            // false — new String() forces a fresh object
 a == d            // true  — constant folding makes it the same literal
 a == e            // FALSE — and this is the bug that reaches production
 a.equals(e)       // true  — always compare content with equals()</code></pre>
-<p><strong>Ask about the input before you code:</strong> can it be null? empty? mixed case? Unicode rather than a–z? Handling <code>null</code> with one guard line and <em>saying</em> "empty string returns true for palindrome, by convention" takes five seconds and is exactly the defensive habit the round is screening for.</p>`
+<p><strong>Ask about the input before you code:</strong> can it be null? Empty? Mixed case? Unicode instead of just a–z? Handling <code>null</code> with one guard line, and <em>saying</em> "an empty string counts as a palindrome, by convention", takes five seconds, and it is exactly the careful habit this round is looking for.</p>`
 },
 {
   q: "Number problems: primes, factorials, Fibonacci, GCD and integer overflow",
@@ -125,6 +125,6 @@ while (temp &gt; 0) { int d = temp % 10; sum += d * d * d; temp /= 10; }
 return sum == n;
 // %10 peels the last digit, /10 drops it. Every digit problem is this loop.
 // Negative input: -121 is not a palindrome. Say so before they ask.</code></pre>
-<p>State the complexity and the overflow boundary without being asked. "This is O(sqrt n), and I cast to long in the comparison because <code>i*i</code> overflows an int near 46341" is a complete answer to a question that was only about primes.</p>`
+<p>Give the complexity and the overflow limit without being asked. "This is O(sqrt n), and I cast to long in the comparison because <code>i*i</code> overflows an int near 46341" is a complete answer to a question that was only about primes.</p>`
 }
 ]);
