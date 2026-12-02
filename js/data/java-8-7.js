@@ -111,7 +111,7 @@ appendTopic("java-8", [
   q: "Solve five everyday data tasks with streams: distinct by field, top N per group, index, chunk, running total",
   level: "advanced", hot: true, tags: ["streams", "collectors", "coding", "must-know"],
   companies: ["Amazon", "Goldman Sachs", "Morgan Stanley", "Infosys", "TCS", "Accenture", "Walmart"],
-  a: `<p>Interviewers who have seen every "filter then map" answer ask for the tasks that streams do <em>not</em> make obvious. Here are the five that come up most, each with the idiomatic answer.</p>
+  a: `<p>Interviewers who have heard every "filter then map" answer ask for the tasks that streams do <em>not</em> make obvious. Here are the five that come up most, each with the usual way to do it.</p>
 <pre><code>record Employee(String name, String dept, String email, double salary) {}
 List&lt;Employee&gt; emps = List.of(
     new Employee("Asha",  "ENG", "asha@x.com",  180_000),
@@ -119,7 +119,7 @@ List&lt;Employee&gt; emps = List.of(
     new Employee("Meera", "ENG", "meera@x.com", 210_000),
     new Employee("John",  "OPS", "john@x.com",   90_000),
     new Employee("Asha2", "OPS", "asha@x.com",   95_000));   // duplicate email</code></pre>
-<p><strong>1. Distinct by a field.</strong> <code>distinct()</code> uses <code>equals</code> on the whole object, so it cannot do "unique by email".</p>
+<p><strong>1. Distinct by one field.</strong> <code>distinct()</code> uses <code>equals</code> on the whole object, so it cannot do "unique by email".</p>
 <pre><code>// Keep the FIRST employee for each email, in the original order
 List&lt;Employee&gt; uniqueByEmail = emps.stream()
     .collect(Collectors.toMap(Employee::email, e -&gt; e, (first, dup) -&gt; first,
@@ -127,7 +127,7 @@ List&lt;Employee&gt; uniqueByEmail = emps.stream()
     .values().stream().toList();
 // The merge function (first, dup) -&gt; first decides who wins on a clash.
 // Without it, toMap throws IllegalStateException on the duplicate key.</code></pre>
-<p><strong>2. Top N per group.</strong></p>
+<p><strong>2. Top N in each group.</strong></p>
 <pre><code>// Two highest paid in each department
 Map&lt;String, List&lt;String&gt;&gt; top2 = emps.stream()
     .collect(Collectors.groupingBy(Employee::dept, TreeMap::new,
@@ -137,7 +137,7 @@ Map&lt;String, List&lt;String&gt;&gt; top2 = emps.stream()
             .map(Employee::name)
             .toList())));
 // {ENG=[Meera, Asha], OPS=[Asha2, John]}</code></pre>
-<p><strong>3. With an index.</strong> Streams have no index, so stream over the indices instead.</p>
+<p><strong>3. With a position number.</strong> Streams have no index, so stream over the positions instead.</p>
 <pre><code>List&lt;String&gt; numbered = IntStream.range(0, emps.size())
     .mapToObj(i -&gt; (i + 1) + ". " + emps.get(i).name())
     .toList();
@@ -150,7 +150,7 @@ List&lt;List&lt;Employee&gt;&gt; batches = IntStream.range(0, (emps.size() + siz
     .toList();
 // 3 batches: [Asha, Ravi], [Meera, John], [Asha2]
 // On Java 24+: emps.stream().gather(Gatherers.windowFixed(2)).toList()</code></pre>
-<p><strong>5. Running total.</strong> Each result depends on the previous one, which streams are bad at. Say so.</p>
+<p><strong>5. Running total.</strong> Each result depends on the one before, which streams are bad at. Say so.</p>
 <pre><code>double[] salaries = emps.stream().mapToDouble(Employee::salary).toArray();
 Arrays.parallelPrefix(salaries, Double::sum);    // built for exactly this
 // [180000, 330000, 540000, 630000, 725000]
@@ -166,13 +166,13 @@ for (Employee e : emps) { running += e.salary(); System.out.println(running); }<
 <tr><td>Chunks</td><td><code>subList</code> windows, or <code>Gatherers.windowFixed</code> on Java 24+</td></tr>
 <tr><td>Running total</td><td><code>Arrays.parallelPrefix</code> or a loop</td></tr>
 </table>
-<p>Knowing when a loop is clearer (the running total) is as much a sign of experience as knowing the collector tricks.</p>`
+<p>Knowing when a loop is clearer (the running total) shows as much experience as knowing the collector tricks.</p>`
 },
 {
   q: "Build a validation pipeline by composing Predicate and Function",
   level: "advanced", tags: ["lambdas", "functional-interfaces", "composition"],
   companies: ["Amazon", "Goldman Sachs", "JPMorgan", "SAP", "Adobe", "Infosys"],
-  a: `<p>The functional interfaces are more than lambda targets. <code>Predicate</code> and <code>Function</code> have <strong>default methods that combine them</strong>, which lets you build behaviour out of small named pieces instead of one long method full of <code>if</code> statements.</p>
+  a: `<p>The functional interfaces are more than places to put lambdas. <code>Predicate</code> and <code>Function</code> have <strong>default methods that combine them</strong>, which lets you build behaviour from small named pieces instead of one long method full of <code>if</code> statements.</p>
 <pre><code>record Signup(String email, String password, int age, String country) {}
 
 // Small, named, individually testable rules
@@ -186,7 +186,7 @@ Predicate&lt;Signup&gt; valid = hasEmail.and(strongPass).and(isAdult).and(blocke
 
 valid.test(new Signup("a@b.com", "hunter22!", 30, "IN"));   // true
 valid.test(new Signup("a@b.com", "short",     30, "IN"));   // false</code></pre>
-<p>A plain predicate only answers yes or no. A real form needs to say <strong>which</strong> rules failed. Pair each rule with a message:</p>
+<p>A plain predicate only answers yes or no. A real form needs to say <strong>which</strong> rules failed, so pair each rule with a message:</p>
 <pre><code>record Rule&lt;T&gt;(String message, Predicate&lt;T&gt; check) {}
 
 List&lt;Rule&lt;Signup&gt;&gt; rules = List.of(
@@ -205,7 +205,7 @@ static &lt;T&gt; List&lt;String&gt; validate(T input, List&lt;Rule&lt;T&gt;&gt; 
 validate(new Signup("nope", "short", 16, "IN"), rules);
 // [Enter a valid email, Password needs 8+ characters, You must be 18 or older]
 // Adding a rule is one line in the list. No method gets longer.</code></pre>
-<p><strong>Function composition</strong> works the same way for transformations: clean the input first, then validate it.</p>
+<p><strong>Function composition</strong> works the same way for transformations: clean up the input first, then check it.</p>
 <pre><code>Function&lt;String, String&gt; trim  = String::trim;
 Function&lt;String, String&gt; lower = String::toLowerCase;
 Function&lt;String, String&gt; normaliseEmail = trim.andThen(lower);   // trim, THEN lower
@@ -226,6 +226,6 @@ plus2.compose(times3).apply(1);   // (1 * 3) + 2 = 5    that first, then this</c
 </table>
 <pre><code>// Predicate.not reads well with method references (Java 11+)
 lines.stream().filter(Predicate.not(String::isBlank)).toList();</code></pre>
-<p><strong>Why an interviewer asks this:</strong> it separates people who use lambdas as shorter anonymous classes from people who treat behaviour as data. The rule list above is the Strategy pattern with no classes at all, and it is how validation libraries and Spring's own condition matching are built.</p>`
+<p><strong>Why an interviewer asks this:</strong> it separates people who use lambdas as shorter anonymous classes from people who treat behaviour as data. The rule list above is the Strategy pattern without any classes at all, and it is how validation libraries and Spring's own condition matching are built.</p>`
 }
 ]);
