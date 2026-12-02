@@ -1892,3 +1892,12 @@ kbd{
   .view{view-transition-name:none}
   .spot::after{display:none}
 }
+
+/* ---- sharp text on Windows desktops ----
+   Moving backgrounds, backdrop blur and will-change push the page into GPU
+   layers, and Chrome on Windows then drops ClearType, so text looks fuzzy at
+   125% or 150% display scaling. Keep the look, but static and solid. */
+body::before{animation:none;will-change:auto}
+.progress-bar{will-change:auto}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.topbar{background:var(--bg-elev)}
