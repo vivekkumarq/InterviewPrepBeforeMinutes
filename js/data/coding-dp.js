@@ -3,7 +3,7 @@ registerTopic("coding-dp", [
   q: "Climbing stairs, house robber and the 1D DP family",
   level: "beginner", hot: true, tags: ["dp", "space-optimisation", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Walmart", "Zoho"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>after collapsing the array</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>once the array shrinks to two values</span></div>
 <pre><code>// CLIMBING STAIRS — 1 or 2 steps at a time. This is Fibonacci in disguise.
 // State:      dp[i] = ways to reach step i
 // Recurrence: dp[i] = dp[i-1] + dp[i-2]
@@ -54,20 +54,20 @@ public int rob(int[] nums) {
 <tr><td>Best time to buy/sell stock</td><td>Min price so far</td><td>Track <code>minPrice</code> and <code>maxProfit</code>: Kadane in disguise</td></tr>
 <tr><td>Jump game</td><td>Furthest reachable index</td><td>Greedy beats DP here: worth saying</td></tr>
 </table>
-<p><strong>How to present a DP answer</strong>: the process matters more than the code:</p>
+<p><strong>How to present a DP answer.</strong> The way you get there matters more than the code:</p>
 <ol>
-<li>Name the <strong>state</strong> in one sentence. "<code>dp[i]</code> is the maximum loot considering the first i houses."</li>
-<li>Write the <strong>recurrence</strong> and justify each branch out loud.</li>
-<li>State the <strong>base cases</strong> and the iteration order.</li>
-<li><em>Then</em> mention the space optimisation, once the correct version exists.</li>
+<li>Name the <strong>state</strong> in one sentence. "<code>dp[i]</code> is the most you can steal from the first i houses."</li>
+<li>Write the <strong>recurrence</strong>, and explain each choice in it out loud.</li>
+<li>Give the <strong>base cases</strong> and the order you fill the table in.</li>
+<li><em>Then</em> mention saving space, once the correct version is written.</li>
 </ol>
-<p><strong>The circular variant is the follow-up to be ready for.</strong> House Robber II wraps the street into a circle, so the first and last houses are adjacent. The insight is that you cannot rob both, so run the linear solution twice, once excluding the last house and once excluding the first, and take the larger. Reducing a new problem to one you already solved is exactly what interviewers are looking for.</p>`
+<p><strong>Be ready for the circular version as the follow-up.</strong> House Robber II bends the street into a circle, so the first and last houses are neighbours. The key point is that you cannot rob both, so run the straight-line solution twice, once without the last house and once without the first, and take the bigger result. Turning a new problem into one you have already solved is exactly what interviewers are looking for.</p>`
 },
 {
   q: "0/1 Knapsack, and why the loop direction changes for the unbounded version",
   level: "advanced", hot: true, tags: ["dp", "knapsack", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Flipkart", "Oracle"],
-  a: `<div class="cx"><b>O(n·W) time</b><span>pseudo-polynomial, W is a value, not an input size</span><b>O(W) space</b><span>after rolling the 2D table</span></div>
+  a: `<div class="cx"><b>O(n·W) time</b><span>pseudo-polynomial: W is a value, not the size of the input</span><b>O(W) space</b><span>after squashing the 2D table into one row</span></div>
 <pre><code>// 2D — the version to write first, because it is easiest to verify
 // dp[i][w] = best value using the first i items within capacity w
 public int knapsack(int[] weight, int[] value, int W) {
@@ -133,7 +133,7 @@ for (int i = 0; i &lt; n; i++) {
 for (int c : coins)                            for (int a = 1; a &lt;= amount; a++)
     for (int a = c; a &lt;= amount; a++)              for (int c : coins)
         dp[a] += dp[a - c];                            if (c &lt;= a) dp[a] += dp[a - c];</code></pre>
-<p><strong>The complexity point worth making:</strong> O(n·W) is <em>pseudo-polynomial</em>. W is a numeric value, so the table grows with the magnitude of the capacity, not with the size of the input. A capacity of 10⁹ is intractable even with 3 items. Knapsack is NP-complete; this DP is efficient only when W is small. Saying that unprompted is a strong signal.</p>`
+<p><strong>The complexity point worth making:</strong> O(n·W) is <em>pseudo-polynomial</em>. W is a number, so the table grows with how big the capacity is, not with how much input there is. A capacity of 10⁹ is impossible even with 3 items. Knapsack is NP-complete, and this DP is only fast when W is small. Saying that without being asked makes a strong impression.</p>`
 },
 {
   q: "Longest common subsequence and edit distance",
@@ -210,8 +210,8 @@ String result = sb.reverse().toString();</code></pre>
 <tr><td>Minimum insertions to make a palindrome</td><td><code>n − longest palindromic subsequence</code></td></tr>
 <tr><td>Distinct subsequences</td><td>Same table, counting instead of maximising</td></tr>
 </table>
-<p><strong>Subsequence versus substring</strong>: get this right before writing anything: a <em>subsequence</em> keeps order but allows gaps ("ace" is a subsequence of "abcde"); a <em>substring</em> must be contiguous. The one-word difference changes the recurrence, and mixing them up is the most common way this question is failed.</p>
-<p><strong>Where it is used for real:</strong> <code>git diff</code> and every diff tool are LCS on lines; spell checkers and fuzzy search rank by edit distance; and DNA sequence alignment is the same algorithm with a scoring matrix instead of a flat cost of 1.</p>`
+<p><strong>Subsequence vs substring.</strong> Get this right before writing anything. A <em>subsequence</em> keeps the order but can skip characters ("ace" is a subsequence of "abcde"). A <em>substring</em> must be one unbroken piece. That one-word difference changes the recurrence, and mixing them up is the most common way to fail this question.</p>
+<p><strong>Where it is used for real:</strong> <code>git diff</code> and every diff tool run LCS on lines. Spell checkers and fuzzy search rank results by edit distance. And DNA sequence alignment is the same algorithm, with a scoring table instead of a flat cost of 1.</p>`
 },
 {
   q: "Longest increasing subsequence: the O(n log n) solution",
@@ -231,7 +231,7 @@ public int lengthOfLisQuadratic(int[] nums) {
     }
     return best;
 }</code></pre>
-<div class="cx"><b>O(n log n) time</b><span>binary search per element</span><b>O(n) space</b><span>the tails array</span></div>
+<div class="cx"><b>O(n log n) time</b><span>one binary search per item</span><b>O(n) space</b><span>the tails array</span></div>
 <pre><code>// O(n log n) — patience sorting.
 // tails[k] = the SMALLEST possible tail value of an increasing subsequence
 //            of length k+1 seen so far.
@@ -262,7 +262,7 @@ public int lengthOfLIS(int[] nums) {
   <text class="dg-s" x="380" y="132">leaves the most room to extend later.</text>
 </svg>
 </figure>
-<p><strong>The point interviewers press on:</strong> <code>tails</code> is not the answer subsequence. It is a bookkeeping array whose <em>length</em> equals the LIS length. To recover the actual subsequence you must also store, for each element, the index of its predecessor, then walk that chain backwards. Claiming <code>tails</code> is the subsequence is a very common and very visible error.</p>
+<p><strong>The point interviewers push on:</strong> <code>tails</code> is not the answer subsequence. It is a helper array whose <em>length</em> equals the length of the LIS. To get the actual subsequence, you must also store, for each item, the position of the item before it, then follow that chain backwards. Claiming <code>tails</code> is the subsequence is a very common mistake, and a very visible one.</p>
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Non-decreasing (allow equals)</td><td>Use an upper-bound search instead of lower-bound</td></tr>
@@ -273,7 +273,7 @@ public int lengthOfLIS(int[] nums) {
 <tr><td>Minimum deletions to sort</td><td><code>n − LIS</code></td></tr>
 <tr><td>Longest bitonic subsequence</td><td>LIS from the left plus LIS from the right, combined at each index</td></tr>
 </table>
-<p>Give the O(n²) DP, confirm it is correct, then say "there is an O(n log n) version using patience sorting. The idea is to keep, for each length, the smallest tail value, which lets binary search find where each new element belongs." Deriving that on the spot is hard; recognising and explaining it is what is actually being tested.</p>`
+<p>Give the O(n²) DP and confirm it is correct. Then say "there is an O(n log n) version using patience sorting. The idea is to keep, for each length, the smallest possible last value, so binary search can find where each new item belongs." Working that out on the spot is hard. Recognising it and explaining it is what is really being tested.</p>`
 },
 {
   q: "Matrix DP: unique paths, minimum path sum and maximal square",
@@ -352,13 +352,13 @@ public int maximalSquare(char[][] g) {
 <tr><td>Dungeon game</td><td>Health needed at (r,c)</td><td>Work <strong>backwards</strong> from the destination</td></tr>
 <tr><td>Longest increasing path in a matrix</td><td>Longest path from (r,c)</td><td>Memoised DFS: no fixed direction, so a table order does not exist</td></tr>
 </table>
-<p><strong>Two habits worth demonstrating:</strong> pad the table with an extra row and column so you never write a boundary check inside the hot loop; and notice when the answer is easier to compute <em>backwards</em>, dungeon game and triangle are far cleaner bottom-up, because the constraint applies at the destination rather than the start.</p>`
+<p><strong>Two habits worth showing:</strong> add an extra row and column to the table so you never need a boundary check inside the main loop. And notice when the answer is easier to work out <em>backwards</em>. Dungeon game and triangle are much cleaner bottom-up, because the limit applies at the end point, not at the start.</p>`
 },
 {
   q: "Word break and partition-style DP",
   level: "advanced", tags: ["dp", "strings", "memoisation"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce"],
-  a: `<div class="cx"><b>O(n²·L) time</b><span>n cut points × substrings × lookup</span><b>O(n) space</b><span>the boolean table</span></div>
+  a: `<div class="cx"><b>O(n²·L) time</b><span>n cut points × substrings × lookup</span><b>O(n) space</b><span>the true/false table</span></div>
 <pre><code>// WORD BREAK — can the string be split entirely into dictionary words?
 // dp[i] = true if s[0..i) can be fully segmented
 public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
@@ -428,7 +428,7 @@ private List&lt;String&gt; dfs(String s, Set&lt;String&gt; dict, Map&lt;String, 
 <tr><td>Perfect squares</td><td>Fewest squares summing to n</td><td>Unbounded coin change with square "coins"</td></tr>
 <tr><td>Concatenated words</td><td>Word break where the dictionary excludes the word itself</td><td>Same table</td></tr>
 </table>
-<p><strong>Two optimisations worth naming:</strong> capping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any dictionary word, and a <strong>trie</strong> replaces the substring extraction and hashing entirely. You walk the trie forward from each start position and stop the moment the prefix leaves the tree. On long strings with a large dictionary that is a substantial difference.</p>`
+<p><strong>Two speed-ups worth naming:</strong> stopping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any word in the dictionary. And a <strong>trie</strong> removes the need to cut out and hash substrings at all. You walk forward through the trie from each starting position, and stop as soon as the prefix leaves the tree. On long strings with a big dictionary, that makes a big difference.</p>`
 },
 {
   q: "Stock trading DP: one, two and k transactions with cooldown",
@@ -520,7 +520,7 @@ public int maxProfitCooldown(int[] prices) {
 <tr><td>With cooldown</td><td>Three-state machine</td><td>O(n) / O(1)</td></tr>
 <tr><td>With a fee</td><td>Subtract the fee on sale</td><td>O(n) / O(1)</td></tr>
 </table>
-<p>Model it as a <strong>state machine</strong>. At each day you are in one of a few states (holding, just sold, resting) and each state carries the best profit achievable in it. The transitions are the legal actions. Once you see it that way, cooldown and transaction fees are one extra state or one extra term rather than new problems.</p>
-<p><strong>The <code>k &gt;= n/2</code> shortcut matters:</strong> with n prices there are at most n/2 profitable non-overlapping trades, so a larger k is equivalent to unlimited. Without that check, a k of one billion allocates a billion-entry array and the solution dies on memory rather than on logic.</p>`
+<p>Model it as a <strong>state machine</strong>. Each day you are in one of a few states (holding a share, just sold, resting), and each state carries the best profit you can have while in it. The moves between states are the allowed actions. Once you see it that way, a cooldown or a transaction fee is just one extra state or one extra term, not a new problem.</p>
+<p><strong>The <code>k &gt;= n/2</code> shortcut matters:</strong> with n prices, there are at most n/2 profitable trades that do not overlap, so any larger k is the same as unlimited. Without that check, a k of one billion creates an array with a billion entries, and the solution dies from running out of memory, not from bad logic.</p>`
 }
 ]);
