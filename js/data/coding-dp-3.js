@@ -12,7 +12,7 @@ appendTopic("coding-dp", [
 <tr><td>Choices at each step that affect later steps</td><td>DP, not greedy</td></tr>
 <tr><td>Brute force is exponential and <b>recomputes</b> the same subproblem</td><td><strong>DP: this is the actual test</strong></td></tr>
 </table>
-<p><strong>The distinguishing question:</strong> does a locally optimal choice stay optimal? If yes, greedy. If a choice now can make a later choice worse, you need DP. Coins [1,3,4] for amount 6 is the standard proof: greedy takes 4+1+1, optimal is 3+3.</p>
+<p><strong>The question that tells them apart:</strong> does the best choice right now stay the best choice later? If yes, use greedy. If a choice now can make a later choice worse, you need DP. Coins [1,3,4] for an amount of 6 is the standard example: greedy takes 4+1+1, but the best answer is 3+3.</p>
 <table>
 <tr><th>State shape</th><th>Meaning</th><th>Problems</th></tr>
 <tr><td><code>dp[i]</code></td><td>Answer considering the first i items</td><td>Stairs, house robber, LIS, decode ways</td></tr>
@@ -41,13 +41,13 @@ for (int len = 2; len <= n; len++)
     }
 // O(n^3). Getting the loop order wrong here reads a cell that is not
 // computed yet, and the bug is silent — you get a wrong number, not a crash.</code></pre>
-<p><strong>Something like:</strong> "The brute force branches into overlapping subproblems, I'm computing <code>f(3)</code> from several paths. That's the signal for DP. Let me define the state first: <code>dp[i]</code> is …"</p>`
+<p><strong>Something like:</strong> "The brute force branches into smaller problems that overlap, because I'm working out <code>f(3)</code> from several paths. That's the sign to use DP. Let me define the state first: <code>dp[i]</code> is …"</p>`
 },
 {
   q: "Longest palindromic substring and the interval DP family",
   level: "advanced", hot: true, tags: ["dp", "strings", "interval", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Zoho", "Oracle"],
-  a: `<div class="cx"><b>Expand around centre: O(n²) time, O(1) space</b><span>the one to write</span><b>DP: O(n²) both</b><span>easier to extend</span></div>
+  a: `<div class="cx"><b>Expand around the centre: O(n²) time, O(1) space</b><span>the one to write</span><b>DP: O(n²) for both</b><span>easier to extend</span></div>
 <pre><code>// EXPAND AROUND CENTRE — 2n-1 centres: n characters + n-1 gaps
 public String longestPalindrome(String s) {
     int start = 0, len = 0;
@@ -99,13 +99,13 @@ for (int i = n - 1; i >= 0; i--) {
 <tr><td>Burst balloons</td><td>Interval DP: think about the <strong>last</strong> balloon burst, not the first</td></tr>
 <tr><td>Matrix chain multiplication</td><td>Interval DP over split points</td></tr>
 </table>
-<p><strong>Worth naming:</strong> Manacher's algorithm solves longest palindromic substring in <strong>O(n)</strong> by reusing mirror information around a centre. Nobody expects you to write it under pressure, but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the constraints force it" is the right level of awareness.</p>`
+<p><strong>Worth naming:</strong> Manacher's algorithm finds the longest palindromic substring in <strong>O(n)</strong> by reusing what it already knows about the mirror image around a centre. Nobody expects you to write it under pressure, but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the limits force it" shows the right level of awareness.</p>`
 },
 {
   q: "Bitmask DP and when exponential is the intended answer",
   level: "advanced", tags: ["dp", "bitmask", "complexity"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Uber", "Oracle"],
-  a: `<p><strong>The constraint is the hint.</strong> When n ≤ 20, O(2ⁿ) is not a failure. It is the intended solution. 2²⁰ ≈ 1 million, which is instant.</p>
+  a: `<p><strong>The limits in the problem are the hint.</strong> When n ≤ 20, O(2ⁿ) is not a failure. It is the expected solution. 2²⁰ is about 1 million, which runs instantly.</p>
 <pre><code>// A subset of n items IS an integer. Bit i set = item i included.
 //   mask = 0b01011  ->  items 0, 1 and 3 are in the set
 //
@@ -152,6 +152,6 @@ for (int mask = 1; mask < (1 << n); mask++)
 // Split into two halves, enumerate 2^(n/2) subsets of each (~65k for n=32),
 // sort one half, binary search for the complement.
 // Turns O(2^n) into O(2^(n/2) · n). Subset-sum on n=40 becomes feasible.</code></pre>
-<p><strong>You could say:</strong> "2ⁿ looks alarming, but n ≤ 20 in the constraints is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n!, and that the memory is 2ⁿ·n ints, which at n=20 is about 80 MB and is usually the real ceiling."</p>`
+<p><strong>You could say:</strong> "2ⁿ looks scary, but n ≤ 20 in the limits is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n!, and that the memory is 2ⁿ·n ints. At n=20 that is about 80 MB, which is usually the real limit."</p>`
 }
 ]);

@@ -3,7 +3,7 @@ appendTopic("coding-dp", [
   q: "Knapsack and its family: subset sum, partition, coin change and target sum",
   level: "advanced", hot: true, tags: ["dp", "knapsack", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Goldman Sachs", "Walmart", "Oracle"],
-  a: `<p>Half of all DP questions are knapsack in disguise. Learn the two shapes: <strong>0/1</strong> (each item once) and <strong>unbounded</strong> (items reusable), and the rest are relabelling.</p>
+  a: `<p>Half of all DP questions are knapsack in disguise. Learn the two shapes, <strong>0/1</strong> (each item used once) and <strong>unbounded</strong> (items can be reused), and the rest is just new names for the same thing.</p>
 <pre><code>// 0/1 KNAPSACK — dp[w] = best value achievable with capacity w
 int[] dp = new int[W + 1];
 for (int i = 0; i &lt; n; i++)
@@ -59,7 +59,7 @@ for (int a = 1; a &lt;= amount; a++)
 return dp[amount] &gt; amount ? -1 : dp[amount];
 // amount+1 is unreachable (the most coins possible is amount ones), so it
 // works as infinity and cannot overflow.</code></pre>
-<p><strong>Complexity:</strong> O(n·W) time, O(W) space after rolling the table. Note this is <em>pseudo-polynomial</em>: W is a value, not an input size, so a capacity of 10⁹ is infeasible even with ten items. Saying that is the difference between reciting knapsack and understanding it, and it is the standard follow-up.</p>`
+<p><strong>Complexity:</strong> O(n·W) time, and O(W) space once you squash the table into one row. Note that this is <em>pseudo-polynomial</em>: W is a value, not the size of the input, so a capacity of 10⁹ is impossible even with ten items. Saying that is the difference between reciting knapsack and understanding it, and it is the usual follow-up.</p>`
 },
 {
   q: "Sequence DP: LIS, LCS, edit distance and the state that connects them",
@@ -127,6 +127,6 @@ for (int i = 1; i &lt;= n; i++) {
 // The cost: you can no longer reconstruct the actual sequence, only its
 // length, because the earlier rows are gone. State that trade-off — it is
 // exactly what the interviewer is checking you noticed.</code></pre>
-<p><strong>The connecting idea:</strong> every two-sequence DP is "given prefixes of length i and j, what is the answer?": and the transition is always "characters match, or skip one side". Once you see that, LCS, edit distance, wildcard matching and distinct subsequences stop being four problems and become one grid with four different rules in the cell.</p>`
+<p><strong>The idea that links them:</strong> every DP over two sequences asks "given the first i characters of one and the first j of the other, what is the answer?", and the step is always "the characters match, or skip one side". Once you see that, LCS, edit distance, wildcard matching and distinct subsequences stop being four problems. They become one grid, with four different rules for filling a cell.</p>`
 }
 ]);
