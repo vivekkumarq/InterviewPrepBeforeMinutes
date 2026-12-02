@@ -54,7 +54,7 @@ RoundingMode.FLOOR / CEILING / DOWN / UP
 // In JPA, always pin precision and scale or the column becomes a plain NUMERIC
 @Column(precision = 19, scale = 4)
 private BigDecimal amount;</code></pre>
-<p><strong>Something like:</strong> "Never <code>double</code> for money. I default to storing minor units in a <code>long</code>: it is exact, cheap, and dodges the scale and rounding questions entirely. Where the domain needs percentages or division I use <code>BigDecimal</code> built from a <code>String</code>, with an explicit <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code> rather than <code>equals</code>."</p>`
+<p><strong>Something like:</strong> "Never use <code>double</code> for money. By default I store the smallest unit in a <code>long</code>: it is exact and cheap, and it avoids scale and rounding questions completely. Where the domain needs percentages or division, I use <code>BigDecimal</code> built from a <code>String</code>, with a clear <code>RoundingMode</code> on every divide, and I compare with <code>compareTo</code>, not <code>equals</code>."</p>`
 },
 {
   q: "How do you work with dates, times and time zones correctly?",
@@ -110,8 +110,8 @@ zdt.plus(Duration.ofDays(1));    // ✗ exactly 24 hours — off by an hour twic
   <defs><marker id="dt1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Why <code>java.util.Date</code> was replaced:</strong> it was mutable, its months were 0-based, it mixed date and instant concepts, and <code>SimpleDateFormat</code> was not thread-safe. <code>java.time</code> (JSR-310) is immutable, thread-safe and explicit about whether a value has a zone.</p>
-<p><strong>The testability point worth adding:</strong> inject a <code>Clock</code> rather than calling <code>Instant.now()</code> directly. <code>Clock.fixed(...)</code> then makes "does this expire after 30 days" a one-line test instead of an impossible one.</p>`
+<p><strong>Why <code>java.util.Date</code> was replaced:</strong> it could be changed, its months started at 0, it mixed up dates and moments in time, and <code>SimpleDateFormat</code> was not thread-safe. <code>java.time</code> (JSR-310) cannot be changed, is thread-safe, and is clear about whether a value has a time zone.</p>
+<p><strong>The testing point worth adding:</strong> inject a <code>Clock</code> instead of calling <code>Instant.now()</code> directly. Then <code>Clock.fixed(...)</code> turns "does this expire after 30 days?" into a one-line test instead of an impossible one.</p>`
 },
 {
   q: "What is the difference between an Error, a RuntimeException and a checked Exception in production?",
@@ -161,6 +161,6 @@ class NotFound extends RuntimeException {
 }                                                          // NO stack trace
 // Filling in the stack trace is the expensive part — this makes throwing
 // roughly as cheap as returning. Only do it where the trace adds nothing.</code></pre>
-<p><strong>You could say:</strong> "Throw early, catch late. I validate arguments at the boundary and let everything else propagate to one place that knows how to respond. A <code>@RestControllerAdvice</code>, or the message listener's error handler. Catching in the middle to log and rethrow just produces duplicate log lines and hides where the failure was actually handled."</p>`
+<p><strong>You could say:</strong> "Throw early, catch late. I check arguments at the edge, and let everything else travel up to one place that knows how to respond, like a <code>@RestControllerAdvice</code> or the message listener's error handler. Catching in the middle just to log and rethrow only produces duplicate log lines, and hides where the failure was really handled."</p>`
 }
 ]);
