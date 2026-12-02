@@ -3,7 +3,7 @@ appendTopic("jvm", [
   q: "How does the JIT compiler work, and what is tiered compilation?",
   level: "advanced", hot: true, tags: ["jit", "performance", "internals"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Morgan Stanley", "Flipkart"],
-  a: `<p>Java starts <strong>interpreted</strong> and gets faster as it runs. The JIT watches which methods are hot and compiles those to native code, using the profile it has gathered, which is why a JVM can beat ahead-of-time compilation at steady state.</p>
+  a: `<p>Java starts out <strong>interpreted</strong>, and gets faster as it runs. The JIT watches which methods are busy and compiles those into native code using the profile it has gathered. That is why a JVM can beat ahead-of-time compilation once it is warmed up.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Tiered compilation from interpreter through C1 to C2">
   <rect class="dg-box" x="16" y="52" width="120" height="40" rx="8"/>
@@ -39,8 +39,8 @@ appendTopic("jvm", [
 #                                          at a call site the JIT had assumed
 #                                          was monomorphic
 # - "My microbenchmark says 0 ns"       -> dead code elimination. Use JMH.</code></pre>
-<p><strong>The practical consequences to name:</strong> benchmark <em>after</em> warm-up or the numbers are meaningless; keep hot methods small so they stay inlinable (the default limit is a few hundred bytecodes); and megamorphic call sites (the same interface call reaching many implementations) block inlining and cost real throughput.</p>
-<p><strong>Modern additions:</strong> Class Data Sharing (<code>-XX:SharedArchiveFile</code>) memory-maps preparsed class metadata to cut startup, and on Java 24+ AOT class loading and linking pushes more of that work to build time. Both attack warm-up without giving up the JIT.</p>`
+<p><strong>The practical consequences to name:</strong> benchmark <em>after</em> warm-up, or the numbers mean nothing. Keep busy methods small, so they can still be inlined (the default limit is a few hundred bytecodes). And call sites that see many types (the same interface call reaching many implementations) block inlining and cost real throughput.</p>
+<p><strong>Newer additions:</strong> Class Data Sharing (<code>-XX:SharedArchiveFile</code>) maps in class metadata that was parsed ahead of time, to cut startup. On Java 24 and later, AOT class loading and linking moves even more of that work to build time. Both cut warm-up without giving up the JIT.</p>`
 },
 {
   q: "How do you profile a JVM application and find the actual bottleneck?",
@@ -78,7 +78,7 @@ jcmd &lt;pid&gt; JFR.dump name=rec filename=/tmp/rec.jfr
 @Benchmark public void measure(Blackhole bh) { bh.consume(work()); }
 # JMH handles warm-up, forking, and consuming results so the JIT cannot
 # delete the code you are trying to measure.</code></pre>
-<p><strong>The counter-intuitive one to name:</strong> a CPU profiler is silent on the most common production problem. If threads are <em>blocked</em> on a database, a lock or an exhausted connection pool, CPU is near zero and the flame graph shows nothing interesting. That is why I start from JFR or a thread dump, which show blocked states, rather than from a CPU flame graph.</p>
-<p><strong>And the cheapest tool of all:</strong> three thread dumps ten seconds apart (<code>jcmd &lt;pid&gt; Thread.print</code>). If the same stack appears in all three, that is your bottleneck. No profiler required.</p>`
+<p><strong>The surprising one to name:</strong> a CPU profiler says nothing about the most common production problem. If threads are <em>blocked</em> waiting on a database, a lock or a connection pool that has run out, CPU use is near zero and the flame graph shows nothing interesting. That is why I start with JFR or a thread dump, which show blocked threads, instead of a CPU flame graph.</p>
+<p><strong>And the cheapest tool of all:</strong> three thread dumps ten seconds apart (<code>jcmd &lt;pid&gt; Thread.print</code>). If the same stack shows up in all three, that is your bottleneck. No profiler needed.</p>`
 }
 ]);

@@ -55,7 +55,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 # NOT a fixed -Xmx. Metaspace, thread stacks, code cache and direct buffers
 # all live OUTSIDE the heap but INSIDE the container limit, so leaving 25%
 # headroom is what prevents the kernel OOM-killing the process (exit 137).</code></pre>
-<p><strong>Something like:</strong> "An OOM is not automatically a leak. First I check whether the heap is simply too small for the actual working set. A cache sized for peak traffic, or a batch job loading a whole file. The GC log tells me instantly: if the post-collection baseline is flat, it is a sizing problem; if it climbs monotonically across cycles, it is a leak and I need a heap dump."</p>`
+<p><strong>Something like:</strong> "An OOM is not automatically a leak. First I check whether the heap is simply too small for the data the app really needs to hold, like a cache sized for peak traffic, or a batch job loading a whole file. The GC log tells me straight away. If the baseline after each collection stays flat, it is a sizing problem. If it keeps climbing from cycle to cycle, it is a leak, and I need a heap dump."</p>`
 },
 {
   q: "Compare the garbage collectors: Serial, Parallel, G1, ZGC and Shenandoah",
@@ -105,7 +105,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 # Sizing
 -Xms4g -Xmx4g                      # equal: avoids resize pauses on a server
 -XX:MaxRAMPercentage=75            # in a container, prefer this to fixed sizes</code></pre>
-<p><strong>The generational hypothesis behind all of them:</strong> most objects die young. So the heap is split: new objects go into eden, survivors are copied a few times, and only long-lived ones are promoted to old gen. Minor collections touch only the young generation and are cheap; the expensive work is the old generation, which is exactly what G1 and ZGC do concurrently.</p>
+<p><strong>The generational idea behind all of them:</strong> most objects die young. So the heap is split: new objects go into Eden, survivors get copied a few times, and only long-lived ones are promoted to the old generation. Minor collections only touch the young generation and are cheap. The expensive work is the old generation, and that is exactly what G1 and ZGC do while the app keeps running.</p>
 <table>
 <tr><th>Symptom</th><th>Likely cause</th></tr>
 <tr><td>Frequent minor GCs</td><td>Young gen too small, or a very high allocation rate</td></tr>
@@ -114,7 +114,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 <tr><td>Humongous allocations in the log</td><td>Objects over half a region: increase <code>G1HeapRegionSize</code> or fix the allocation</td></tr>
 <tr><td>p99 latency spikes matching GC pauses</td><td>Move to ZGC, or reduce allocation</td></tr>
 </table>
-<p><strong>You could say:</strong> "Start with G1 and default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em>: object pooling for large buffers, avoiding boxing in hot loops, streaming instead of materialising large lists. Changing collector flags without a measurement is how people make things slower while believing they optimised."</p>`
+<p><strong>You could say:</strong> "Start with G1 and the default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em>: reusing large buffers, avoiding boxing in busy loops, and streaming data instead of building big lists in memory. Changing collector flags without measuring is how people make things slower while believing they made them faster."</p>`
 },
 {
   q: "What happens when a Java class is loaded, and what is the delegation model?",
@@ -133,7 +133,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
   <defs><marker id="cl1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Parent delegation exists for security.</strong> A class named <code>java.lang.String</code> on your classpath is never loaded, because the request goes to the bootstrap loader first and it always finds the real one. Without delegation, any jar could replace core classes.</p>
+<p><strong>Asking the parent first exists for security.</strong> A class named <code>java.lang.String</code> on your classpath is never loaded, because the request goes to the bootstrap loader first, and it always finds the real one. Without this, any jar could replace core classes.</p>
 <table>
 <tr><th>Phase</th><th>What happens</th></tr>
 <tr><td><strong>Loading</strong></td><td>Find the bytes, create the <code>Class</code> object in metaspace</td></tr>
@@ -168,6 +168,6 @@ class Singleton {
 <tr><td><code>LinkageError</code> / <code>NoSuchMethodError</code></td><td>Compiled against one version, running against another</td></tr>
 <tr><td><code>ClassCastException</code> on the same class name</td><td>Loaded by two different classloaders: class identity is (name + loader)</td></tr>
 </table>
-<p><strong>Where custom classloaders appear:</strong> application servers isolate each deployed app so two wars can use different library versions; OSGi and the module system do the same at finer granularity; and hot reload works by discarding a classloader and creating a new one. The classloader leak that causes <code>Metaspace</code> OOM after repeated redeploys is exactly this. One strong reference from outside keeps the old loader, and therefore every class it loaded, alive forever.</p>`
+<p><strong>Where custom class loaders show up:</strong> application servers keep each deployed app separate, so two wars can use different versions of a library. OSGi and the module system do the same in finer detail. And hot reload works by throwing away a class loader and creating a new one. The class loader leak that causes a <code>Metaspace</code> OOM after many redeploys is exactly this: one strong reference from outside keeps the old loader alive forever, and with it every class it loaded.</p>`
 }
 ]);
