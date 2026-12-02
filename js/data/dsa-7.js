@@ -3,7 +3,7 @@ appendTopic("dsa", [
   q: "How do you derive the time complexity of a recursive algorithm?",
   level: "advanced", hot: true, tags: ["complexity", "recursion", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Flipkart", "Oracle", "Uber"],
-  a: `<p>Write the <strong>recurrence</strong>, then solve it. There are only three tools and one of them covers most cases.</p>
+  a: `<p>Write down the <strong>recurrence</strong>, then solve it. There are only three tools, and one of them covers most cases.</p>
 <pre><code>// The Master Theorem:  T(n) = a·T(n/b) + f(n)
 //   a = number of subproblems
 //   b = factor the input shrinks by
@@ -21,7 +21,7 @@ appendTopic("dsa", [
 <tr><td>Karatsuba multiply</td><td>T(n) = 3T(n/2) + O(n)</td><td>O(n<sup>1.58</sup>)</td><td>recursion dominates</td></tr>
 <tr><td>Naive Fibonacci</td><td>T(n) = T(n−1) + T(n−2)</td><td>O(2<sup>n</sup>)</td><td>not Master: n shrinks by 1, not ÷b</td></tr>
 </table>
-<p><strong>Why quickselect is O(n) and merge sort is O(n log n)</strong> is the most useful thing here: merge sort recurses into <em>both</em> halves, quickselect into <em>one</em>. That gives n + n/2 + n/4 + … = 2n. One word, "both" versus "one", is the entire difference.</p>
+<p><strong>Why quickselect is O(n) and merge sort is O(n log n)</strong> is the most useful thing here: merge sort recurses into <em>both</em> halves, and quickselect into only <em>one</em>. That gives n + n/2 + n/4 + … = 2n. One word, "both" or "one", is the whole difference.</p>
 <pre><code>// When the Master Theorem does not apply, use the RECURSION TREE:
 // draw the levels, sum the work per level, multiply by the depth.
 //
@@ -43,13 +43,13 @@ for (int right = 0; right < n; right++)
     while (left < right && bad()) left++;   // left NEVER resets
 // Looks O(n^2). Each pointer moves at most n times TOTAL -> O(n).
 // Count total pointer movement, not loop nesting.</code></pre>
-<p><strong>You could say:</strong> "I write the recurrence first. <code>T(n) = 2T(n/2) + O(n)</code> is merge sort, so O(n log n). If it does not fit the Master Theorem I sketch the recursion tree and sum per level: that also tells me the space, which is the depth rather than the node count."</p>`
+<p><strong>You could say:</strong> "I write the recurrence first. <code>T(n) = 2T(n/2) + O(n)</code> is merge sort, so O(n log n). If it does not fit the Master Theorem, I sketch the recursion tree and add up each level. That also tells me the space, which is the depth of the tree, not the number of nodes."</p>`
 },
 {
   q: "What is amortised analysis, and where does it actually matter?",
   level: "advanced", hot: true, tags: ["complexity", "must-know", "data-structures"],
   companies: ["Amazon", "Google", "Microsoft", "Oracle", "Adobe", "Goldman Sachs", "SAP"],
-  a: `<p>Amortised means: <strong>the total cost of a sequence of n operations is O(n)</strong>, so the average per operation is O(1), even though one individual operation can be O(n).</p>
+  a: `<p>Amortised means: <strong>the total cost of a run of n operations is O(n)</strong>, so the average for each operation is O(1), even though a single operation can be O(n).</p>
 <pre><code>// ArrayList.add() — the canonical example
 // Capacity doubles when full. Adding n elements copies:
 //   1 + 2 + 4 + 8 + ... + n/2 + n  <  2n
@@ -86,13 +86,13 @@ new ArrayList<>(expectedSize);
 new HashMap<>((int)(expected / 0.75f) + 1);
 // Same reason real-time systems avoid GC'd allocation in the hot path —
 // the average is irrelevant when the tail is what you feel.</code></pre>
-<p><strong>The three techniques, if pushed:</strong> <em>aggregate</em> (total work ÷ n, what I did above), <em>accounting</em> (overcharge cheap ops to pay for expensive ones), and <em>potential</em> (a function measuring stored "energy"). Aggregate answers almost every interview version; knowing the other two exist is enough.</p>`
+<p><strong>The three techniques, if they push:</strong> <em>aggregate</em> (total work divided by n, which is what I did above), <em>accounting</em> (overcharge cheap operations to pay for expensive ones), and <em>potential</em> (a function that measures stored-up "energy"). Aggregate answers nearly every interview version. Knowing the other two exist is enough.</p>`
 },
 {
   q: "How do you reason about space complexity, including the hidden costs?",
   level: "advanced", tags: ["complexity", "memory", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Oracle", "Flipkart", "Goldman Sachs"],
-  a: `<p>Space complexity is <strong>auxiliary</strong> space: extra memory your algorithm allocates, beyond the input. The costs people miss are the recursion stack and the implicit allocations.</p>
+  a: `<p>Space complexity means <strong>extra</strong> space: the memory your algorithm uses on top of the input. The costs people miss are the recursion stack and memory that gets used behind the scenes.</p>
 <table>
 <tr><th>Counts toward space</th><th>Usually does not</th></tr>
 <tr><td><strong>Recursion stack depth</strong></td><td>The input itself</td></tr>
@@ -135,6 +135,6 @@ String           ~40 bytes + the byte[] (Latin-1 since Java 9)
 // 256 MB ≈ 6x10^7 ints, or 3x10^7 longs.
 // A 10^4 x 10^4 int DP table = 400 MB -> does NOT fit.
 // That constraint alone is often the hint to roll the table to one row.</code></pre>
-<p><strong>How to state it precisely:</strong> "O(1) extra space, not counting the output" is a complete answer. "O(h) for the recursion, which is O(n) on a skewed tree" shows you thought about the worst case rather than the typical one, and that distinction is exactly what the follow-up question is about.</p>`
+<p><strong>How to say it precisely:</strong> "O(1) extra space, not counting the output" is a complete answer. "O(h) for the recursion, which is O(n) on a lopsided tree" shows you thought about the worst case, not just the typical one, and that difference is exactly what the follow-up question is about.</p>`
 }
 ]);
