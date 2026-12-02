@@ -109,7 +109,7 @@ appendTopic("design-patterns", [
   q: "Design an expense-sharing app like Splitwise (LLD round)",
   level: "advanced", hot: true, tags: ["lld", "machine-coding", "strategy-pattern", "must-know"],
   companies: ["Flipkart", "Amazon", "Swiggy", "PhonePe", "Razorpay", "Uber", "Atlassian"],
-  a: `<p>A very common machine-coding round. <strong>Requirements to confirm:</strong> users add expenses in a group; an expense can be split <em>equally</em>, by <em>exact amounts</em>, or by <em>percentage</em>; show who owes whom; settle up. Bonus: simplify debts so the group needs as few payments as possible.</p>
+  a: `<p>A very common machine-coding round. <strong>Requirements to confirm:</strong> users add expenses in a group. An expense can be split <em>equally</em>, by <em>exact amounts</em>, or by <em>percentage</em>. Show who owes whom, and let people settle up. Bonus: simplify the debts so the group needs as few payments as possible.</p>
 <pre><code>// Money in paise (long) - never double for money
 record User(String id, String name) {}
 
@@ -118,7 +118,7 @@ record Split(User user, long paise) {}
 enum SplitType { EQUAL, EXACT, PERCENT }
 
 record Expense(String id, User paidBy, long totalPaise, List&lt;Split&gt; splits, String note) {}</code></pre>
-<p><strong>Each split type is a Strategy.</strong> Adding a new type ("by shares") is a new class, not a new branch in a growing switch.</p>
+<p><strong>Each kind of split is a Strategy.</strong> Adding a new kind ("by shares") is a new class, not a new case in an ever-growing switch.</p>
 <pre><code>interface SplitStrategy {
     List&lt;Split&gt; split(long totalPaise, List&lt;User&gt; users, List&lt;Double&gt; values);
 }
@@ -159,7 +159,7 @@ class PercentSplit implements SplitStrategy {
         return out;
     }
 }</code></pre>
-<p><strong>Balances: one net number per person</strong> is simpler and more correct than a matrix of "A owes B".</p>
+<p><strong>Balances: one net number for each person</strong> is simpler and more correct than a table of "A owes B".</p>
 <pre><code>class ExpenseService {
     private final Map&lt;SplitType, SplitStrategy&gt; strategies = Map.of(
         SplitType.EQUAL, new EqualSplit(),
@@ -174,7 +174,7 @@ class PercentSplit implements SplitStrategy {
         for (Split s : splits) net.merge(s.user(), -s.paise(), Long::sum);  // owes a share
     }
 }</code></pre>
-<p><strong>Simplify debts</strong> (the follow-up that separates candidates): repeatedly match the person who owes the most with the person owed the most.</p>
+<p><strong>Simplify the debts</strong> (the follow-up that sets candidates apart): keep matching the person who owes the most with the person who is owed the most.</p>
 <pre><code>public List&lt;String&gt; settleUp() {
     PriorityQueue&lt;Map.Entry&lt;User, Long&gt;&gt; owed = new PriorityQueue&lt;&gt;((a, b) -&gt; Long.compare(b.getValue(), a.getValue()));
     PriorityQueue&lt;Map.Entry&lt;User, Long&gt;&gt; owes = new PriorityQueue&lt;&gt;((a, b) -&gt; Long.compare(a.getValue(), b.getValue()));
@@ -203,13 +203,13 @@ class PercentSplit implements SplitStrategy {
 <tr><td>Simple state</td><td>One net balance per user instead of pairwise debts</td></tr>
 <tr><td>Algorithm on top</td><td>Greedy settlement with two heaps, O(n log n)</td></tr>
 </table>
-<p><strong>Worth saying honestly:</strong> the greedy approach gives few payments but not always the proven minimum. The true minimum is NP-hard in general, so greedy is what real apps use.</p>`
+<p><strong>Worth saying honestly:</strong> the greedy approach gives few payments, but not always the proven minimum. Finding the true minimum is NP-hard in general, so greedy is what real apps use.</p>`
 },
 {
   q: "Design a movie ticket booking system like BookMyShow (LLD round)",
   level: "advanced", hot: true, tags: ["lld", "concurrency", "seat-locking", "state-pattern", "must-know"],
   companies: ["Amazon", "Flipkart", "Swiggy", "PhonePe", "Paytm", "Uber", "Microsoft"],
-  a: `<p>This LLD round is really a <strong>concurrency</strong> question in disguise: two people must never book the same seat. Get the model right, then spend most of the time on how a seat is held and confirmed.</p>
+  a: `<p>This LLD round is really a <strong>concurrency</strong> question in disguise: two people must never book the same seat. Get the model right, then spend most of the time on how a seat is held and then confirmed.</p>
 <pre><code>// The model
 record City(String id, String name) {}
 record Movie(String id, String title, Duration length) {}
@@ -232,7 +232,7 @@ class ShowSeat {                             // a seat FOR ONE SHOW: this is wha
 }
 
 enum BookingStatus { PENDING_PAYMENT, CONFIRMED, EXPIRED, CANCELLED }</code></pre>
-<p><strong>The flow a real user goes through</strong> has a gap in the middle: they pick seats, then spend a minute or more paying. So seats are <strong>held</strong> for a few minutes, not booked immediately.</p>
+<p><strong>The steps a real user goes through</strong> have a gap in the middle: they pick seats, then spend a minute or more paying. So seats are <strong>held</strong> for a few minutes, not booked straight away.</p>
 <pre><code>select seats  -&gt;  HOLD (5 min)  -&gt;  pay  -&gt;  BOOKED
                        |
                        +-- timer expires or payment fails -&gt; AVAILABLE again</code></pre>
@@ -289,6 +289,6 @@ WHERE show_id = :showId
 <tr><td>Booking lifecycle</td><td>State pattern / enum transitions: PENDING_PAYMENT → CONFIRMED or EXPIRED</td></tr>
 <tr><td>Pricing</td><td>Per seat type per show; a strategy for weekend or dynamic pricing</td></tr>
 </table>
-<p><strong>What to say at the end:</strong> "The core is a per-show seat with a time-limited hold. Holds and confirmations are conditional, all-or-nothing updates, so concurrency is handled by the database, and a late payment on an expired hold becomes a refund rather than a double booking."</p>`
+<p><strong>What to say at the end:</strong> "The core is a seat for each show, with a hold that runs out. Holds and confirmations are conditional, all-or-nothing updates, so the database handles concurrency. And a payment that arrives after its hold has run out becomes a refund instead of a double booking."</p>`
 }
 ]);

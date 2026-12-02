@@ -3,7 +3,7 @@ appendTopic("design-patterns", [
   q: "Design a parking lot: the classic low-level design round",
   level: "advanced", hot: true, tags: ["design", "oop", "solid", "must-know"],
   companies: ["Amazon", "Microsoft", "Adobe", "Flipkart", "Walmart", "Uber", "Oracle", "Optum"],
-  a: `<p><strong>Start by clarifying, not coding.</strong> Multiple floors? Vehicle types? Pricing model? Multiple entry and exit gates? Then state your assumptions and move. A candidate who designs in silence for ten minutes scores worse than one who asks three questions and commits.</p>
+  a: `<p><strong>Start by asking questions, not by coding.</strong> Several floors? Different kinds of vehicle? How is pricing worked out? Several entry and exit gates? Then state your assumptions and get going. A candidate who designs in silence for ten minutes scores worse than one who asks three questions and commits.</p>
 <pre><code>// 1. MODEL THE DOMAIN — nouns first
 public enum VehicleType { MOTORCYCLE, CAR, TRUCK }
 
@@ -86,8 +86,8 @@ public class ParkingLotService {
 <tr><td><strong>Observer</strong></td><td>Display boards, notifications</td><td>Availability changes fan out without the service knowing the listeners</td></tr>
 <tr><td><strong>State</strong></td><td>Ticket lifecycle</td><td>ISSUED → PAID → EXITED with legal transitions enforced</td></tr>
 </table>
-<p><strong>The follow-up they will ask:</strong> "two cars arrive at different gates and are assigned the same spot." That is a concurrency question, and the answer is that spot assignment must be atomic. A synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that works from one that only reads well.</p>
-<p><strong>How to be graded well:</strong> talk while you draw, name the patterns as you apply them, and explain <em>why</em> each abstraction exists. An interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones: that is the real test.</p>`
+<p><strong>The follow-up they will ask:</strong> "two cars arrive at different gates and are given the same spot." That is a concurrency question, and the answer is that giving out a spot must be atomic: a synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that really works from one that only reads well.</p>
+<p><strong>How to get marked well:</strong> talk while you draw, name each pattern as you use it, and explain <em>why</em> each abstraction is there. The interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones. That is the real test.</p>`
 },
 {
   q: "Explain the Builder pattern and when it beats a constructor",
@@ -162,14 +162,14 @@ record Pizza(Size size, List&lt;Topping&gt; toppings, boolean extraCheese) {
 // And the "step builder" variant, which makes required fields UNSKIPPABLE:
 // Pizza.builder().size(LARGE).crust(THIN).build()
 // Each method returns a different interface, so the compiler enforces the order.</code></pre>
-<p><strong>Where you have already used it:</strong> <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code>, <code>Calendar.Builder</code>, and almost every AWS SDK v2 client. Naming a JDK example rather than a textbook one makes the answer concrete.</p>
-<p>The Gang of Four Builder separates construction from representation so the same steps can build different products (a document exported as HTML or PDF). What most developers call a builder is really Effective Java's <em>fluent construction</em> idiom for readability and immutability. Both are legitimate; knowing they are different is the point.</p>`
+<p><strong>Where you have already used it:</strong> <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code>, <code>Calendar.Builder</code>, and nearly every AWS SDK v2 client. Naming a JDK example instead of a textbook one makes the answer concrete.</p>
+<p>The Gang of Four Builder separates how something is built from what it looks like, so the same steps can build different products (a document exported as HTML or as PDF). What most developers call a builder is really Effective Java's <em>fluent construction</em> style, used for readability and immutability. Both are valid. Knowing they are different is the point.</p>`
 },
 {
   q: "Design a rate-limited notification service by combining patterns",
   level: "advanced", tags: ["design", "patterns", "scenario"],
   companies: ["Amazon", "Flipkart", "Swiggy", "Uber", "Walmart", "Optum", "Paytm", "Adobe"],
-  a: `<p>This is a favourite because it needs several patterns to combine cleanly, and it exposes anyone who has memorised patterns without knowing when to apply them.</p>
+  a: `<p>This is a favourite because it needs several patterns to fit together cleanly, and it shows up anyone who has memorised patterns without knowing when to use them.</p>
 <pre><code>// STRATEGY — one per channel, chosen at runtime
 public interface NotificationChannel {
     ChannelType type();
@@ -265,6 +265,6 @@ Notification n = Notification.builder(userId, TEMPLATE_ORDER_SHIPPED)
 <tr><td>Complex optional payloads</td><td>Builder</td></tr>
 <tr><td>Channel fails and must fall back</td><td>Chain of responsibility: try push, then SMS, then email</td></tr>
 </table>
-<p><strong>Something like:</strong> "I would not apply all of these on day one. Strategy and the registry are worth it immediately because channels genuinely vary. Decorators earn their place once there are two or three cross-cutting concerns: before that, a couple of if-statements is clearer. Patterns are a response to change that has actually happened, not a checklist to satisfy up front."</p>`
+<p><strong>Something like:</strong> "I would not use all of these on day one. Strategy and the registry are worth it straight away, because the channels really do differ. Decorators earn their place once there are two or three cross-cutting concerns. Before that, a couple of if statements is clearer. Patterns are a response to change that has really happened, not a checklist to tick off up front."</p>`
 }
 ]);
