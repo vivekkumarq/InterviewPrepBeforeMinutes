@@ -56,21 +56,21 @@ jobs:
   deploy-prod:
     needs: deploy-staging
     environment: production                       # requires manual approval</code></pre>
-<p><strong>The principles behind the ordering</strong>, which is what the interviewer wants rather than the YAML:</p>
+<p><strong>The principles behind the order</strong>, which is what the interviewer wants, more than the YAML:</p>
 <ul>
-<li><strong>Fail fast, cheapest first.</strong> Compilation and unit tests in under two minutes; the 15-minute end-to-end suite only after everything cheap has passed.</li>
-<li><strong>Build the artifact once.</strong> The same image is promoted through staging to production, never rebuilt per environment, or you are not testing what you ship.</li>
-<li><strong>Tag by commit SHA, not <code>latest</code>.</strong> Every deployment is traceable to one commit, and rollback is redeploying the previous SHA.</li>
+<li><strong>Fail fast, cheapest first.</strong> Compiling and unit tests in under two minutes. The 15-minute end-to-end suite only after all the cheap checks have passed.</li>
+<li><strong>Build the artifact once.</strong> The same image moves from staging to production and is never rebuilt for each environment, or you are not testing what you ship.</li>
+<li><strong>Tag by commit SHA, not <code>latest</code>.</strong> Every deployment can be traced to one commit, and rolling back means deploying the previous SHA again.</li>
 <li><strong>Configuration comes from the environment</strong>, not from the image. One image, many environments.</li>
 <li><strong>Quality gates block the merge</strong>, not the deploy. A broken <code>main</code> blocks everyone.</li>
 </ul>
-<p><strong>Say what you would automate last:</strong> production deployment approval. Everything up to staging should be fully automatic; the production gate stays manual until the team trusts the test suite and has real canary metrics. Claiming full continuous deployment on day one is the answer that gets follow-up questions you cannot survive.</p>`
+<p><strong>Say what you would automate last:</strong> the approval for production deployment. Everything up to staging should be fully automatic. The production gate stays manual until the team trusts the test suite and has real canary metrics. Claiming full continuous deployment on day one is the answer that leads to follow-up questions you cannot get through.</p>`
 },
 {
   q: "How do you run database migrations safely as part of a deployment?",
   level: "advanced", hot: true, tags: ["database", "deployment"],
   companies: ["Amazon", "Optum", "Maersk", "Goldman Sachs", "SAP", "Walmart", "EPAM"],
-  a: `<p><strong>The constraint that shapes everything:</strong> during a rolling deployment the old and new versions of the application run <em>at the same time</em>, against <em>one</em> database. So every migration must be compatible with both.</p>
+  a: `<p><strong>The limit that shapes everything:</strong> during a rolling deployment, the old and new versions of the app run <em>at the same time</em>, against <em>one</em> database. So every migration must work with both.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Expand and contract migration across three releases">
   <rect class="dg-fill" x="14" y="34" width="180" height="56" rx="8"/>
@@ -110,12 +110,12 @@ kubectl set image deploy/api api=ghcr.io/org/api:$SHA
 # In Kubernetes, an initContainer or a Helm pre-upgrade hook does the same job.</code></pre>
 <p><strong>The operational traps to name:</strong></p>
 <ul>
-<li><code>ALTER TABLE ... ADD COLUMN NOT NULL DEFAULT</code> rewrote the whole table and took an exclusive lock on older PostgreSQL, on a large table that is an outage. Modern versions handle constant defaults cheaply, but <em>knowing which operations lock</em> is the point.</li>
-<li>Always <code>CREATE INDEX CONCURRENTLY</code> in production; the plain form blocks writes for the duration.</li>
-<li>Set a short <code>lock_timeout</code> on migrations so a blocked <code>ALTER</code> fails fast instead of queueing every query behind it.</li>
-<li>Never edit an applied migration: Flyway and Liquibase checksum them, and the deploy will fail. Write a new one.</li>
+<li>On older PostgreSQL, <code>ALTER TABLE ... ADD COLUMN NOT NULL DEFAULT</code> rewrote the whole table and took an exclusive lock, which on a large table means an outage. Newer versions handle fixed defaults cheaply, but the point is <em>knowing which operations lock</em>.</li>
+<li>Always use <code>CREATE INDEX CONCURRENTLY</code> in production. The plain form blocks writes for as long as it runs.</li>
+<li>Set a short <code>lock_timeout</code> on migrations, so a blocked <code>ALTER</code> fails quickly instead of making every query wait in line behind it.</li>
+<li>Never edit a migration that has already run. Flyway and Liquibase store checksums, and the deploy will fail. Write a new one.</li>
 </ul>
-<p><strong>On rollback, be honest:</strong> "Down-migrations sound good but are rarely trustworthy. You cannot un-drop data. My real rollback strategy is that every migration is backward compatible, so I can roll back the <em>application</em> without touching the schema. That is the whole reason for expand/contract, and it is worth more than a folder of <code>down.sql</code> files nobody has tested."</p>`
+<p><strong>On rollback, be honest:</strong> "Down-migrations sound good but can rarely be trusted. You cannot un-drop data. My real rollback plan is that every migration works with the previous version, so I can roll back the <em>application</em> without touching the schema. That is the whole reason for expand/contract, and it is worth more than a folder of <code>down.sql</code> files nobody has tested."</p>`
 },
 {
   q: "What is GitOps and how does Argo CD differ from a push-based pipeline?",
@@ -141,7 +141,7 @@ kubectl set image deploy/api api=ghcr.io/org/api:$SHA
   <defs><marker id="g1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>GitOps in one sentence:</strong> git is the single source of truth for desired state, and an in-cluster agent continuously reconciles the cluster towards it.</p>
+<p><strong>GitOps in one sentence:</strong> git holds the one true copy of how things should look, and an agent inside the cluster keeps pulling the cluster back to match it.</p>
 <table>
 <tr><th></th><th>Push pipeline</th><th>GitOps (pull)</th></tr>
 <tr><td>Credentials</td><td>CI holds cluster admin: a large blast radius</td><td>Never leave the cluster</td></tr>
@@ -163,14 +163,14 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }   # selfHeal reverts manual drift
     syncOptions: [CreateNamespace=true]</code></pre>
-<p><strong>The repository split that matters:</strong> keep application source and deployment manifests in <em>separate</em> repos. CI builds the image and opens a PR that bumps the image tag in the manifest repo; Argo picks up the merge. Otherwise the tag-bump commit re-triggers CI in a loop, and your deployment history is buried in application commits.</p>
-<p><strong>Honest limitations to raise:</strong> secrets need a separate answer (Sealed Secrets, SOPS or External Secrets. You cannot commit plaintext); a genuine emergency fix is slower because it must go through git; and <code>selfHeal</code> will fight anyone doing a legitimate manual intervention during an incident, so teams need a documented break-glass procedure.</p>`
+<p><strong>The repository split that matters:</strong> keep the app's source code and the deployment manifests in <em>separate</em> repos. CI builds the image and opens a PR that bumps the image tag in the manifest repo, and Argo picks up the merge. Otherwise the tag-bump commit starts CI again in a loop, and your deployment history gets buried among app commits.</p>
+<p><strong>Honest limits to raise:</strong> secrets need their own solution (Sealed Secrets, SOPS or External Secrets, because you cannot commit them in plain text). A real emergency fix is slower, because it has to go through git. And <code>selfHeal</code> will undo anyone making a valid manual change during an incident, so teams need a written break-glass procedure.</p>`
 },
 {
   q: "Your build is flaky and takes 40 minutes. How do you fix it?",
   level: "advanced", hot: true, tags: ["performance", "testing"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "Optum", "ThoughtWorks"],
-  a: `<p><strong>Speed, attack it in this order:</strong></p>
+  a: `<p><strong>Speed: tackle it in this order:</strong></p>
 <table>
 <tr><th>Technique</th><th>Typical effect</th></tr>
 <tr><td>Cache dependencies (<code>~/.m2</code>, <code>node_modules</code>)</td><td>Removes 5–10 min of downloading on every run</td></tr>
@@ -181,10 +181,10 @@ spec:
 <tr><td>Move slow suites off the PR path</td><td>PR = unit + fast integration; nightly = full e2e and load</td></tr>
 <tr><td>Bigger runners</td><td>Real, and often cheaper than an engineer waiting 40 minutes</td></tr>
 </table>
-<p><strong>Flakiness. The part people answer badly.</strong> The wrong response is a blanket retry, which hides real bugs and doubles the runtime. The right one is to treat a flaky test as a defect:</p>
+<p><strong>Flakiness is the part people answer badly.</strong> The wrong response is retrying everything, which hides real bugs and doubles the run time. The right one is to treat a flaky test as a bug:</p>
 <ol>
-<li><strong>Quarantine, do not delete.</strong> Move it out of the blocking suite so it stops eroding trust in CI, and file a ticket. A red build nobody believes is worse than no build.</li>
-<li><strong>Find the category.</strong> Almost every flake is one of a handful:</li>
+<li><strong>Quarantine it, do not delete it.</strong> Move it out of the tests that block the build so it stops wearing down trust in CI, and file a ticket. A red build that nobody believes is worse than no build.</li>
+<li><strong>Find which kind it is.</strong> Almost every flaky test falls into one of a few groups:</li>
 </ol>
 <table>
 <tr><th>Cause</th><th>Fix</th></tr>
@@ -199,6 +199,6 @@ spec:
 <pre><code># Measure before optimising — find the actual slow tests
 ./mvnw test -Dsurefire.reportFormat=plain
 # and track flake rate per test over time; you cannot fix what you cannot rank</code></pre>
-<p><strong>A good way to put it:</strong> "Build time is a team-productivity metric, so I treat it as a tracked number with a budget, under 10 minutes for the PR path. And I track a flake rate per test, because 'retry three times' is not a fix; a test that fails intermittently is telling you something about the system, and often the flakiness is in the production code, not the test."</p>`
+<p><strong>A good way to put it:</strong> "Build time affects the whole team's productivity, so I track it as a number with a budget: under 10 minutes for the PR checks. And I track how often each test is flaky, because 'retry three times' is not a fix. A test that fails now and then is telling you something about the system, and often the flakiness is in the production code, not in the test."</p>`
 }
 ]);
