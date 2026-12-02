@@ -47,7 +47,7 @@ volumes: { pgdata: }</code></pre>
 <tr><td>Which port to use</td><td>Between containers use the <strong>container</strong> port; the host mapping is irrelevant inside the network</td></tr>
 <tr><td>Container cannot reach the internet</td><td>Usually DNS or a corporate proxy: check <code>/etc/resolv.conf</code></td></tr>
 </table>
-<p><strong>Volumes, briefly, since they pair with this:</strong> a <strong>named volume</strong> is managed by Docker and is what you want for databases. It bypasses the union filesystem, so writes are fast. A <strong>bind mount</strong> maps a host directory, which is right for source code in development. Anything written to the container's own filesystem dies with the container.</p>`
+<p><strong>Volumes, briefly, since they go with this:</strong> a <strong>named volume</strong> is managed by Docker and is what you want for databases. It skips the layered file system, so writes are fast. A <strong>bind mount</strong> maps a folder on the host, which is right for source code during development. Anything written to the container's own file system disappears with the container.</p>`
 },
 {
   q: "How do you harden a container image for production?",
@@ -100,6 +100,6 @@ cosign sign --key cosign.key myapp:1.0       # and verify it at admission
 
 # The SBOM is what lets you answer "are we affected?" in minutes rather than
 # days the next time something like Log4Shell happens.</code></pre>
-<p><strong>A good way to put it:</strong> "A container is an isolation boundary, not a security boundary. It shares the host kernel, so a kernel vulnerability is shared by everything on the node. That is why I layer: non-root, minimal base, dropped capabilities, read-only filesystem. If stronger isolation is genuinely required, that is a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
+<p><strong>A good way to put it:</strong> "A container keeps things apart, but it is not a security wall. It shares the host's kernel, so a hole in the kernel affects everything on that machine. That is why I use several layers: not running as root, a small base image, dropped capabilities and a read-only file system. If you really need stronger isolation, that means a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
 }
 ]);

@@ -94,7 +94,7 @@ appendTopic("docker", [
   q: "Write a Docker Compose file for a local stack: app, Postgres and Redis, started in the right order",
   level: "beginner", hot: true, tags: ["docker-compose", "healthchecks", "local-development", "must-know"],
   companies: ["Infosys", "TCS", "Accenture", "Capgemini", "Amazon", "Swiggy", "Razorpay"],
-  a: `<p>"How would a new developer run this service locally?" The best answer is one command: <code>docker compose up</code>. Here is a file that does it properly, including the part most examples get wrong: waiting until the database is actually <em>ready</em>, not just started.</p>
+  a: `<p>"How would a new developer run this service locally?" The best answer is one command: <code>docker compose up</code>. Here is a file that does it properly, including the part most examples get wrong: waiting until the database is really <em>ready</em>, not just started.</p>
 <pre><code># compose.yaml
 services:
   db:
@@ -150,7 +150,7 @@ docker compose logs -f app        # follow one service's logs
 docker compose exec db psql -U shop shop     # a SQL shell in the database
 docker compose down               # stop and remove containers (keeps the volume)
 docker compose down -v            # ...and delete the data too</code></pre>
-<p><strong>Common problems, and their causes:</strong></p>
+<p><strong>Common problems, and what causes them:</strong></p>
 <table>
 <tr><th>Symptom</th><th>Cause</th></tr>
 <tr><td>App says "Connection refused" to <code>localhost:5432</code></td><td>Use the service name <code>db</code>, not localhost</td></tr>
@@ -159,13 +159,13 @@ docker compose down -v            # ...and delete the data too</code></pre>
 <tr><td>Code changes do not appear</td><td>Forgot <code>--build</code>; Compose reused the old image</td></tr>
 <tr><td>Database changes from init scripts did not run</td><td>Init scripts only run when the data volume is empty. <code>down -v</code> and start again</td></tr>
 </table>
-<p><strong>Worth mentioning:</strong> for integration tests, Testcontainers starts the same images from test code, and Spring Boot 3.1+ can read a <code>compose.yaml</code> and start it automatically when you run the app in development (<code>spring-boot-docker-compose</code>).</p>`
+<p><strong>Worth mentioning:</strong> for integration tests, Testcontainers starts the same images from your test code. And Spring Boot 3.1+ can read a <code>compose.yaml</code> and start it automatically when you run the app in development (<code>spring-boot-docker-compose</code>).</p>`
 },
 {
   q: "The image works on your laptop but fails on the server with 'exec format error'. Explain multi-architecture images",
   level: "advanced", tags: ["buildx", "multi-arch", "arm64", "ci"],
   companies: ["Amazon", "Microsoft", "Atlassian", "Swiggy", "Zomato", "Apple", "Uber"],
-  a: `<p><code>exec format error</code> means the container tried to run a binary built for a different CPU architecture. It became common when developers moved to Apple Silicon laptops (ARM, <code>arm64</code>) while most servers are still Intel/AMD (<code>amd64</code>), and when companies moved servers to ARM (AWS Graviton) for price.</p>
+  a: `<p><code>exec format error</code> means the container tried to run a program built for a different kind of processor. It became common when developers moved to Apple Silicon laptops (ARM, <code>arm64</code>) while most servers are still Intel/AMD (<code>amd64</code>), and when companies moved servers to ARM (AWS Graviton) to save money.</p>
 <pre><code># On an M-series Mac:
 docker build -t shop-api:1.0 .        # builds an arm64 image, because the laptop is arm64
 docker push shop-api:1.0
@@ -174,7 +174,7 @@ docker push shop-api:1.0
 docker run shop-api:1.0
 # exec /opt/java/openjdk/bin/java: exec format error
 # The JRE binaries inside the image are ARM machine code.</code></pre>
-<p><strong>The fix: build a multi-architecture image.</strong> One tag points to a <em>manifest list</em> (an index) that contains a separate image for each architecture. Each machine pulls the one that matches its CPU automatically.</p>
+<p><strong>The fix is to build a multi-architecture image.</strong> One tag points to a <em>manifest list</em> (an index) that holds a separate image for each processor type. Each machine automatically pulls the one that matches its CPU.</p>
 <pre><code>docker buildx create --use --name multi            # one-time setup
 docker buildx build \\
     --platform linux/amd64,linux/arm64 \\
@@ -201,11 +201,11 @@ docker buildx imagetools inspect registry.example.com/shop-api:1.4.2
     tags: ghcr.io/acme/shop-api:\${{ github.sha }}
     cache-from: type=gha
     cache-to: type=gha,mode=max</code></pre>
-<p><strong>Why Java images are the easy case:</strong> your jar is bytecode and runs on any architecture. Only the base image (the JRE and OS) must match, and official images such as <code>eclipse-temurin</code> already publish both. The risk is native pieces: a JNI library, a <code>RUN</code> step that downloads an <code>x86_64</code> binary, or a GraalVM native image, which is compiled machine code and must be built per architecture.</p>
+<p><strong>Why Java images are the easy case:</strong> your jar is bytecode and runs on any processor. Only the base image (the JRE and the OS) has to match, and official images such as <code>eclipse-temurin</code> already publish both. The risk is native pieces: a JNI library, a <code>RUN</code> step that downloads an <code>x86_64</code> program, or a GraalVM native image, which is compiled machine code and has to be built for each processor type.</p>
 <pre><code># Quick checks
 docker image inspect shop-api:1.0 --format '{{.Architecture}}'   # arm64 or amd64?
 uname -m                                                           # what is this machine?
 docker run --platform linux/amd64 shop-api:1.0     # force one (emulated on a Mac)</code></pre>
-<p><strong>Why bother with ARM at all:</strong> ARM servers such as AWS Graviton are typically noticeably cheaper for the same throughput, which is often a double-digit percentage saving on compute. Multi-arch images let you move workloads without rebuilding anything.</p>`
+<p><strong>Why bother with ARM at all:</strong> ARM servers such as AWS Graviton are usually noticeably cheaper for the same work, often saving a double-digit percentage on compute. Multi-architecture images let you move workloads over without rebuilding anything.</p>`
 }
 ]);
