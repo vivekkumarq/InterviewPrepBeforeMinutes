@@ -117,7 +117,7 @@ appendTopic("java-oop", [
   q: "Model a bank account so that invalid states are impossible",
   level: "beginner", hot: true, tags: ["encapsulation", "invariants", "design", "must-know"],
   companies: ["Goldman Sachs", "JPMorgan", "Amazon", "Infosys", "TCS", "Wipro", "Accenture"],
-  a: `<p>This is the practical test of <strong>encapsulation</strong>. Most candidates write a class with private fields and public getters and setters for every one of them. That is not encapsulation. It is a public struct with extra typing, because any caller can still put the object into a broken state.</p>
+  a: `<p>This is the practical test of <strong>encapsulation</strong>. Most candidates write a class with private fields and a public getter and setter for every one of them. That is not encapsulation. It is a public bag of data with extra typing, because any caller can still put the object into a broken state.</p>
 <pre><code>// NOT encapsulated, even though the fields are private
 public class Account {
     private double balance;
@@ -129,7 +129,7 @@ public class Account {
 if (acc.getBalance() &gt;= amount) {
     acc.setBalance(acc.getBalance() - amount);    // and two threads can both
 }                                                 // pass this check at once</code></pre>
-<p><strong>The fix is to move the rules inside the object</strong> and expose operations with business meaning instead of setters. This is called <em>tell, don't ask</em>: tell the account to withdraw instead of asking for its balance and doing the maths yourself.</p>
+<p><strong>The fix is to move the rules inside the object</strong>, and offer operations that mean something in the business instead of setters. This is called <em>tell, don't ask</em>: tell the account to withdraw, instead of asking for its balance and doing the maths yourself.</p>
 <pre><code>public final class Account {
     private final String id;
     private long balancePaise;                     // money as a long of paise, not double
@@ -170,13 +170,13 @@ if (acc.getBalance() &gt;= amount) {
 <tr><td>No lost updates between threads</td><td>Check and change inside one <code>synchronized</code> method</td></tr>
 </table>
 <p><strong>The test of good encapsulation:</strong> can any sequence of public method calls leave the object in a state that breaks a business rule? If the answer is no, the class is encapsulated. If the answer is "only if the caller forgets to check first", it is not.</p>
-<p><strong>The follow-up to expect:</strong> "What about transfers between two accounts?" Locking both accounts risks a deadlock if two transfers go in opposite directions at once. The standard fix is to always lock the two accounts in a fixed order, for example by id. In a real bank the transfer is a database transaction, and the lock lives in the database, not in Java.</p>`
+<p><strong>The follow-up to expect:</strong> "What about transfers between two accounts?" Locking both accounts risks a deadlock if two transfers go in opposite directions at the same time. The standard fix is to always lock the two accounts in a fixed order, for example by id. In a real bank, the transfer is a database transaction, and the lock lives in the database, not in Java.</p>`
 },
 {
   q: "Why do equals() and inheritance fight? Walk through the Point and ColorPoint problem",
   level: "advanced", tags: ["equals", "inheritance", "liskov", "effective-java"],
   companies: ["Google", "Amazon", "Goldman Sachs", "Microsoft", "Adobe", "Oracle"],
-  a: `<p>The <code>equals</code> contract has three rules that matter here: <strong>symmetric</strong> (a.equals(b) means b.equals(a)), <strong>transitive</strong> (a = b and b = c means a = c), and consistent with <code>hashCode</code>. Adding a field in a subclass makes it impossible to keep all of them. This is a famous result from <em>Effective Java</em>, and it is a good test of whether someone understands the contract or just generates it with the IDE.</p>
+  a: `<p>The <code>equals</code> contract has three rules that matter here: <strong>symmetric</strong> (if a.equals(b) then b.equals(a)), <strong>transitive</strong> (if a = b and b = c then a = c), and in agreement with <code>hashCode</code>. Adding a field in a subclass makes it impossible to keep all of them. This is a famous result from <em>Effective Java</em>, and a good test of whether someone understands the contract or just lets the IDE generate it.</p>
 <pre><code>class Point {
     final int x, y;
     Point(int x, int y) { this.x = x; this.y = y; }
@@ -193,7 +193,7 @@ class ColorPoint extends Point {
     ColorPoint(int x, int y, String c) { super(x, y); color = c; }
     // ...now what should equals do?
 }</code></pre>
-<p><strong>Attempt 1: compare color too, only against other ColorPoints.</strong></p>
+<p><strong>Attempt 1: compare the colour too, but only against other ColorPoints.</strong></p>
 <pre><code>@Override public boolean equals(Object o) {
     if (!(o instanceof ColorPoint cp)) return false;
     return super.equals(cp) &amp;&amp; color.equals(cp.color);
@@ -204,7 +204,7 @@ ColorPoint red = new ColorPoint(1, 2, "red");
 p.equals(red);     // true  - Point only compares x and y
 red.equals(p);     // false - p is not a ColorPoint
 // SYMMETRY broken. Put both in a HashSet and the result depends on insertion order.</code></pre>
-<p><strong>Attempt 2: ignore color when compared with a plain Point.</strong></p>
+<p><strong>Attempt 2: ignore the colour when comparing with a plain Point.</strong></p>
 <pre><code>ColorPoint red  = new ColorPoint(1, 2, "red");
 Point      p    = new Point(1, 2);
 ColorPoint blue = new ColorPoint(1, 2, "blue");
@@ -213,7 +213,7 @@ red.equals(p);     // true  (colour ignored)
 p.equals(blue);    // true
 red.equals(blue);  // false (both have colour, and it differs)
 // TRANSITIVITY broken.</code></pre>
-<p><strong>Attempt 3: use <code>getClass() != o.getClass()</code> in Point.</strong> Symmetry and transitivity now hold, but a harmless subclass that adds no state (say, a <code>CountingPoint</code> that only tracks instances) is no longer equal to a Point with the same coordinates. That breaks the <strong>Liskov substitution principle</strong>: a subclass can no longer be used where the parent is expected, for example as a key in a set of Points.</p>
+<p><strong>Attempt 3: use <code>getClass() != o.getClass()</code> in Point.</strong> Symmetry and transitivity now hold, but a harmless subclass that adds no state (say, a <code>CountingPoint</code> that only counts how many were made) is no longer equal to a Point with the same coordinates. That breaks the <strong>Liskov substitution principle</strong>: the subclass can no longer be used where the parent is expected, for example as a key in a set of Points.</p>
 <table>
 <tr><th>Option</th><th>Symmetric</th><th>Transitive</th><th>Liskov-safe</th></tr>
 <tr><td>instanceof, compare color with ColorPoints only</td><td>No</td><td>Yes</td><td>Yes</td></tr>
@@ -227,6 +227,6 @@ record ColorPoint(Point point, String color) {
 }
 // Records generate a correct equals and hashCode over all their components,
 // and records are final, so no subclass can ever break them.</code></pre>
-<p><strong>A good way to put it:</strong> "You cannot extend an instantiable class, add a value field, and keep the equals contract. Either make the value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
+<p><strong>A good way to put it:</strong> "You cannot extend a class that can be created, add a value field, and still keep the equals contract. Either make value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
 }
 ]);
