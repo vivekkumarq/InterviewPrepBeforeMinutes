@@ -36,12 +36,12 @@ ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]</code></pre>
 <tr><td><code>.dockerignore</code>: target/, .git, node_modules</td><td>Build context, so faster uploads too</td></tr>
 <tr><td>Spring Boot layered jar (<code>layertools extract</code>)</td><td>Dependencies cached separately from your code</td></tr>
 </table>
-<p><strong>The layer-ordering principle</strong> is worth more than the size saving: each instruction is a cache layer, and changing one invalidates every layer after it. Copy the dependency manifest and resolve dependencies <em>before</em> copying source, so a one-line code change does not re-download the world.</p>
+<p><strong>The layer-ordering rule</strong> is worth more than the size saving. Each instruction is a cache layer, and changing one throws away every layer after it. Copy the dependency list and download dependencies <em>before</em> copying the source code, so a one-line code change does not download everything again.</p>
 <pre><code># Squashing layers does NOT work — the deleted file lives in the earlier layer
 RUN wget huge.tar.gz &amp;&amp; tar xf huge.tar.gz &amp;&amp; rm huge.tar.gz   # ONE RUN = one layer ✔
 RUN wget huge.tar.gz
 RUN rm huge.tar.gz                                              # still 500 MB ✘</code></pre>
-<p>It uses musl rather than glibc, which occasionally breaks native libraries and has historically caused DNS quirks. For Java, <code>eclipse-temurin:17-jre-jammy</code> or a distroless image is the safer default; Alpine is fine when you have tested it.</p>`
+<p>Alpine uses musl instead of glibc, which sometimes breaks native libraries and has caused odd DNS problems in the past. For Java, <code>eclipse-temurin:17-jre-jammy</code> or a distroless image is the safer default. Alpine is fine once you have tested it.</p>`
 },
 {
   q: "Explain Docker networking. How do containers talk to each other and to the host?",
@@ -93,10 +93,10 @@ RUN rm huge.tar.gz                                              # still 500 MB �
 volumes: { pgdata: }</code></pre>
 <p><strong>The mistakes this question is really testing:</strong></p>
 <ul>
-<li><code>localhost</code> inside a container means <em>that container</em>. To reach another service use its service name; to reach the host machine use <code>host.docker.internal</code> (Docker Desktop) or the gateway IP on Linux.</li>
-<li>Containers on the same user-defined network talk on the <strong>container port</strong>: <code>-p</code> is irrelevant between them. Publishing a database port is usually an unnecessary exposure.</li>
-<li>The default <code>bridge</code> network has <strong>no DNS</strong>; name resolution only works on user-defined networks. That is the difference people trip over.</li>
-<li><code>depends_on</code> alone waits for <em>start</em>, not readiness. You need a healthcheck condition, or retry logic in the app.</li>
+<li><code>localhost</code> inside a container means <em>that container</em>. To reach another service, use its service name. To reach the host machine, use <code>host.docker.internal</code> (Docker Desktop) or the gateway IP on Linux.</li>
+<li>Containers on the same network you created talk to each other on the <strong>container port</strong>, so <code>-p</code> does not matter between them. Publishing a database port is usually an exposure you do not need.</li>
+<li>The default <code>bridge</code> network has <strong>no DNS</strong>. Finding containers by name only works on networks you create. That is the difference people trip over.</li>
+<li><code>depends_on</code> on its own waits for the container to <em>start</em>, not to be ready. You need a healthcheck condition, or retry logic in the app.</li>
 </ul>`
 },
 {
@@ -119,7 +119,7 @@ docker run --tmpfs /tmp:size=64m               alpine       # RAM only
 docker volume ls
 docker volume inspect pgdata
 docker volume prune          # deletes every volume no container references — careful</code></pre>
-<p><strong>The core fact:</strong> a container's writable layer is deleted with the container. Anything written outside a volume is gone the moment you <code>docker rm</code>: and, more subtly, gone on every redeploy, since deploying a new image means a new container.</p>
+<p><strong>The core fact:</strong> a container's writable layer is deleted together with the container. Anything written outside a volume is gone the moment you run <code>docker rm</code>, and, less obviously, gone on every redeploy, because deploying a new image means a new container.</p>
 <pre><code># Backing up a volume without stopping to think about where it lives
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar czf /backup/pgdata-$(date +%F).tar.gz -C /data .
@@ -127,7 +127,7 @@ docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
 # Restore
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar xzf /backup/pgdata-2026-09-08.tar.gz -C /data</code></pre>
-<p><strong>Worth adding:</strong> in Kubernetes the same distinction appears as <code>emptyDir</code> (tmpfs/node disk, dies with the pod) versus a <code>PersistentVolumeClaim</code> (survives rescheduling). And the honest production answer is that databases usually live outside the container platform entirely (a managed RDS or Cloud SQL) because container storage orchestration is a problem you rarely want to own.</p>`
+<p><strong>Worth adding:</strong> in Kubernetes the same difference shows up as <code>emptyDir</code> (memory or node disk, gone when the pod goes) versus a <code>PersistentVolumeClaim</code> (survives the pod moving to another machine). And the honest production answer is that databases usually live outside the container platform completely (a managed RDS or Cloud SQL), because managing storage for containers is a problem you rarely want to own.</p>`
 },
 {
   q: "How do you debug a container that keeps crashing or exits immediately?",
@@ -166,8 +166,8 @@ docker top &lt;c&gt;</code></pre>
 <tr><td><strong>137</strong></td><td>SIGKILL (128+9)</td><td><strong>OOM-killed</strong>: check <code>.State.OOMKilled</code> and raise the memory limit</td></tr>
 <tr><td>143</td><td>SIGTERM (128+15)</td><td>Normal stop, or a healthcheck/orchestrator killed it</td></tr>
 </table>
-<p><strong>The two Java-specific ones worth naming:</strong> exit 137 on a JVM almost always means the heap was sized against the <em>host's</em> memory rather than the container limit, fix with <code>-XX:MaxRAMPercentage=75</code> rather than a fixed <code>-Xmx</code>. And a container that exits 0 immediately usually runs the process in the background; Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
-<p><strong>Signal handling:</strong> use the exec form <code>ENTRYPOINT ["java","-jar","app.jar"]</code>. The shell form makes <code>/bin/sh</code> PID 1, it does not forward SIGTERM, and your application never gets the chance to shut down gracefully. It is killed after the 10 second grace period instead.</p>`
+<p><strong>The two Java-specific ones worth naming:</strong> exit 137 on a JVM almost always means the heap was sized from the <em>host's</em> memory instead of the container's limit. Fix it with <code>-XX:MaxRAMPercentage=75</code> instead of a fixed <code>-Xmx</code>. And a container that exits with 0 straight away is usually running its process in the background. Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
+<p><strong>Signal handling:</strong> use the exec form <code>ENTRYPOINT ["java","-jar","app.jar"]</code>. The shell form makes <code>/bin/sh</code> PID 1, which does not pass on SIGTERM, so your app never gets to shut down gracefully. Instead, it is killed after the 10-second grace period.</p>`
 },
 {
   q: "How do you secure a Docker image and container in production?",
@@ -202,6 +202,6 @@ docker run \\
 <pre><code># A leaked secret stays in history even if a later layer deletes it
 docker history --no-trunc myimage:tag
 docker save myimage:tag | tar -x   # anyone can unpack every layer</code></pre>
-<p><strong>You could say:</strong> "Containers are a process isolation boundary, not a security boundary. They share the host kernel. So I defend in depth: a minimal non-root image, dropped capabilities, a read-only filesystem, scanning in CI, and secrets injected at runtime from a vault rather than built in. For genuinely untrusted workloads you need gVisor, Kata or a separate node pool, because namespaces alone are not enough."</p>`
+<p><strong>You could say:</strong> "Containers keep processes apart, but they are not a security wall, because they share the host's kernel. So I use several layers of defence: a small image that does not run as root, dropped capabilities, a read-only file system, scanning in CI, and secrets supplied at runtime from a vault instead of built in. For code I really cannot trust, you need gVisor, Kata or a separate pool of machines, because namespaces alone are not enough."</p>`
 }
 ]);
