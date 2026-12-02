@@ -52,7 +52,7 @@ public void record(String what, long id) { auditRepo.save(new Audit(what, id)); 
 //   UnexpectedRollbackException: Transaction silently rolled back
 // That message almost always means an inner REQUIRED transaction failed and
 // the outer one swallowed the exception.</code></pre>
-<p><strong>The publishing pattern to name:</strong> instead of REQUIRES_NEW for side effects, register a callback that runs <em>after</em> the commit. It avoids the second connection entirely and guarantees you never publish an event for work that rolled back.</p>
+<p><strong>The publishing pattern to name:</strong> instead of using REQUIRES_NEW for side effects, register a callback that runs <em>after</em> the commit. It avoids the second connection completely, and guarantees you never publish an event for work that was rolled back.</p>
 <pre><code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 public void on(OrderPlaced e) { notifier.send(e); }</code></pre>`
 },
@@ -90,7 +90,7 @@ public class Country { }</code></pre>
 <tr><td><code>READ_WRITE</code></td><td>Updated data: uses soft locks, the safe default</td></tr>
 <tr><td><code>TRANSACTIONAL</code></td><td>Full XA semantics; needs a JTA provider</td></tr>
 </table>
-<p><strong>When it is genuinely worth it:</strong> small, hot, rarely-changing reference data, countries, currencies, tax rates, feature configuration. Read-mostly, bounded in size, and read on nearly every request.</p>
+<p><strong>When it really is worth it:</strong> small, busy reference data that rarely changes: countries, currencies, tax rates, feature settings. Data that is mostly read, limited in size, and read on nearly every request.</p>
 <table>
 <tr><th>When to avoid it</th><th>Why</th></tr>
 <tr><td>Frequently updated entities</td><td>Invalidation churn costs more than the reads save</td></tr>
@@ -98,7 +98,7 @@ public class Country { }</code></pre>
 <tr><td><strong>Multiple application instances</strong></td><td>Each has its own L2: they drift unless you run a distributed cache, which brings its own consistency problems</td></tr>
 <tr><td>Anything written by another system</td><td>Hibernate cannot see those writes and will serve stale data indefinitely</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "I reach for an explicit application-level cache, Caffeine or Redis behind <code>@Cacheable</code>: long before the second-level cache. It is visible in the code, the TTL and eviction policy are mine, and it does not surprise the next developer with stale rows whose cause is invisible. The L2 cache is powerful but it is action at a distance."</p>
+<p><strong>A good way to put it:</strong> "I reach for an explicit application cache, Caffeine or Redis behind <code>@Cacheable</code>, long before the second-level cache. You can see it in the code, I control the expiry and eviction rules, and it does not surprise the next developer with out-of-date rows for no visible reason. The L2 cache is powerful, but it works out of sight."</p>
 <pre><code>// The bulk-update trap worth naming
 @Modifying
 @Query("UPDATE Order o SET o.status = 'CLOSED' WHERE o.createdAt &lt; :d")
