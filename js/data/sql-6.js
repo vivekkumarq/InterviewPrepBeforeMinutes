@@ -69,13 +69,13 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
 -- Sort by TOTAL, not mean: a 5 ms query run a million times costs far more
 -- than a 2-second report run once a day. That framing is the answer to
 -- "which query would you optimise first?"</code></pre>
-<p><strong>The habit to describe:</strong> "I measure before changing anything. <code>pg_stat_statements</code> tells me which query is worth the effort, <code>EXPLAIN ANALYZE</code> tells me where the time goes, and I compare estimated versus actual rows first, because a wrong estimate means the planner was misled, and adding an index will not help until the statistics are right."</p>`
+<p><strong>The habit to describe:</strong> "I measure before changing anything. <code>pg_stat_statements</code> tells me which query is worth the effort, and <code>EXPLAIN ANALYZE</code> tells me where the time goes. I compare estimated and actual rows first, because a wrong estimate means the planner was misled, and adding an index will not help until the statistics are right."</p>`
 },
 {
   q: "Window functions: what they solve that GROUP BY cannot",
   level: "advanced", hot: true, tags: ["window-functions", "analytics", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Goldman Sachs", "Walmart", "Flipkart", "Adobe", "Oracle"],
-  a: `<p><code>GROUP BY</code> collapses rows. A window function computes across a set of rows <strong>while keeping every row</strong>. That single difference is the whole topic.</p>
+  a: `<p><code>GROUP BY</code> squashes rows together. A window function calculates across a set of rows <strong>while keeping every row</strong>. That one difference is the whole topic.</p>
 <pre><code>-- The question: each employee, plus their department's average salary.
 -- With GROUP BY you lose the individual rows and need a self-join.
 SELECT name, department, salary,
@@ -146,6 +146,6 @@ LAST_VALUE(x) OVER (PARTITION BY g ORDER BY t
 <tr><td>Gaps and islands: consecutive-run detection via <code>ROW_NUMBER</code> arithmetic</td></tr>
 <tr><td>Percentiles and bucketing without a join</td></tr>
 </table>
-<p><strong>Performance note worth adding:</strong> the window is computed after <code>WHERE</code> and usually requires a sort, so an index matching <code>PARTITION BY … ORDER BY …</code> can remove it entirely. And filter as early as you can: filtering after the window means you ranked rows you were always going to discard.</p>`
+<p><strong>A performance note worth adding:</strong> the window is calculated after <code>WHERE</code>, and usually needs a sort, so an index that matches <code>PARTITION BY … ORDER BY …</code> can remove the sort completely. And filter as early as you can: filtering after the window means you ranked rows you were always going to throw away.</p>`
 }
 ]);
