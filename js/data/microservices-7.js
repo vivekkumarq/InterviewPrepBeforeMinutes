@@ -3,7 +3,7 @@ appendTopic("microservices", [
   q: "The dual-write problem and the outbox pattern. How do you publish an event and commit atomically?",
   level: "advanced", hot: true, tags: ["saga", "outbox", "consistency", "must-know"],
   companies: ["Amazon", "Uber", "Netflix", "Microsoft", "Goldman Sachs", "Flipkart", "Walmart", "SAP"],
-  a: `<p>Two-phase commit across services is the answer nobody wants: it needs a coordinator, holds locks across network calls, and blocks everything when a participant dies. The real answer is to accept <strong>eventual consistency</strong> and design the compensation explicitly.</p>
+  a: `<p>Two-phase commit across services is the answer nobody wants: it needs a coordinator, holds locks across network calls, and blocks everything when one participant dies. The real answer is to accept <strong>eventual consistency</strong> and design the undo steps on purpose.</p>
 <table>
 <tr><th>Pattern</th><th>What it does</th><th>Cost</th></tr>
 <tr><td><strong>Saga</strong></td><td>A sequence of local transactions, each with a compensating action</td><td>No isolation: intermediate states are visible</td></tr>
@@ -73,13 +73,13 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 }
 // Store the RESPONSE, not just a "seen" flag — a retry must get the original
 // answer, not a fresh charge and not an error.</code></pre>
-<p><strong>You could say:</strong> "I would avoid the distributed transaction entirely. First by drawing service boundaries so that one business operation is one service's local transaction wherever possible, and where it genuinely spans services, a saga with an outbox, idempotent consumers, and compensations designed as real business actions rather than pretend rollbacks."</p>`
+<p><strong>You could say:</strong> "I would avoid the distributed transaction altogether. First, by drawing service boundaries so that one business operation is one service's local transaction wherever possible. And where it really does span services, a saga with an outbox, idempotent consumers, and undo steps designed as real business actions, not pretend rollbacks."</p>`
 },
 {
   q: "What is a distributed monolith, and how do you tell you have built one?",
   level: "advanced", hot: true, tags: ["ddd", "boundaries", "architecture", "must-know"],
   companies: ["Amazon", "Microsoft", "Uber", "SAP", "Goldman Sachs", "Flipkart", "Walmart", "Infosys"],
-  a: `<p>Boundaries are the one decision that is expensive to reverse. Everything else (language, database, deployment) can be changed later. Get the split wrong and you have a distributed monolith: all the operational cost, none of the independence.</p>
+  a: `<p>Boundaries are the one decision that is expensive to undo. Everything else (language, database, deployment) can be changed later. Get the split wrong and you have a distributed monolith: all the running costs, and none of the independence.</p>
 <table>
 <tr><th>Split by</th><th>Verdict</th></tr>
 <tr><td><strong>Business capability / bounded context</strong></td><td><strong>Correct.</strong> Ordering, Payments, Inventory, each owns its data and its rules</td></tr>
@@ -125,6 +125,6 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 //
 // Never a big-bang rewrite. The routing layer is what makes each step
 // reversible — that reversibility is the whole reason the pattern works.</code></pre>
-<p><strong>A good way to put it:</strong> "I would start with a well-modularised monolith and extract services when a specific pressure justifies it. A component that needs to scale separately, or a team that is being blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
+<p><strong>A good way to put it:</strong> "I would start with a well-organised monolith, and pull out services when a specific pressure justifies it: a part that needs to scale separately, or a team that keeps getting blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
 }
 ]);

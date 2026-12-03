@@ -35,8 +35,8 @@ appendTopic("microservices", [
 <tr><td>Traffic splitting for canaries</td><td>Debugging now spans app <em>and</em> proxy</td></tr>
 <tr><td>Golden metrics for free</td><td>A steep learning curve for the whole team</td></tr>
 </table>
-<p><strong>Something like:</strong> "Start with Kubernetes DNS and library-level resilience, Resilience4j gives you timeouts, retries and circuit breakers in the one language you actually use. A mesh earns its cost when you need mTLS everywhere for compliance, or you are polyglot enough that reimplementing resilience per language is worse than running a control plane. Adopting one because it is modern is how teams acquire an operational burden they cannot staff."</p>
-<p><strong>Ambient mode is worth naming:</strong> newer Istio deployments can run without a per-pod sidecar, using a per-node proxy instead, which removes most of the resource overhead and is the main thing that has changed about this trade-off recently.</p>`
+<p><strong>Something like:</strong> "Start with Kubernetes DNS and resilience in a library. Resilience4j gives you timeouts, retries and circuit breakers in the one language you actually use. A mesh pays for itself when you need mTLS everywhere for compliance, or you use so many languages that rebuilding resilience in each one is worse than running a control plane. Adopting one because it is modern is how teams take on running costs they cannot staff."</p>
+<p><strong>Ambient mode is worth naming:</strong> newer Istio setups can run without a sidecar in every pod, using one proxy per node instead. That removes most of the resource overhead, and it is the main thing that has changed about this trade-off recently.</p>`
 },
 {
   q: "How do you handle distributed tracing and debug a request across ten services?",
@@ -80,6 +80,6 @@ logging.pattern.level: "%5p [%X{traceId:-},%X{spanId:-}]"
 <tr><td>Sampling too low to find the rare failure</td><td>Tail-based sampling: keep every error and slow trace</td></tr>
 <tr><td>Cardinality explosion in span attributes</td><td>High cardinality is fine on <em>traces</em>, not on metrics</td></tr>
 </table>
-<p><strong>The debugging method to describe:</strong> "Start from the alert, find an exemplar trace from the metric, open the waterfall, and look for the widest span that is not waiting on a child. That tells you which service and which operation, then the logs filtered by that trace id tell you why. Without tracing, a ten-service request is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
+<p><strong>The debugging method to describe:</strong> "Start from the alert, find an example trace from the metric, open the waterfall view, and look for the widest span that is not waiting on a child. That tells you which service and which operation. Then the logs, filtered by that trace ID, tell you why. Without tracing, a request that touches ten services is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
 }
 ]);
