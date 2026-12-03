@@ -109,7 +109,7 @@ appendTopic("sql", [
   q: "Write a cohort retention query: of users who signed up each month, how many came back the next month?",
   level: "advanced", hot: true, tags: ["analytics", "cte", "date-functions", "joins", "must-know"],
   companies: ["Amazon", "Meta", "Swiggy", "Zomato", "Uber", "Flipkart", "Myntra", "PhonePe"],
-  a: `<p>Retention is the most common "real analytics" SQL question for product companies. It combines date truncation, CTEs, a self-referencing join, and a careful choice of LEFT JOIN. Build it in steps and say each step out loud.</p>
+  a: `<p>Retention is the most common "real analytics" SQL question at product companies. It combines truncating dates, CTEs, a join back to the same data, and a careful choice of LEFT JOIN. Build it step by step, and say each step out loud.</p>
 <pre><code>users (id, signed_up_at)
 events (user_id, occurred_at)          -- any activity: login, order, view</code></pre>
 <pre><code>WITH cohorts AS (                      -- step 1: which month did each user join?
@@ -146,7 +146,7 @@ ORDER BY c.cohort_month;</code></pre>
 <tr><td><code>DISTINCT</code> in the activity CTE</td><td>A user with 50 events in a month must count once</td></tr>
 <tr><td><code>date_trunc</code> on both sides</td><td>Compares months, not exact timestamps</td></tr>
 </table>
-<p><strong>The follow-up: the full retention triangle</strong> (month 0, 1, 2, 3… for every cohort), which is what product dashboards show.</p>
+<p><strong>The follow-up is the full retention triangle</strong> (month 0, 1, 2, 3… for every cohort), which is what product dashboards show.</p>
 <pre><code>WITH cohorts AS (...), activity AS (...)
 SELECT c.cohort_month,
        (EXTRACT(YEAR FROM age(a.active_month, c.cohort_month)) * 12
@@ -159,13 +159,13 @@ ORDER BY 1, 2;
 -- Then divide each row by its cohort's month-0 count (a window function:
 -- FIRST_VALUE(active_users) OVER (PARTITION BY cohort_month ORDER BY month_number)),
 -- and pivot month_number into columns in the dashboard tool.</code></pre>
-<p><strong>Dialect note:</strong> this is PostgreSQL. MySQL uses <code>DATE_FORMAT(d, '%Y-%m-01')</code> instead of <code>date_trunc</code> and <code>DATE_ADD(d, INTERVAL 1 MONTH)</code>; BigQuery uses <code>DATE_TRUNC(d, MONTH)</code>. Say which one you are writing, and the interviewer will not mind the differences.</p>`
+<p><strong>A note on dialects:</strong> this is PostgreSQL. MySQL uses <code>DATE_FORMAT(d, '%Y-%m-01')</code> instead of <code>date_trunc</code>, and <code>DATE_ADD(d, INTERVAL 1 MONTH)</code>; BigQuery uses <code>DATE_TRUNC(d, MONTH)</code>. Say which one you are writing, and the interviewer will not mind the differences.</p>`
 },
 {
   q: "Why does NOT IN return no rows? The NULL traps that break correct-looking SQL",
   level: "advanced", hot: true, tags: ["null", "three-valued-logic", "not-in", "gotchas", "must-know"],
   companies: ["Amazon", "Microsoft", "Oracle", "Goldman Sachs", "Infosys", "TCS", "Walmart"],
-  a: `<p>SQL uses <strong>three-valued logic</strong>: a comparison is TRUE, FALSE, or <strong>UNKNOWN</strong>. Any comparison with NULL (including <code>NULL = NULL</code>) is UNKNOWN, and <code>WHERE</code> keeps only rows where the condition is TRUE. Nearly every NULL bug follows from those two facts.</p>
+  a: `<p>SQL uses <strong>three-valued logic</strong>: a comparison is TRUE, FALSE or <strong>UNKNOWN</strong>. Any comparison with NULL (even <code>NULL = NULL</code>) is UNKNOWN, and <code>WHERE</code> only keeps rows where the condition is TRUE. Nearly every NULL bug follows from those two facts.</p>
 <pre><code>customers                 orders
  id | name                 id | customer_id
 ----+------                ----+------------
@@ -177,7 +177,7 @@ ORDER BY 1, 2;
 SELECT name FROM customers
 WHERE id NOT IN (SELECT customer_id FROM orders);
 -- Returns: NOTHING.</code></pre>
-<p><strong>Why:</strong> <code>2 NOT IN (1, NULL)</code> means <code>2 &lt;&gt; 1 AND 2 &lt;&gt; NULL</code>. The second part is UNKNOWN, and TRUE AND UNKNOWN is UNKNOWN. So it is never TRUE for any row. One NULL in the subquery empties the whole result.</p>
+<p><strong>Why:</strong> <code>2 NOT IN (1, NULL)</code> means <code>2 &lt;&gt; 1 AND 2 &lt;&gt; NULL</code>. The second part is UNKNOWN, and TRUE AND UNKNOWN is UNKNOWN. So the condition is never TRUE for any row: one NULL in the subquery empties the whole result.</p>
 <pre><code>-- FIX 1: NOT EXISTS (NULL-safe, and usually just as fast or faster)
 SELECT c.name FROM customers c
 WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
@@ -189,7 +189,7 @@ WHERE o.id IS NULL;
 
 -- FIX 3: filter the NULLs out of the subquery
 WHERE id NOT IN (SELECT customer_id FROM orders WHERE customer_id IS NOT NULL);</code></pre>
-<p><strong>The other traps from the same root:</strong></p>
+<p><strong>Other traps with the same root cause:</strong></p>
 <table>
 <tr><th>Code</th><th>You expect</th><th>You get</th><th>Fix</th></tr>
 <tr><td><code>WHERE discount = NULL</code></td><td>Rows with no discount</td><td>None, ever</td><td><code>IS NULL</code></td></tr>
@@ -209,7 +209,7 @@ ORDER BY last_login DESC NULLS LAST;         -- say it explicitly (PostgreSQL, O
 CREATE UNIQUE INDEX ON users (email) NULLS NOT DISTINCT;
 
 -- GROUP BY and DISTINCT, by contrast, treat all NULLs as ONE group.</code></pre>
-<p><strong>The design-level fix:</strong> make columns <code>NOT NULL</code> wherever a missing value makes no sense, and use a real default (0, an empty string, a status like <code>'UNKNOWN'</code>) where that is meaningful. Every nullable column is a place where these traps can fire.</p>
+<p><strong>The fix at the design level:</strong> make columns <code>NOT NULL</code> wherever a missing value makes no sense, and use a real default (0, an empty string, a status like <code>'UNKNOWN'</code>) where that means something. Every nullable column is a place where these traps can go off.</p>
 <p><strong>Something like:</strong> "NULL means unknown, so any comparison with it is unknown, and WHERE drops unknowns. That is why NOT IN with a NULL returns nothing. I use NOT EXISTS for anti-joins, IS NULL or IS DISTINCT FROM for comparisons, and NOT NULL constraints wherever I can."</p>`
 }
 ]);

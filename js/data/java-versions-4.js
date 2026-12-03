@@ -96,7 +96,7 @@ appendTopic("java-versions", [
   q: "Rewrite this Java 8 class in modern Java, step by step",
   level: "advanced", hot: true, tags: ["records", "sealed", "pattern-matching", "refactoring", "must-know"],
   companies: ["Amazon", "Goldman Sachs", "JPMorgan", "SAP", "Oracle", "Microsoft", "Atlassian"],
-  a: `<p>Listing features is weak. Taking typical Java 8 code and modernising it one step at a time shows you actually use them. Here is a small shipping-cost calculator as it would have been written in 2015.</p>
+  a: `<p>Listing features is a weak answer. Taking typical Java 8 code and modernising it one step at a time shows you really use them. Here is a small shipping-cost calculator, written the way it would have been in 2015.</p>
 <pre><code>// JAVA 8 VERSION: about 60 lines once equals, hashCode and toString are added
 public abstract class Shape { }
 
@@ -125,10 +125,13 @@ public static double area(Shape s) {
     throw new IllegalArgumentException("unknown shape"); // a new shape = runtime crash
 }
 
-String label = "Shape report:\n" +
-               "  kind: " + kind + "\n" +
-               "  area: " + area + "\n";</code></pre>
-<p><strong>Step 1: records (Java 16).</strong> A class that is just data becomes one line, with constructor, accessors, equals, hashCode and toString generated.</p>
+String label = "Shape report:
+" +
+               "  kind: " + kind + "
+" +
+               "  area: " + area + "
+";</code></pre>
+<p><strong>Step 1: records (Java 16).</strong> A class that only holds data becomes one line, and the constructor, accessors, equals, hashCode and toString are generated for you.</p>
 <pre><code>record Circle(double radius) implements Shape {}
 record Rect(double w, double h) implements Shape {
     Rect {                                           // compact constructor: validation
@@ -145,7 +148,7 @@ record Rect(double w, double h) implements Shape {
     };   // add "record Triangle ... implements Shape" to the permits list and
 }        // THIS LINE stops compiling until you handle it. The Java 8 version
          // compiled fine and threw at runtime.</code></pre>
-<p><strong>Step 4: guards and unnamed patterns</strong> when some cases need extra conditions (the <code>_</code> became final in Java 22).</p>
+<p><strong>Step 4: guards and unnamed patterns</strong>, for when some cases need extra conditions (the <code>_</code> became final in Java 22).</p>
 <pre><code>static String describe(Shape s) {
     return switch (s) {
         case Circle(double r) when r &gt; 100 -&gt; "large circle";
@@ -154,7 +157,7 @@ record Rect(double w, double h) implements Shape {
         case Rect _                        -&gt; "rectangle";
     };
 }</code></pre>
-<p><strong>Step 5: text blocks (Java 15) and formatted strings</strong> for multi-line output.</p>
+<p><strong>Step 5: text blocks (Java 15) and formatted strings</strong> for output that spans several lines.</p>
 <pre><code>String label = """
         Shape report:
           kind: %s
@@ -168,13 +171,13 @@ record Rect(double w, double h) implements Shape {
 <tr><td>Unnamed patterns <code>_</code></td><td>22</td><td>Variables you had to name but never used</td></tr>
 <tr><td>Text blocks</td><td>15</td><td>Quote-plus-newline concatenation</td></tr>
 </table>
-<p><strong>The design point underneath:</strong> this style is called <em>data-oriented programming</em>. Data is plain records, the set of kinds is closed with <code>sealed</code>, and behaviour lives in exhaustive switches. It is the right fit when the set of kinds is fixed and the operations keep growing. When new kinds keep arriving from other teams (plugins), classic polymorphism with an open interface is still the better choice.</p>`
+<p><strong>The design idea underneath:</strong> this style is called <em>data-oriented programming</em>. Data is plain records, the list of kinds is closed with <code>sealed</code>, and behaviour lives in switches that cover every case. It fits best when the set of kinds is fixed and the operations keep growing. When new kinds keep arriving from other teams (plugins), classic polymorphism with an open interface is still the better choice.</p>`
 },
 {
   q: "What arrived in Java 22 to 25, and what is worth using today?",
   level: "advanced", tags: ["java-25", "lts", "new-features"],
   companies: ["Oracle", "Amazon", "Goldman Sachs", "SAP", "Microsoft", "Atlassian"],
-  a: `<p>Java 25 (September 2025) is the current LTS after 21. Most teams jump straight from 21 to 25, so an interviewer asking "what is new" means everything in 22 to 25 that became <strong>final</strong>. Previews are worth knowing about but not worth building on.</p>
+  a: `<p>Java 25 (September 2025) is the current LTS after 21. Most teams jump straight from 21 to 25, so when an interviewer asks "what is new", they mean everything in 22 to 25 that became <strong>final</strong>. Previews are worth knowing about, but not worth building on.</p>
 <table>
 <tr><th>Feature</th><th>Final in</th><th>What it gives you</th></tr>
 <tr><td><strong>Unnamed variables and patterns</strong> (<code>_</code>)</td><td>22</td><td>Say "I do not need this" in catch blocks, lambdas and patterns</td></tr>
@@ -213,8 +216,8 @@ ScopedValue.where(REQUEST_ID, "req-42").run(() -&gt; handle());
 List.of(1, 2, 3, 4, 5).stream()
     .gather(Gatherers.windowSliding(3))
     .toList();                            // [[1, 2, 3], [2, 3, 4], [3, 4, 5]]</code></pre>
-<p><strong>Still preview in 25, so know them but do not ship on them:</strong> structured concurrency (treat a group of subtasks as one unit that succeeds or fails together) and primitive types in patterns.</p>
-<p><strong>Removed or locked down along the way:</strong> the Security Manager is permanently disabled (24), and the 32-bit x86 port is gone (25). If an old library calls <code>System.setSecurityManager</code>, it now throws.</p>
+<p><strong>Still in preview in 25, so know them but do not ship them:</strong> structured concurrency (treating a group of subtasks as one unit that succeeds or fails together) and primitive types in patterns.</p>
+<p><strong>Removed or locked down along the way:</strong> the Security Manager is permanently switched off (24), and the 32-bit x86 port is gone (25). If an old library calls <code>System.setSecurityManager</code>, it now throws.</p>
 <p><strong>A good one-line answer:</strong> "For everyday code: unnamed variables, gatherers and flexible constructors. For services: virtual threads are now safe with synchronized code, and scoped values replace ThreadLocal for request context. That pinning fix alone is a reason to move from 21 to 25."</p>`
 }
 ]);

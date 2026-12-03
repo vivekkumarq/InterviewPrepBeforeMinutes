@@ -3,7 +3,7 @@ appendTopic("coding-stack-queue", [
   q: "What is a monotonic stack, and which problems collapse to it?",
   level: "advanced", hot: true, tags: ["stack", "monotonic", "pattern", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Goldman Sachs"],
-  a: `<p>A stack you keep sorted, increasing or decreasing, by popping anything that would break the order <em>before</em> pushing. Every element is pushed once and popped once, so the whole pass is <strong>O(n)</strong> despite the inner while loop.</p>
+  a: `<p>A monotonic stack is a stack you keep in order, rising or falling, by popping anything that would break the order <em>before</em> you push. Every item is pushed once and popped once, so the whole pass is <strong>O(n)</strong>, even with the while loop inside.</p>
 <pre><code>// NEXT GREATER ELEMENT — the template. Learn this shape, not the problem.
 public int[] nextGreater(int[] a) {
     int n = a.length;
@@ -47,7 +47,7 @@ public int[] nextGreater(int[] a) {
 <tr><td>Sum of subarray minimums</td><td>Increasing: count how many subarrays each element dominates</td></tr>
 <tr><td>Remove K digits / smallest subsequence</td><td>Increasing: pop bigger digits while budget remains</td></tr>
 </table>
-<p><strong>The complexity argument to say out loud:</strong> "There is a while loop inside a for loop, so it looks quadratic. But every index is pushed once and popped at most once, so total work across the whole run is bounded by 2n. That is amortised O(n)." Interviewers ask exactly this as the follow-up.</p>`
+<p><strong>The complexity argument to say out loud:</strong> "There is a while loop inside a for loop, so it looks quadratic. But every position is pushed once and popped at most once, so the total work over the whole run is at most 2n. That is amortised O(n)." Interviewers ask exactly this as the follow-up.</p>`
 },
 {
   q: "Sliding window maximum. Why a deque and not a heap?",
@@ -69,7 +69,7 @@ public int[] maxSlidingWindow(int[] a, int k) {
     }
     return res;
 }</code></pre>
-<p>If <code>a[j] &lt;= a[i]</code> and <code>j &lt; i</code>, then <code>a[j]</code> is useless forever. It leaves the window earlier <em>and</em> it is smaller. So it can be discarded, permanently. That is what makes the deque O(n) rather than O(n log k): elements are never revisited, only dropped.</p>
+<p>If <code>a[j] &lt;= a[i]</code> and <code>j &lt; i</code>, then <code>a[j]</code> can never be the answer again. It leaves the window earlier <em>and</em> it is smaller. So it can be thrown away for good. That is what makes the deque O(n) instead of O(n log k): items are never looked at again, only dropped.</p>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Why it loses</th></tr>
 <tr><td>Recompute max per window</td><td>O(n·k)</td><td>Re-reads the same values</td></tr>
@@ -87,7 +87,7 @@ public int[] maxSlidingWindow(int[] a, int k) {
 // ArrayDeque, not LinkedList: same O(1) ends, contiguous memory, no node
 // allocation per element. And not java.util.Stack, which is synchronised
 // and extends Vector.</code></pre>
-<p><strong>If you only get the heap version out:</strong> say "this is O(n log k); there is an O(n) monotonic-deque solution because any element smaller than a later one in the window is permanently dominated." Naming the reason is most of the credit.</p>`
+<p><strong>If you only manage the heap version:</strong> say "this is O(n log k). There is an O(n) monotonic-deque solution, because any item that is smaller than a later one in the window can never win." Giving the reason earns most of the credit.</p>`
 },
 {
   q: "How do you implement a stack, a queue and a min-stack from scratch?",
@@ -144,6 +144,6 @@ class CircularQueue {
 <tr><td><code>ArrayBlockingQueue</code></td><td>Hand-rolled locking</td><td>Bounded, blocking, correct under contention</td></tr>
 <tr><td><code>PriorityQueue</code></td><td>Sorting repeatedly</td><td>O(log n) insert versus O(n log n) re-sort</td></tr>
 </table>
-<p><strong>Balanced brackets</strong> is the other guaranteed one: push openers, and on a closer check the popped character matches. Two details decide the answer. An empty stack on a closer means <em>unbalanced</em>, and a non-empty stack at the end means <em>unclosed</em>. Candidates routinely forget the second.</p>`
+<p><strong>Balanced brackets</strong> is the other one that always comes up: push opening brackets, and on a closing bracket, check that the popped character matches. Two details decide the answer. An empty stack when you see a closing bracket means it is <em>unbalanced</em>, and a stack that is not empty at the end means something was <em>never closed</em>. Candidates often forget the second.</p>`
 }
 ]);

@@ -135,7 +135,7 @@ appendTopic("java-basics", [
   q: "Integer overflow: predict the output, then make the code safe",
   level: "beginner", hot: true, tags: ["primitives", "overflow", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Goldman Sachs", "Infosys", "TCS", "Flipkart"],
-  a: `<p>Java integer arithmetic <strong>wraps around silently</strong>. There is no exception and no warning. An <code>int</code> is 32 bits, so after <code>2,147,483,647</code> the next value is <code>-2,147,483,648</code>, like a car odometer rolling over.</p>
+  a: `<p>Java integer arithmetic <strong>wraps around without telling you</strong>. There is no exception and no warning. An <code>int</code> is 32 bits, so after <code>2,147,483,647</code> the next value is <code>-2,147,483,648</code>, like a car's mileage counter rolling over.</p>
 <pre><code>int max = Integer.MAX_VALUE;              // 2147483647
 System.out.println(max + 1);              // -2147483648   wrapped, no error
 
@@ -146,7 +146,7 @@ long wrong = 1_000_000 * 1_000_000;       // -727379968
 long right = 1_000_000L * 1_000_000;      // 1000000000000
 // 'wrong' multiplies two INTs, overflows, and only THEN widens the broken
 // result to long. The L on one operand makes the whole multiply happen in long.</code></pre>
-<p><strong>The bug that shipped in the JDK itself:</strong> binary search computed the midpoint as <code>(low + high) / 2</code>. With arrays of over a billion elements, <code>low + high</code> overflows to a negative number and the search throws. It sat in <code>Arrays.binarySearch</code> for about nine years before it was fixed in 2006.</p>
+<p><strong>The bug that shipped in the JDK itself:</strong> binary search worked out the midpoint as <code>(low + high) / 2</code>. With arrays of over a billion items, <code>low + high</code> overflows to a negative number and the search throws. It sat in <code>Arrays.binarySearch</code> for about nine years before it was fixed in 2006.</p>
 <pre><code>int mid = (low + high) / 2;           // overflows for large low + high
 int mid = low + (high - low) / 2;     // safe: the difference always fits
 int mid = (low + high) &gt;&gt;&gt; 1;         // safe: unsigned shift treats the
@@ -170,13 +170,13 @@ long totalPaise = Math.addExact(balancePaise, depositPaise);   // throws rather
                                                                // than turning a
                                                                // rich customer
                                                                // into a debtor</code></pre>
-<p><strong>A good way to put it:</strong> "Integer overflow in Java wraps silently, so I use the <code>Math.*Exact</code> methods where a wrong number is worse than an exception, write midpoints as <code>low + (high - low) / 2</code>, and put the <code>L</code> on the first operand when the result is a long."</p>`
+<p><strong>A good way to put it:</strong> "Integer overflow in Java wraps around silently, so I use the <code>Math.*Exact</code> methods wherever a wrong number is worse than an exception, I write midpoints as <code>low + (high - low) / 2</code>, and I put the <code>L</code> on the first number when the result is a long."</p>`
 },
 {
   q: "Why is 0.1 + 0.2 not equal to 0.3, and how do you compare doubles correctly?",
   level: "beginner", hot: true, tags: ["primitives", "floating-point", "bigdecimal", "must-know"],
   companies: ["Goldman Sachs", "JPMorgan", "Morgan Stanley", "Amazon", "Infosys", "TCS", "Wipro"],
-  a: `<p>A <code>double</code> stores numbers in <strong>binary</strong>. Just as 1/3 cannot be written exactly in decimal (0.3333…), 0.1 cannot be written exactly in binary. Every such value is stored as the nearest binary fraction, and the tiny errors show up when you add them.</p>
+  a: `<p>A <code>double</code> stores numbers in <strong>binary</strong>. Just as 1/3 cannot be written exactly in decimal (0.3333…), 0.1 cannot be written exactly in binary. Each such value is stored as the nearest binary fraction, and the tiny errors show up when you add them together.</p>
 <pre><code>System.out.println(0.1 + 0.2);             // 0.30000000000000004
 System.out.println(0.1 + 0.2 == 0.3);      // false
 
@@ -208,7 +208,7 @@ new BigDecimal("2.0").compareTo(new BigDecimal("2.00"));   // 0 - use this
 
 BigDecimal.ONE.divide(new BigDecimal("3"));   // ArithmeticException: 0.333... never ends
 BigDecimal.ONE.divide(new BigDecimal("3"), 2, RoundingMode.HALF_EVEN);   // 0.33</code></pre>
-<p><strong>The special values an interviewer may throw at you:</strong></p>
+<p><strong>The special values an interviewer may ask about:</strong></p>
 <pre><code>1.0 / 0            // Infinity  (floating-point division by zero does not throw)
 1 / 0              // ArithmeticException  (integer division does)
 0.0 / 0            // NaN
@@ -218,6 +218,6 @@ Double.isNaN(x)                       // the only reliable test
 Double.valueOf(0.0).equals(-0.0)      // false: equals() compares the bits
 (int) Double.NaN                      // 0
 (int) 1e20                            // 2147483647: casts clamp, they do not wrap</code></pre>
-<p><strong>The one sentence:</strong> "Doubles are binary approximations, so I compare them with a relative tolerance and never use them for money. Money goes in <code>BigDecimal</code> built from a String and compared with <code>compareTo</code>, or in a <code>long</code> of the smallest unit."</p>`
+<p><strong>In one sentence:</strong> "Doubles are binary approximations, so I compare them with a relative tolerance and never use them for money. Money goes in a <code>BigDecimal</code> built from a String and compared with <code>compareTo</code>, or in a <code>long</code> of the smallest unit."</p>`
 }
 ]);

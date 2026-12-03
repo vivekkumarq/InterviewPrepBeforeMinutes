@@ -10,7 +10,7 @@ registerTopic("java-concurrency", [
 <tr><td>Communication</td><td>IPC: sockets, pipes, shared memory</td><td>Shared variables (which is why you need synchronisation)</td></tr>
 <tr><td>Failure</td><td>Isolated</td><td>An uncaught error can take down the JVM</td></tr>
 </table>
-<p>The key consequence: threads share the heap, so <strong>every object reachable by two threads is a potential race</strong>. Each thread's local variables and method frames live on its own stack and are automatically safe.</p>`
+<p>The key consequence: threads share the heap, so <strong>any object that two threads can reach could have a race condition</strong>. Each thread's local variables and method frames live on its own stack, so they are automatically safe.</p>`
 },
 {
   q: "What are the states in a thread's lifecycle?",
@@ -35,22 +35,22 @@ registerTopic("java-concurrency", [
 <figcaption>Six states from Thread.State: note RUNNABLE covers both "running" and "ready".</figcaption>
 </figure>
 <ul>
-<li><strong>NEW</strong>: created, <code>start()</code> not called. Calling <code>start()</code> twice throws <code>IllegalThreadStateException</code>.</li>
-<li><strong>RUNNABLE</strong>: eligible to run; the OS scheduler decides. Java does not distinguish "ready" from "running".</li>
-<li><strong>BLOCKED</strong>: waiting to acquire a <code>synchronized</code> monitor.</li>
-<li><strong>WAITING</strong>: <code>wait()</code>, <code>join()</code>, <code>LockSupport.park()</code> with no timeout.</li>
+<li><strong>NEW</strong>: created, but <code>start()</code> has not been called. Calling <code>start()</code> twice throws <code>IllegalThreadStateException</code>.</li>
+<li><strong>RUNNABLE</strong>: ready to run, and the operating system's scheduler decides when. Java does not tell "ready" and "running" apart.</li>
+<li><strong>BLOCKED</strong>: waiting to get a <code>synchronized</code> monitor.</li>
+<li><strong>WAITING</strong>: <code>wait()</code>, <code>join()</code>, or <code>LockSupport.park()</code> with no timeout.</li>
 <li><strong>TIMED_WAITING</strong>: <code>sleep(t)</code>, <code>wait(t)</code>, <code>join(t)</code>, <code>tryLock(t)</code>.</li>
-<li><strong>TERMINATED</strong>: <code>run()</code> finished. A thread cannot be restarted.</li>
+<li><strong>TERMINATED</strong>: <code>run()</code> has finished. A thread cannot be started again.</li>
 </ul>`
 },
 {
   q: "start() vs run(). What happens if you call run() directly?",
   level: "beginner", hot: true, tags: ["basics", "gotcha"],
-  a: `<p><code>start()</code> asks the JVM to allocate a new OS thread and invoke <code>run()</code> on it. <code>run()</code> called directly is just an ordinary method call <strong>on the current thread</strong>. No concurrency at all.</p>
+  a: `<p><code>start()</code> asks the JVM to create a new operating-system thread and call <code>run()</code> on it. Calling <code>run()</code> directly is just an ordinary method call <strong>on the current thread</strong>, with no concurrency at all.</p>
 <pre><code>Thread t = new Thread(() -&gt; System.out.println(Thread.currentThread().getName()));
 t.run();    // prints "main"     &lt;- no new thread
 t.start();  // prints "Thread-0" &lt;- actual new thread</code></pre>
-<p>This is the single most common beginner interview trap, and it also appears as: "you have a thread pool but everything runs sequentially. Why?"</p>`
+<p>This is the most common beginner trap in interviews. It also shows up as: "you have a thread pool, but everything runs one after another. Why?"</p>`
 },
 {
   q: "Runnable vs Callable vs Future",
@@ -62,7 +62,7 @@ t.start();  // prints "Thread-0" &lt;- actual new thread</code></pre>
 <tr><td>Checked exceptions</td><td>Cannot throw</td><td>Can throw</td></tr>
 <tr><td>Since</td><td>1.0</td><td>1.5</td></tr>
 </table>
-<p><code>Future&lt;V&gt;</code> is the handle to a pending result: <code>get()</code> (blocks), <code>get(timeout)</code>, <code>cancel(mayInterrupt)</code>, <code>isDone()</code>.</p>
+<p><code>Future&lt;V&gt;</code> is a handle to a result that is not ready yet: <code>get()</code> (waits), <code>get(timeout)</code>, <code>cancel(mayInterrupt)</code>, <code>isDone()</code>.</p>
 <pre><code>ExecutorService pool = Executors.newFixedThreadPool(4);
 Future&lt;Invoice&gt; f = pool.submit(() -&gt; billingService.generate(orderId));  // Callable
 try {
@@ -72,12 +72,12 @@ try {
 } catch (TimeoutException e) {
     f.cancel(true);
 }</code></pre>
-<p><strong>Future's weaknesses</strong>: and the reason <code>CompletableFuture</code> exists: <code>get()</code> blocks, you cannot chain or combine futures, and there is no callback on completion.</p>`
+<p><strong>Future's weaknesses</strong>, and the reason <code>CompletableFuture</code> exists: <code>get()</code> blocks, you cannot chain or combine futures, and there is no callback when it finishes.</p>`
 },
 {
   q: "What is synchronized? Method-level vs block-level, instance vs class lock",
   level: "beginner", hot: true, tags: ["locks"],
-  a: `<p><code>synchronized</code> acquires an object's <strong>monitor</strong>. Only one thread may hold a given monitor at a time, and releasing it establishes a happens-before edge, so it provides both <em>mutual exclusion</em> and <em>visibility</em>.</p>
+  a: `<p><code>synchronized</code> takes an object's <strong>monitor</strong>. Only one thread can hold a given monitor at a time, and releasing it creates a happens-before link, so it gives you both <em>mutual exclusion</em> (one thread at a time) and <em>visibility</em> (others see the changes).</p>
 <pre><code>class Counter {
     private int count;
 
@@ -91,10 +91,10 @@ try {
     }
 }</code></pre>
 <ul>
-<li><strong>Instance lock</strong> (<code>this</code>) and <strong>class lock</strong> (<code>Class</code> object) are independent. A static synchronized method does not block an instance one.</li>
-<li>Prefer a <strong>private final lock object</strong> over <code>this</code>: with <code>this</code>, any external code can <code>synchronized(yourObject)</code> and deadlock you.</li>
-<li>Locks are <strong>reentrant</strong>: a thread can re-enter a monitor it already holds.</li>
-<li>Never synchronize on a <code>String</code> literal or boxed <code>Integer</code>: they are interned/cached and shared JVM-wide.</li>
+<li>The <strong>instance lock</strong> (<code>this</code>) and the <strong>class lock</strong> (the <code>Class</code> object) are separate. A static synchronized method does not block an instance one.</li>
+<li>Prefer a <strong>private final lock object</strong> over <code>this</code>. With <code>this</code>, any outside code can do <code>synchronized(yourObject)</code> and deadlock you.</li>
+<li>Locks are <strong>reentrant</strong>: a thread can enter a monitor again that it already holds.</li>
+<li>Never synchronize on a <code>String</code> literal or a boxed <code>Integer</code>: they are pooled or cached and shared across the whole JVM.</li>
 </ul>`
 },
 {
@@ -102,10 +102,10 @@ try {
   level: "beginner", hot: true, tags: ["jmm", "volatile"],
   a: `<p><strong>It does two things:</strong></p>
 <ul>
-<li><strong>Visibility</strong>: a write is flushed to main memory and every subsequent read sees it. Without it, a thread may cache the value in a register forever.</li>
-<li><strong>Ordering</strong>: inserts memory barriers, preventing the compiler/CPU from reordering across it. Everything written <em>before</em> a volatile write is visible to a thread that reads that volatile.</li>
+<li><strong>Visibility</strong>: a write goes to main memory, and every later read sees it. Without it, a thread may keep the value cached in a register forever.</li>
+<li><strong>Ordering</strong>: it adds memory barriers, which stop the compiler and CPU from reordering code across it. Everything written <em>before</em> a volatile write is visible to a thread that reads that volatile.</li>
 </ul>
-<p><strong>It does NOT provide atomicity.</strong> <code>count++</code> is read-modify-write, three operations, so it is still racy on a volatile field.</p>
+<p><strong>It does NOT make things atomic.</strong> <code>count++</code> is a read, a change and a write, three steps, so it still has a race condition on a volatile field.</p>
 <pre><code>// Correct use: a flag
 private volatile boolean running = true;
 public void stop() { running = false; }
@@ -114,14 +114,14 @@ public void run() { while (running) { work(); } }   // without volatile: may loo
 // Incorrect use: a counter
 private volatile int count;
 public void inc() { count++; }   // STILL RACY — use AtomicInteger</code></pre>
-<p>The canonical correct use beyond flags is the <strong>double-checked locking singleton</strong>, where volatile prevents another thread from seeing a partially-constructed object due to reordering of allocation and assignment.</p>`
+<p>The classic correct use, beyond flags, is the <strong>double-checked locking singleton</strong>. There, volatile stops another thread from seeing a half-built object, which could happen if creating the object and assigning it were reordered.</p>`
 },
 {
   q: "What is a race condition, and what is the difference from a data race?",
   level: "beginner", tags: ["jmm"],
   a: `<ul>
-<li>A <strong>data race</strong> is a precise JMM term: two threads access the same memory location, at least one writes, and there is no happens-before ordering between them. The result is <em>undefined</em>, not merely unpredictable.</li>
-<li>A <strong>race condition</strong> is a correctness bug where the outcome depends on timing. You can have one even with fully synchronised code: check-then-act across two atomic calls is the classic case.</li>
+<li>A <strong>data race</strong> is an exact term from the Java Memory Model: two threads access the same memory location, at least one of them writes, and there is no happens-before order between them. The result is <em>undefined</em>, not just unpredictable.</li>
+<li>A <strong>race condition</strong> is a correctness bug where the result depends on timing. You can have one even when every call is synchronised: "check, then act" across two atomic calls is the classic case.</li>
 </ul>
 <pre><code>// No data race (ConcurrentHashMap is thread-safe) but a REAL race condition
 if (!map.containsKey(k)) {      // thread A and B both see false
@@ -129,30 +129,30 @@ if (!map.containsKey(k)) {      // thread A and B both see false
 }
 // Fix: one atomic operation
 map.computeIfAbsent(k, key -&gt; compute());</code></pre>
-<p>The lesson to state: <em>thread-safe components do not compose into a thread-safe program.</em> Atomicity must cover the whole invariant, not each call.</p>`
+<p>The lesson to state: <em>thread-safe parts do not add up to a thread-safe program.</em> The atomic section must cover the whole rule you are protecting, not each call separately.</p>`
 },
 {
   q: "wait(), notify(), notifyAll(). How do they work and why must they be in a loop?",
   level: "advanced", hot: true, tags: ["locks"],
-  a: `<p>These are <code>Object</code> methods and may only be called while holding that object's monitor, otherwise <code>IllegalMonitorStateException</code>. <code>wait()</code> <strong>releases the lock</strong> and parks the thread; <code>notify()</code> wakes one waiter; <code>notifyAll()</code> wakes all. The woken thread must reacquire the lock before continuing.</p>
+  a: `<p>These are <code>Object</code> methods, and you may only call them while holding that object's monitor, otherwise you get <code>IllegalMonitorStateException</code>. <code>wait()</code> <strong>releases the lock</strong> and pauses the thread. <code>notify()</code> wakes one waiting thread, and <code>notifyAll()</code> wakes them all. A woken thread must get the lock back before it carries on.</p>
 <pre><code>synchronized (lock) {
     while (queue.isEmpty()) {     // WHILE, never IF
         lock.wait();
     }
     process(queue.poll());
 }</code></pre>
-<p><strong>Why <code>while</code>:</strong></p>
+<p><strong>Why use <code>while</code>:</strong></p>
 <ol>
-<li><strong>Spurious wakeups</strong> are permitted by the specification. A thread can return from <code>wait()</code> with nobody notifying.</li>
-<li><strong>Barging</strong>: between the notify and your reacquisition of the lock, another thread may have consumed the condition.</li>
+<li><strong>Spurious wakeups</strong> are allowed by the specification: a thread can return from <code>wait()</code> without anyone calling notify.</li>
+<li><strong>Barging</strong>: between the notify and you getting the lock back, another thread may already have used up the condition.</li>
 </ol>
-<p><strong>notify vs notifyAll:</strong> <code>notify()</code> is only safe when all waiters are interchangeable and waiting on the same condition; otherwise you can wake the wrong thread and the right one sleeps forever (a "missed signal" deadlock). Default to <code>notifyAll()</code>, or better, use <code>Condition</code> objects with a <code>ReentrantLock</code>, which allow separate wait sets (<code>notFull</code>, <code>notEmpty</code>).</p>
-<p><code>sleep()</code> vs <code>wait()</code>: <code>sleep</code> is a <code>Thread</code> static that <strong>keeps</strong> the lock; <code>wait</code> is an <code>Object</code> method that <strong>releases</strong> it.</p>`
+<p><strong>notify versus notifyAll:</strong> <code>notify()</code> is only safe when every waiting thread is interchangeable and waiting for the same condition. Otherwise you can wake the wrong thread while the right one sleeps forever (a "missed signal" deadlock). Use <code>notifyAll()</code> by default, or better, use <code>Condition</code> objects with a <code>ReentrantLock</code>, which give you separate waiting groups (<code>notFull</code>, <code>notEmpty</code>).</p>
+<p><code>sleep()</code> versus <code>wait()</code>: <code>sleep</code> is a static <code>Thread</code> method that <strong>keeps</strong> the lock; <code>wait</code> is an <code>Object</code> method that <strong>releases</strong> it.</p>`
 },
 {
   q: "What is a deadlock? How do you detect and prevent it?",
   level: "advanced", hot: true, tags: ["deadlock", "production"],
-  a: `<p>Two or more threads each hold a lock the other needs, so none can proceed. It requires all four Coffman conditions simultaneously: <strong>mutual exclusion, hold-and-wait, no preemption, circular wait</strong>. Break any one and deadlock is impossible.</p>
+  a: `<p>Two or more threads each hold a lock that another needs, so none of them can move. It needs all four Coffman conditions at once: <strong>mutual exclusion, hold and wait, no preemption, and circular wait</strong>. Break any one of them and deadlock cannot happen.</p>
 <pre><code>// Classic deadlock — inconsistent lock ordering
 void transfer(Account from, Account to, BigDecimal amt) {
     synchronized (from) {
@@ -173,8 +173,8 @@ if (fromLock.tryLock(1, SECONDS)) {
     try { if (toLock.tryLock(1, SECONDS)) { try { ... } finally { toLock.unlock(); } } }
     finally { fromLock.unlock(); }
 }</code></pre>
-<p><strong>Detection in production:</strong> <code>jstack &lt;pid&gt;</code> prints "Found one Java-level deadlock" with the exact cycle; <code>jcmd &lt;pid&gt; Thread.print</code>, VisualVM, or <code>ThreadMXBean.findDeadlockedThreads()</code> for programmatic alerting.</p>
-<p>Also name the cousins: <strong>livelock</strong> (threads keep reacting to each other and make no progress) and <strong>starvation</strong> (a thread never gets scheduled or never wins the lock).</p>`
+<p><strong>Finding it in production:</strong> <code>jstack &lt;pid&gt;</code> prints "Found one Java-level deadlock" with the exact cycle. You can also use <code>jcmd &lt;pid&gt; Thread.print</code>, VisualVM, or <code>ThreadMXBean.findDeadlockedThreads()</code> to raise alerts from code.</p>
+<p>Also name its relatives: <strong>livelock</strong> (threads keep reacting to each other and get nowhere) and <strong>starvation</strong> (a thread never gets scheduled, or never wins the lock).</p>`
 },
 {
   q: "Explain the ExecutorService and thread pool parameters",
@@ -186,14 +186,14 @@ if (fromLock.tryLock(1, SECONDS)) {
     workQueue,          // where tasks wait
     threadFactory,      // naming — do this, it saves you in thread dumps
     handler);           // rejection policy</code></pre>
-<p><strong>The submission algorithm, and the counter-intuitive part:</strong></p>
+<p><strong>How a task gets handled, including the surprising part:</strong></p>
 <ol>
-<li>Fewer than <code>core</code> threads → create a new thread.</li>
-<li>Otherwise → <strong>queue the task</strong>.</li>
-<li>Queue full → create threads up to <code>max</code>.</li>
-<li>Queue full and at <code>max</code> → apply the rejection handler.</li>
+<li>Fewer than <code>core</code> threads: create a new thread.</li>
+<li>Otherwise: <strong>put the task in the queue</strong>.</li>
+<li>Queue full: create more threads, up to <code>max</code>.</li>
+<li>Queue full and already at <code>max</code>: use the rejection handler.</li>
 </ol>
-<blockquote><p>With an <strong>unbounded</strong> queue, step 3 is never reached: <code>maximumPoolSize</code> is silently ignored. That is why <code>Executors.newFixedThreadPool</code> can queue millions of tasks until it OOMs.</p></blockquote>
+<blockquote><p>With a queue that has <strong>no size limit</strong>, step 3 is never reached, so <code>maximumPoolSize</code> is quietly ignored. That is why <code>Executors.newFixedThreadPool</code> can queue millions of tasks until it runs out of memory.</p></blockquote>
 <table>
 <tr><th>Factory</th><th>Reality</th></tr>
 <tr><td><code>newFixedThreadPool(n)</code></td><td>Unbounded <code>LinkedBlockingQueue</code> → OOM risk</td></tr>
@@ -201,29 +201,29 @@ if (fromLock.tryLock(1, SECONDS)) {
 <tr><td><code>newSingleThreadExecutor()</code></td><td>Serial execution, unbounded queue</td></tr>
 <tr><td><code>newVirtualThreadPerTaskExecutor()</code></td><td>Java 21: one virtual thread per task</td></tr>
 </table>
-<p><strong>Production advice:</strong> construct <code>ThreadPoolExecutor</code> explicitly with a bounded queue and <code>CallerRunsPolicy</code> (which applies natural backpressure by making the submitter do the work). Size it: CPU-bound ≈ cores + 1; I/O-bound ≈ cores × (1 + wait/compute).</p>
-<p>Always shut down: <code>shutdown()</code> then <code>awaitTermination()</code> then <code>shutdownNow()</code>.</p>`
+<p><strong>Production advice:</strong> build the <code>ThreadPoolExecutor</code> yourself, with a size-limited queue and <code>CallerRunsPolicy</code> (which slows submitters down naturally, by making them do the work themselves). Size it: for CPU-heavy work, about cores + 1; for work that waits on I/O, about cores × (1 + wait time / compute time).</p>
+<p>Always shut it down: <code>shutdown()</code>, then <code>awaitTermination()</code>, then <code>shutdownNow()</code>.</p>`
 },
 {
   q: "What is the Java Memory Model and happens-before?",
   level: "advanced", hot: true, tags: ["jmm"],
-  a: `<p>The JMM defines when a write by one thread becomes <em>visible</em> to another. Without it, compilers, CPUs and caches are free to reorder and cache anything, so "the code order" means nothing across threads.</p>
-<p><strong>happens-before</strong> is the ordering guarantee: if A happens-before B, everything A did is visible to B. The rules you should be able to list:</p>
+  a: `<p>The Java Memory Model (JMM) defines when a write by one thread becomes <em>visible</em> to another. Without it, compilers, CPUs and caches are free to reorder and cache anything, so "the order the code is written in" means nothing across threads.</p>
+<p><strong>happens-before</strong> is the ordering guarantee: if A happens-before B, then everything A did is visible to B. The rules you should be able to list:</p>
 <ol>
-<li><strong>Program order</strong>: within one thread, statements happen-before later ones.</li>
-<li><strong>Monitor lock</strong>: unlocking a monitor happens-before any subsequent lock of the same monitor.</li>
+<li><strong>Program order</strong>: within one thread, each statement happens-before the ones after it.</li>
+<li><strong>Monitor lock</strong>: unlocking a monitor happens-before any later lock of the same monitor.</li>
 <li><strong>Volatile</strong>: a write to a volatile happens-before every later read of it.</li>
-<li><strong>Thread start</strong>: <code>t.start()</code> happens-before anything in <code>t</code>.</li>
-<li><strong>Thread join</strong>: everything in <code>t</code> happens-before <code>t.join()</code> returning.</li>
-<li><strong>Final fields</strong>: correctly constructed final fields are visible without synchronisation.</li>
-<li><strong>Transitivity</strong>: A hb B and B hb C implies A hb C.</li>
+<li><strong>Thread start</strong>: <code>t.start()</code> happens-before anything inside <code>t</code>.</li>
+<li><strong>Thread join</strong>: everything inside <code>t</code> happens-before <code>t.join()</code> returns.</li>
+<li><strong>Final fields</strong>: final fields of a properly built object are visible without synchronisation.</li>
+<li><strong>Transitivity</strong>: if A happens-before B and B happens-before C, then A happens-before C.</li>
 </ol>
-<p>Practical translations: submitting to an executor happens-before the task runs; <code>CountDownLatch.countDown()</code> happens-before <code>await()</code> returns; putting into a <code>BlockingQueue</code> happens-before taking it out. That is why safely publishing an object through a concurrent collection needs no extra synchronisation.</p>`
+<p>What this means in practice: submitting to an executor happens-before the task runs. <code>CountDownLatch.countDown()</code> happens-before <code>await()</code> returns. Putting into a <code>BlockingQueue</code> happens-before taking it out. That is why handing an object over through a concurrent collection needs no extra synchronisation.</p>`
 },
 {
   q: "Atomic classes and CAS. How does AtomicInteger work without locks?",
   level: "advanced", hot: true, tags: ["atomics"],
-  a: `<p>Atomics use <strong>compare-and-swap</strong>, a single CPU instruction (<code>lock cmpxchg</code> on x86) exposed through <code>Unsafe</code>/<code>VarHandle</code>: "if the memory location still holds the expected value, replace it; otherwise fail." <code>incrementAndGet</code> is a retry loop around it.</p>
+  a: `<p>Atomics use <strong>compare-and-swap</strong> (CAS), a single CPU instruction (<code>lock cmpxchg</code> on x86) made available through <code>Unsafe</code>/<code>VarHandle</code>: "if the memory location still holds the value I expect, replace it; otherwise fail." <code>incrementAndGet</code> is a loop that keeps retrying it.</p>
 <pre><code>// Conceptually what incrementAndGet does
 int prev, next;
 do {
@@ -231,11 +231,11 @@ do {
     next = prev + 1;
 } while (!compareAndSet(prev, next));</code></pre>
 <ul>
-<li><strong>Non-blocking</strong>: no thread is ever suspended, so no deadlock and no context-switch cost.</li>
-<li><strong>Under heavy contention</strong>, the retry loop burns CPU. That is why Java 8 added <code>LongAdder</code>/<code>DoubleAdder</code>, which keep per-thread striped cells and sum on read: far faster for hot counters (metrics!) where you write often and read rarely.</li>
-<li><strong>The ABA problem</strong>: a value changes A→B→A and CAS wrongly succeeds. <code>AtomicStampedReference</code> adds a version stamp to solve it.</li>
+<li><strong>Non-blocking</strong>: no thread is ever paused, so there is no deadlock and no context-switch cost.</li>
+<li><strong>When many threads fight over it</strong>, the retry loop burns CPU. That is why Java 8 added <code>LongAdder</code>/<code>DoubleAdder</code>, which keep separate cells for different threads and add them up when you read. They are far faster for busy counters (like metrics) that are written often and read rarely.</li>
+<li><strong>The ABA problem</strong>: a value changes from A to B and back to A, and CAS wrongly succeeds. <code>AtomicStampedReference</code> adds a version number to fix it.</li>
 </ul>
-<p>The family: <code>AtomicInteger/Long/Boolean/Reference</code>, array variants, <code>AtomicIntegerFieldUpdater</code>, and modern <code>VarHandle</code> (Java 9+) which replaces <code>Unsafe</code>.</p>`
+<p>The family: <code>AtomicInteger/Long/Boolean/Reference</code>, the array versions, <code>AtomicIntegerFieldUpdater</code>, and the modern <code>VarHandle</code> (Java 9+), which replaces <code>Unsafe</code>.</p>`
 },
 {
   q: "ReentrantLock vs synchronized. When do you need the explicit lock?",
@@ -263,7 +263,7 @@ public void put(T item) throws InterruptedException {
         lock.unlock();              // ALWAYS in finally
     }
 }</code></pre>
-<p><strong>Default to <code>synchronized</code></strong>: it is simpler, cannot leak a lock, and modern JVMs optimise it well. Reach for <code>ReentrantLock</code> when you specifically need timeout, interruptibility, fairness or multiple conditions. Also mention <code>ReentrantReadWriteLock</code> (many readers, one writer) and <code>StampedLock</code> (Java 8, optimistic reads, but not reentrant).</p>`
+<p><strong>Use <code>synchronized</code> by default</strong>: it is simpler, it cannot leave a lock locked by mistake, and modern JVMs optimise it well. Reach for <code>ReentrantLock</code> when you need a timeout, the ability to be interrupted, fairness, or several conditions. Also mention <code>ReentrantReadWriteLock</code> (many readers, one writer) and <code>StampedLock</code> (Java 8, with optimistic reads, but not reentrant).</p>`
 },
 {
   q: "CompletableFuture. How do you compose asynchronous calls?",
@@ -282,12 +282,12 @@ var orders  = CompletableFuture.supplyAsync(() -&gt; orderClient.byCustomer(id),
 var tickets = CompletableFuture.supplyAsync(() -&gt; ticketClient.byCustomer(id), ioPool);
 CompletableFuture.allOf(orders, tickets).join();
 var view = new CustomerView(orders.join(), tickets.join());</code></pre>
-<p><strong>The distinctions they probe:</strong></p>
+<p><strong>The differences they dig into:</strong></p>
 <ul>
-<li><code>thenApply</code> (returns a value) vs <code>thenCompose</code> (returns another future. The flatMap) vs <code>thenCombine</code> (merges two independent futures).</li>
-<li><code>xxx</code> vs <code>xxxAsync</code>: without <code>Async</code>, the callback may run on the completing thread, which can be a Netty I/O thread you must not block.</li>
-<li><code>exceptionally</code> (recover) vs <code>handle</code> (sees both value and exception) vs <code>whenComplete</code> (side effect, does not change the result).</li>
-<li><strong>Always pass your own executor.</strong> The default is the common ForkJoinPool, sized to cores−1 and shared with parallel streams; one blocking call there starves the whole JVM.</li>
+<li><code>thenApply</code> (returns a value) versus <code>thenCompose</code> (returns another future; this is the flatMap) versus <code>thenCombine</code> (merges two futures that do not depend on each other).</li>
+<li><code>xxx</code> versus <code>xxxAsync</code>: without <code>Async</code>, the callback may run on the thread that finished the future, which could be a Netty I/O thread you must never block.</li>
+<li><code>exceptionally</code> (recover from an error) versus <code>handle</code> (sees both the value and the exception) versus <code>whenComplete</code> (a side effect that does not change the result).</li>
+<li><strong>Always pass your own executor.</strong> The default is the common ForkJoinPool, which has cores − 1 threads and is shared with parallel streams. One blocking call there starves the whole JVM.</li>
 </ul>`
 },
 {
@@ -309,12 +309,12 @@ public Response call(Request r) throws InterruptedException {
     try { return downstream.send(r); }
     finally { permits.release(); }   // finally, always
 }</code></pre>
-<p>The key contrast interviewers want: a latch counts <em>events</em> and cannot be reset; a barrier counts <em>threads</em> and resets automatically for the next round.</p>`
+<p>The key difference interviewers want: a latch counts <em>events</em> and cannot be reset. A barrier counts <em>threads</em>, and resets by itself for the next round.</p>`
 },
 {
   q: "What are virtual threads (Project Loom) and when do they help?",
   level: "advanced", hot: true, tags: ["loom", "modern-java"],
-  a: `<p>Virtual threads (final in <strong>Java 21</strong>) are lightweight threads scheduled by the JVM onto a small pool of OS carrier threads. Creating millions is fine, each starts with a few hundred bytes of heap-allocated stack instead of ~1 MB of native stack.</p>
+  a: `<p>Virtual threads (final in <strong>Java 21</strong>) are lightweight threads that the JVM schedules onto a small pool of operating-system "carrier" threads. Creating millions is fine: each one starts with a few hundred bytes of stack on the heap, instead of about 1 MB of native stack.</p>
 <pre><code>// One virtual thread per task — no pool sizing needed
 try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
     for (var request : requests) {
@@ -322,9 +322,9 @@ try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
     }
 }
 // Spring Boot 3.2+: spring.threads.virtual.enabled=true</code></pre>
-<p><strong>Why they matter:</strong> when a virtual thread blocks on I/O, the JVM <em>unmounts</em> it from the carrier thread, which goes on to run other work. You get the scalability of reactive programming while keeping simple, debuggable, blocking, sequential code, with real stack traces.</p>
-<p><strong>They help</strong> with I/O-bound, high-concurrency workloads (typical microservices calling databases and other services). <strong>They do not help</strong> CPU-bound work. You still cannot exceed your cores.</p>
-<p><strong>Caveats to mention:</strong> pinning. A virtual thread inside a <code>synchronized</code> block holding a lock across blocking I/O cannot unmount (largely fixed in Java 24, but use <code>ReentrantLock</code> to be safe); and thread pools become an anti-pattern since virtual threads are meant to be created per task, not pooled.</p>`
+<p><strong>Why they matter:</strong> when a virtual thread blocks on I/O, the JVM <em>takes it off</em> its carrier thread, and the carrier goes off to run other work. You get the scalability of reactive programming while keeping simple, blocking, step-by-step code that is easy to debug and has real stack traces.</p>
+<p><strong>They help</strong> with work that waits on I/O and has lots of concurrency (typical microservices calling databases and other services). <strong>They do not help</strong> CPU-heavy work, because you still cannot go beyond your number of cores.</p>
+<p><strong>Warnings to mention:</strong> pinning. A virtual thread inside a <code>synchronized</code> block, holding a lock while it does blocking I/O, cannot be taken off its carrier (mostly fixed in Java 24, but use <code>ReentrantLock</code> to be safe). And thread pools become a bad idea, because virtual threads are meant to be created one per task, not pooled.</p>`
 },
 {
   q: "How would you implement a thread-safe singleton?",
@@ -355,13 +355,13 @@ public class ConfigService {
         return instance;
     }
 }</code></pre>
-<p><strong>Why volatile is mandatory in #3:</strong> <code>new</code> is three steps: allocate, run constructor, assign reference. Without volatile, steps 2 and 3 can be reordered, so another thread can see a non-null reference to a half-constructed object. The barrier prevents that.</p>
-<p><strong>In practice with Spring:</strong> just declare a <code>@Component</code>. Spring beans are singletons managed by the container, testable and mockable: unlike a static singleton, which is global mutable state and a testing nightmare.</p>`
+<p><strong>Why volatile is required in #3:</strong> <code>new</code> is three steps: set aside memory, run the constructor, assign the reference. Without volatile, steps 2 and 3 can be swapped, so another thread can see a non-null reference to a half-built object. The memory barrier stops that.</p>
+<p><strong>In practice with Spring:</strong> just declare a <code>@Component</code>. Spring beans are singletons managed by the container, and they are easy to test and mock, unlike a static singleton, which is global changeable state and a nightmare to test.</p>`
 },
 {
   q: "What is ThreadLocal and what is its danger?",
   level: "advanced", tags: ["threadlocal", "memory"],
-  a: `<p><code>ThreadLocal&lt;T&gt;</code> gives each thread its own independent copy of a variable: stored in a map on the <code>Thread</code> object itself.</p>
+  a: `<p><code>ThreadLocal&lt;T&gt;</code> gives each thread its own separate copy of a variable, stored in a map on the <code>Thread</code> object itself.</p>
 <pre><code>private static final ThreadLocal&lt;SimpleDateFormat&gt; FORMAT =
     ThreadLocal.withInitial(() -&gt; new SimpleDateFormat("yyyy-MM-dd"));  // SDF is not thread-safe
 
@@ -369,19 +369,19 @@ public class ConfigService {
 MDC.put("traceId", traceId);         // SLF4J logging context = ThreadLocal
 SecurityContextHolder.getContext();  // Spring Security's authenticated user
 TransactionSynchronizationManager;   // Spring's current transaction/connection</code></pre>
-<p><strong>The danger: memory leaks in thread pools.</strong> Pool threads live forever, so anything you put in a ThreadLocal stays reachable after the request ends. Worse in web containers: the value may reference a classloader, preventing the whole application from being unloaded on redeploy.</p>
+<p><strong>The danger: memory leaks in thread pools.</strong> Pool threads live forever, so anything you put in a ThreadLocal can still be reached after the request ends. It is worse in web servers: the value may point to a classloader, which stops the whole application from being unloaded when you redeploy.</p>
 <pre><code>try {
     context.set(tenantId);
     process();
 } finally {
     context.remove();   // NON-NEGOTIABLE in a pooled environment
 }</code></pre>
-<p><strong>Also note:</strong> ThreadLocals do not propagate to child threads (use <code>InheritableThreadLocal</code>, with its own leak risks) and are invisible across async boundaries. One of the real difficulties of reactive code, which is why Java 21 added <code>ScopedValue</code> as a safer, immutable, automatically-scoped replacement.</p>`
+<p><strong>Also note:</strong> ThreadLocals are not passed to child threads (<code>InheritableThreadLocal</code> does that, with its own leak risks), and they disappear across async boundaries. That is one of the real difficulties of reactive code, and it is why Java 21 added <code>ScopedValue</code> as a safer replacement that cannot be changed and cleans itself up automatically.</p>`
 },
 {
   q: "What is the ForkJoinPool and work stealing?",
   level: "advanced", tags: ["parallel"],
-  a: `<p><code>ForkJoinPool</code> targets divide-and-conquer work. Each worker thread has its own <strong>double-ended queue</strong>: it pushes and pops subtasks at the head (LIFO, good cache locality), and when it runs dry it <strong>steals</strong> from the <em>tail</em> of another thread's queue (FIFO, steals the biggest, oldest chunk). This keeps all cores busy with minimal contention.</p>
+  a: `<p><code>ForkJoinPool</code> is built for divide-and-conquer work. Each worker thread has its own <strong>double-ended queue</strong>. It pushes and pops its own subtasks at the front (last in, first out, which uses the cache well), and when it runs out of work it <strong>steals</strong> from the <em>back</em> of another thread's queue (first in, first out, so it takes the biggest, oldest chunk). This keeps every core busy with very little competition.</p>
 <pre><code>class SumTask extends RecursiveTask&lt;Long&gt; {
     private static final int THRESHOLD = 10_000;
     private final int[] a; private final int lo, hi;
@@ -397,15 +397,15 @@ TransactionSynchronizationManager;   // Spring's current transaction/connection<
         return right + left.join();
     }
 }</code></pre>
-<p>Parallel streams use the <strong>common</strong> ForkJoinPool, sized <code>cores - 1</code> and shared JVM-wide. Blocking inside a parallel stream therefore starves every other parallel stream and every default <code>CompletableFuture</code> in the process. The single most common production misuse.</p>`
+<p>Parallel streams use the <strong>common</strong> ForkJoinPool, which has <code>cores - 1</code> threads and is shared by the whole JVM. So blocking inside a parallel stream starves every other parallel stream and every default <code>CompletableFuture</code> in the process. It is the most common misuse in production.</p>`
 },
 {
   q: "How do you handle exceptions in threads and executors?",
   level: "advanced", tags: ["executors", "production"],
-  a: `<p>An exception escaping <code>run()</code> kills that thread silently. No stack trace unless you catch it. The behaviour differs by submission method, which is the trap:</p>
+  a: `<p>An exception that escapes <code>run()</code> quietly kills that thread, with no stack trace unless you catch it. The behaviour depends on how the task was submitted, and that is the trap:</p>
 <ul>
-<li><code>execute(Runnable)</code> → the exception reaches the thread's <code>UncaughtExceptionHandler</code> and gets printed.</li>
-<li><code>submit(...)</code> → the exception is <strong>captured in the Future and swallowed</strong>. If nobody calls <code>get()</code>, you never learn it happened. This silently loses errors in production.</li>
+<li><code>execute(Runnable)</code>: the exception reaches the thread's <code>UncaughtExceptionHandler</code> and gets printed.</li>
+<li><code>submit(...)</code>: the exception is <strong>caught inside the Future and swallowed</strong>. If nobody calls <code>get()</code>, you never find out it happened. This quietly loses errors in production.</li>
 </ul>
 <pre><code>// 1. Global safety net
 Thread.setDefaultUncaughtExceptionHandler((t, e) -&gt; log.error("Uncaught in {}", t.getName(), e));
@@ -425,23 +425,23 @@ executor.submit(() -&gt; {
 
 // 4. With CompletableFuture
 future.exceptionally(ex -&gt; { log.error("async failed", ex); return fallback; });</code></pre>
-<p>Also handle <code>InterruptedException</code> correctly: either propagate it, or restore the flag with <code>Thread.currentThread().interrupt()</code>. Swallowing it breaks cancellation and graceful shutdown everywhere up the stack.</p>`
+<p>Also handle <code>InterruptedException</code> properly: either pass it on, or set the flag again with <code>Thread.currentThread().interrupt()</code>. Swallowing it breaks cancellation and clean shutdown everywhere further up.</p>`
 },
 {
   q: "What is the difference between concurrency and parallelism?",
   level: "beginner", tags: ["fundamentals"],
   a: `<ul>
-<li><strong>Concurrency</strong>: dealing with many things at once (structure). Tasks make progress in overlapping time periods; a single core can be concurrent by interleaving.</li>
-<li><strong>Parallelism</strong>: doing many things at once (execution). Requires multiple cores.</li>
+<li><strong>Concurrency</strong>: dealing with many things at once (how the work is structured). Tasks make progress in overlapping periods of time, and even a single core can be concurrent by switching between tasks.</li>
+<li><strong>Parallelism</strong>: doing many things at the same moment (how the work runs). It needs several cores.</li>
 </ul>
 <p>Rob Pike's line is the one to use: <em>"Concurrency is about dealing with lots of things at once. Parallelism is about doing lots of things at once."</em></p>
-<p>Practical consequence: a web server handling 10,000 connections on 8 cores is highly concurrent and barely parallel. Optimising it means reducing blocking (async I/O, virtual threads), not adding cores.</p>`
+<p>What this means in practice: a web server handling 10,000 connections on 8 cores is highly concurrent but barely parallel. Making it faster means less blocking (async I/O, virtual threads), not more cores.</p>`
 },
 {
   q: "How do you stop a thread gracefully? Why is stop() deprecated?",
   level: "advanced", tags: ["lifecycle", "production"],
-  a: `<p><code>Thread.stop()</code> was deprecated (and removed in Java 20) because it throws <code>ThreadDeath</code> at an arbitrary bytecode, releasing all locks instantly and leaving shared objects in a <strong>corrupted, half-updated state</strong>: unrecoverable and undetectable.</p>
-<p><strong>The correct mechanism is cooperative interruption:</strong></p>
+  a: `<p><code>Thread.stop()</code> was deprecated (and removed in Java 20) because it throws <code>ThreadDeath</code> at any random point in the bytecode. That releases every lock at once and leaves shared objects <strong>corrupted and half-updated</strong>, in a way you can neither recover from nor detect.</p>
+<p><strong>The correct way is cooperative interruption:</strong></p>
 <pre><code>class Worker implements Runnable {
     public void run() {
         while (!Thread.currentThread().isInterrupted()) {
@@ -457,8 +457,8 @@ future.exceptionally(ex -&gt; { log.error("async failed", ex); return fallback; 
     }
 }
 thread.interrupt();   // request, not command</code></pre>
-<p>Interruption is only a <em>request</em>: it sets a flag, and blocking methods (<code>sleep</code>, <code>wait</code>, <code>take</code>, <code>join</code>) respond by throwing <code>InterruptedException</code>. Code that never checks the flag or never blocks will not stop, so long CPU loops must poll <code>isInterrupted()</code> themselves. Note that <code>InputStream.read()</code> on a socket is <em>not</em> interruptible; close the socket instead.</p>
-<p>For executors: <code>shutdown()</code> stops accepting work and drains the queue; <code>shutdownNow()</code> interrupts running tasks and returns the pending ones.</p>`
+<p>Interruption is only a <em>request</em>: it sets a flag, and blocking methods (<code>sleep</code>, <code>wait</code>, <code>take</code>, <code>join</code>) respond by throwing <code>InterruptedException</code>. Code that never checks the flag and never blocks will not stop, so long CPU loops must check <code>isInterrupted()</code> themselves. Note that <code>InputStream.read()</code> on a socket can <em>not</em> be interrupted; close the socket instead.</p>
+<p>For executors: <code>shutdown()</code> stops taking new work and lets the queue finish. <code>shutdownNow()</code> interrupts the running tasks and hands back the ones still waiting.</p>`
 },
 {
   q: "Explain the producer-consumer problem and implement it three ways",
@@ -493,26 +493,26 @@ private final ReentrantLock lock = new ReentrantLock();
 private final Condition notFull = lock.newCondition(), notEmpty = lock.newCondition();
 // put: while(full) notFull.await(); ... notEmpty.signal();
 // take: while(empty) notEmpty.await(); ... notFull.signal();</code></pre>
-<p>Version 3 is strictly better than 2 because <code>signal()</code> on a specific condition wakes only the threads that can actually proceed, avoiding the thundering herd of <code>notifyAll()</code>.</p>`
+<p>Version 3 is better than 2 in every way, because <code>signal()</code> on a specific condition only wakes the threads that can actually continue, avoiding the stampede that <code>notifyAll()</code> causes.</p>`
 },
 {
   q: "You see high CPU in production on a Java service. How do you find the cause?",
   level: "advanced", hot: true, tags: ["production", "debugging"],
   a: `<ol>
-<li><strong>Confirm it is the JVM:</strong> <code>top</code> → note the PID.</li>
-<li><strong>Find the hot thread:</strong> <code>top -H -p &lt;pid&gt;</code> gives per-thread CPU. Take the offending TID and convert to hex: <code>printf '%x\\n' &lt;tid&gt;</code>.</li>
-<li><strong>Take a thread dump:</strong> <code>jstack &lt;pid&gt; &gt; dump.txt</code> (three dumps, ten seconds apart, so you can see what is <em>stuck</em> versus <em>churning</em>). Search the hex TID as <code>nid=0x...</code> and read that stack.</li>
-<li><strong>Interpret the pattern:</strong>
+<li><strong>Confirm it is the JVM:</strong> run <code>top</code> and note the PID.</li>
+<li><strong>Find the busy thread:</strong> <code>top -H -p &lt;pid&gt;</code> shows CPU per thread. Take the guilty thread ID and turn it into hex: <code>printf '%x\\n' &lt;tid&gt;</code>.</li>
+<li><strong>Take a thread dump:</strong> <code>jstack &lt;pid&gt; &gt; dump.txt</code> (take three dumps, ten seconds apart, so you can tell what is <em>stuck</em> from what is <em>busy</em>). Search for the hex ID as <code>nid=0x...</code> and read that stack.</li>
+<li><strong>Read the pattern:</strong>
   <ul>
-  <li>GC threads hot → memory problem, not CPU. Check <code>jstat -gcutil &lt;pid&gt; 1000</code>; a full GC loop pegs all cores.</li>
-  <li>Your business thread in a tight loop → infinite loop or an O(n²) algorithm on grown data.</li>
-  <li>Many threads in <code>BLOCKED</code> on the same monitor → lock contention.</li>
-  <li>Regex in the stack → catastrophic backtracking (ReDoS).</li>
+  <li>GC threads are busy: it is a memory problem, not a CPU one. Check <code>jstat -gcutil &lt;pid&gt; 1000</code>; a loop of full GCs maxes out every core.</li>
+  <li>Your business thread is in a tight loop: an endless loop, or an O(n²) algorithm on data that has grown.</li>
+  <li>Many threads <code>BLOCKED</code> on the same monitor: lock contention.</li>
+  <li>Regex in the stack: catastrophic backtracking (ReDoS).</li>
   </ul>
 </li>
-<li><strong>Profile properly:</strong> async-profiler or JFR (<code>jcmd &lt;pid&gt; JFR.start duration=60s filename=r.jfr</code>) gives a flame graph that names the method in seconds.</li>
-<li><strong>Correlate with a deploy or traffic change</strong>: Micrometer/Prometheus timelines usually point straight at the release.</li>
+<li><strong>Profile it properly:</strong> async-profiler or JFR (<code>jcmd &lt;pid&gt; JFR.start duration=60s filename=r.jfr</code>) gives a flame graph that names the method within seconds.</li>
+<li><strong>Match it to a deploy or a traffic change</strong>: Micrometer/Prometheus timelines usually point straight at the release.</li>
 </ol>
-<blockquote><p>Give this as a <em>procedure</em>, not a guess. Interviewers score the systematic approach far more than the eventual root cause.</p></blockquote>`
+<blockquote><p>Give this as a <em>procedure</em>, not a guess. Interviewers score the methodical approach far more than the root cause you end up finding.</p></blockquote>`
 }
 ]);

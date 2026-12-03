@@ -1,5 +1,5 @@
 registerCode("heaps", {
-intro: `<p>A heap is a binary tree kept in an array, with one rule: every parent is at least as small as its children (min-heap) or at least as large (max-heap). That is a <strong>partial</strong> order (parents beat children, but siblings are unordered) and the weakness is exactly what makes it cheap to maintain.</p>
+intro: `<p>A heap is a binary tree stored in an array, with one rule: every parent is no bigger than its children (a min-heap), or no smaller (a max-heap). That is only a <strong>partial</strong> order (parents beat their children, but brothers and sisters are in no order), and that looseness is exactly what makes it cheap to keep up to date.</p>
 <table>
 <tr><th>Operation</th><th>Heap</th><th>Sorted array</th><th>Balanced BST</th></tr>
 <tr><td>Find min / max</td><td><strong>O(1)</strong></td><td>O(1)</td><td>O(log n)</td></tr>
@@ -8,16 +8,16 @@ intro: `<p>A heap is a binary tree kept in an array, with one rule: every parent
 <tr><td>Search arbitrary</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
 <tr><td>Build from n items</td><td><strong>O(n)</strong></td><td>O(n log n)</td><td>O(n log n)</td></tr>
 </table>
-<p>Because it lives in an array there are no pointers: for index <code>i</code>, the children are <code>2i+1</code> and <code>2i+2</code> and the parent is <code>(i-1)/2</code>.</p>
-<p><strong>The counter-intuitive rule for top-K:</strong> to keep the k <em>largest</em> values, use a <strong>min</strong>-heap. You need cheap access to the weakest member you are holding, so you know who to evict. Getting this backwards still compiles and still returns numbers, just the wrong ones.</p>
-<p>In Java <code>PriorityQueue</code> is a min-heap by default; pass <code>Comparator.reverseOrder()</code> for a max-heap. Python's <code>heapq</code> is min-only: push negated values for a max-heap.</p>`,
+<p>Because it lives in an array, there are no pointers: for index <code>i</code>, the children are at <code>2i+1</code> and <code>2i+2</code>, and the parent is at <code>(i-1)/2</code>.</p>
+<p><strong>The surprising rule for top-K:</strong> to keep the k <em>largest</em> values, use a <strong>min</strong>-heap. You need quick access to the weakest value you are holding, so you know which one to throw out. Getting this backwards still compiles and still returns numbers, just the wrong ones.</p>
+<p>In Java, <code>PriorityQueue</code> is a min-heap by default; pass <code>Comparator.reverseOrder()</code> for a max-heap. Python's <code>heapq</code> is min-only, so push negative values to get a max-heap.</p>`,
 questions: [
 {
   slug: "build-a-min-heap", n: 92, title: "Build Your Own Min-Heap", difficulty: "medium",
   statement: `<p>Implement a min-heap with insert, extractMin and peek.</p>`,
   approaches: [
     { name: "Array with sift up and sift down", time: "O(log n)", space: "O(n)", best: true,
-      note: "Insert at the end and bubble up; extract by moving the last element to the root and sinking it. Heapifying an existing array bottom-up is O(n), not O(n log n). Most nodes are near the leaves and barely move.",
+      note: "Insert at the end and move it up; to take the minimum, move the last element to the root and sink it down. Building a heap from an existing array from the bottom up is O(n), not O(n log n), because most nodes are near the leaves and barely move.",
       java: `public class MinHeap {
     private int[] data = new int[16];
     private int size = 0;
@@ -117,14 +117,14 @@ questions: [
             self._data[i], self._data[smallest] = self._data[smallest], self._data[i]
             i = smallest` }
   ],
-  note: `<p>Watch <code>extractMin</code> when the heap empties: moving <code>data[--size]</code> to index 0 is fine in Java because the slot is then outside the live range, but the Python version must not write back at all when the list is empty.</p>`
+  note: `<p>Watch <code>extractMin</code> when the heap becomes empty: moving <code>data[--size]</code> to index 0 is fine in Java, because that slot is then outside the part in use, but the Python version must not write anything back when the list is empty.</p>`
 },
 {
   slug: "kth-largest", n: 93, title: "K-th Largest Element", difficulty: "medium",
   statement: `<p>Find the k-th largest value in an unsorted array.</p>`,
   approaches: [
     { name: "Sort and index", time: "O(n log n)", space: "O(1)",
-      note: "One line, and perfectly acceptable if you state the cost. It orders everything to answer one question.",
+      note: "One line, and perfectly acceptable if you state the cost. It sorts everything to answer one question.",
       java: `public static int kthLargest(int[] a, int k) {
     Arrays.sort(a);
     return a[a.length - k];
@@ -132,7 +132,7 @@ questions: [
       python: `def kth_largest(a: list[int], k: int) -> int:
     return sorted(a)[-k]` },
     { name: "Min-heap of size k", time: "O(n log k)", space: "O(k)", best: true,
-      note: "Hold only the k largest seen so far; the root is the weakest of them, which is the k-th largest overall. Works on a stream, where sorting is impossible.",
+      note: "Keep only the k largest values seen so far. The root is the smallest of them, which is the k-th largest overall. It also works on a stream, where sorting is impossible.",
       java: `public static int kthLargest(int[] a, int k) {
     PriorityQueue<Integer> heap = new PriorityQueue<>();   // min-heap
     for (int x : a) {
@@ -151,7 +151,7 @@ def kth_largest(a: list[int], k: int) -> int:
             heapq.heappop(heap)
     return heap[0]` },
     { name: "Quickselect", time: "O(n) average", space: "O(1)",
-      note: "Partition like quicksort but recurse into only ONE side. That single word is why it is O(n) while quicksort is O(n log n): n + n/2 + n/4 + … = 2n. Worst case O(n²), mitigated by a random pivot.",
+      note: "Split around a pivot like quicksort, but carry on into only ONE side. That one change is why it is O(n) while quicksort is O(n log n): n + n/2 + n/4 + … = 2n. The worst case is O(n²), which a random pivot makes very unlikely.",
       java: `public static int kthLargest(int[] a, int k) {
     int target = a.length - k;                 // k-th largest = this index sorted
     int lo = 0, hi = a.length - 1;
@@ -202,7 +202,7 @@ def _partition(a: list[int], lo: int, hi: int, pivot_index: int) -> int:
     a[i], a[hi] = a[hi], a[i]
     return i` }
   ],
-  note: `<p>Which to choose: <strong>heap</strong> if the data streams or k is tiny relative to n; <strong>quickselect</strong> if everything is in memory and you want one answer; <strong>sort</strong> if you will need other order statistics too.</p>`
+  note: `<p>Which to choose: a <strong>heap</strong> if the data arrives as a stream, or k is tiny compared with n; <strong>quickselect</strong> if everything is in memory and you want one answer; <strong>sorting</strong> if you will need other positions too.</p>`
 },
 {
   slug: "top-k-frequent", n: 94, title: "Top K Most Frequent Numbers", difficulty: "medium",
@@ -222,7 +222,7 @@ def _partition(a: list[int], lo: int, hi: int, pivot_index: int) -> int:
 def top_k(a: list[int], k: int) -> list[int]:
     return [v for v, _ in Counter(a).most_common(k)]` },
     { name: "Count, then a min-heap of k", time: "O(n log k)", space: "O(n)",
-      note: "Better when k is much smaller than the number of distinct values. You never order the whole map.",
+      note: "Better when k is much smaller than the number of different values. You never sort the whole map.",
       java: `public static int[] topK(int[] a, int k) {
     Map<Integer, Integer> count = new HashMap<>();
     for (int x : a) count.merge(x, 1, Integer::sum);
@@ -249,7 +249,7 @@ def top_k(a: list[int], k: int) -> list[int]:
             heapq.heappop(heap)
     return [value for _, value in sorted(heap, reverse=True)]` },
     { name: "Bucket by frequency", time: "O(n)", space: "O(n)", best: true,
-      note: "A frequency cannot exceed n, so index buckets by count and read from the top down. Linear, because nothing is ever sorted or heaped.",
+      note: "A count can never be more than n, so make one bucket per count and read them from the top down. Linear, because nothing is ever sorted or put in a heap.",
       java: `public static int[] topK(int[] a, int k) {
     Map<Integer, Integer> count = new HashMap<>();
     for (int x : a) count.merge(x, 1, Integer::sum);
@@ -285,20 +285,20 @@ def top_k(a: list[int], k: int) -> list[int]:
                 return out
     return out` }
   ],
-  note: `<p>Bucket sort works here only because frequencies are bounded by n. That is the same reason counting sort beats the comparison lower bound: a bounded key range lets you index instead of compare.</p>`
+  note: `<p>Bucket sort only works here because counts can never exceed n. It is the same reason counting sort beats the limit for comparison sorts: when keys fall in a known range, you can use them as indexes instead of comparing them.</p>`
 },
 {
   slug: "merge-k-sorted-lists", n: 95, title: "Merge K Sorted Lists", difficulty: "hard",
   statement: `<p>Merge k sorted linked lists into one sorted list.</p>`,
   approaches: [
     { name: "Merge one at a time", time: "O(N·k)", space: "O(1)",
-      note: "Merging the accumulated result with each new list re-walks the growing prefix k times.",
+      note: "Merging the result so far with each new list walks over the growing result again k times.",
       java: `// result = merge(result, lists[i]) for each i.
 // The accumulated list is traversed again every round: O(N*k).`,
       python: `# result = merge(result, lists[i]) for each i.
 # The accumulated list is traversed again every round: O(N*k).` },
     { name: "Min-heap of the k heads", time: "O(N log k)", space: "O(k)", best: true,
-      note: "Keep one node from each list in a heap. Pop the smallest, append it, push its successor. The heap never exceeds k entries.",
+      note: "Keep one node from each list in a heap. Pop the smallest, add it to the result, and push the next node from its list. The heap never holds more than k entries.",
       java: `public static ListNode mergeK(ListNode[] lists) {
     PriorityQueue<ListNode> heap =
         new PriorityQueue<>((x, y) -> Integer.compare(x.val, y.val));
@@ -331,7 +331,7 @@ def merge_k(lists: list) -> object:
             heapq.heappush(heap, (node.next.val, i, node.next))
     return dummy.next` },
     { name: "Pairwise merging", time: "O(N log k)", space: "O(1)",
-      note: "Merge lists in pairs, halving the count each round. The merge step of merge sort applied across lists. Same bound, no heap, O(1) extra space.",
+      note: "Merge the lists in pairs, halving the number of lists each round. It is merge sort's merge step, applied across lists. Same bound, no heap, and O(1) extra space.",
       java: `public static ListNode mergeK(ListNode[] lists) {
     if (lists.length == 0) return null;
     int n = lists.length;
@@ -355,14 +355,14 @@ def merge_k(lists: list) -> object:
         lists = merged
     return lists[0]` }
   ],
-  note: `<p>The Python heap needs the index <code>i</code> as a tie-breaker: when two nodes share a value, <code>heapq</code> would otherwise try to compare the node objects themselves and raise a TypeError. Java sidesteps it because the comparator only ever looks at <code>val</code>.</p>`
+  note: `<p>The Python heap needs the index <code>i</code> as a tie-breaker: when two nodes have the same value, <code>heapq</code> would otherwise try to compare the node objects themselves, and raise a TypeError. Java avoids this, because the comparator only ever looks at <code>val</code>.</p>`
 },
 {
   slug: "running-median", n: 96, title: "Running Median of a Stream", difficulty: "hard",
   statement: `<p>Numbers arrive one at a time. After each, report the median so far.</p>`,
   approaches: [
     { name: "Keep a sorted list", time: "O(n) per insert", space: "O(n)",
-      note: "Binary search for the position, then insert, but the insert itself shifts elements, so it is linear.",
+      note: "Binary search for the position, then insert, but the insert itself shifts elements along, so it is linear.",
       java: `// Collections.binarySearch to find the slot, then list.add(i, v).
 // The shift makes each insert O(n).`,
       python: `import bisect
@@ -373,7 +373,7 @@ def add(sorted_values: list[int], v: int) -> float:
     mid = n // 2
     return sorted_values[mid] if n % 2 else (sorted_values[mid - 1] + sorted_values[mid]) / 2` },
     { name: "Two heaps", time: "O(log n) per insert", space: "O(n)", best: true,
-      note: "A max-heap for the lower half, a min-heap for the upper. The median is at one or both tops. Keep the sizes within one of each other and rebalance after every insert.",
+      note: "A max-heap for the lower half and a min-heap for the upper half. The median is at the top of one or both. Keep their sizes within one of each other, and rebalance after every insert.",
       java: `public class MedianFinder {
     private final PriorityQueue<Integer> low =
         new PriorityQueue<>(Comparator.reverseOrder());   // max-heap, lower half
@@ -413,7 +413,7 @@ class MedianFinder:
             return -self._low[0]
         return (-self._low[0] + self._high[0]) / 2` }
   ],
-  note: `<p>The funnel: push into <code>low</code>, immediately move its top to <code>high</code>, then rebalance: is what guarantees every value in <code>low</code> is at most every value in <code>high</code> without any comparison logic of your own.</p>
-<p>If the window is bounded rather than unbounded, this becomes "median of a sliding window", which needs lazy deletion or an indexed multiset.</p>`
+  note: `<p>The funnel (push into <code>low</code>, straight away move its top to <code>high</code>, then rebalance) is what guarantees every value in <code>low</code> is no bigger than every value in <code>high</code>, without any comparison logic of your own.</p>
+<p>If only the most recent values count, this becomes "median of a sliding window", which needs lazy deletion or an indexed multiset.</p>`
 }
 ]});

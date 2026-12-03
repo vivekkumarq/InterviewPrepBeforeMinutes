@@ -17,12 +17,12 @@ appendTopic("angular", [
   <rect class="dg-box" x="458" y="138" width="106" height="30" rx="6"/><text class="dg-s" x="511" y="158" text-anchor="middle">not checked</text>
 </svg>
 </figure>
-<p>Zone.js monkey-patches every async API: <code>setTimeout</code>, <code>addEventListener</code>, XHR, promises. When one completes, Angular runs change detection over the <strong>whole component tree, top to bottom</strong>, re-evaluating every template binding. On a large app that is thousands of expression evaluations per click.</p>
-<p><strong><code>OnPush</code> narrows it.</strong> A component is only re-checked when one of these happens:</p>
+<p>Zone.js patches every async browser API: <code>setTimeout</code>, <code>addEventListener</code>, XHR and promises. When one of them finishes, Angular runs change detection over the <strong>whole component tree, from top to bottom</strong>, working out every template binding again. In a large app, that is thousands of expressions for each click.</p>
+<p><strong><code>OnPush</code> cuts that down.</strong> A component is only checked again when one of these happens:</p>
 <ol>
-<li>An <code>@Input()</code> <strong>reference</strong> changes (<code>===</code> comparison: mutating an object in place does nothing)</li>
-<li>An event fires from within the component's own template</li>
-<li>An <code>async</code> pipe in its template emits</li>
+<li>An <code>@Input()</code> <strong>reference</strong> changes (it compares with <code>===</code>, so changing an object in place does nothing)</li>
+<li>An event fires from the component's own template</li>
+<li>An <code>async</code> pipe in its template produces a value</li>
 <li>Something calls <code>markForCheck()</code> on its <code>ChangeDetectorRef</code></li>
 </ol>
 <pre><code>@Component({
@@ -43,7 +43,7 @@ export class OrderListComponent {
   // ✔ new reference
   addGood(o: Order) { this.orders.update(list =&gt; [...list, o]); }
 }</code></pre>
-<p><strong>The modern answer, signals.</strong> Since Angular 16, signals give <em>fine-grained</em> reactivity: a signal read in a template registers a dependency, and when it changes Angular marks only the components that actually read it. With <code>provideZonelessChangeDetection()</code> (stable in v20) Zone.js is dropped entirely. No global tree traversal at all, and a smaller bundle.</p>
+<p><strong>The modern answer is signals.</strong> Since Angular 16, signals give <em>fine-grained</em> updates: reading a signal in a template records a dependency, and when the signal changes, Angular marks only the components that actually read it. With <code>provideZonelessChangeDetection()</code> (stable in v20), Zone.js is dropped completely. There is no walk over the whole tree at all, and the bundle gets smaller.</p>
 <pre><code>// Signals: computed values are memoised and only recompute when a dependency changes
 count    = signal(0);
 doubled  = computed(() =&gt; this.count() * 2);
@@ -51,7 +51,7 @@ effect(() =&gt; console.log('count is', this.count()));
 
 // Interop with RxJS
 orders = toSignal(this.http.get&lt;Order[]&gt;('/api/orders'), { initialValue: [] });</code></pre>
-<p><strong>The debugging tip that impresses:</strong> "If something is slow I profile before changing anything, Angular DevTools' change detection profiler shows exactly which components are being checked and how long each takes. The usual culprits are a function call in a template (re-evaluated on every cycle) and a missing <code>track</code> in a list, which destroys and recreates every DOM node."</p>`
+<p><strong>A debugging tip that impresses:</strong> "If something is slow, I profile it before changing anything. The change detection profiler in Angular DevTools shows exactly which components are checked and how long each takes. The usual causes are a function call in a template, which runs on every cycle, and a missing <code>track</code> in a list, which throws away and rebuilds every DOM node."</p>`
 },
 {
   q: "How do you handle HTTP errors, retries and loading state properly in Angular?",
@@ -102,7 +102,7 @@ orders$ = this.search$.pipe(
     )
   )
 );</code></pre>
-<p><strong>Note where <code>catchError</code> sits</strong>: inside the <code>switchMap</code>, not outside. If it were on the outer stream, one error would complete the whole observable and the search box would stop working permanently. This is the single most common RxJS bug in Angular code.</p>
+<p><strong>Notice where <code>catchError</code> sits</strong>: inside the <code>switchMap</code>, not outside it. If it were on the outer stream, one error would end the whole observable, and the search box would stop working for good. This is the single most common RxJS bug in Angular code.</p>
 <table>
 <tr><th>Operator</th><th>On a new emission</th><th>Use for</th></tr>
 <tr><td><code>switchMap</code></td><td>Cancels the in-flight one</td><td>Search, autocomplete, navigation</td></tr>
@@ -110,7 +110,7 @@ orders$ = this.search$.pipe(
 <tr><td><code>mergeMap</code></td><td>Runs in parallel</td><td>Independent parallel requests</td></tr>
 <tr><td><code>exhaustMap</code></td><td>Ignores new until done</td><td><strong>Submit buttons</strong>: prevents double submission</td></tr>
 </table>
-<p><strong>And unsubscription:</strong> <code>HttpClient</code> observables complete on their own, but long-lived streams leak. Use the <code>async</code> pipe, or <code>takeUntilDestroyed()</code>, rather than manually tracking subscriptions.</p>`
+<p><strong>And unsubscribing:</strong> <code>HttpClient</code> observables finish on their own, but streams that live a long time leak. Use the <code>async</code> pipe, or <code>takeUntilDestroyed()</code>, instead of keeping track of subscriptions by hand.</p>`
 },
 {
   q: "What are standalone components, and how do you structure a modern Angular application?",
@@ -150,8 +150,8 @@ export const routes: Routes = [
   { path: 'admin',
     loadComponent: () =&gt; import('./admin/admin.component').then(m =&gt; m.AdminComponent) }
 ];</code></pre>
-<p><strong>Why standalone is better:</strong> the dependency graph is explicit at the component instead of hidden in a shared module that imports forty things; tree-shaking works properly, so bundles shrink; lazy loading is per-component rather than per-module; and testing needs no <code>TestBed.configureTestingModule</code> ceremony.</p>
-<p><strong>Folder structure that scales</strong>: feature-first, not type-first:</p>
+<p><strong>Why standalone is better:</strong> each component shows its dependencies right there, instead of hiding them in a shared module that imports forty things. Tree-shaking works properly, so bundles get smaller. Lazy loading works per component instead of per module. And tests no longer need the <code>TestBed.configureTestingModule</code> ceremony.</p>
+<p><strong>A folder structure that scales</strong> is organised by feature, not by type:</p>
 <pre><code>src/app/
   core/            # singletons: auth, interceptors, error handling — provided once
   shared/          # dumb reusable components, pipes, directives
@@ -173,7 +173,7 @@ export const routes: Routes = [
 <tr><td><code>@ViewChild</code></td><td><code>viewChild()</code> signal query</td></tr>
 <tr><td>Constructor injection</td><td><code>inject()</code>: works in functions, guards and interceptors</td></tr>
 </table>
-<p><strong>The migration answer:</strong> "Standalone and NgModules interoperate, so I migrate incrementally: <code>ng generate @angular/core:standalone</code> automates most of it. New features go standalone from day one; old modules get converted when they are touched, not in a big-bang rewrite."</p>`
+<p><strong>The migration answer:</strong> "Standalone components and NgModules work together, so I migrate step by step. <code>ng generate @angular/core:standalone</code> does most of it automatically. New features are standalone from day one, and old modules are converted when someone works on them, not in one big rewrite."</p>`
 },
 {
   q: "How does Angular's dependency injection hierarchy work?",
@@ -195,7 +195,7 @@ export class AuthService { }              // singleton, removed from the bundle 
 export class OrderFormComponent {
   private store = inject(OrderFormStore); // each form gets its own state
 }</code></pre>
-<p><strong>Resolution walks up the injector tree:</strong> element injector → parent elements → the component's own module/route injector → the root environment injector → <code>NullInjector</code>, which throws <code>NG0201: No provider for X</code>. That error simply means the chain ran out.</p>
+<p><strong>Angular looks for a provider by walking up the injector tree:</strong> the element injector, then parent elements, then the component's own module or route injector, then the root environment injector, and finally <code>NullInjector</code>, which throws <code>NG0201: No provider for X</code>. That error just means it ran out of places to look.</p>
 <pre><code>// Modifiers control the walk
 constructor() {
   const a = inject(Foo, { optional: true });   // null instead of throwing
@@ -208,7 +208,7 @@ constructor() {
 export const API_URL = new InjectionToken&lt;string&gt;('API_URL', {
   providedIn: 'root', factory: () =&gt; environment.apiUrl
 });</code></pre>
-<p><strong>The classic gotcha to raise unprompted:</strong> a service <code>providedIn: 'root'</code> is a true singleton even when first injected inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own instance, so two lazy features each declaring the same service get two copies and two separate caches, which produces "my state resets when I navigate" bugs. Root for shared state, route providers for genuinely feature-local state.</p>
-<p><strong>Why DI matters in practice:</strong> it makes testing trivial (override any provider in a test with a fake, no mocking framework required) and lets you swap implementations (a mock payment gateway in dev, the real one in prod) with a single provider change rather than an edit in every consumer.</p>`
+<p><strong>The classic catch to raise without being asked:</strong> a service with <code>providedIn: 'root'</code> is a true single shared copy, even when it is first used inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own copy. So two lazy features that both list the same service get two copies and two separate caches, which causes "my state resets when I navigate" bugs. Use root for shared state, and route providers only for state that really belongs to one feature.</p>
+<p><strong>Why DI matters in practice:</strong> it makes testing easy (swap any provider for a fake in a test, with no mocking framework needed), and it lets you switch implementations (a fake payment gateway in development, the real one in production) by changing one provider instead of editing every place that uses it.</p>`
 }
 ]);

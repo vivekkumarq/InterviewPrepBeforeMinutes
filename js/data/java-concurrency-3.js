@@ -44,8 +44,8 @@ private final Condition evenTurn = lock.newCondition();
 private final Semaphore odd = new Semaphore(1), even = new Semaphore(0);
 void printOdd()  { odd.acquire();  print(n++); even.release(); }
 void printEven() { even.acquire(); print(n++); odd.release(); }</code></pre>
-<p><strong>The three things they are checking:</strong> that you use <code>while</code> rather than <code>if</code> around <code>wait()</code> (spurious wakeups are permitted by the specification); that you call <code>notifyAll()</code> rather than <code>notify()</code> so you cannot wake the wrong waiter and deadlock; and that you handle termination so neither thread blocks forever at the end.</p>
-<p><strong>Say the Semaphore version last</strong>: it is the answer a senior engineer gives, because the ping-pong turn-taking is exactly what a binary semaphore pair expresses, with no condition predicate to get wrong.</p>`
+<p><strong>The three things they are checking:</strong> that you use <code>while</code>, not <code>if</code>, around <code>wait()</code> (the specification allows spurious wakeups). That you call <code>notifyAll()</code>, not <code>notify()</code>, so you cannot wake the wrong waiting thread and deadlock. And that you handle the ending, so neither thread waits forever at the end.</p>
+<p><strong>Give the Semaphore version last.</strong> It is the answer a senior engineer gives, because taking turns back and forth is exactly what a pair of binary semaphores expresses, with no condition to get wrong.</p>`
 },
 {
   q: "What is the difference between CountDownLatch and CyclicBarrier with a real use case?",
@@ -99,8 +99,8 @@ for (int i = 0; i &lt; 3; i++) {
 <tr><td>Barrier action</td><td>None</td><td>Optional <code>Runnable</code> per cycle</td></tr>
 <tr><td>On failure</td><td>Others unaffected</td><td>Barrier <em>breaks</em>: everyone gets <code>BrokenBarrierException</code></td></tr>
 </table>
-<p><strong>Real uses:</strong> a latch for application startup readiness or for firing N test threads simultaneously (the "starting gun" in a concurrency test). A barrier for iterative parallel work (simulations, matrix phases, multi-round batch processing) where every worker must finish round <em>k</em> before any starts <em>k+1</em>.</p>
-<p><strong>The "broken barrier" behaviour is the detail interviewers probe:</strong> if one thread times out, is interrupted, or throws, the barrier breaks for <em>everyone</em>. That is deliberate: partial progress in a phased computation is usually worse than failing fast.</p>`
+<p><strong>Real uses:</strong> a latch for checking that an application has finished starting up, or for starting N test threads at exactly the same time (the "starting gun" in a concurrency test). A barrier for parallel work done in rounds (simulations, matrix steps, batch processing in several rounds), where every worker must finish round <em>k</em> before any of them starts <em>k+1</em>.</p>
+<p><strong>The "broken barrier" behaviour is the detail interviewers dig into:</strong> if one thread times out, is interrupted, or throws, the barrier breaks for <em>everyone</em>. That is on purpose: in work done in phases, half-finished progress is usually worse than failing fast.</p>`
 },
 {
   q: "How do you implement a thread-safe counter. Compare four approaches",
@@ -138,8 +138,8 @@ class BrokenCounter {
 <tr><td><code>AtomicLong</code></td><td><strong>Best</strong></td><td>Degrades: CAS retries burn CPU</td><td>O(1) exact</td></tr>
 <tr><td><code>LongAdder</code></td><td>Slightly more memory</td><td><strong>Best</strong>: different threads hit different cells</td><td>O(cells) sum</td></tr>
 </table>
-<p><strong>Why <code>LongAdder</code> wins under contention</strong>: and this is the part that impresses: <code>AtomicLong</code> keeps one memory location, so every thread's CAS invalidates the same cache line on every other core (false sharing). <code>LongAdder</code> keeps an array of padded <code>Cell</code>s, so threads increment <em>different</em> cache lines with no interference, and <code>sum()</code> adds them up on read.</p>
-<p>Use <code>LongAdder</code> when you write far more often than you read: metrics, request counters, hit counts. Use <code>AtomicLong</code> when you need an exact value on every read, or a <code>compareAndSet</code>. Never use <code>volatile</code> for a counter: it guarantees visibility, not atomicity, and <code>count++</code> is three operations.</p>`
+<p><strong>Why <code>LongAdder</code> wins when threads compete</strong>, and this is the part that impresses: <code>AtomicLong</code> keeps one memory location, so every thread's CAS invalidates the same cache line on every other core (false sharing). <code>LongAdder</code> keeps an array of padded <code>Cell</code>s, so threads add to <em>different</em> cache lines without getting in each other's way, and <code>sum()</code> adds them all up when you read.</p>
+<p>Use <code>LongAdder</code> when you write far more often than you read: metrics, request counters, hit counts. Use <code>AtomicLong</code> when you need the exact value on every read, or a <code>compareAndSet</code>. Never use <code>volatile</code> for a counter: it guarantees visibility, not atomicity, and <code>count++</code> is three operations.</p>`
 },
 {
   q: "What is the difference between submit() and execute() in an ExecutorService?",
@@ -148,7 +148,7 @@ class BrokenCounter {
   a: `<pre><code>executor.execute(Runnable);              // void, from the Executor interface
 Future&lt;?&gt; f = executor.submit(Runnable); // returns a Future
 Future&lt;T&gt; f = executor.submit(Callable); // returns a Future carrying a result</code></pre>
-<p><strong>The difference that actually matters is exception handling</strong>, and it silently loses errors in production:</p>
+<p><strong>The difference that really matters is how exceptions are handled</strong>, and it quietly loses errors in production:</p>
 <pre><code>// execute() — the exception reaches the thread's UncaughtExceptionHandler
 executor.execute(() -&gt; { throw new RuntimeException("boom"); });
 // Console shows: Exception in thread "pool-1-thread-1" java.lang.RuntimeException: boom
@@ -159,7 +159,7 @@ executor.submit(() -&gt; { throw new RuntimeException("boom"); });
 
 Future&lt;?&gt; f = executor.submit(task);
 f.get();   // ONLY here does it surface, wrapped in ExecutionException</code></pre>
-<p>Teams lose scheduled work this way for months. A nightly job throws, <code>submit()</code> hides it, and nobody notices until someone asks why a report is missing.</p>
+<p>Teams lose scheduled work like this for months. A nightly job throws, <code>submit()</code> hides it, and nobody notices until someone asks why a report is missing.</p>
 <pre><code>// The fixes
 // 1. Never let it escape the task
 executor.submit(() -&gt; {
@@ -182,7 +182,7 @@ var pool = new ThreadPoolExecutor(...) {
 // 3. With CompletableFuture
 CompletableFuture.runAsync(task, pool)
     .exceptionally(ex -&gt; { log.error("async failed", ex); return null; });</code></pre>
-<p><strong>Summary line:</strong> "<code>execute</code> is fire-and-forget with a visible failure; <code>submit</code> gives you a handle but makes failure invisible unless you call <code>get()</code>. In production I always catch inside the task, because relying on someone remembering to inspect a Future is not a strategy."</p>`
+<p><strong>In one line:</strong> "<code>execute</code> is fire-and-forget, and you can see when it fails. <code>submit</code> gives you a handle, but hides failures unless you call <code>get()</code>. In production I always catch inside the task, because relying on someone remembering to check a Future is not a plan."</p>`
 },
 {
   q: "Explain the producer-consumer problem and solve it with BlockingQueue",
@@ -231,20 +231,20 @@ CompletableFuture.runAsync(task, pool)
         }
     }
 }</code></pre>
-<p><strong>Why <code>BlockingQueue</code> replaces <code>wait</code>/<code>notify</code> entirely:</strong> it handles the blocking, the signalling, and the condition predicate internally, so there is no spurious-wakeup loop to get wrong and no lost-notification deadlock.</p>
-<p><strong>The point that separates a production answer: always bound the queue.</strong> <code>LinkedBlockingQueue</code> with no capacity is unbounded, so a slow consumer turns into an <code>OutOfMemoryError</code> instead of visible backpressure. A bounded queue makes the system tell you it is overloaded.</p>
-<p><strong>Implementations to name:</strong> <code>ArrayBlockingQueue</code> (bounded, single lock), <code>LinkedBlockingQueue</code> (separate head/tail locks, better throughput), <code>SynchronousQueue</code> (zero capacity. A direct handoff, used by <code>newCachedThreadPool</code>), <code>PriorityBlockingQueue</code>, and <code>DelayQueue</code> for scheduled retries.</p>`
+<p><strong>Why <code>BlockingQueue</code> completely replaces <code>wait</code>/<code>notify</code>:</strong> it handles the waiting, the signalling and the condition check inside itself, so there is no spurious-wakeup loop to get wrong and no lost-notification deadlock.</p>
+<p><strong>The point that makes it a production answer: always put a size limit on the queue.</strong> A <code>LinkedBlockingQueue</code> with no capacity has no limit, so a slow consumer turns into an <code>OutOfMemoryError</code> instead of visible backpressure. A size-limited queue makes the system tell you when it is overloaded.</p>
+<p><strong>Implementations to name:</strong> <code>ArrayBlockingQueue</code> (size-limited, one lock), <code>LinkedBlockingQueue</code> (separate locks for the front and back, so better throughput), <code>SynchronousQueue</code> (zero capacity: a direct hand-off, used by <code>newCachedThreadPool</code>), <code>PriorityBlockingQueue</code>, and <code>DelayQueue</code> for scheduled retries.</p>`
 },
 {
   q: "What is a ThreadPoolExecutor's rejection policy and when does it trigger?",
   level: "advanced", tags: ["executors", "production"],
   companies: ["Amazon", "Flipkart", "Walmart", "PayPal", "Maersk", "Ericsson"],
-  a: `<p>Rejection happens only when <strong>the queue is full AND the pool is at maximumPoolSize</strong>. Understanding the submission algorithm is what makes this answerable:</p>
+  a: `<p>Rejection only happens when <strong>the queue is full AND the pool is at maximumPoolSize</strong>. Understanding how tasks are handed out is what makes this answerable:</p>
 <pre><code>1. threads &lt; corePoolSize        -&gt; create a new thread
 2. otherwise                      -&gt; QUEUE the task
 3. queue full &amp;&amp; threads &lt; max    -&gt; create a thread up to maximumPoolSize
 4. queue full &amp;&amp; threads == max   -&gt; REJECT via the handler</code></pre>
-<blockquote><p><strong>The consequence people miss:</strong> with an <strong>unbounded</strong> queue, step 3 is never reached, so <code>maximumPoolSize</code> is silently ignored and rejection never happens. Instead the queue grows until the JVM dies. That is exactly why <code>Executors.newFixedThreadPool</code> can OOM.</p></blockquote>
+<blockquote><p><strong>The consequence people miss:</strong> with a queue that has <strong>no size limit</strong>, step 3 is never reached, so <code>maximumPoolSize</code> is quietly ignored and nothing is ever rejected. Instead the queue grows until the JVM dies. That is exactly why <code>Executors.newFixedThreadPool</code> can run out of memory.</p></blockquote>
 <table>
 <tr><th>Policy</th><th>Behaviour</th><th>Use when</th></tr>
 <tr><td><code>AbortPolicy</code> (default)</td><td>Throws <code>RejectedExecutionException</code></td><td>The caller must know and react</td></tr>
@@ -266,8 +266,8 @@ new RejectedExecutionHandler() {
         throw new SystemBusyException();
     }
 };</code></pre>
-<p><strong>Why <code>CallerRunsPolicy</code> is usually right:</strong> it does not drop work and does not throw. It makes the producer do the work itself, which naturally slows the rate of submission until the pool catches up. That is a self-regulating system rather than one that falls over.</p>
-<p><strong>What to monitor:</strong> rejection count, queue depth, active thread count and task latency. A rising queue depth is the leading indicator that you are about to start rejecting.</p>`
+<p><strong>Why <code>CallerRunsPolicy</code> is usually right:</strong> it does not drop work and does not throw. It makes the producer do the work itself, which naturally slows down new submissions until the pool catches up. The system regulates itself instead of falling over.</p>
+<p><strong>What to monitor:</strong> the number of rejections, queue depth, active thread count and task latency. A growing queue is the early warning that you are about to start rejecting.</p>`
 },
 {
   q: "How do you cancel a running task and handle InterruptedException correctly?",
@@ -276,7 +276,7 @@ new RejectedExecutionHandler() {
   a: `<pre><code>Future&lt;?&gt; future = executor.submit(longTask);
 future.cancel(true);      // true  = interrupt the running thread
 future.cancel(false);     // false = only prevent it starting if still queued</code></pre>
-<p><strong>Interruption is cooperative. It sets a flag, it does not stop anything.</strong> A task that never checks the flag and never blocks will run to completion regardless.</p>
+<p><strong>Interruption is cooperative. It sets a flag; it does not stop anything.</strong> A task that never checks the flag and never blocks will run to the end no matter what.</p>
 <pre><code>// ✘ WRONG — swallows the interrupt, so cancellation silently fails
 try { Thread.sleep(1000); }
 catch (InterruptedException e) { log.warn("interrupted"); }   // flag was CLEARED by sleep()
@@ -297,9 +297,9 @@ catch (InterruptedException e) {
 while (!Thread.currentThread().isInterrupted()) {
     processChunk();
 }</code></pre>
-<p><strong>The critical detail:</strong> when a blocking method (<code>sleep</code>, <code>wait</code>, <code>join</code>, <code>take</code>) throws <code>InterruptedException</code>, it <strong>clears the interrupt flag</strong>. So catching and logging destroys the only evidence that cancellation was requested. Every layer above you now believes nothing happened. This is why "swallowing InterruptedException" is one of the most-cited Java concurrency bugs.</p>
-<p><strong>What is <em>not</em> interruptible:</strong> blocking socket I/O (<code>InputStream.read</code>) and synchronous file I/O do not respond to interruption. To cancel those you must close the socket or channel, which makes the blocked call throw. Worth mentioning. It is the reason a "cancel" button sometimes appears to do nothing.</p>
-<p><strong>For executors:</strong> <code>shutdown()</code> stops accepting work and drains the queue; <code>shutdownNow()</code> interrupts running tasks and returns the pending ones. The correct sequence is <code>shutdown()</code> → <code>awaitTermination(timeout)</code> → <code>shutdownNow()</code>.</p>`
+<p><strong>The critical detail:</strong> when a blocking method (<code>sleep</code>, <code>wait</code>, <code>join</code>, <code>take</code>) throws <code>InterruptedException</code>, it <strong>clears the interrupt flag</strong>. So catching it and just logging destroys the only evidence that someone asked to cancel. Every layer above you now thinks nothing happened. This is why "swallowing InterruptedException" is one of the most often quoted Java concurrency bugs.</p>
+<p><strong>What can <em>not</em> be interrupted:</strong> blocking socket I/O (<code>InputStream.read</code>) and synchronous file I/O ignore interruption. To cancel them, you must close the socket or channel, which makes the blocked call throw. Worth mentioning: it is why a "cancel" button sometimes seems to do nothing.</p>
+<p><strong>For executors:</strong> <code>shutdown()</code> stops taking new work and lets the queue finish. <code>shutdownNow()</code> interrupts the running tasks and hands back the waiting ones. The right order is <code>shutdown()</code>, then <code>awaitTermination(timeout)</code>, then <code>shutdownNow()</code>.</p>`
 },
 {
   q: "What is the difference between a synchronized method and a synchronized block on different objects?",
@@ -332,9 +332,9 @@ while (!Thread.currentThread().isInterrupted()) {
 <tr><td><code>synchronized</code> static method</td><td>The <code>Class</code> object</td><td>All other synchronized static methods</td></tr>
 <tr><td><code>synchronized(obj)</code> block</td><td><code>obj</code></td><td>Only code synchronising on that same object</td></tr>
 </table>
-<p><strong>Two independent facts that surprise people:</strong> an instance lock and a class lock are <em>completely separate</em>, so a static synchronized method does not block an instance one. And two different <code>Account</code> objects have different monitors, so they never block each other.</p>
-<p><strong>Why a private lock object beats <code>synchronized</code> on <code>this</code>:</strong> when you lock on <code>this</code>, any external code holding a reference can do <code>synchronized(account) { ... }</code> and block your methods, or deadlock you. A private final lock is unreachable from outside, so the locking protocol stays under your control.</p>
-<p><strong>Never synchronise on:</strong> a <code>String</code> literal or a boxed <code>Integer</code> (interned and shared JVM-wide, so unrelated classes collide), a non-final field (the reference can change, and threads then lock different objects), or an object you expose publicly.</p>`
+<p><strong>Two separate facts that surprise people:</strong> an instance lock and a class lock are <em>completely separate</em>, so a static synchronized method does not block an instance one. And two different <code>Account</code> objects have different monitors, so they never block each other.</p>
+<p><strong>Why a private lock object beats <code>synchronized</code> on <code>this</code>:</strong> when you lock on <code>this</code>, any outside code holding a reference can write <code>synchronized(account) { ... }</code> and block your methods, or deadlock you. A private final lock cannot be reached from outside, so the locking rules stay under your control.</p>
+<p><strong>Never synchronise on:</strong> a <code>String</code> literal or a boxed <code>Integer</code> (these are pooled and shared across the whole JVM, so unrelated classes collide), a field that is not final (the reference can change, and then threads lock different objects), or an object you make public.</p>`
 },
 {
   q: "Explain how CompletableFuture handles exceptions and timeouts in a service call chain",
@@ -370,17 +370,17 @@ var b = supplyAsync(() -&gt; svcB.call(), pool);
 allOf(a, b).thenApply(v -&gt; combine(a.join(), b.join()));</code></pre>
 <p><strong>Three production rules to state:</strong></p>
 <ol>
-<li><strong>Always pass your own executor.</strong> The default is the common ForkJoinPool, sized <code>cores − 1</code> and shared with every parallel stream in the JVM. One blocking call there starves everything.</li>
-<li><strong>Always set a timeout.</strong> A future with no timeout can hold a request thread indefinitely when a downstream hangs, which is how one slow dependency takes down a whole service.</li>
-<li><strong><code>thenApply</code> vs <code>thenApplyAsync</code></strong>: without <code>Async</code>, the callback may run on the thread that <em>completed</em> the future, which could be a Netty I/O thread you must not block.</li>
+<li><strong>Always pass your own executor.</strong> The default is the common ForkJoinPool, which has <code>cores − 1</code> threads and is shared with every parallel stream in the JVM. One blocking call there starves everything.</li>
+<li><strong>Always set a timeout.</strong> A future with no timeout can hold a request thread forever when another service hangs, which is how one slow dependency takes down a whole service.</li>
+<li><strong><code>thenApply</code> versus <code>thenApplyAsync</code></strong>: without <code>Async</code>, the callback may run on the thread that <em>finished</em> the future, which could be a Netty I/O thread you must never block.</li>
 </ol>
-<p><strong>The exception wrapping detail:</strong> exceptions arrive wrapped in <code>CompletionException</code> (or <code>ExecutionException</code> from <code>get()</code>), so always unwrap with <code>ex.getCause()</code> before inspecting the type: otherwise your <code>instanceof</code> checks silently never match.</p>`
+<p><strong>The exception wrapping detail:</strong> exceptions arrive wrapped in a <code>CompletionException</code> (or an <code>ExecutionException</code> from <code>get()</code>), so always unwrap with <code>ex.getCause()</code> before checking the type. Otherwise your <code>instanceof</code> checks quietly never match.</p>`
 },
 {
   q: "What is thread confinement and why is it the simplest concurrency strategy?",
   level: "advanced", tags: ["design", "concurrency"],
   companies: ["ThoughtWorks", "EPAM", "Microsoft", "SAP", "Publicis Sapient"],
-  a: `<p><strong>Thread confinement</strong> means data is only ever touched by one thread, so no synchronisation is needed at all. It is the cheapest correct answer, and it is often overlooked in favour of locks.</p>
+  a: `<p><strong>Thread confinement</strong> means some data is only ever touched by one thread, so no synchronisation is needed at all. It is the cheapest correct answer, and people often forget it and reach for locks instead.</p>
 <pre><code>// 1. STACK CONFINEMENT — local variables are inherently confined
 public BigDecimal total(List&lt;Order&gt; orders) {
     BigDecimal sum = BigDecimal.ZERO;        // on this thread's stack; unreachable elsewhere
@@ -398,9 +398,9 @@ private static final ThreadLocal&lt;SimpleDateFormat&gt; FMT =
 // 3. Single-threaded executor — confine a whole subsystem to one thread
 ExecutorService worker = Executors.newSingleThreadExecutor();
 worker.submit(() -&gt; mutableState.update());   // all mutations on ONE thread, no locks</code></pre>
-<p><strong>Why this is the strategy to reach for first:</strong> locks are correct but cost throughput, add deadlock risk, and are easy to get subtly wrong. Confinement removes the problem rather than managing it. There is no shared state, so there is nothing to synchronise.</p>
-<p><strong>Where it shows up in frameworks you already use:</strong> Swing and JavaFX confine all UI mutation to the event dispatch thread; Netty confines a channel to one event-loop thread; Node.js confines everything to one thread by design. Each avoided an entire class of bug by construction.</p>
-<p><strong>The ThreadLocal caveat to raise:</strong> in a thread <em>pool</em>, threads live forever, so a value left in a ThreadLocal leaks and, worse, the next request on that thread sees the previous request's data. Always <code>remove()</code> in a <code>finally</code> block. Java 21's <code>ScopedValue</code> fixes this by being immutable and automatically scoped.</p>
-<p>Confinement first, then immutability, then atomics, then locks. Reach down the list only when the level above cannot express what you need.</p>`
+<p><strong>Why this is the approach to try first:</strong> locks are correct, but they cost throughput, add deadlock risk, and are easy to get slightly wrong. Confinement removes the problem instead of managing it: there is no shared state, so there is nothing to synchronise.</p>
+<p><strong>Where it shows up in frameworks you already use:</strong> Swing and JavaFX keep all UI changes on the event dispatch thread. Netty ties a channel to one event-loop thread. Node.js keeps everything on one thread by design. Each one avoided a whole family of bugs by design.</p>
+<p><strong>The ThreadLocal warning to raise:</strong> in a thread <em>pool</em>, threads live forever, so a value left in a ThreadLocal leaks, and worse, the next request on that thread sees the previous request's data. Always call <code>remove()</code> in a <code>finally</code> block. Java 21's <code>ScopedValue</code> fixes this, because it cannot be changed and cleans itself up automatically.</p>
+<p>Confinement first, then immutability, then atomics, then locks. Only move down the list when the option above cannot do what you need.</p>`
 }
 ]);

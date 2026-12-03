@@ -3,7 +3,7 @@ appendTopic("system-design", [
   q: "Design a URL shortener like bit.ly. Walk through the whole design",
   level: "advanced", hot: true, tags: ["design-question", "scaling", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Flipkart", "Uber", "Walmart", "Adobe", "Swiggy"],
-  a: `<p><strong>Step 1, clarify and scope.</strong> Ask before designing: read/write ratio, custom aliases, expiry, analytics, and what the latency target is. Assume 100M new URLs a month and a 100:1 read/write ratio, so roughly 40 writes/sec and 4,000 reads/sec, <strong>read-heavy</strong>, which drives every decision that follows.</p>
+  a: `<p><strong>Step 1: clarify and set the scope.</strong> Ask before designing: the ratio of reads to writes, custom aliases, expiry, analytics, and the latency target. Assume 100M new URLs a month and 100 reads per write, so roughly 40 writes and 4,000 reads a second. It is <strong>read-heavy</strong>, and that drives every decision that follows.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 175" role="img" aria-label="URL shortener architecture with cache database and counter service">
   <rect class="dg-box" x="16" y="70" width="76" height="34" rx="6"/><text class="dg-s" x="54" y="92" text-anchor="middle">client</text>
@@ -21,7 +21,7 @@ appendTopic("system-design", [
   <defs><marker id="us1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<div class="cx"><b>Storage</b><span>100M/month × 5 years × ~500 bytes ≈ 3 TB</span><b>Key space</b><span>62⁷ ≈ 3.5 trillion: 7 base62 characters is ample</span></div>
+<div class="cx"><b>Storage</b><span>100M a month × 5 years × about 500 bytes ≈ 3 TB</span><b>Key space</b><span>62⁷ ≈ 3.5 trillion, so 7 base62 characters is plenty</span></div>
 <pre><code>// KEY GENERATION — the core design decision. Four options:
 // 1. Hash the URL (MD5, take 7 chars)  -> collisions need a retry loop;
 //    the same URL maps to the same key, which may or may not be wanted
@@ -50,12 +50,12 @@ String encode(long id) {                    // base62
 </table>
 <p><strong>The follow-ups to be ready for:</strong></p>
 <ul>
-<li><em>Custom aliases</em>: a separate uniqueness check with a conditional write, and reserve a blocklist of offensive or system words.</li>
-<li><em>Rate limiting</em>: per API key with a token bucket in Redis, or shorteners get abused for spam within days.</li>
-<li><em>Preventing abuse</em>: check destinations against a safe-browsing list asynchronously and disable flagged links.</li>
-<li><em>Analytics at scale</em>: click events to Kafka, aggregated into a columnar store; never count in the redirect path.</li>
+<li><em>Custom aliases</em>: a separate uniqueness check with a conditional write, plus a blocklist of offensive or reserved words.</li>
+<li><em>Rate limiting</em>: per API key, with a token bucket in Redis, or the shortener gets abused for spam within days.</li>
+<li><em>Stopping abuse</em>: check destinations against a safe-browsing list in the background, and disable links that get flagged.</li>
+<li><em>Analytics at scale</em>: send click events to Kafka and aggregate them into a columnar store; never count clicks inside the redirect.</li>
 </ul>
-<p>Requirements and scale first, then the API, then the data model, then the high-level diagram, then one or two deep dives the interviewer picks. Stating your assumptions out loud ("I'll assume no custom aliases for now, and revisit it") is what lets you make progress instead of stalling on ambiguity.</p>`
+<p>Requirements and scale first, then the API, then the data model, then the high-level diagram, then one or two deep dives the interviewer picks. Saying your assumptions out loud ("I'll assume no custom aliases for now, and come back to it") is what lets you keep moving instead of getting stuck on unclear points.</p>`
 },
 {
   q: "How do you design a rate limiter, and which algorithm would you choose?",
@@ -109,14 +109,14 @@ return 1                                               -- allow
 <tr><td>Per-node or global?</td><td>Per-node is cheap and approximate; global needs shared state and adds a network hop</td></tr>
 <tr><td>Different costs per endpoint?</td><td>Charge more tokens for expensive operations. The right model for GraphQL and search</td></tr>
 </table>
-<p><strong>The distributed-systems subtlety:</strong> with N app servers each enforcing limit/N locally, a client whose requests land unevenly gets throttled early. Shared state in Redis fixes that but adds a round trip to every request and makes Redis a single point of failure. A common compromise is a local token bucket synchronised periodically with a global count: approximate, but it survives Redis being unavailable.</p>
-<p><strong>You could say:</strong> "I would use a token bucket in Redis with a Lua script for atomicity, keyed by API key. Token bucket because real clients are bursty and a fixed window either punishes legitimate bursts or allows a 2× spike at the boundary. And I would fail open if Redis is unreachable: losing rate limiting is better than losing the API, unless the limiter exists for abuse protection rather than capacity."</p>`
+<p><strong>The distributed-systems catch:</strong> with N app servers each enforcing limit/N on their own, a client whose requests land unevenly gets throttled too early. Shared state in Redis fixes that, but adds a round trip to every request and makes Redis a single point of failure. A common middle ground is a local token bucket synced from time to time with a global count: approximate, but it keeps working when Redis is down.</p>
+<p><strong>You could say:</strong> "I would use a token bucket in Redis with a Lua script so each check is atomic, keyed by API key. Token bucket, because real clients send in bursts, and a fixed window either punishes honest bursts or allows a 2× spike at the window edge. And if Redis cannot be reached, I would let traffic through: losing rate limiting is better than losing the API, unless the limiter is there to stop abuse rather than to protect capacity."</p>`
 },
 {
   q: "How do you scale a database: replication, sharding and caching?",
   level: "advanced", hot: true, tags: ["scaling", "database", "distributed", "must-know"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "Uber", "Optum", "Swiggy", "Goldman Sachs"],
-  a: `<p><strong>Do these in order.</strong> Each step adds complexity, so do not skip to sharding because it sounds impressive.</p>
+  a: `<p><strong>Do these in order.</strong> Each step adds complexity, so do not jump to sharding because it sounds impressive.</p>
 <table>
 <tr><th>#</th><th>Step</th><th>Buys you</th></tr>
 <tr><td>1</td><td><strong>Indexes and query tuning</strong></td><td>Often 10–100×, for free. Always start here.</td></tr>
@@ -163,7 +163,7 @@ return 1                                               -- allow
 <tr><td>Geographic</td><td>Data locality, meets residency rules</td><td>Uneven: one region dominates</td></tr>
 <tr><td>Directory / lookup table</td><td>Fully flexible, easy rebalancing</td><td>The lookup service becomes a dependency</td></tr>
 </table>
-<p><strong>What sharding actually costs</strong>: say this before proposing it: cross-shard joins stop working, so you denormalise or join in the application; transactions no longer span shards, so you need sagas; unique constraints across shards need a separate service; and <em>resharding is genuinely hard</em>, which is why consistent hashing exists. It moves only K/N keys when a node is added, instead of remapping everything.</p>
-<p><strong>A good way to put it:</strong> "I would exhaust caching, replicas and vertical scaling first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the dataset genuinely exceeds one machine, and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
+<p><strong>What sharding really costs</strong> (say this before proposing it): joins across shards stop working, so you denormalise or join in the application; transactions no longer cover several shards, so you need sagas; unique constraints across shards need a separate service; and <em>resharding is truly hard</em>. That is why consistent hashing exists: it moves only K/N keys when a node is added, instead of reshuffling everything.</p>
+<p><strong>A good way to put it:</strong> "I would use up caching, replicas and bigger machines first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the data really is too big for one machine, and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
 }
 ]);

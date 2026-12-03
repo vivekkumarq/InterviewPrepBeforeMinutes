@@ -3,7 +3,7 @@ registerTopic("coding-graphs", [
   q: "Number of islands: the grid DFS/BFS template",
   level: "beginner", hot: true, tags: ["graphs", "grid", "dfs", "interview-favourite"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
-  a: `<div class="cx"><b>O(m·n) time</b><span>each cell visited once</span><b>O(m·n) space</b><span>recursion depth in the worst case</span></div>
+  a: `<div class="cx"><b>O(m·n) time</b><span>each cell is visited once</span><b>O(m·n) space</b><span>how deep the recursion can go in the worst case</span></div>
 <pre><code>public int numIslands(char[][] grid) {
     int count = 0;
     for (int r = 0; r &lt; grid.length; r++) {
@@ -69,13 +69,13 @@ private void sinkBFS(char[][] g, int sr, int sc) {
 <tr><td>Word search in a grid</td><td>DFS with backtracking: unmark on the way out</td></tr>
 <tr><td>Diagonal connectivity too</td><td>8 directions instead of 4, always ask which is meant</td></tr>
 </table>
-<p><strong>If you must not mutate the input</strong>, use a separate <code>boolean[][] visited</code>: it costs O(m·n) memory but leaves the caller's grid intact. Mutating is faster and uses no extra space; say which trade-off you are making rather than doing it silently, because a function that destroys its argument is a real API problem.</p>`
+<p><strong>If you are not allowed to change the input</strong>, use a separate <code>boolean[][] visited</code>. It costs O(m·n) memory but leaves the caller's grid untouched. Changing the grid is faster and needs no extra space. Say which trade-off you are making instead of doing it quietly, because a function that wrecks its argument is a real API problem.</p>`
 },
 {
   q: "Course schedule: topological sort and cycle detection",
   level: "beginner", hot: true, tags: ["graphs", "topological-sort", "bfs", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Oracle", "Walmart"],
-  a: `<div class="cx"><b>O(V + E) time</b><span>each node and edge processed once</span><b>O(V + E) space</b><span>adjacency list plus queue</span></div>
+  a: `<div class="cx"><b>O(V + E) time</b><span>each node and edge is handled once</span><b>O(V + E) space</b><span>the adjacency list plus the queue</span></div>
 <pre><code>// KAHN'S ALGORITHM (BFS) — gives the order AND detects a cycle in one pass
 public int[] findOrder(int numCourses, int[][] prerequisites) {
     List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
@@ -144,14 +144,14 @@ private boolean hasCycle(int u, List&lt;List&lt;Integer&gt;&gt; adj, int[] state
 <tr><td>Lexicographically smallest order</td><td>Use a <strong>PriorityQueue</strong> instead of a deque</td><td>Awkward</td></tr>
 <tr><td>Parallel scheduling</td><td>Natural, each BFS level can run concurrently</td><td>No</td></tr>
 </table>
-<p>In an <em>undirected</em> graph, a visited neighbour that is not your parent means a cycle: two states plus a parent check is enough. Applying the three-colour directed algorithm to an undirected graph reports a false cycle on <em>every</em> edge, because <code>u → v</code> and <code>v → u</code> both exist.</p>
-<p><strong>Where you have actually used this:</strong> Maven and Gradle resolving module build order, a CI pipeline ordering stages, Spring wiring beans (and reporting a circular-dependency error, which is literally this cycle check), and database migration ordering. Naming one makes the answer concrete.</p>`
+<p>In an <em>undirected</em> graph, a neighbour you have already visited that is not your parent means there is a cycle. Two states plus a parent check is enough. Using the three-colour directed algorithm on an undirected graph wrongly reports a cycle on <em>every</em> edge, because both <code>u → v</code> and <code>v → u</code> exist.</p>
+<p><strong>Where you have really used this:</strong> Maven and Gradle working out the order to build modules, a CI pipeline ordering its stages, Spring wiring beans (and reporting a circular dependency error, which is exactly this cycle check), and ordering database migrations. Naming one makes the answer concrete.</p>`
 },
 {
   q: "Dijkstra's algorithm: shortest path in a weighted graph",
   level: "advanced", hot: true, tags: ["graphs", "shortest-path", "heap", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Adobe", "Flipkart", "Goldman Sachs"],
-  a: `<div class="cx"><b>O((V + E) log V)</b><span>with a binary heap</span><b>O(V + E) space</b><span>graph plus distance array</span></div>
+  a: `<div class="cx"><b>O((V + E) log V)</b><span>with a binary heap</span><b>O(V + E) space</b><span>the graph plus the distance array</span></div>
 <pre><code>// Network delay time: shortest path from a source to every node
 public int networkDelayTime(int[][] times, int n, int k) {
     Map&lt;Integer, List&lt;int[]&gt;&gt; adj = new HashMap&lt;&gt;();
@@ -214,8 +214,8 @@ public int networkDelayTime(int[][] times, int n, int k) {
 <tr><td>Weights are only 0 and 1</td><td><strong>0-1 BFS</strong> with a deque</td><td>O(V+E)</td></tr>
 <tr><td>Known target, good heuristic</td><td>A*: Dijkstra plus an estimate</td><td>Much faster in practice</td></tr>
 </table>
-<p><strong>Why negative weights break it:</strong> Dijkstra finalises a node the moment it is popped, on the assumption that no later path can be shorter. A negative edge violates that. A longer route can still reduce the total. It does not merely slow down; it returns wrong answers, which is why Bellman-Ford exists.</p>
-<p><strong>Two implementation notes to volunteer:</strong> Java's <code>PriorityQueue</code> has no decrease-key, so the standard trick is to push a duplicate entry and skip stale ones with <code>if (d &gt; dist[u]) continue</code>. And with a Fibonacci heap the bound improves to O(E + V log V): theoretically better, practically slower, which is worth saying because it shows you know the difference between a bound and a benchmark.</p>`
+<p><strong>Why negative weights break it:</strong> Dijkstra treats a node as final the moment it is taken off the queue, assuming no later path can be shorter. A negative edge breaks that assumption: a longer route can still lower the total. It does not just slow down, it gives wrong answers, which is why Bellman-Ford exists.</p>
+<p><strong>Two implementation notes to offer:</strong> Java's <code>PriorityQueue</code> cannot lower a key in place, so the standard trick is to push a second entry and skip out-of-date ones with <code>if (d &gt; dist[u]) continue</code>. And with a Fibonacci heap the bound improves to O(E + V log V). That is better on paper but slower in practice, which is worth saying because it shows you know the difference between a bound and a benchmark.</p>`
 },
 {
   q: "Union-Find (disjoint set union) with path compression",
@@ -295,8 +295,8 @@ public int minimumCost(int n, int[][] edges) {   // edges = {u, v, weight}
     for (int[] e : edges) if (uf.union(e[0], e[1])) total += e[2];
     return uf.count() == 1 ? total : -1;         // -1 = the graph is disconnected
 }</code></pre>
-<p><strong>Union-Find versus DFS for connectivity:</strong> DFS needs the whole graph up front and answers one question per traversal. Union-Find handles edges <em>arriving over time</em> and answers "are these two connected?" in near-constant time at any moment. That incremental property is why it wins for streaming problems, and why it cannot do directed cycles or shortest paths.</p>
-<p><strong>The honest note on complexity:</strong> α(n) is the inverse Ackermann function; it is below 5 for any input that fits in the universe, so treating it as constant is fine. But you need <em>both</em> optimisations: path compression alone or union by rank alone gives O(log n), not α(n).</p>`
+<p><strong>Union-Find vs DFS for connectivity:</strong> DFS needs the whole graph up front and answers one question per walk. Union-Find handles edges that <em>arrive over time</em>, and answers "are these two connected?" almost instantly at any moment. Being able to add edges one by one is why it wins for streaming problems, and also why it cannot handle directed cycles or shortest paths.</p>
+<p><strong>The honest note on complexity:</strong> α(n) is the inverse Ackermann function. It stays below 5 for any input that could fit in the universe, so treating it as constant is fine. But you need <em>both</em> tricks: path compression alone, or union by rank alone, only gives O(log n), not α(n).</p>`
 },
 {
   q: "Clone a graph and detect a cycle in an undirected graph",
@@ -317,7 +317,7 @@ private Node clone(Node n, Map&lt;Node, Node&gt; seen) {
     for (Node nb : n.neighbors) copy.neighbors.add(clone(nb, seen));
     return copy;
 }</code></pre>
-<p><strong>The ordering is the whole problem.</strong> Putting <code>copy</code> into the map <em>before</em> recursing means that when the recursion comes back around to <code>n</code> through a cycle, it finds the partially built copy and returns it instead of recursing forever. Registering after the loop produces a stack overflow on any cyclic graph.</p>
+<p><strong>The order is the whole problem.</strong> Putting <code>copy</code> into the map <em>before</em> recursing means that when the recursion comes back round to <code>n</code> through a cycle, it finds the half-built copy and returns it, instead of recursing forever. Adding it to the map after the loop causes a stack overflow on any graph with a cycle.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="Cloning a cyclic graph using a map from original to copy">
   <circle class="dg-fill" cx="70" cy="46" r="18"/><text class="dg-t" x="70" y="51" text-anchor="middle">1</text>
@@ -366,13 +366,13 @@ private boolean dfs(int u, int parent, List&lt;List&lt;Integer&gt;&gt; adj, bool
 <tr><td><strong>Directed</strong>, BFS</td><td>Kahn's: fewer than V nodes emitted</td></tr>
 <tr><td>Linked list</td><td>Floyd's tortoise and hare</td></tr>
 </table>
-<p><strong>Where cloning a graph is real work:</strong> deep-copying an object graph with circular references, exactly what Java serialisation, Jackson's cycle handling, and JPA entity detachment have to solve. The identity map here is the same mechanism <code>ObjectOutputStream</code> uses internally to avoid writing the same object twice.</p>`
+<p><strong>Where cloning a graph is real work:</strong> deep-copying objects that point back at each other, which is exactly what Java serialisation, Jackson's cycle handling and detaching JPA entities have to solve. The identity map here is the same idea <code>ObjectOutputStream</code> uses inside to avoid writing the same object twice.</p>`
 },
 {
   q: "Word ladder and shortest path in an unweighted graph",
   level: "advanced", tags: ["graphs", "bfs", "strings", "shortest-path"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce"],
-  a: `<div class="cx"><b>O(N · L · 26)</b><span>N words, L letters each</span><b>O(N · L) space</b><span>the word set and queue</span></div>
+  a: `<div class="cx"><b>O(N · L · 26)</b><span>N words, each L letters long</span><b>O(N · L) space</b><span>the word set and the queue</span></div>
 <pre><code>// BFS gives the SHORTEST transformation because every edge costs 1.
 public int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
     Set&lt;String&gt; dict = new HashSet&lt;&gt;(wordList);
@@ -404,7 +404,7 @@ public int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
     }
     return 0;
 }</code></pre>
-<p><strong>Why generate neighbours instead of comparing every pair:</strong> checking all N² word pairs for a one-letter difference is quadratic in the dictionary size. Generating the L×26 possible mutations and testing set membership is proportional to the <em>word length</em> instead. A huge win once the dictionary is large. Choosing the cheaper neighbour function is the real insight here.</p>
+<p><strong>Why generate neighbours instead of comparing every pair:</strong> checking all N² pairs of words for a one-letter difference grows with the square of the dictionary size. Generating the L×26 possible one-letter changes and checking whether each is in the set grows with the <em>word length</em> instead. That is a huge win once the dictionary is big. Picking the cheaper way to find neighbours is the real insight here.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="BFS levels expanding from the start word to the target">
   <circle class="dg-fill2" cx="60" cy="76" r="24"/><text class="dg-s" x="60" y="81" text-anchor="middle">hit</text>
@@ -431,7 +431,7 @@ public int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
 //
 // Same rule in grid BFS: set visited[r][c] = true when you OFFER,
 // not when you POLL. This is the most common BFS performance bug.</code></pre>
-<p><strong>A good way to put it:</strong> "BFS finds shortest paths only because every edge has the same cost. The moment edges have different weights, the first time you reach a node is no longer the cheapest way, and you need Dijkstra. That single sentence decides which algorithm a problem needs."</p>`
+<p><strong>A good way to put it:</strong> "BFS only finds shortest paths because every edge costs the same. As soon as edges have different weights, the first time you reach a node is no longer the cheapest way there, and you need Dijkstra. That one sentence decides which algorithm a problem needs."</p>`
 },
 {
   q: "N-Queens and the backtracking template",
@@ -503,11 +503,11 @@ void backtrack(State state, List&lt;Solution&gt; out) {
 <tr><td>Word search in a grid</td><td>Adjacent cell</td><td>Character mismatch, or already on the path</td></tr>
 <tr><td>Palindrome partitioning</td><td>Next cut position</td><td>Prefix is not a palindrome</td></tr>
 </table>
-<p><strong>The two things that decide a backtracking answer:</strong></p>
+<p><strong>The two things that make or break a backtracking answer:</strong></p>
 <ul>
-<li><strong>Undo exactly what you did.</strong> A missing removal silently corrupts every later branch, and the bug appears far from its cause.</li>
-<li><strong>Add a copy, not the live state.</strong> <code>out.add(current)</code> stores a reference that keeps mutating. You end up with a list of identical empty results. It must be <code>new ArrayList&lt;&gt;(current)</code>.</li>
+<li><strong>Undo exactly what you did.</strong> A missing removal quietly spoils every later branch, and the bug shows up far away from its cause.</li>
+<li><strong>Add a copy, not the live list.</strong> <code>out.add(current)</code> stores a reference that keeps changing, and you end up with a list of identical empty results. It must be <code>new ArrayList&lt;&gt;(current)</code>.</li>
 </ul>
-<p><strong>On complexity, be honest:</strong> N-Queens is roughly O(n!) in the worst case, and pruning changes the constant rather than the class. Backtracking is exhaustive search made practical, not made polynomial: saying that plainly is better than claiming a bound you cannot defend.</p>`
+<p><strong>On complexity, be honest:</strong> N-Queens is about O(n!) in the worst case, and pruning makes it faster by a constant, not by a whole class. Backtracking is trying everything, made practical but not made polynomial. Saying that plainly is better than claiming a bound you cannot defend.</p>`
 }
 ]);

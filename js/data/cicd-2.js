@@ -24,15 +24,15 @@ git merge --abort                # back to before the merge
 git checkout --ours   file       # keep your version entirely
 git checkout --theirs file       # keep theirs entirely
 git rerere                       # REuse REcorded REsolution — replays past resolutions</code></pre>
-<p><strong>What actually causes them:</strong> two branches changing the same lines, or one deleting a file the other modified. The root cause is almost always <strong>long-lived branches</strong>: a branch alive for three weeks diverges far enough that the merge becomes an archaeology exercise.</p>
-<p><strong>Prevention is the real answer:</strong> short-lived branches merged daily, small pull requests, rebasing on main frequently (<code>git pull --rebase</code>), and agreeing on formatting so a reformatting commit does not conflict with everything. <code>git rerere</code> is genuinely useful during a long rebase, since it remembers how you resolved a conflict and replays it.</p>
-<p><strong>Two things worth stating in an interview:</strong> during a conflicting <em>rebase</em>, "ours" and "theirs" are reversed relative to a merge, because the rebase replays your commits onto the other branch, so "ours" is the upstream. And after resolving, <strong>run the tests</strong>: a syntactically clean merge can still be semantically wrong when both sides changed related logic in different files, which no merge tool can detect.</p>`
+<p><strong>What really causes them:</strong> two branches changing the same lines, or one branch deleting a file the other changed. The root cause is nearly always <strong>long-lived branches</strong>. A branch that lives for three weeks drifts so far from main that merging it is like digging through old ruins.</p>
+<p><strong>Prevention is the real answer:</strong> short-lived branches merged every day, small pull requests, rebasing on main often (<code>git pull --rebase</code>), and agreeing on formatting so one reformatting commit does not clash with everything. <code>git rerere</code> is really useful during a long rebase, because it remembers how you resolved a conflict and repeats it.</p>
+<p><strong>Two things worth saying in an interview:</strong> during a <em>rebase</em> with conflicts, "ours" and "theirs" are the other way round compared with a merge. The rebase replays your commits on top of the other branch, so "ours" is the upstream. And after resolving, <strong>run the tests</strong>. A merge with no conflicts can still be wrong when both sides changed related logic in different files, and no merge tool can catch that.</p>`
 },
 {
   q: "What is trunk-based development and how do feature flags support it?",
   level: "advanced", hot: true, tags: ["process"],
-  a: `<p><strong>Trunk-based development:</strong> everyone commits to main at least daily, branches live hours rather than weeks, and main is always releasable. It is the branching model most strongly correlated with high DORA performance.</p>
-<p><strong>The obvious objection: "how do you merge unfinished work?": is answered by feature flags:</strong></p>
+  a: `<p><strong>Trunk-based development:</strong> everyone commits to main at least once a day, branches live for hours instead of weeks, and main is always ready to release. Of all branching models, it is the one most closely linked to strong DORA results.</p>
+<p><strong>The obvious objection is "how do you merge unfinished work?", and the answer is feature flags:</strong></p>
 <pre><code>@Service
 @RequiredArgsConstructor
 public class CheckoutService {
@@ -45,19 +45,19 @@ public class CheckoutService {
         return legacyPricing.price(order);
     }
 }</code></pre>
-<p><strong>What this decouples:</strong> <em>deployment</em> (code reaches production) from <em>release</em> (users see the behaviour). You can merge incomplete work safely, enable it for internal staff first, then 1% of users, then everyone, and turn it off in seconds without a rollback if metrics degrade. That kill switch is often more valuable than the gradual rollout.</p>
-<p><strong>Techniques that make trunk-based work for larger changes:</strong></p>
+<p><strong>What this separates:</strong> <em>deployment</em> (the code reaches production) from <em>release</em> (users see the new behaviour). You can merge unfinished work safely, switch it on for your own staff first, then 1% of users, then everyone, and switch it off in seconds without a rollback if the metrics get worse. That off switch is often worth more than the gradual rollout.</p>
+<p><strong>Techniques that make trunk-based development work for bigger changes:</strong></p>
 <ul>
-<li><strong>Branch by abstraction</strong>: introduce an interface over the old implementation, add the new one behind it, migrate callers incrementally, then delete the old one. Every step is mergeable.</li>
+<li><strong>Branch by abstraction</strong>: put an interface in front of the old code, add the new code behind it, move the callers over bit by bit, then delete the old code. Every step can be merged.</li>
 <li><strong>Expand and contract</strong> for database and API changes.</li>
-<li><strong>Dark launching</strong>: run the new code path in production without using its result, and compare against the old one to validate correctness at real scale.</li>
+<li><strong>Dark launching</strong>: run the new code in production without using its result, and compare it with the old code to check it is correct at real scale.</li>
 </ul>
-<p>Flags are technical debt with a shelf life. Every flag doubles the code paths to test, and a codebase with 200 stale flags is unmaintainable. Give each one an owner and a removal date, track flag age, and make deleting the flag part of the definition of done. Tools: Unleash, Flagsmith, LaunchDarkly, or a simple database-backed table for a small team.</p>`
+<p>Flags are technical debt with an expiry date. Every flag doubles the number of code paths to test, and a codebase with 200 forgotten flags cannot be maintained. Give each flag an owner and a removal date, track how old flags are, and make removing the flag part of being "done". Tools: Unleash, Flagsmith, LaunchDarkly, or a simple database table for a small team.</p>`
 },
 {
   q: "How do you structure a monorepo pipeline?",
   level: "advanced", tags: ["pipeline", "monorepo"],
-  a: `<p>The defining problem: a naive monorepo pipeline builds and tests <em>everything</em> on every commit, so a README change takes forty minutes. The solution is <strong>affected-project detection</strong>.</p>
+  a: `<p>The main problem: a simple monorepo pipeline builds and tests <em>everything</em> on every commit, so a README change takes forty minutes. The solution is <strong>working out which projects a change affects</strong>.</p>
 <pre><code># GitHub Actions — path filters decide which jobs run
 jobs:
   changes:
@@ -81,7 +81,7 @@ jobs:
     if: needs.changes.outputs.order-service == 'true'
     runs-on: ubuntu-latest
     steps: [ ... ]</code></pre>
-<p><strong>Beyond path filters</strong>, build tools that understand the dependency graph do this properly: Nx, Bazel, Gradle with build caching, or Turborepo. They compute exactly which projects are affected by a change set, and cache task outputs so unchanged projects are not rebuilt at all.</p>
+<p><strong>Going beyond path filters</strong>, build tools that understand how projects depend on each other do this properly: Nx, Bazel, Gradle with build caching, or Turborepo. They work out exactly which projects a change affects, and cache task results, so projects that did not change are not rebuilt at all.</p>
 <pre><code>nx affected --target=test --base=origin/main      # only what actually changed
 ./gradlew build --build-cache                      # reuse outputs across machines</code></pre>
 <table>
@@ -92,7 +92,7 @@ jobs:
 <tr><td>Needs tooling to stay fast</td><td>Simple, fast CI by default</td></tr>
 <tr><td>Access control is coarse</td><td>Per-repo permissions</td></tr>
 </table>
-<p>A monorepo is excellent when services share code and change together, and it makes "update the shared DTO and every consumer in one commit" trivial. But it <em>requires</em> investment in build tooling and CODEOWNERS; without affected-detection and caching, developer experience degrades as the repo grows. Choose based on whether your team is prepared to own that tooling.</p>`
+<p>A monorepo is excellent when services share code and change together, and it makes "update the shared DTO and every user of it in one commit" easy. But it <em>needs</em> investment in build tools and CODEOWNERS. Without detecting affected projects and caching, working in the repo gets worse as it grows. Decide based on whether your team is ready to look after that tooling.</p>`
 },
 {
   q: "How do you implement automated rollback and progressive delivery?",
@@ -130,19 +130,19 @@ spec:
             sum(rate(http_server_requests_seconds_count{app="api",status!~"5..",version="canary"}[2m]))
             /
             sum(rate(http_server_requests_seconds_count{app="api",version="canary"}[2m]))</code></pre>
-<p><strong>What makes automated rollback actually work, and where teams get it wrong:</strong></p>
+<p><strong>What makes automatic rollback really work, and where teams get it wrong:</strong></p>
 <ul>
-<li><strong>Compare canary against stable, not against an absolute threshold.</strong> A 0.5% error rate might be normal for your service; what matters is whether the canary is <em>worse than the current version right now</em>. Absolute thresholds cause false rollbacks during unrelated incidents.</li>
-<li><strong>Give it enough traffic and time.</strong> At 5% weight with low traffic, five minutes may produce too few requests for the statistics to mean anything. Match the pause duration to your request rate.</li>
-<li><strong>Measure what users feel</strong> (error rate and p99 latency) not CPU.</li>
-<li><strong>Rollback must be safe.</strong> This is the constraint people forget: an automated rollback only works if version N−1 still functions against the current database schema. That is why backwards-compatible migrations are a prerequisite for progressive delivery, not an optional extra.</li>
+<li><strong>Compare the canary with the stable version, not with a fixed number.</strong> A 0.5% error rate might be normal for your service. What matters is whether the canary is <em>worse than the current version right now</em>. Fixed thresholds cause pointless rollbacks during unrelated incidents.</li>
+<li><strong>Give it enough traffic and time.</strong> At 5% of low traffic, five minutes may give too few requests for the numbers to mean anything. Match how long you wait to how many requests you get.</li>
+<li><strong>Measure what users feel</strong> (error rate and p99 latency), not CPU.</li>
+<li><strong>Rolling back must be safe.</strong> This is the condition people forget: an automatic rollback only works if version N−1 still runs against the current database schema. That is why migrations that work with the old version are a must for gradual delivery, not an optional extra.</li>
 </ul>
-<p><strong>Layered safety net:</strong> feature flags for instant behaviour disablement (seconds, no deploy), automated canary rollback for bad releases (minutes), and <code>kubectl rollout undo</code> as the manual escape hatch. Each covers a different failure speed.</p>`
+<p><strong>Layers of safety net:</strong> feature flags to switch behaviour off instantly (seconds, no deploy), automatic canary rollback for bad releases (minutes), and <code>kubectl rollout undo</code> as the manual way out. Each one covers failures at a different speed.</p>`
 },
 {
   q: "How do you manage environments and configuration promotion?",
   level: "advanced", tags: ["process", "configuration"],
-  a: `<p><strong>The core principle: build once, promote the same artefact.</strong> Rebuilding per environment means production runs a binary that was never tested.</p>
+  a: `<p><strong>The core rule: build once, and promote the same artefact.</strong> Rebuilding for each environment means production runs a build that was never tested.</p>
 <pre><code>Build (once)          -&gt;  image: ghcr.io/acme/api:9f2c1e4
    |
    +-- deploy to dev      (config: dev values)      -&gt; smoke tests
@@ -156,24 +156,24 @@ overlays/
   dev/     { replicas: 1, resources: small,  LOG_LEVEL: DEBUG }
   staging/ { replicas: 2, resources: medium, LOG_LEVEL: INFO  }
   prod/    { replicas: 8, resources: large,  LOG_LEVEL: WARN, HPA enabled }</code></pre>
-<p><strong>Promotion in a GitOps model</strong> is a commit to the config repository, which gives you an audit trail, review, and rollback by <code>git revert</code>:</p>
+<p><strong>Promotion with GitOps</strong> is a commit to the config repository, which gives you a history of changes, a review, and rollback with <code>git revert</code>:</p>
 <pre><code># CI, after tests pass on staging
 yq -i '.image.tag = "9f2c1e4"' overlays/prod/kustomization.yaml
 git commit -m "promote api 9f2c1e4 to prod" &amp;&amp; git push
 # Argo CD sees the commit and syncs the cluster</code></pre>
-<p><strong>Practices worth stating:</strong></p>
+<p><strong>Practices worth mentioning:</strong></p>
 <ul>
-<li><strong>Environments should differ only in configuration and scale</strong>, never in code or in which features exist. "It works in staging" is only meaningful if staging is genuinely representative.</li>
-<li><strong>Secrets never live in the config repo</strong>: reference an external store; only the reference is committed.</li>
-<li><strong>Deploy by image digest in production</strong>, not by tag. A tag can be repointed, a digest cannot.</li>
-<li><strong>Ephemeral preview environments per pull request</strong> are the highest-value addition for many teams: reviewers get a running instance rather than reading a diff.</li>
-<li><strong>Gate production on approval</strong> (GitHub environments, GitLab manual jobs), and record who approved what.</li>
+<li><strong>Environments should only differ in configuration and size</strong>, never in code or in which features exist. "It works in staging" only means something if staging really looks like production.</li>
+<li><strong>Secrets never live in the config repo</strong>: point to an external store, and commit only the pointer.</li>
+<li><strong>Deploy by image digest in production</strong>, not by tag. A tag can be moved to another image, but a digest cannot.</li>
+<li><strong>Short-lived preview environments for each pull request</strong> are the most valuable addition for many teams: reviewers get a running copy instead of just reading a diff.</li>
+<li><strong>Require approval before production</strong> (GitHub environments, GitLab manual jobs), and record who approved what.</li>
 </ul>`
 },
 {
   q: "What is DevSecOps and how do you shift security left?",
   level: "advanced", tags: ["security", "pipeline"],
-  a: `<p>Shifting left means finding security problems where they are cheap to fix, at commit time rather than in a penetration test three months later.</p>
+  a: `<p>Shifting left means finding security problems when they are cheap to fix, at commit time, instead of in a penetration test three months later.</p>
 <pre><code># Pre-commit — before the code even leaves the developer's machine
 - gitleaks detect --staged           # secret scanning
 - spotless / formatting
@@ -193,29 +193,29 @@ git commit -m "promote api 9f2c1e4 to prod" &amp;&amp; git push
     image-ref: ghcr.io/acme/api:\${{ github.sha }}
     severity: HIGH,CRITICAL
     exit-code: '1'                     # FAIL the build, do not just report</code></pre>
-<p><strong>What makes this work rather than become noise:</strong></p>
+<p><strong>What makes this useful instead of just noise:</strong></p>
 <ul>
-<li><strong>Fail the build on new issues, not on the existing backlog.</strong> A pipeline that reports 4,000 pre-existing findings is ignored within a week. Baseline the current state and block only regressions.</li>
-<li><strong>Fast checks first</strong>: secret scanning takes seconds; DAST takes minutes and belongs after deployment to staging.</li>
-<li><strong>An SBOM is the practical payoff.</strong> When the next Log4Shell arrives, "which of our 60 services ship this library and at what version?" is answerable in minutes instead of days.</li>
-<li><strong>Automate dependency updates</strong> (Dependabot/Renovate) with auto-merge for patch versions that pass CI. Most vulnerabilities are fixed by simply staying current.</li>
-<li><strong>Runtime matters too</strong>: image signing with an admission controller, non-root containers, read-only root filesystems, and network policies. Shifting left does not mean abandoning runtime controls.</li>
+<li><strong>Fail the build on new problems, not on the old backlog.</strong> A pipeline that reports 4,000 old findings is ignored within a week. Record where things stand today and only block things that get worse.</li>
+<li><strong>Fast checks first</strong>: secret scanning takes seconds. DAST takes minutes and belongs after deploying to staging.</li>
+<li><strong>An SBOM is the practical payoff.</strong> When the next Log4Shell comes along, you can answer "which of our 60 services ship this library, and which version?" in minutes instead of days.</li>
+<li><strong>Automate dependency updates</strong> (Dependabot/Renovate), and auto-merge patch versions that pass CI. Most security holes are fixed just by staying up to date.</li>
+<li><strong>Runtime still matters</strong>: signed images checked by an admission controller, containers that do not run as root, read-only root file systems, and network policies. Shifting left does not mean dropping runtime controls.</li>
 </ul>
-<p><strong>The cultural point:</strong> the goal is to make the secure path the easy path (hardened base images, a paved-road pipeline template, and secure defaults in the service scaffold) rather than relying on every developer to remember.</p>`
+<p><strong>The team culture point:</strong> the goal is to make the secure way the easy way (hardened base images, a ready-made pipeline template, and safe defaults in the service template), instead of relying on every developer to remember.</p>`
 },
 {
   q: "How do you handle flaky tests in CI?",
   level: "advanced", hot: true, tags: ["testing", "process"],
-  a: `<p>A flaky test passes and fails without any code change. It is more damaging than a failing test, because it teaches the team to ignore red builds, at which point CI has stopped being a safety net.</p>
-<p><strong>Common causes, in rough order of frequency:</strong></p>
+  a: `<p>A flaky test passes and fails without any change to the code. It does more harm than a test that always fails, because it teaches the team to ignore red builds, and at that point CI is no longer a safety net.</p>
+<p><strong>Common causes, roughly from most to least common:</strong></p>
 <ul>
-<li><strong>Timing</strong>: <code>Thread.sleep</code> to "wait for" something async. Replace with Awaitility polling a condition.</li>
-<li><strong>Shared state between tests</strong>: a static field, a database row, a file, a mocked singleton not reset. Symptom: passes alone, fails in the suite, or fails only in a particular order.</li>
-<li><strong>Test order dependence</strong>: one test relies on another having run.</li>
-<li><strong>Real time and time zones</strong>: a test that fails at midnight, on 29 February, or in a different CI region. Inject a <code>Clock</code>.</li>
-<li><strong>Randomness</strong>: unseeded random data, or <code>Set</code>/<code>Map</code> iteration order (remember <code>Set.of()</code> deliberately randomises its order per JVM run).</li>
-<li><strong>Parallel execution</strong>: tests sharing a port, a container, or a database schema.</li>
-<li><strong>External dependencies</strong>: calling a real network service. Stub with WireMock.</li>
+<li><strong>Timing</strong>: using <code>Thread.sleep</code> to "wait for" something async. Replace it with Awaitility checking a condition.</li>
+<li><strong>State shared between tests</strong>: a static field, a database row, a file, or a mocked singleton that is not reset. The sign: it passes on its own, but fails in the full suite or only in a certain order.</li>
+<li><strong>Depending on test order</strong>: one test relies on another having run first.</li>
+<li><strong>Real time and time zones</strong>: a test that fails at midnight, on 29 February, or in a CI region in another time zone. Inject a <code>Clock</code>.</li>
+<li><strong>Randomness</strong>: random data without a fixed seed, or the order of items in a <code>Set</code>/<code>Map</code> (remember that <code>Set.of()</code> changes its order on purpose each time the JVM runs).</li>
+<li><strong>Running in parallel</strong>: tests sharing a port, a container or a database schema.</li>
+<li><strong>Outside services</strong>: calling a real service over the network. Fake it with WireMock.</li>
 </ul>
 <pre><code>// ✘ flaky
 service.processAsync(order);
@@ -228,11 +228,11 @@ await().atMost(10, SECONDS).untilAsserted(() -&gt;
     assertThat(repo.findById(id)).isPresent());</code></pre>
 <p><strong>The process, which matters as much as the fixes:</strong></p>
 <ol>
-<li><strong>Detect and track</strong>: record test results over time; a test that fails intermittently should be flagged automatically rather than noticed anecdotally.</li>
-<li><strong>Quarantine, do not ignore</strong>: move it out of the blocking suite with a ticket and an owner, so the build stays trustworthy while the flake is fixed.</li>
-<li><strong>Fix the root cause.</strong> Automatic retries hide flakiness and occasionally hide a real race condition in production code, which is the worst outcome, because the test was right.</li>
-<li><strong>Set a policy</strong>: a flaky test not fixed within a sprint is deleted. A test nobody trusts has negative value.</li>
+<li><strong>Spot and track them</strong>: record test results over time, so a test that fails now and then is flagged automatically instead of someone happening to notice.</li>
+<li><strong>Quarantine, do not ignore</strong>: move it out of the tests that block the build, with a ticket and an owner, so the build stays trustworthy while the flaky test is fixed.</li>
+<li><strong>Fix the root cause.</strong> Automatic retries hide flakiness, and sometimes hide a real race condition in the production code. That is the worst outcome, because the test was right.</li>
+<li><strong>Set a rule</strong>: a flaky test that is not fixed within a sprint gets deleted. A test nobody trusts does more harm than good.</li>
 </ol>
-<p><strong>You could say:</strong> "A flaky test is a bug, sometimes in the test, sometimes in the code. Retrying it is choosing not to find out which."</p>`
+<p><strong>You could say:</strong> "A flaky test is a bug, sometimes in the test and sometimes in the code. Retrying it means choosing not to find out which."</p>`
 }
 ]);

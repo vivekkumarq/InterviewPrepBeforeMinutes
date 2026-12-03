@@ -10,16 +10,14 @@ appendTopic("coding-trees", [
 <tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td><strong>Anything needing children's results first</strong>: height, diameter, deletion</td></tr>
 <tr><td><strong>Level-order</strong></td><td>BFS by depth</td><td>Right side view, zigzag, minimum depth, level averages</td></tr>
 </table>
-<p><strong>The decision rule:</strong> does the node's answer depend on its children's answers? Then it is post-order: compute below, combine above. Almost every "return a value up the tree" problem is post-order, even when nobody says the word.</p>
+<p><strong>The rule for deciding:</strong> does a node's answer depend on its children's answers? Then it is post-order: work out the answers below, then combine them above. Almost every "pass a value up the tree" problem is post-order, even when nobody uses the word.</p>
 <pre><code>// VALIDATE A BST — the bug everyone writes first
 boolean bad(TreeNode n) {                    // WRONG
     return n.left.val &lt; n.val &amp;&amp; n.right.val &gt; n.val;   // only checks NEIGHBOURS
 }
 //        10
-//       /  \
-//      5    15
-//          /  \
-//         6    20      <- 6 < 15 locally, but it is in the RIGHT subtree of 10
+//       /  //      5    15
+//          /  //         6    20      <- 6 < 15 locally, but it is in the RIGHT subtree of 10
 //                         and 6 < 10. Not a BST. The local check passes.
 
 // CORRECT — carry the allowed range down
@@ -56,7 +54,7 @@ while (cur != null || !st.isEmpty()) {
 <tr><td>Right side view</td><td>Level-order, last node of each level</td></tr>
 <tr><td>Path sum / root-to-leaf paths</td><td>Pre-order with backtracking</td></tr>
 </table>
-<p><strong>Complexity across all of them:</strong> O(n) time. Every node is visited once. Space is O(h): O(log n) balanced, O(n) skewed. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity", and the skewed case is the follow-up.</p>`
+<p><strong>Complexity for all of them:</strong> O(n) time, because every node is visited once. Space is O(h): O(log n) for a balanced tree, O(n) for a lopsided one. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity?", and the lopsided case is the follow-up.</p>`
 },
 {
   q: "Lowest common ancestor: the three versions you should know",
@@ -120,7 +118,7 @@ TreeNode lcaBst(TreeNode root, TreeNode p, TreeNode q) {
 <tr><td>Deepest leaves' LCA</td><td>Post-order returning <code>(depth, lca)</code> together</td></tr>
 <tr><td>Binary tree maximum path sum</td><td>Post-order; the "split" node is where the best path bends</td></tr>
 </table>
-<p><strong>The edge case to state before coding:</strong> is a node its own ancestor? By the standard definition, yes: <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what encodes that, and saying so out loud shows you understood the line rather than memorised it.</p>`
+<p><strong>The edge case to mention before coding:</strong> is a node its own ancestor? By the standard definition, yes: <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what handles that, and saying so out loud shows you understood the line instead of memorising it.</p>`
 },
 {
   q: "Tries, heaps and balanced trees. Which structure for which requirement?",
@@ -187,6 +185,6 @@ memory              contiguous array        node per entry + pointers
 <tr><td>Maximum XOR of two numbers</td><td>Binary trie over the 32 bits, greedily take the opposite bit</td></tr>
 <tr><td>Wildcard matching <code>.</code></td><td>Branch into all 26 children on a dot</td></tr>
 </table>
-<p><strong>Red-black vs AVL, if pushed:</strong> AVL is more strictly balanced, so lookups are marginally faster; red-black rebalances less on write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code>, and for the treeified <code>HashMap</code> buckets added in Java 8, because mixed read/write workloads are the common case.</p>`
+<p><strong>Red-black vs AVL, if they push:</strong> AVL is balanced more strictly, so lookups are slightly faster. Red-black rebalances less often when you write, so inserts and deletes are cheaper. Java picked red-black for <code>TreeMap</code>, and for the tree-shaped <code>HashMap</code> buckets added in Java 8, because a mix of reads and writes is the usual case.</p>`
 }
 ]);

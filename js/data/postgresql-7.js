@@ -98,7 +98,7 @@ appendTopic("postgresql", [
   q: "Build a reliable job queue in PostgreSQL with SELECT ... FOR UPDATE SKIP LOCKED",
   level: "advanced", hot: true, tags: ["skip-locked", "queues", "concurrency", "locking", "must-know"],
   companies: ["Razorpay", "Stripe", "Atlassian", "Swiggy", "Zerodha", "Amazon", "Shopify"],
-  a: `<p>Many teams add RabbitMQ or Redis just to run background jobs, when the database they already have can do it safely. The feature that makes it work is <code>FOR UPDATE SKIP LOCKED</code>: <em>lock the rows I select, and skip any row another transaction has already locked</em>. Several workers can pull from the same table at once, and no two ever get the same job.</p>
+  a: `<p>Many teams add RabbitMQ or Redis just to run background jobs, when the database they already have can do it safely. The feature that makes this work is <code>FOR UPDATE SKIP LOCKED</code>, which means: <em>lock the rows I pick, and skip any row another transaction has already locked</em>. Several workers can take jobs from the same table at once, and no two ever get the same job.</p>
 <pre><code>CREATE TABLE jobs (
     id           bigserial PRIMARY KEY,
     kind         text        NOT NULL,              -- 'send_email', 'make_invoice'
@@ -136,14 +136,14 @@ SET attempts = attempts + 1,
     status = CASE WHEN attempts + 1 &gt;= 5 THEN 'failed' ELSE 'queued' END
 WHERE id = :id;
 COMMIT;</code></pre>
-<p><strong>What happens if a worker crashes mid-job?</strong> Its transaction is rolled back and its lock released, so the job is simply <code>queued</code> again and another worker picks it up. There is no "stuck in processing" state to clean up, which is the usual problem with home-made queues that use a status update instead of a lock.</p>
+<p><strong>What happens if a worker crashes halfway through a job?</strong> Its transaction is rolled back and its lock is released, so the job is simply <code>queued</code> again and another worker picks it up. There is no "stuck in processing" state to clean up, which is the usual problem with home-made queues that use a status update instead of a lock.</p>
 <table>
 <tr><th>Without SKIP LOCKED</th><th>With it</th></tr>
 <tr><td><code>FOR UPDATE</code> alone: every worker queues behind the first worker's lock on the same row</td><td>Each worker instantly takes a different row</td></tr>
 <tr><td>No locking: two workers read the same job and both run it</td><td>A job is only ever held by one transaction</td></tr>
 <tr><td>A "processing" status: crashes leave jobs stuck forever</td><td>A crash releases the lock automatically</td></tr>
 </table>
-<p><strong>The best part: transactional enqueueing.</strong> Because the queue is in the same database, you can insert a job in the <em>same transaction</em> as the business change. Either both happen or neither does. With an external broker that needs the outbox pattern.</p>
+<p><strong>The best part: adding jobs inside a transaction.</strong> Because the queue lives in the same database, you can insert a job in the <em>same transaction</em> as the business change, so either both happen or neither does. With a separate message broker, you would need the outbox pattern for that.</p>
 <pre><code>BEGIN;
 INSERT INTO orders (...) VALUES (...);
 INSERT INTO jobs (kind, payload) VALUES ('send_confirmation', '{"orderId": 9001}');
@@ -160,7 +160,7 @@ COMMIT;      -- the email job exists if and only if the order does</code></pre>
   q: "Speed up three real queries with partial, expression and covering indexes",
   level: "advanced", tags: ["indexes", "performance", "explain", "query-tuning"],
   companies: ["Amazon", "Zerodha", "Razorpay", "Atlassian", "Swiggy", "Microsoft", "Walmart"],
-  a: `<p>Most developers know one kind of index: <code>CREATE INDEX ON t (column)</code>. PostgreSQL has three variations that fix whole categories of slow queries, each shown here on a query that a plain index handles badly.</p>
+  a: `<p>Most developers know one kind of index: <code>CREATE INDEX ON t (column)</code>. PostgreSQL has three variations that fix whole groups of slow queries. Each one is shown here on a query that a plain index handles badly.</p>
 <p><strong>1. Partial index: only index the rows you actually search.</strong></p>
 <pre><code>-- 50 million orders; 99.8% are 'DELIVERED'. The app constantly asks for the
 -- few thousand still in flight.
@@ -176,7 +176,7 @@ CREATE INDEX orders_pending ON orders (created_at)
 <pre><code>-- Also great for "unique among active rows only":
 CREATE UNIQUE INDEX one_active_sub ON subscriptions (user_id) WHERE cancelled_at IS NULL;
 -- A user may have many cancelled subscriptions but only ONE active one.</code></pre>
-<p><strong>2. Expression index: index the value the query actually compares.</strong></p>
+<p><strong>2. Expression index: index the exact value the query compares.</strong></p>
 <pre><code>SELECT * FROM users WHERE lower(email) = lower('Asha@Corp.com');
 -- An index on (email) is useless here: the query compares lower(email),
 -- which the index does not contain. Result: a sequential scan.
@@ -208,6 +208,6 @@ CREATE INDEX orders_by_customer ON orders (customer_id, created_at DESC)
 <tr><td><strong>Covering (INCLUDE)</strong></td><td>Hot queries that read a few columns</td><td>A bigger index; only worth it for frequent queries</td></tr>
 <tr><td><strong>Multi-column order</strong></td><td>Filter and sort in one pass</td><td>Equality columns first, then the range or sort column</td></tr>
 </table>
-<p><strong>How to prove it worked:</strong> run <code>EXPLAIN (ANALYZE, BUFFERS)</code> before and after, and compare the plan node (<em>Seq Scan</em> becoming <em>Index Scan</em> or <em>Index Only Scan</em>), the actual time, and the buffers read. Then check <code>pg_stat_user_indexes</code> a week later: an index with <code>idx_scan = 0</code> is costing every write and helping no read, so drop it.</p>`
+<p><strong>How to prove it worked:</strong> run <code>EXPLAIN (ANALYZE, BUFFERS)</code> before and after, and compare the plan step (<em>Seq Scan</em> turning into <em>Index Scan</em> or <em>Index Only Scan</em>), the actual time, and the buffers read. Then check <code>pg_stat_user_indexes</code> a week later: an index with <code>idx_scan = 0</code> slows every write and helps no read, so drop it.</p>`
 }
 ]);

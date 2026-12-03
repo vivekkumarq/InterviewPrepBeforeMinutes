@@ -112,9 +112,9 @@ appendTopic("coding-dp", [
   q: "Decode ways: how many ways can a digit string be read as letters?",
   level: "advanced", hot: true, tags: ["dp", "strings", "1d-dp", "must-know"],
   companies: ["Meta", "Google", "Amazon", "Microsoft", "Uber", "Goldman Sachs", "Cisco"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>two rolling values</span></div>
-<p>Letters are encoded as <code>A=1 … Z=26</code>. Given a string of digits, count how many ways it can be decoded. <code>"226"</code> has 3: <code>2, 2, 6</code> (BBF), <code>22, 6</code> (VF) and <code>2, 26</code> (BZ).</p>
-<p><strong>The recursion:</strong> standing at position i, you can read <strong>one digit</strong> (if it is not 0) or <strong>two digits</strong> (if they form 10 to 26). The number of ways from i is the sum of the ways after each valid choice. It is the staircase problem with conditions on each step.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>two running values</span></div>
+<p>Letters are coded as <code>A=1 … Z=26</code>. Given a string of digits, count how many ways it can be decoded. <code>"226"</code> has 3: <code>2, 2, 6</code> (BBF), <code>22, 6</code> (VF) and <code>2, 26</code> (BZ).</p>
+<p><strong>The recursion:</strong> at position i, you can read <strong>one digit</strong> (if it is not 0) or <strong>two digits</strong> (if they make a number from 10 to 26). The number of ways from i is the total of the ways after each valid choice. It is the staircase problem, with conditions on each step.</p>
 <pre><code>ways(i) = (s[i] != '0'            ? ways(i + 1) : 0)
         + (s[i..i+1] in 10..26     ? ways(i + 2) : 0)
 ways(n) = 1                        // reached the end: one complete decoding</code></pre>
@@ -151,16 +151,16 @@ ways(n) = 1                        // reached the end: one complete decoding</co
 <tr><td><code>"27"</code></td><td>1</td><td>27 is above 26, so only 2 7</td></tr>
 <tr><td><code>"11106"</code></td><td>2</td><td>1, 1, 10, 6 and 11, 10, 6</td></tr>
 </table>
-<p><strong>The zeros are the whole difficulty.</strong> Say it out loud before coding: "a 0 can never be read on its own, only as the second digit of 10 or 20." Then write the recursion, check it on <code>"10"</code> and <code>"100"</code>, and only then convert it to the two-variable loop.</p>
-<p><strong>Follow-up:</strong> "What if <code>*</code> can stand for any digit 1 to 9?" The same recursion, but each choice contributes a multiplier (9 for a lone <code>*</code>, 15 for <code>*</code> followed by <code>*</code> as 11 to 19 and 21 to 26), and the answer is taken modulo 1,000,000,007 because it grows huge.</p>`
+<p><strong>The zeros are the whole difficulty.</strong> Say it out loud before coding: "a 0 can never be read on its own, only as the second digit of 10 or 20." Then write the recursion, check it on <code>"10"</code> and <code>"100"</code>, and only then turn it into the loop with two variables.</p>
+<p><strong>Follow-up:</strong> "What if <code>*</code> can stand for any digit from 1 to 9?" It is the same recursion, but each choice adds a multiplier (9 for a <code>*</code> on its own, 15 for <code>*</code> followed by <code>*</code>, meaning 11 to 19 and 21 to 26), and the answer is taken modulo 1,000,000,007 because it gets huge.</p>`
 },
 {
   q: "Wildcard matching with ? and * using a 2D DP table",
   level: "advanced", hot: true, tags: ["dp", "strings", "2d-dp", "hard"],
   companies: ["Google", "Microsoft", "Amazon", "Meta", "Adobe", "Uber", "Bloomberg"],
-  a: `<div class="cx"><b>O(m · n) time</b><span>one cell per (text, pattern) prefix pair</span><b>O(n) space</b><span>with two rows</span></div>
-<p>Does the whole text match the pattern? <code>?</code> matches exactly one character; <code>*</code> matches any sequence, including an empty one. <code>"adceb"</code> matches <code>"*a*b"</code>; <code>"acdcb"</code> does not match <code>"a*c?b"</code>.</p>
-<p><strong>State:</strong> <code>dp[i][j]</code> = does the first <code>i</code> characters of the text match the first <code>j</code> characters of the pattern?</p>
+  a: `<div class="cx"><b>O(m · n) time</b><span>one cell for each pair of (text, pattern) prefixes</span><b>O(n) space</b><span>with two rows</span></div>
+<p>Does the whole text match the pattern? <code>?</code> matches exactly one character, and <code>*</code> matches any run of characters, including none. <code>"adceb"</code> matches <code>"*a*b"</code>, and <code>"acdcb"</code> does not match <code>"a*c?b"</code>.</p>
+<p><strong>State:</strong> <code>dp[i][j]</code> means: do the first <code>i</code> characters of the text match the first <code>j</code> characters of the pattern?</p>
 <pre><code>Pattern char p[j-1] is:
   a letter or '?'   dp[i][j] = dp[i-1][j-1] and (p[j-1] == '?' or p[j-1] == s[i-1])
   '*'               dp[i][j] = dp[i][j-1]      '*' matches NOTHING
@@ -201,7 +201,7 @@ Answer: dp[2][2] = true</code></pre>
 <tr><td>Leading stars in the base row</td><td><code>"***"</code> must match an empty text</td></tr>
 <tr><td>Space</td><td>Each row reads only the row above, so two rows (or one, carefully) are enough</td></tr>
 </table>
-<p><strong>Compare with regex matching</strong> (<code>.</code> and <code>*</code>), the harder cousin: there <code>*</code> means "zero or more of the <em>previous</em> character", so the star transition looks two pattern positions back: <code>dp[i][j-2]</code> (zero copies) or <code>dp[i-1][j]</code> when the previous character matches. Interviewers often ask one after the other to see if you adapt the recurrence rather than memorise it.</p>
-<p><strong>A greedy O(m + n) solution exists</strong> for wildcard matching (remember the last star and backtrack to it on a mismatch). Mention it, but the DP is easier to prove correct under interview pressure.</p>`
+<p><strong>Compare it with regex matching</strong> (<code>.</code> and <code>*</code>), its harder cousin. There, <code>*</code> means "zero or more of the <em>character before it</em>", so the star step looks two pattern positions back: <code>dp[i][j-2]</code> (zero copies), or <code>dp[i-1][j]</code> when the previous character matches. Interviewers often ask one right after the other, to see if you adapt the recurrence instead of memorising it.</p>
+<p><strong>A greedy O(m + n) solution exists</strong> for wildcard matching (remember the last star, and go back to it when something does not match). Mention it, but the DP is easier to prove correct under interview pressure.</p>`
 }
 ]);

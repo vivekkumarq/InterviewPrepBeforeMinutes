@@ -92,15 +92,15 @@ appendTopic("dsa", [
   q: "Design a set with insert, delete and getRandom, all in O(1)",
   level: "advanced", hot: true, tags: ["design", "hashing", "arrays", "must-know"],
   companies: ["Google", "Amazon", "Meta", "Microsoft", "Uber", "LinkedIn", "Twitter"],
-  a: `<div class="cx"><b>O(1) average</b><span>every operation</span><b>O(n) space</b><span>a list plus a map</span></div>
-<p>Support <code>insert(x)</code>, <code>remove(x)</code> and <code>getRandom()</code> (every element equally likely), each in O(1) average time. It is a perfect "combine two structures" question.</p>
+  a: `<div class="cx"><b>O(1) average</b><span>for every operation</span><b>O(n) space</b><span>a list plus a map</span></div>
+<p>Support <code>insert(x)</code>, <code>remove(x)</code> and <code>getRandom()</code> (where every item is equally likely), each in O(1) average time. It is a perfect "combine two structures" question.</p>
 <table>
 <tr><th>Structure alone</th><th>insert</th><th>remove</th><th>getRandom</th></tr>
 <tr><td>HashSet</td><td>O(1)</td><td>O(1)</td><td><strong>O(n)</strong>: no index to pick from</td></tr>
 <tr><td>ArrayList</td><td>O(1) at end</td><td><strong>O(n)</strong>: find it, then shift</td><td>O(1): random index</td></tr>
 <tr><td>Both together</td><td>O(1)</td><td>O(1), with one trick</td><td>O(1)</td></tr>
 </table>
-<p><strong>The trick for removal:</strong> removing from the middle of an array is slow only because everything after it shifts. But order does not matter here, so <strong>move the last element into the hole</strong> and remove the last slot, which is O(1). The map, from value to index, tells you where the hole is and must be updated for the moved element.</p>
+<p><strong>The trick for removing:</strong> removing from the middle of an array is only slow because everything after it has to shift. But the order does not matter here, so <strong>move the last item into the gap</strong> and remove the last slot, which is O(1). The map, from value to position, tells you where the gap is, and must be updated for the item you moved.</p>
 <pre><code>class RandomizedSet {
     private final List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
     private final Map&lt;Integer, Integer&gt; indexOf = new HashMap&lt;&gt;();
@@ -142,21 +142,21 @@ remove 10: i = 0, last = 30
 <tr><td><code>values.remove(i)</code> instead of swapping</td><td>Correct, but O(n) because of the shift</td></tr>
 <tr><td><code>values.remove(x)</code> with an <code>int</code></td><td>Java calls <code>remove(int index)</code>, not <code>remove(Object)</code>: removes the wrong element or throws</td></tr>
 </table>
-<p><strong>Follow-up: allow duplicates.</strong> Map each value to a <em>set</em> of indices (<code>Map&lt;Integer, Set&lt;Integer&gt;&gt;</code>). Removal takes any one index from the set; the swap then updates the moved element's index set. getRandom stays uniform over all copies, which is usually what is wanted.</p>`
+<p><strong>Follow-up: allow duplicates.</strong> Map each value to a <em>set</em> of positions (<code>Map&lt;Integer, Set&lt;Integer&gt;&gt;</code>). Removing takes any one position from the set, and the swap then updates the moved item's set of positions. getRandom stays fair across all copies, which is usually what is wanted.</p>`
 },
 {
   q: "Design a time-based key-value store: get the value as of any timestamp",
   level: "advanced", hot: true, tags: ["design", "binary-search", "treemap", "versioning"],
   companies: ["Google", "Amazon", "Uber", "Netflix", "Stripe", "Atlassian", "Databricks"],
-  a: `<div class="cx"><b>O(log k) get</b><span>binary search over one key's versions</span><b>O(1) set</b><span>when timestamps only increase</span></div>
-<p><code>set(key, value, timestamp)</code> stores a version. <code>get(key, timestamp)</code> returns the value set at the <strong>largest timestamp that is not after</strong> the one asked for, or empty if there is none. It is how configuration history, price history and database snapshots work.</p>
+  a: `<div class="cx"><b>O(log k) get</b><span>a binary search over one key's versions</span><b>O(1) set</b><span>when timestamps only go up</span></div>
+<p><code>set(key, value, timestamp)</code> stores a version. <code>get(key, timestamp)</code> returns the value set at the <strong>latest timestamp that is not after</strong> the one asked for, or nothing if there is none. This is how configuration history, price history and database snapshots work.</p>
 <pre><code>set("price", "100", 1)
 set("price", "120", 4)
 get("price", 3)   -&gt; "100"     (latest version at or before time 3 is t=1)
 get("price", 4)   -&gt; "120"
 get("price", 9)   -&gt; "120"
 get("price", 0)   -&gt; ""        (nothing existed yet)</code></pre>
-<p><strong>Version 1: TreeMap per key.</strong> <code>floorEntry(t)</code> is exactly "largest key at or below t".</p>
+<p><strong>Version 1: a TreeMap for each key.</strong> <code>floorEntry(t)</code> is exactly "the largest key at or below t".</p>
 <pre><code>class TimeMap {
     private final Map&lt;String, TreeMap&lt;Integer, String&gt;&gt; store = new HashMap&lt;&gt;();
 
@@ -173,7 +173,7 @@ get("price", 0)   -&gt; ""        (nothing existed yet)</code></pre>
 }
 // set O(log k), get O(log k), k = versions of that key. Handles timestamps
 // arriving in any order.</code></pre>
-<p><strong>Version 2: when timestamps always increase</strong> (the usual case, and often stated in the problem), a plain list per key is already sorted. Append in O(1), and binary search for the floor.</p>
+<p><strong>Version 2: when timestamps always go up</strong> (the usual case, and often stated in the problem), a plain list for each key is already sorted. Add to the end in O(1), and binary search for the floor.</p>
 <pre><code>class TimeMapList {
     private record Version(int time, String value) {}
     private final Map&lt;String, List&lt;Version&gt;&gt; store = new HashMap&lt;&gt;();
@@ -203,10 +203,10 @@ get("price", 0)   -&gt; ""        (nothing existed yet)</code></pre>
 </table>
 <p><strong>Follow-ups to be ready for:</strong></p>
 <ul>
-<li><strong>Memory grows forever:</strong> keep only the last N versions, or drop versions older than a retention window (like database MVCC cleanup).</li>
-<li><strong>Concurrent access:</strong> <code>ConcurrentHashMap</code> for the outer map, and a <code>ConcurrentSkipListMap</code> (a concurrent sorted map with <code>floorEntry</code>) per key.</li>
+<li><strong>Memory grows forever:</strong> keep only the last N versions, or drop versions older than a set period (like database MVCC clean-up).</li>
+<li><strong>Several threads at once:</strong> <code>ConcurrentHashMap</code> for the outer map, and a <code>ConcurrentSkipListMap</code> (a thread-safe sorted map with <code>floorEntry</code>) for each key.</li>
 <li><strong>Range queries</strong> ("all values between t1 and t2"): <code>subMap(t1, true, t2, true)</code> on the TreeMap version.</li>
 </ul>
-<p><strong>The pattern to name:</strong> "floor search over sorted versions". Recognising that <code>floorEntry</code> or an upper-bound binary search is the core turns a design question into ten lines of code.</p>`
+<p><strong>The pattern to name:</strong> "floor search over sorted versions". Seeing that <code>floorEntry</code>, or an upper-bound binary search, is the core turns a design question into ten lines of code.</p>`
 }
 ]);

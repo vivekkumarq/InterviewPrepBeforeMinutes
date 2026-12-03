@@ -3,7 +3,7 @@ appendTopic("spring-boot", [
   q: "How do you add observability (traces, metrics and correlated logs) to a Spring Boot service?",
   level: "advanced", hot: true, tags: ["observability", "production", "micrometer"],
   companies: ["Amazon", "Optum", "Maersk", "SAP", "Walmart", "Societe Generale", "Flipkart", "Nagarro"],
-  a: `<p>The three pillars only pay off when they share a <strong>trace id</strong>, so you can go from an alert to the exact failing request in one hop.</p>
+  a: `<p>The three pillars only pay off when they share a <strong>trace ID</strong>, so you can go from an alert to the exact failing request in one step.</p>
 <pre><code>&lt;!-- Micrometer Tracing bridges to OpenTelemetry --&gt;
 &lt;dependency&gt;&lt;groupId&gt;io.micrometer&lt;/groupId&gt;
   &lt;artifactId&gt;micrometer-tracing-bridge-otel&lt;/artifactId&gt;&lt;/dependency&gt;
@@ -38,8 +38,8 @@ Timer.builder("payment.gateway").publishPercentileHistogram()
 // a URL with path params — creates one time series per value and will take
 // down Prometheus. Tags are for LOW-cardinality dimensions: status, region,
 // endpoint template.</code></pre>
-<p><strong>Alert on the four golden signals</strong> (latency, traffic, errors, saturation) not on CPU. CPU going to 80% is not a customer problem; p99 latency doubling is. And alert on <em>symptoms</em> the user feels, with the cause found afterwards from the trace.</p>
-<p><strong>Something like:</strong> "Monitoring tells me a known thing broke. Observability lets me ask a question I had not thought of before the incident, which is why I want high-cardinality <em>trace</em> data even though I keep metric cardinality low."</p>`
+<p><strong>Alert on the four golden signals</strong> (latency, traffic, errors, saturation), not on CPU. CPU at 80% is not a customer problem; p99 latency doubling is. And alert on <em>symptoms</em> the user feels, then find the cause afterwards from the trace.</p>
+<p><strong>Something like:</strong> "Monitoring tells me a known thing broke. Observability lets me ask a question I had not thought of before the incident. That is why I want detailed, per-request <em>trace</em> data, even though I keep the number of different metric tag values low."</p>`
 },
 {
   q: "How would you add an LLM feature to a Spring Boot service, and what breaks?",
@@ -106,6 +106,6 @@ public CompletableFuture&lt;String&gt; answer(String q) { ... }
 // And validate what comes back before it reaches a user or a database:
 var parsed = chat.prompt().user(q)
     .call().entity(OrderSummary.class);     // structured output, schema-checked</code></pre>
-<p><strong>You could say:</strong> "The model is a probabilistic network call. Everything I already know about calling an unreliable third party applies: timeouts, budgets, circuit breakers, caching, and never trusting the response. What is genuinely new is that the <em>input</em> can be adversarial in a way that changes behaviour, so retrieved content must never be treated as instructions."</p>`
+<p><strong>You could say:</strong> "The model is a network call whose answer is a matter of probability. Everything I already know about calling an unreliable outside service applies: timeouts, budgets, circuit breakers, caching, and never trusting the response. What is really new is that the <em>input</em> can be crafted by an attacker to change the model's behaviour, so retrieved content must never be treated as instructions."</p>`
 }
 ]);

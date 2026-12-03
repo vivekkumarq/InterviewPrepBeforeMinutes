@@ -110,10 +110,10 @@ appendTopic("coding-arrays", [
   q: "Count subarrays that sum to K using prefix sums and a hash map",
   level: "advanced", hot: true, tags: ["prefix-sum", "hashing", "subarrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Meta", "Flipkart", "Uber", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(n) space</b><span>map of prefix sums</span></div>
-<p>Given <code>[1, 2, 3, -2, 5]</code> and <code>k = 3</code>, count the contiguous subarrays that add up to 3. Answer: 4 (<code>[1,2]</code>, <code>[3]</code>, <code>[2,3,-2]</code> and <code>[-2,5]</code>).</p>
-<p><strong>Why not a sliding window?</strong> Sliding windows need "adding an element only makes the sum bigger", so you know when to shrink. With negative numbers that is false, and the window breaks. Prefix sums work for any integers.</p>
-<p><strong>The key idea.</strong> Let <code>prefix[i]</code> be the sum of the first i elements. The sum of the subarray from <code>j</code> to <code>i-1</code> is <code>prefix[i] - prefix[j]</code>. We want that to equal k, so <code>prefix[j] = prefix[i] - k</code>. For each position, the number of subarrays ending here with sum k is <strong>how many earlier prefix sums equal the current prefix minus k</strong>. A hash map of prefix-sum counts answers that in O(1).</p>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(n) space</b><span>a map of prefix sums</span></div>
+<p>Given <code>[1, 2, 3, -2, 5]</code> and <code>k = 3</code>, count the continuous subarrays that add up to 3. The answer is 4 (<code>[1,2]</code>, <code>[3]</code>, <code>[2,3,-2]</code> and <code>[-2,5]</code>).</p>
+<p><strong>Why not a sliding window?</strong> A sliding window needs "adding an item only makes the sum bigger", so you know when to shrink. With negative numbers that is not true, and the window breaks. Prefix sums work for any whole numbers.</p>
+<p><strong>The key idea.</strong> Let <code>prefix[i]</code> be the sum of the first i items. The sum of the subarray from <code>j</code> to <code>i-1</code> is <code>prefix[i] - prefix[j]</code>. We want that to equal k, so <code>prefix[j] = prefix[i] - k</code>. So at each position, the number of subarrays ending here that add up to k is <strong>how many earlier prefix sums equal the current prefix minus k</strong>. A hash map that counts prefix sums answers that in O(1).</p>
 <pre><code>static int subarraySum(int[] nums, int k) {
     Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
     seen.put(0, 1);                   // the empty prefix: lets a subarray that
@@ -135,22 +135,22 @@ appendTopic("coding-arrays", [
 -2      4         1       {0:1, 1:1, 3:1, 6:1}            1   [2,3,-2]
  5      9         6       {0:1, 1:1, 3:1, 6:1, 4:1}       1   [-2,5]
                                                   total = 4</code></pre>
-<p>Each row adds the number of earlier start points that make a subarray ending here sum to k. Tracing a small example like this out loud is also how you catch your own bugs before the interviewer does.</p>
+<p>Each row adds the number of earlier starting points that make a subarray ending here add up to k. Tracing a small example like this out loud is also how you catch your own bugs before the interviewer does.</p>
 <table>
 <tr><th>Detail</th><th>Why</th></tr>
 <tr><td><code>seen.put(0, 1)</code> first</td><td>Without it, a subarray starting at index 0 (like <code>[1,2]</code>) is never counted</td></tr>
 <tr><td>Look up before inserting</td><td>Inserting first would let a subarray of length zero count when k = 0</td></tr>
 <tr><td>A map of <em>counts</em>, not a set</td><td>The same prefix sum can occur several times (zeros, or negatives cancelling), and each is a different start</td></tr>
 </table>
-<p><strong>The same trick solves:</strong> longest subarray with sum k (store the <em>first</em> index of each prefix instead of a count), subarrays divisible by k (key by <code>Math.floorMod(prefix, k)</code>), equal numbers of 0s and 1s (treat 0 as -1, look for sum 0), and path sum in a binary tree (the same map, carried down the recursion).</p>`
+<p><strong>The same trick solves:</strong> the longest subarray with sum k (store the <em>first</em> position of each prefix instead of a count), subarrays divisible by k (use <code>Math.floorMod(prefix, k)</code> as the key), equal numbers of 0s and 1s (treat 0 as -1 and look for sum 0), and path sum in a binary tree (the same map, passed down the recursion).</p>`
 },
 {
   q: "Find the next permutation of an array in place",
   level: "advanced", hot: true, tags: ["permutations", "in-place", "two-pointers"],
   companies: ["Google", "Microsoft", "Amazon", "Adobe", "Goldman Sachs", "Uber", "Bloomberg"],
   a: `<div class="cx"><b>O(n) time</b><span>at most three passes</span><b>O(1) space</b><span>in place</span></div>
-<p>Rearrange the numbers into the next larger arrangement in dictionary order. <code>[1,2,3]</code> → <code>[1,3,2]</code>, <code>[1,3,2]</code> → <code>[2,1,3]</code>, and the largest, <code>[3,2,1]</code>, wraps around to the smallest, <code>[1,2,3]</code>.</p>
-<p><strong>The intuition, using a number:</strong> the next number after 1 5 8 4 7 6 5 3 1 changes as few digits on the <em>right</em> as possible. Walk in from the right while digits keep rising: <code>7 6 5 3 1</code> is already the largest possible ending, so nothing inside it can grow. The first digit that breaks the rise is <code>4</code>. That is the digit that must increase.</p>
+<p>Rearrange the numbers into the next bigger arrangement in dictionary order. <code>[1,2,3]</code> becomes <code>[1,3,2]</code>, <code>[1,3,2]</code> becomes <code>[2,1,3]</code>, and the biggest, <code>[3,2,1]</code>, wraps around to the smallest, <code>[1,2,3]</code>.</p>
+<p><strong>The idea, using a number:</strong> the next number after 1 5 8 4 7 6 5 3 1 changes as few digits on the <em>right</em> as possible. Walk in from the right while the digits keep going up: <code>7 6 5 3 1</code> is already the biggest possible ending, so nothing inside it can grow. The first digit that breaks the climb is <code>4</code>, and that is the digit that has to get bigger.</p>
 <pre><code>1 5 8 [4] 7 6 5 3 1
        ^ pivot: first from the right where a[i] &lt; a[i+1]
 
@@ -180,7 +180,7 @@ static void reverse(int[] a, int l, int r) { while (l &lt; r) swap(a, l++, r--);
 <tr><td>Reverse the tail</td><td>After the swap the tail is still descending; reversing makes it ascending, the smallest arrangement</td></tr>
 <tr><td>No pivot</td><td>The whole array is descending, the last permutation; reversing it gives the first</td></tr>
 </table>
-<p><strong>Edge cases to mention:</strong> duplicates (<code>&gt;=</code> and <code>&lt;=</code> in the loops handle them; <code>[1,1,5]</code> → <code>[1,5,1]</code>), a single element (no change), and all equal (no change).</p>
-<p><strong>Where it is used:</strong> generating all permutations in order without recursion (<code>std::next_permutation</code> in C++ is this exact algorithm), "next greater number with the same digits", and "kth permutation" problems.</p>`
+<p><strong>Edge cases to mention:</strong> duplicates (the <code>&gt;=</code> and <code>&lt;=</code> in the loops handle them, so <code>[1,1,5]</code> becomes <code>[1,5,1]</code>), a single item (no change), and all items equal (no change).</p>
+<p><strong>Where it is used:</strong> listing all permutations in order without recursion (<code>std::next_permutation</code> in C++ is exactly this algorithm), "next bigger number with the same digits", and "kth permutation" problems.</p>`
 }
 ]);

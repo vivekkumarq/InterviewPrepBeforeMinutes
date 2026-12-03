@@ -122,7 +122,7 @@ appendTopic("spring-boot", [
   q: "Call another service from Spring Boot with RestClient: timeouts, retries and error mapping",
   level: "advanced", hot: true, tags: ["restclient", "resilience", "timeouts", "microservices", "must-know"],
   companies: ["Amazon", "Flipkart", "Swiggy", "Zomato", "Walmart", "PhonePe", "Razorpay"],
-  a: `<p>Calling another service looks like one line of code. In production it is where most outages spread from: a slow dependency with no timeout ties up every request thread, and the whole service stops answering. A good answer covers four things: <strong>timeouts, error mapping, retries, and a circuit breaker</strong>.</p>
+  a: `<p>Calling another service looks like one line of code. In production, it is where most outages spread from: a slow dependency with no timeout ties up every request thread, and the whole service stops answering. A good answer covers four things: <strong>timeouts, error mapping, retries, and a circuit breaker</strong>.</p>
 <pre><code>// RestClient (Spring Boot 3.2+) is the synchronous successor to RestTemplate
 @Configuration
 class InventoryClientConfig {
@@ -192,29 +192,29 @@ resilience4j:
 <tr><td>Time budget</td><td>3 attempts × 2s timeout + waits is over 6 seconds. That must be less than <em>your</em> caller's timeout, or your retries are wasted work</td></tr>
 <tr><td>Circuit breaker</td><td>When the dependency is clearly down, stop calling it for a while. Fail fast and give it room to recover</td></tr>
 </table>
-<p><strong>Worth mentioning:</strong> Spring Framework 7 (Spring Boot 4) adds <code>@Retryable</code> and <code>@ConcurrencyLimit</code> to the core framework, so simple retries no longer need an extra library. Resilience4j is still the usual choice when you also want a circuit breaker and bulkheads. And if the rest of the service is reactive, <code>WebClient</code> is the non-blocking equivalent of all of the above.</p>
-<p><strong>You could say:</strong> "Every outbound call gets a connect and a read timeout, errors mapped by cause, retries only for idempotent calls on transient failures with backoff, and a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
+<p><strong>Worth mentioning:</strong> Spring Framework 7 (Spring Boot 4) adds <code>@Retryable</code> and <code>@ConcurrencyLimit</code> to the core framework, so simple retries no longer need an extra library. Resilience4j is still the usual choice when you also want a circuit breaker and bulkheads. And if the rest of the service is reactive, <code>WebClient</code> does all of the above without blocking.</p>
+<p><strong>You could say:</strong> "Every outgoing call gets a connect timeout and a read timeout, errors are mapped by their cause, retries happen only for idempotent calls on temporary failures, with backoff, and there is a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
 },
 {
   q: "Your Spring Boot app will not start. Read these errors and fix each one",
   level: "beginner", hot: true, tags: ["startup", "debugging", "configuration", "must-know"],
   companies: ["Infosys", "TCS", "Wipro", "Accenture", "Cognizant", "Capgemini", "HCL", "Tech Mahindra"],
-  a: `<p>Spring Boot prints a <strong>failure analysis</strong> block when startup fails. It is the most useful thing in the log, and it is often a screen above where people start reading. Always scroll to <code>APPLICATION FAILED TO START</code> first. Here are the six failures you will see most, with the fix for each.</p>
+  a: `<p>Spring Boot prints a <strong>failure analysis</strong> block when startup fails. It is the most useful thing in the log, and it is often a whole screen above where people start reading. Always scroll to <code>APPLICATION FAILED TO START</code> first. Here are the six failures you will see most, with the fix for each.</p>
 <pre><code>***************************
 APPLICATION FAILED TO START
 ***************************
 Description:
 Parameter 0 of constructor in com.shop.order.OrderService required a bean of
 type 'com.shop.payment.PaymentClient' that could not be found.</code></pre>
-<p><strong>1. Missing bean.</strong> Either the class has no <code>@Component</code> / <code>@Service</code>, or it lives <strong>outside the scanned packages</strong>. Component scan starts at the package of your <code>@SpringBootApplication</code> class and goes down. If the app class is in <code>com.shop.app</code>, then <code>com.shop.payment</code> is never scanned. Fix: move the application class up to <code>com.shop</code>.</p>
+<p><strong>1. Missing bean.</strong> Either the class has no <code>@Component</code> / <code>@Service</code>, or it lives <strong>outside the scanned packages</strong>. Component scan starts at the package of your <code>@SpringBootApplication</code> class and goes down from there. If the app class is in <code>com.shop.app</code>, then <code>com.shop.payment</code> is never scanned. Fix: move the application class up to <code>com.shop</code>.</p>
 <pre><code>Failed to configure a DataSource: 'url' attribute is not specified and no
 embedded datasource could be configured.
 Reason: Failed to determine a suitable driver class</code></pre>
-<p><strong>2. Database starter with no database.</strong> Adding <code>spring-boot-starter-data-jpa</code> tells auto-configuration to build a DataSource, and it has no URL. Fix: set <code>spring.datasource.url</code> (check the active profile actually loads it), or add H2 for local work, or remove the starter if you did not mean to add it.</p>
+<p><strong>2. Database starter with no database.</strong> Adding <code>spring-boot-starter-data-jpa</code> tells auto-configuration to build a DataSource, and it has no URL. Fix: set <code>spring.datasource.url</code> (and check that the active profile really loads it), add H2 for local work, or remove the starter if you added it by mistake.</p>
 <pre><code>Web server failed to start. Port 8080 was already in use.</code></pre>
-<p><strong>3. Port taken.</strong> Usually a previous run is still alive. Find it (<code>netstat -ano | findstr :8080</code> on Windows, <code>lsof -i :8080</code> on Mac or Linux) and stop it, or set <code>server.port</code>. <code>server.port=0</code> picks a random free port, which is handy in tests.</p>
+<p><strong>3. Port already in use.</strong> Usually an earlier run is still alive. Find it (<code>netstat -ano | findstr :8080</code> on Windows, <code>lsof -i :8080</code> on Mac or Linux) and stop it, or set <code>server.port</code>. <code>server.port=0</code> picks a random free port, which is handy in tests.</p>
 <pre><code>Could not resolve placeholder 'payment.api-key' in value "\${payment.api-key}"</code></pre>
-<p><strong>4. Missing property.</strong> A <code>@Value</code> refers to a property that no source defines. Check the spelling, the active profile, and whether the environment variable exists in this environment (<code>PAYMENT_API_KEY</code> maps to <code>payment.api-key</code>). Better long-term fix: use <code>@ConfigurationProperties</code> with <code>@Validated</code>, which reports <em>every</em> missing field at once with a clear message.</p>
+<p><strong>4. Missing property.</strong> A <code>@Value</code> points to a property that no source defines. Check the spelling, the active profile, and whether the environment variable exists in this environment (<code>PAYMENT_API_KEY</code> maps to <code>payment.api-key</code>). A better long-term fix: use <code>@ConfigurationProperties</code> with <code>@Validated</code>, which reports <em>every</em> missing field at once, with a clear message.</p>
 <pre><code>The dependencies of some of the beans in the application context form a cycle:
    orderService defined in file [OrderService.class]
 ┌─────┐
@@ -222,12 +222,12 @@ Reason: Failed to determine a suitable driver class</code></pre>
 ↑     ↓
 |  orderService
 └─────┘</code></pre>
-<p><strong>5. Circular dependency.</strong> Spring Boot refuses cycles by default since 2.6. Do not "fix" it with <code>spring.main.allow-circular-references=true</code>. Two services that each need the other usually share some logic that belongs in a third bean, or one direction should be an event instead of a call.</p>
+<p><strong>5. Circular dependency.</strong> Since 2.6, Spring Boot refuses cycles by default. Do not "fix" it with <code>spring.main.allow-circular-references=true</code>. Two services that each need the other usually share some logic that belongs in a third bean, or one direction should be an event instead of a call.</p>
 <pre><code>Parameter 0 of constructor in com.shop.ReportService required a single bean,
 but 2 were found:
     - pgDataSource: defined by method 'pgDataSource' in DbConfig
     - reportingDataSource: defined by method 'reportingDataSource' in DbConfig</code></pre>
-<p><strong>6. Two candidates.</strong> Mark the main one <code>@Primary</code>, and use <code>@Qualifier("reportingDataSource")</code> where you want the other.</p>
+<p><strong>6. Two candidates.</strong> Mark the main one <code>@Primary</code>, and use <code>@Qualifier("reportingDataSource")</code> where you want the other one.</p>
 <table>
 <tr><th>Error mentions</th><th>Look at</th></tr>
 <tr><td>"could not be found"</td><td>Annotation missing, or package outside the scan</td></tr>

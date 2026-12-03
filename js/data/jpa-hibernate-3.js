@@ -3,7 +3,7 @@ appendTopic("jpa-hibernate", [
   q: "You have a slow endpoint issuing 300 SQL queries. How do you find and fix it?",
   level: "advanced", hot: true, tags: ["n+1", "performance"],
   companies: ["Amazon", "Flipkart", "Walmart", "SAP", "Optum", "Netcracker"],
-  a: `<p><strong>Step 1: prove it is N+1, do not assume.</strong></p>
+  a: `<p><strong>Step 1: prove it is N+1. Do not assume.</strong></p>
 <pre><code>logging.level.org.hibernate.SQL: DEBUG
 logging.level.org.hibernate.orm.jdbc.bind: TRACE
 spring.jpa.properties.hibernate.generate_statistics: true
@@ -14,7 +14,7 @@ for (Order o : orders) {
     o.getCustomer().getName();                      // + 1 query EACH -> 1 + N
     o.getItems().size();                            // + another N
 }</code></pre>
-<p><strong>Step 2, pick the right fix for the shape of the problem:</strong></p>
+<p><strong>Step 2: pick the fix that matches the shape of the problem:</strong></p>
 <pre><code>// A. JOIN FETCH — one query. Best for a SINGLE collection.
 @Query("SELECT DISTINCT o FROM Order o JOIN FETCH o.customer JOIN FETCH o.items WHERE o.status = :s")
 List&lt;Order&gt; findWithDetails(@Param("s") OrderStatus s);
@@ -32,13 +32,13 @@ spring.jpa.properties.hibernate.default_batch_fetch_size: 50
 // D. DTO projection — fetch only what the endpoint returns
 @Query("SELECT new com.acme.OrderRow(o.id, o.total, c.name) FROM Order o JOIN o.customer c")
 List&lt;OrderRow&gt; rows();</code></pre>
-<p><strong>Step 3, know the traps:</strong></p>
+<p><strong>Step 3: know the traps:</strong></p>
 <ul>
-<li><strong>You cannot <code>JOIN FETCH</code> two collections</strong>: it produces a Cartesian product and Hibernate throws <code>MultipleBagFetchException</code>. Fetch one collection and use <code>@BatchSize</code> for the second, or run two queries.</li>
-<li><strong><code>JOIN FETCH</code> with <code>Pageable</code></strong> makes Hibernate paginate <strong>in memory</strong>: it loads every row then discards, with a warning in the log. Use an entity graph or a two-step "fetch IDs, then fetch entities" approach.</li>
-<li><strong>Use <code>Set</code> instead of <code>List</code></strong> for the fetched collection to avoid the bag duplication that forces <code>DISTINCT</code>.</li>
+<li><strong>You cannot <code>JOIN FETCH</code> two collections</strong>: the rows multiply together and Hibernate throws <code>MultipleBagFetchException</code>. Fetch one collection and use <code>@BatchSize</code> for the second, or run two queries.</li>
+<li><strong><code>JOIN FETCH</code> with <code>Pageable</code></strong> makes Hibernate do the paging <strong>in memory</strong>: it loads every row and then throws most away, with only a warning in the log. Use an entity graph, or two steps: "fetch the IDs, then fetch the entities".</li>
+<li><strong>Use <code>Set</code> instead of <code>List</code></strong> for the fetched collection, to avoid the duplicate rows that force you to add <code>DISTINCT</code>.</li>
 </ul>
-<p><strong>Step 4, prevent the regression:</strong> assert the query count in a test. An endpoint that goes from 3 queries to 300 should fail the build, not be discovered in production.</p>
+<p><strong>Step 4: stop it coming back.</strong> Check the query count in a test. An endpoint that goes from 3 queries to 300 should fail the build, not be discovered in production.</p>
 <pre><code>@Test void listOrdersIssuesThreeQueries() {
     SQLStatementCountValidator.reset();
     controller.list(PageRequest.of(0, 20));
@@ -65,7 +65,7 @@ public class Order {
     @OneToMany(mappedBy = "order")           // already lazy by default
     private Set&lt;OrderItem&gt; items;            // becomes PersistentSet
 }</code></pre>
-<p><strong>The behavioural difference that matters:</strong></p>
+<p><strong>The difference in behaviour that matters:</strong></p>
 <pre><code>Order o = repo.findById(1L).get();
 o.getCustomer();              // returns a PROXY instantly — no query yet
 o.getCustomer().getId();      // STILL no query! The proxy knows its own id
@@ -73,9 +73,9 @@ o.getCustomer().getName();    // NOW the SELECT fires
 
 o.getItems();                 // returns an uninitialised PersistentSet — no query
 o.getItems().size();          // query fires (unless @BatchSize/extra-lazy)</code></pre>
-<p><strong>Why <code>@ManyToOne</code> defaulting to EAGER is a real problem:</strong> it applies to <em>every</em> query, everywhere, forever, and cannot be made lazy per query. One eager <code>@ManyToOne</code> on an entity that itself has an eager association produces a cascading join that loads a large slice of the database for a query that needed one column.</p>
-<p><strong>The lazy <code>@OneToOne</code> caveat</strong> worth knowing: on the <em>inverse</em> side (<code>mappedBy</code>), Hibernate cannot create a proxy. It does not know whether the row exists without querying, and the field cannot be null-or-proxy. So a lazy inverse <code>@OneToOne</code> is silently fetched eagerly. The workarounds are bytecode enhancement, or restructuring so the FK side owns the relationship.</p>
-<p><strong>Always set <code>spring.jpa.open-in-view=false</code></strong>, then fetch what each use case needs with <code>JOIN FETCH</code> or an entity graph and return DTOs. Fetching is a <em>query</em> concern, not a mapping concern.</p>`
+<p><strong>Why <code>@ManyToOne</code> being EAGER by default is a real problem:</strong> it applies to <em>every</em> query, everywhere, forever, and cannot be made lazy for one query. One eager <code>@ManyToOne</code> on an entity that itself has an eager association creates a chain of joins that loads a big slice of the database for a query that needed one column.</p>
+<p><strong>The lazy <code>@OneToOne</code> catch</strong> worth knowing: on the <em>inverse</em> side (<code>mappedBy</code>), Hibernate cannot create a proxy. It cannot know whether the row exists without querying, and the field must be either null or a proxy. So a "lazy" inverse <code>@OneToOne</code> is quietly loaded eagerly. The workarounds are bytecode enhancement, or reshaping the model so the side with the foreign key owns the relationship.</p>
+<p><strong>Always set <code>spring.jpa.open-in-view=false</code></strong>, then load what each use case needs with <code>JOIN FETCH</code> or an entity graph, and return DTOs. What to fetch is a decision for the <em>query</em>, not for the mapping.</p>`
 },
 {
   q: "How do you handle a bidirectional relationship correctly?",
@@ -103,7 +103,7 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 }</code></pre>
-<p><strong>The rule that explains every bug here:</strong> <code>mappedBy</code> marks the <em>inverse</em> side. Hibernate writes the foreign key from the <strong>owning</strong> side only, so adding to <code>order.items</code> without setting <code>item.order</code> saves a row with a null FK, or silently persists nothing.</p>
+<p><strong>The rule that explains every bug here:</strong> <code>mappedBy</code> marks the <em>inverse</em> side. Hibernate only writes the foreign key from the <strong>owning</strong> side, so adding to <code>order.items</code> without setting <code>item.order</code> saves a row with a null foreign key, or quietly saves nothing.</p>
 <pre><code>// ✘ The classic bug
 order.getItems().add(item);          // inverse side only
 repo.save(order);                     // item.order_id is NULL -> constraint violation
@@ -112,11 +112,11 @@ repo.save(order);                     // item.order_id is NULL -> constraint vio
 order.addItem(item);                  // both sides set</code></pre>
 <p><strong>Three more things this question is really testing:</strong></p>
 <ul>
-<li><strong><code>equals</code>/<code>hashCode</code></strong>: never use Lombok's <code>@Data</code> or <code>@EqualsAndHashCode</code> on a bidirectional entity: it recurses infinitely (order → items → order) and triggers lazy loading. Use a business key or a UUID.</li>
-<li><strong><code>toString()</code></strong>: same problem. Exclude the association explicitly.</li>
-<li><strong>JSON serialisation</strong>: returning the entity from a controller causes infinite recursion. Fix with a DTO (best), or <code>@JsonManagedReference</code>/<code>@JsonBackReference</code>.</li>
+<li><strong><code>equals</code>/<code>hashCode</code></strong>: never use Lombok's <code>@Data</code> or <code>@EqualsAndHashCode</code> on a two-way entity. It loops forever (order → items → order) and triggers lazy loading. Use a business key or a UUID.</li>
+<li><strong><code>toString()</code></strong>: the same problem. Leave the association out on purpose.</li>
+<li><strong>Turning it into JSON</strong>: returning the entity from a controller loops forever. Fix it with a DTO (best), or with <code>@JsonManagedReference</code>/<code>@JsonBackReference</code>.</li>
 </ul>
-<p><strong>The design question to raise:</strong> do you actually need the relationship bidirectional? A unidirectional <code>@ManyToOne</code> with a repository query for the reverse direction is simpler, has no sync problem, and avoids loading a collection you rarely use.</p>`
+<p><strong>The design question to raise:</strong> do you really need the relationship in both directions? A one-way <code>@ManyToOne</code>, plus a repository query for the other direction, is simpler, has nothing to keep in sync, and avoids loading a collection you rarely use.</p>`
 },
 {
   q: "Explain the first-level and second-level cache with a concrete example",
@@ -160,9 +160,9 @@ public class Country { }        // small, stable reference data</code></pre>
 <tr><td>Lifetime</td><td>Until the transaction ends</td><td>Until evicted or TTL expires</td></tr>
 <tr><td>Gives you</td><td>Identity, dirty checking, write-behind</td><td>Avoids repeat SELECTs across requests</td></tr>
 </table>
-<p>It works well for <em>small, stable reference data</em> (countries, currencies, tariff plans) with <code>READ_ONLY</code>. It becomes a liability for frequently updated entities, and it is <strong>bypassed entirely by native queries and bulk JPQL updates</strong>, which leave it silently stale. In a multi-instance deployment each JVM has its own L2, so the caches diverge.</p>
-<p><strong>What I would do instead in most services:</strong> an explicit application-level cache (Caffeine or Redis) around a service method returning DTOs. You get clear TTL, visible invalidation, metrics, and no coupling to Hibernate's session lifecycle.</p>
-<p><strong>The L1 danger worth mentioning:</strong> it holds <em>every</em> entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects plus dirty-checking snapshots. In batch jobs, <code>flush()</code> and <code>clear()</code> periodically, or use <code>StatelessSession</code>.</p>`
+<p>It works well for <em>small, stable reference data</em> (countries, currencies, tariff plans) with <code>READ_ONLY</code>. It becomes a liability for entities that change often, and <strong>native queries and bulk JPQL updates go around it completely</strong>, leaving it out of date without any warning. When several instances are running, each JVM has its own L2 cache, so the caches drift apart.</p>
+<p><strong>What I would do instead in most services:</strong> an explicit application cache (Caffeine or Redis) around a service method that returns DTOs. You get clear expiry, visible invalidation and metrics, with no ties to Hibernate's session lifecycle.</p>
+<p><strong>The L1 danger worth mentioning:</strong> it holds <em>every</em> entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects, plus their dirty-checking snapshots. In batch jobs, call <code>flush()</code> and <code>clear()</code> regularly, or use <code>StatelessSession</code>.</p>`
 },
 {
   q: "What is the difference between JPA repository methods: findBy, existsBy, countBy, deleteBy?",
@@ -193,12 +193,12 @@ public class Country { }        // small, stable reference data</code></pre>
 <tr><td><code>deleteBy</code> / <code>removeBy</code></td><td>Loads then deletes each</td><td>Small sets only: see the warning below</td></tr>
 <tr><td><code>streamBy</code></td><td>Cursor-based</td><td>Large result sets, must be in a transaction and closed</td></tr>
 </table>
-<p><strong>The performance trap in <code>deleteBy</code>:</strong> Spring Data implements derived deletes by <strong>selecting the entities first, then deleting them one by one</strong>, so deleting 100,000 rows issues 100,001 statements and loads them all into the persistence context. For bulk deletion use an explicit modifying query:</p>
+<p><strong>The performance trap in <code>deleteBy</code>:</strong> Spring Data implements these deletes by <strong>selecting the entities first, then deleting them one at a time</strong>. So deleting 100,000 rows runs 100,001 statements and loads every row into the persistence context. For bulk deletes, write an explicit modifying query:</p>
 <pre><code>@Modifying(clearAutomatically = true, flushAutomatically = true)
 @Query("DELETE FROM Order o WHERE o.status = :s AND o.createdAt &lt; :cutoff")
 int purge(@Param("s") OrderStatus s, @Param("cutoff") Instant cutoff);   // ONE statement</code></pre>
-<p><strong>Why <code>existsBy</code> beats <code>findBy(...).isPresent()</code>:</strong> the latter selects every column and materialises an entity into the persistence context just to throw it away. <code>existsBy</code> generates a limit-1 existence check.</p>
-<p><strong>When to stop using derived queries:</strong> once the method name exceeds about three conditions it becomes unreadable (<code>findByStatusAndCustomerIdAndCreatedAtBetweenOrderByTotalDesc</code>). Switch to <code>@Query</code> with JPQL, or <code>Specification</code> if the filters are dynamic.</p>`
+<p><strong>Why <code>existsBy</code> beats <code>findBy(...).isPresent()</code>:</strong> the second one selects every column and builds an entity in the persistence context, only to throw it away. <code>existsBy</code> generates a quick "is there at least one" check.</p>
+<p><strong>When to stop using derived queries:</strong> once the method name has more than about three conditions, it becomes unreadable (<code>findByStatusAndCustomerIdAndCreatedAtBetweenOrderByTotalDesc</code>). Switch to <code>@Query</code> with JPQL, or to a <code>Specification</code> if the filters are dynamic.</p>`
 },
 {
   q: "How do you prevent lost updates when two users edit the same record?",
@@ -243,8 +243,8 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 <tr><td>Deadlock risk</td><td>None</td><td>Real</td></tr>
 <tr><td>Fits</td><td>Web requests, long "think time"</td><td>Hot rows, ledgers, short transactions</td></tr>
 </table>
-<p><strong>Why optimistic is the default for web applications:</strong> a user might open an edit form and go to lunch. Holding a database lock for that period is unacceptable. You would exhaust the connection pool. Optimistic locking detects the conflict at save time instead, which is exactly when you can do something about it.</p>
-<p><strong>The UX point worth adding:</strong> on <code>OptimisticLockException</code>, do not just retry blindly, for a user-facing edit, show "this record was changed by someone else" with the current values, so the human resolves the conflict. Blind retry is right for machine-driven updates, wrong when it would silently overwrite another person's edit.</p>`
+<p><strong>Why optimistic locking is the default for web applications:</strong> a user might open an edit form and go to lunch. Holding a database lock all that time is not acceptable; you would run out of connections in the pool. Optimistic locking spots the conflict when saving instead, which is exactly when you can do something about it.</p>
+<p><strong>The user-experience point worth adding:</strong> on an <code>OptimisticLockException</code>, do not just retry blindly. For an edit made by a person, show "this record was changed by someone else" with the current values, so the person can sort out the conflict. Blind retries are right for updates made by machines, and wrong when they would quietly overwrite another person's edit.</p>`
 },
 {
   q: "What is the difference between JPA and Hibernate-specific features you should avoid?",
@@ -260,9 +260,9 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 <tr><td><code>@Cacheable</code></td><td><code>@Cache(usage = ...)</code></td></tr>
 <tr><td>—</td><td><code>@SQLDelete</code>, <code>@SoftDelete</code>, <code>@Filter</code>, Envers</td></tr>
 </table>
-<p><strong>The pragmatic position to take</strong>: and interviewers respect a definite answer here:</p>
-<blockquote><p>"Portability between JPA providers is a theoretical benefit almost nobody realises. In fifteen years I have not seen a team migrate from Hibernate to EclipseLink. So I use Hibernate-specific features where they solve a real problem: <code>@BatchSize</code> for N+1, <code>@SQLRestriction</code> for soft deletes, Envers for audit trails, and stay standard where there is no advantage in deviating."</p></blockquote>
-<p><strong>The features genuinely worth reaching for:</strong></p>
+<p><strong>The practical position to take</strong> (interviewers respect a clear answer here):</p>
+<blockquote><p>"Being able to switch JPA providers is a benefit on paper that almost nobody uses. Teams very rarely move from Hibernate to EclipseLink. So I use Hibernate-specific features where they solve a real problem: <code>@BatchSize</code> for N+1, <code>@SQLRestriction</code> for soft deletes, Envers for audit trails. And I stick to the standard where going outside it gains nothing."</p></blockquote>
+<p><strong>The features really worth using:</strong></p>
 <pre><code>// @BatchSize — the single most effective N+1 mitigation, no JPA equivalent
 @BatchSize(size = 50) @OneToMany(mappedBy = "order") private Set&lt;OrderItem&gt; items;
 
@@ -273,8 +273,8 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 try (StatelessSession s = sessionFactory.openStatelessSession()) {
     s.insert(entity);                    // no dirty checking, no L1 cache, no memory growth
 }</code></pre>
-<p><strong>The ones to be cautious about:</strong> <code>@Formula</code> embeds raw SQL in the entity and runs on every load; <code>@Filter</code> does <em>not</em> apply to <code>find()</code> by ID or native queries, so it is not a security boundary; and Envers roughly doubles write volume, so it belongs on entities with a genuine regulatory need rather than everywhere.</p>
-<p><strong>Where standards do matter:</strong> keep the domain model itself annotation-light where you can. The more Hibernate behaviour is embedded in the entity, the harder it becomes to reason about what a save actually does.</p>`
+<p><strong>The ones to be careful with:</strong> <code>@Formula</code> puts raw SQL inside the entity and runs on every load. <code>@Filter</code> does <em>not</em> apply to <code>find()</code> by ID or to native queries, so it is not a security boundary. And Envers roughly doubles the amount written, so it belongs on entities with a real legal need, not everywhere.</p>
+<p><strong>Where standards do matter:</strong> keep the domain model itself light on annotations where you can. The more Hibernate behaviour is packed into the entity, the harder it gets to understand what a save actually does.</p>`
 },
 {
   q: "How do you map a legacy database schema you cannot change?",
@@ -323,16 +323,16 @@ public class YesNoConverter implements AttributeConverter&lt;Boolean, String&gt;
     public String convertToDatabaseColumn(Boolean b)   { return Boolean.TRUE.equals(b) ? "Y" : "N"; }
     public Boolean convertToEntityAttribute(String s)  { return "Y".equalsIgnoreCase(s); }
 }</code></pre>
-<p><strong>The toolkit for legacy schemas:</strong></p>
+<p><strong>The toolkit for old (legacy) schemas:</strong></p>
 <ul>
-<li><strong><code>AttributeConverter</code></strong>: the workhorse. Y/N flags, packed dates, delimited strings, encrypted columns.</li>
-<li><strong><code>@Formula</code></strong>: expose a computed value without a view.</li>
-<li><strong><code>insertable=false, updatable=false</code></strong>: read a column owned by a trigger or another system.</li>
-<li><strong><code>@SecondaryTable</code></strong>: map one entity across two tables sharing a key.</li>
-<li><strong><code>@IdClass</code>/<code>@EmbeddedId</code></strong>: composite keys, which legacy schemas are full of.</li>
-<li><strong><code>@Immutable</code></strong>: for read-only reference tables; Hibernate skips dirty checking entirely.</li>
+<li><strong><code>AttributeConverter</code></strong>: the workhorse. Y/N flags, packed dates, comma-separated strings, encrypted columns.</li>
+<li><strong><code>@Formula</code></strong>: show a calculated value without needing a view.</li>
+<li><strong><code>insertable=false, updatable=false</code></strong>: read a column that a trigger or another system owns.</li>
+<li><strong><code>@SecondaryTable</code></strong>: map one entity across two tables that share a key.</li>
+<li><strong><code>@IdClass</code>/<code>@EmbeddedId</code></strong>: composite keys, which old schemas are full of.</li>
+<li><strong><code>@Immutable</code></strong>: for read-only reference tables; Hibernate skips dirty checking completely.</li>
 </ul>
-<p>Do not force a bad schema into a clean domain model through mapping gymnastics. Map it faithfully in a thin persistence layer, then translate to a well-designed domain model in the service layer. That keeps the ugliness contained in one place and lets the rest of the codebase be written against types that make sense, and it is also what makes an eventual migration feasible.</p>
-<p><strong>Always set <code>ddl-auto=validate</code></strong> here: it fails at startup if the mapping and the real schema disagree, which on a legacy database you cannot change is exactly the safety net you want.</p>`
+<p>Do not force a bad schema into a clean domain model with clever mapping tricks. Map it as it is, in a thin storage layer, then translate it into a well-designed domain model in the service layer. That keeps the ugliness in one place, lets the rest of the code use types that make sense, and makes a future migration possible.</p>
+<p><strong>Always set <code>ddl-auto=validate</code></strong> here. It fails at startup if the mapping and the real schema disagree, which, on an old database you cannot change, is exactly the safety net you want.</p>`
 }
 ]);

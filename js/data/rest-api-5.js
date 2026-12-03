@@ -47,7 +47,7 @@ message Order {
 <tr><td><strong>gRPC</strong></td><td>High-volume internal traffic, polyglot services, streaming, latency-sensitive hops</td></tr>
 <tr><td><strong>GraphQL</strong></td><td>Many client shapes (web + iOS + Android), aggregating several backends, avoiding a proliferation of bespoke endpoints</td></tr>
 </table>
-<p><strong>Something like:</strong> "I would default to REST unless something specific pushes me off it. It is the least surprising for every consumer and every operator, and HTTP caching is real value you get for nothing. gRPC earns its place on hot internal paths where payload size and latency measurably matter. GraphQL earns its place when the <em>client diversity</em> is the actual problem, not when the team just wants flexible queries, because it moves cost from the client onto your caching, authorisation and rate limiting."</p>`
+<p><strong>Something like:</strong> "I would default to REST unless something specific pushes me away from it. It surprises nobody who uses or runs it, and HTTP caching is real value you get for free. gRPC is worth it on busy internal paths where payload size and latency make a measurable difference. GraphQL is worth it when <em>many different kinds of client</em> are the real problem, not just when the team wants flexible queries, because it moves cost from the client onto your caching, authorisation and rate limiting."</p>`
 },
 {
   q: "How do you design and document an API contract that survives contact with real clients?",
@@ -92,7 +92,7 @@ spring.jackson.default-property-inclusion: non_null   // never serialise nulls,
 // the consumer publishes its expectations (Pact / Spring Cloud Contract),
 // and the provider's build fails if it stops meeting them. That is stronger
 // than "we documented it" because it runs on every commit.</code></pre>
-<p><strong>The operational additions that separate a real API from a demo:</strong> a correlation id echoed back on every response; <code>Retry-After</code> on 429 and 503; consistent pagination across every collection; a health endpoint the load balancer actually uses; and rate limit headers so a client can back off before you have to reject them.</p>
-<p><strong>You could say:</strong> "I design the contract first and review it like code, because once a client integrates, the shape is effectively permanent. The single most valuable convention is the tolerant reader: if clients ignore unknown fields, almost every future change becomes additive and I never need a v2."</p>`
+<p><strong>The operational extras that separate a real API from a demo:</strong> a correlation ID sent back on every response; <code>Retry-After</code> on 429 and 503; the same pagination on every collection; a health endpoint the load balancer actually uses; and rate-limit headers, so a client can slow down before you have to reject it.</p>
+<p><strong>You could say:</strong> "I design the contract first and review it like code, because once a client has integrated, the shape is effectively permanent. The single most valuable convention is the tolerant reader: if clients ignore fields they do not know, almost every future change only adds things, and I never need a v2."</p>`
 }
 ]);

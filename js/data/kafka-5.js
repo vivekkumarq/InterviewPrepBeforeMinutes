@@ -53,14 +53,14 @@ enable.auto.commit=false        # commit AFTER processing, manually</code></pre>
 
 // Parallelism WITHIN a partition, when ordering allows it
 @KafkaListener(topics = "orders", concurrency = "3")   // 3 threads, up to 3 partitions</code></pre>
-<p><strong>The emergency options, and their cost:</strong> you can skip ahead by resetting offsets to the end (<code>--reset-offsets --to-latest</code>), which drops the backlog entirely: acceptable for metrics, never for payments. Or you can spin up a temporary parallel consumer group to drain the backlog into a side channel. Both are trade-offs worth naming explicitly, because the interviewer wants to hear you weigh data loss against recovery time.</p>
-<p><strong>What to monitor:</strong> lag per partition (not just the total, which hides skew), consumer poll latency, rebalance rate, and the age of the oldest unprocessed message, that last one is the metric that actually maps to a customer-visible SLO.</p>`
+<p><strong>The emergency options, and what they cost:</strong> you can jump ahead by resetting offsets to the end (<code>--reset-offsets --to-latest</code>), which throws the whole backlog away. That is fine for metrics, and never acceptable for payments. Or you can start a temporary extra consumer group to drain the backlog into a side channel. Both are trade-offs worth naming out loud, because the interviewer wants to hear you weigh losing data against time to recover.</p>
+<p><strong>What to monitor:</strong> lag per partition (not just the total, which hides one busy partition), consumer poll latency, how often rebalances happen, and the age of the oldest message not yet processed. That last one is the metric that maps to something a customer would notice.</p>`
 },
 {
   q: "How do you handle a poison message and design retries in Kafka?",
   level: "advanced", hot: true, tags: ["reliability", "consumers", "production", "errors"],
   companies: ["Amazon", "Flipkart", "Optum", "Maersk", "Walmart", "SAP", "Societe Generale"],
-  a: `<p><strong>The failure mode:</strong> a message that always throws. With auto-commit off and a naive retry, the consumer reprocesses it forever, the partition stops advancing, and lag grows without bound. A single bad record halts the whole partition.</p>
+  a: `<p><strong>The failure:</strong> a message that always throws. With auto-commit off and a simple retry, the consumer retries it forever, the partition stops moving, and lag grows without limit. One bad record stops the whole partition.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Retry topics with increasing delay feeding a dead letter topic">
   <rect class="dg-fill" x="16" y="60" width="104" height="34" rx="6"/><text class="dg-s" x="68" y="82" text-anchor="middle">orders</text>
@@ -110,11 +110,9 @@ public void dlt(OrderEvent event,
 // For independent events, use retry topics. State which one the domain needs.
 
 // Deserialisation errors must be handled at the DESERIALIZER, not the listener
-spring.kafka.consumer.value-deserializer=\
-  org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
-spring.kafka.consumer.properties.spring.deserializer.value.delegate.class=\
-  org.springframework.kafka.support.serializer.JsonDeserializer</code></pre>
-<p><strong>Idempotency is the other half of the answer.</strong> Kafka is at-least-once by default, so every retry may reprocess a message that partly succeeded. Consumers must be idempotent. A unique constraint on the event id, an upsert, or a processed-events table written in the same transaction as the effect. Without that, retries create duplicates and the retry design makes things worse rather than better.</p>
-<p><strong>Operational point to close on:</strong> "A dead-letter topic is only useful with a consumer, a dashboard and an alert. I have seen DLTs with two years of messages nobody looked at, at which point it is just a slower way to lose data. I also want a documented replay path, because the whole reason to keep the message is to reprocess it after the fix."</p>`
+spring.kafka.consumer.value-deserializer=  org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+spring.kafka.consumer.properties.spring.deserializer.value.delegate.class=  org.springframework.kafka.support.serializer.JsonDeserializer</code></pre>
+<p><strong>Idempotency is the other half of the answer.</strong> Kafka is at-least-once by default, so every retry may reprocess a message that partly succeeded. Consumers must be idempotent: a unique constraint on the event ID, an upsert, or a processed-events table written in the same transaction as the change. Without that, retries create duplicates, and the retry design makes things worse instead of better.</p>
+<p><strong>An operational point to finish on:</strong> "A dead-letter topic is only useful if it has a consumer, a dashboard and an alert. Teams often find DLTs holding years of messages nobody ever looked at, and by then it is just a slower way to lose data. I also want a written replay process, because the whole reason to keep the message is to reprocess it after the fix."</p>`
 }
 ]);

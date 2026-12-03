@@ -3,7 +3,7 @@ appendTopic("coding-greedy", [
   q: "How do you prove a greedy choice is correct, and when is it not?",
   level: "advanced", hot: true, tags: ["greedy", "proof", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Uber", "Flipkart"],
-  a: `<p>Greedy means committing to a local choice and never reconsidering. That is only sound when two properties hold, and naming them is what separates a lucky guess from an argued answer.</p>
+  a: `<p>Greedy means committing to the best-looking choice right now and never going back on it. That is only safe when two properties hold, and naming them is what turns a lucky guess into an argued answer.</p>
 <table>
 <tr><th>Property</th><th>Meaning</th></tr>
 <tr><td><strong>Greedy choice property</strong></td><td>Some optimal solution contains the greedy choice, so taking it costs nothing</td></tr>
@@ -38,13 +38,13 @@ sort by ratio -> fractional knapsack
 sort by DEADLINE + a heap -> job scheduling with profits
 sort by size, place greedily -> the classic wrong answer for bin packing
                                 (greedy is only a 1.7x approximation there)</code></pre>
-<p><strong>How to decide in the room:</strong> try to build a small counterexample first, three items, tiny numbers. Find one and greedy is dead, so go to DP. Fail to find one in a minute and state the exchange argument instead. "I could not break it and here is why swapping preserves optimality" is a complete answer; "it felt right" is not.</p>`
+<p><strong>How to decide in the room:</strong> first try to build a small counter-example: three items, tiny numbers. If you find one, greedy is out, so go to DP. If you cannot find one within a minute, give the exchange argument instead. "I could not break it, and here is why swapping keeps it the best" is a complete answer. "It felt right" is not.</p>`
 },
 {
   q: "The interval problems: merge, insert, meeting rooms, and erase overlaps",
   level: "beginner", hot: true, tags: ["intervals", "greedy", "sorting", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
-  a: `<p>Four problems, one decision: <strong>sort by start, or sort by end?</strong> Everything else follows.</p>
+  a: `<p>Four problems, one decision: <strong>sort by start, or sort by end?</strong> Everything else follows from that.</p>
 <pre><code>// MERGE INTERVALS — sort by START
 Arrays.sort(iv, (x, y) -> Integer.compare(x[0], y[0]));
 List&lt;int[]&gt; out = new ArrayList&lt;&gt;();
@@ -99,13 +99,13 @@ return rooms.size();
 <tr><td>Minimum arrows to burst balloons</td><td>End</td><td>Same as erase-overlap, inverted</td></tr>
 <tr><td>Employee free time</td><td>Start, all merged</td><td>Gaps between merged blocks</td></tr>
 </table>
-<p><strong>The boundary question always comes:</strong> is <code>[1,2]</code> and <code>[2,3]</code> an overlap? Ask. Half these problems treat endpoints as closed and half as half-open, and the entire answer hinges on <code>&lt;</code> versus <code>&lt;=</code>. Asking is a point in your favour, not a sign of doubt.</p>`
+<p><strong>The question about the edges always comes up:</strong> do <code>[1,2]</code> and <code>[2,3]</code> overlap? Ask. Half of these problems include the end points and half do not, and the whole answer depends on <code>&lt;</code> or <code>&lt;=</code>. Asking counts in your favour. It is not a sign of doubt.</p>`
 },
 {
   q: "Heaps and top-K: when a heap beats sorting",
   level: "beginner", hot: true, tags: ["heap", "top-k", "priority-queue", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Oracle", "Walmart"],
-  a: `<div class="cx"><b>Sort everything: O(n log n)</b><span>simple, needs all the data</span><b>Heap of size k: O(n log k)</b><span>and works on a stream</span></div>
+  a: `<div class="cx"><b>Sort everything: O(n log n)</b><span>simple, but needs all the data</span><b>Heap of size k: O(n log k)</b><span>and it works on a stream</span></div>
 <pre><code>// TOP K LARGEST — keep a MIN-heap of size k. The counter-intuitive part.
 PriorityQueue&lt;Integer&gt; heap = new PriorityQueue&lt;&gt;();      // min-heap
 for (int x : nums) {
@@ -147,6 +147,6 @@ remove(obj) O(n)        // the reason "lazy deletion" is a standard trick
 <tr><td>Task scheduler / reorganise string</td><td>Max-heap on remaining count</td></tr>
 <tr><td>Find median of a huge file</td><td>Two heaps, or t-digest if approximate is allowed</td></tr>
 </table>
-<p><strong>The stream framing wins the follow-up:</strong> "If the data does not fit in memory, sorting is not an option at all, but the size-k heap never grows past k regardless of input size. That is why top-K in production is always a heap."</p>`
+<p><strong>Talking about streams wins the follow-up:</strong> "If the data does not fit in memory, sorting is not an option at all, but the size-k heap never grows past k, however big the input is. That is why top-K in production is always a heap."</p>`
 }
 ]);

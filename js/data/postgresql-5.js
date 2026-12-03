@@ -40,7 +40,7 @@ CREATE TABLE events_default PARTITION OF events DEFAULT;</code></pre>
 <tr><td><strong>LIST</strong></td><td>Discrete values: region, tenant, country</td></tr>
 <tr><td><strong>HASH</strong></td><td>Even spread when there is no natural range key</td></tr>
 </table>
-<p><strong>The benefit that actually justifies it</strong> is usually not query speed. It is maintenance:</p>
+<p><strong>The benefit that really justifies it</strong> is usually not faster queries. It is easier maintenance:</p>
 <pre><code>-- Deleting a month of data from a 2 TB table
 DELETE FROM events WHERE occurred_at &lt; '2026-08-01';
 -- Hours of work, writes a huge amount of WAL, leaves massive bloat,
@@ -67,7 +67,7 @@ ALTER TABLE events_archive ADD CONSTRAINT ck
 ALTER TABLE events_archive VALIDATE CONSTRAINT ck;
 ALTER TABLE events ATTACH PARTITION events_archive
     FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');</code></pre>
-<p><strong>Something like:</strong> "Partitioning earns its complexity somewhere above a few hundred million rows, or when there is a retention policy that means deleting large slices regularly. Below that, a good index usually beats partitioning, and I have seen teams partition a 10 million row table and make it slower, because every query that missed the partition key now scans forty tables instead of one."</p>`
+<p><strong>Something like:</strong> "Partitioning is worth its complexity somewhere above a few hundred million rows, or when a retention policy means deleting large chunks regularly. Below that, a good index usually beats partitioning. Teams that partition a 10 million row table often make it slower, because every query that does not use the partition key now scans forty tables instead of one."</p>`
 },
 {
   q: "Explain PostgreSQL replication and how you achieve high availability",
@@ -125,7 +125,7 @@ CREATE SUBSCRIPTION allsub
   CONNECTION 'host=old dbname=app' PUBLICATION allpub;
 -- Let it catch up, verify row counts, then flip the application's connection
 -- string and stop writes to the old server for a few seconds.</code></pre>
-<p><strong>Failover is the part that must be automated:</strong> Patroni (with etcd or Consul) or repmgr handles leader election and promotion; a managed service such as RDS or Cloud SQL does it for you. The two dangers are <strong>split brain</strong> (two primaries accepting writes, which needs fencing or STONITH) and promoting a replica that was lagging, which silently loses committed transactions.</p>
-<p><strong>The read-replica caveat to raise unprompted:</strong> replicas are eventually consistent. A user submits a form and immediately reads their own change from a replica that has not caught up, so it looks like the save failed. The fix is to route a user's reads to the primary for a few seconds after their write, or to track the LSN they wrote at and wait for it. Routing all reads to replicas without thinking about this is one of the most common production regressions.</p>`
+<p><strong>Failover is the part that must be automated:</strong> Patroni (with etcd or Consul) or repmgr picks a new leader and promotes it; a managed service such as RDS or Cloud SQL does it for you. The two dangers are <strong>split brain</strong> (two primaries both accepting writes, which needs fencing, also called STONITH) and promoting a replica that was behind, which quietly loses transactions that had already committed.</p>
+<p><strong>The read-replica warning to raise without being asked:</strong> replicas are eventually consistent. A user submits a form and straight away reads their own change from a replica that has not caught up, so it looks as if the save failed. The fix is to send that user's reads to the primary for a few seconds after they write, or to note the LSN they wrote at and wait until the replica reaches it. Sending all reads to replicas without thinking about this is one of the most common ways things get worse in production.</p>`
 }
 ]);

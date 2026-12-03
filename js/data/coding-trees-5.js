@@ -109,9 +109,9 @@ appendTopic("coding-trees", [
   q: "Build a balanced BST from a sorted array, and flatten a binary tree into a linked list",
   level: "advanced", hot: true, tags: ["bst", "recursion", "divide-and-conquer", "must-know"],
   companies: ["Amazon", "Microsoft", "Meta", "Adobe", "Flipkart", "Walmart", "Oracle"],
-  a: `<div class="cx"><b>O(n) time</b><span>each node handled once</span><b>O(log n) / O(h) space</b><span>recursion depth</span></div>
-<p>Two classic construction problems. They look unrelated but both are about choosing <strong>which node goes where</strong>, and both reward thinking recursively.</p>
-<p><strong>Part 1: sorted array to a height-balanced BST.</strong> <code>[-10, -3, 0, 5, 9]</code>. The middle element must be the root: it has as many smaller values as larger ones, so both sides get half. Then do the same for each half.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>each node is handled once</span><b>O(log n) / O(h) space</b><span>the recursion depth</span></div>
+<p>Two classic building problems. They look unrelated, but both are about choosing <strong>which node goes where</strong>, and both reward thinking recursively.</p>
+<p><strong>Part 1: a sorted array to a height-balanced BST.</strong> Take <code>[-10, -3, 0, 5, 9]</code>. The middle item must be the root, because it has as many smaller values as bigger ones, so each side gets half. Then do the same for each half.</p>
 <pre><code>static TreeNode sortedArrayToBST(int[] a) {
     return build(a, 0, a.length - 1);
 }
@@ -132,7 +132,7 @@ static TreeNode build(int[] a, int lo, int hi) {
 //          -3      9
 // Height difference between any two subtrees is at most 1, and
 // an in-order walk gives back the original sorted array.</code></pre>
-<p><strong>Part 2: flatten a binary tree to a "linked list"</strong> in place, following pre-order, using the <code>right</code> pointers as <code>next</code> and setting every <code>left</code> to null.</p>
+<p><strong>Part 2: flatten a binary tree into a "linked list"</strong> in place, in pre-order, using the <code>right</code> pointers as <code>next</code> and setting every <code>left</code> to null.</p>
 <pre><code>        1                    1
        / \\                    \\
       2   5        -&gt;          2
@@ -171,14 +171,14 @@ static void flattenRec(TreeNode n) {
 <tr><td>Flatten (iterative)</td><td>Left subtree's last node connects to the right subtree</td><td>Forgetting <code>cur.left = null</code>, leaving a tree that is not a list</td></tr>
 <tr><td>Flatten (recursive)</td><td>Build the list backwards, so "next" is already known</td><td>Processing left before right, which links in the wrong order</td></tr>
 </table>
-<p><strong>Related:</strong> sorted <em>linked list</em> to BST (find the middle with slow/fast pointers, or build the tree during an in-order walk of the list, for O(n)), and converting a BST to a sorted doubly linked list (in-order with a <code>prev</code> pointer, exactly like the recursive flatten).</p>`
+<p><strong>Related:</strong> a sorted <em>linked list</em> to a BST (find the middle with slow and fast pointers, or build the tree during an in-order walk of the list for O(n)), and turning a BST into a sorted doubly linked list (in-order with a <code>prev</code> pointer, just like the recursive flatten).</p>`
 },
 {
   q: "Print the boundary of a binary tree anticlockwise",
   level: "advanced", tags: ["traversal", "binary-tree", "edge-cases"],
   companies: ["Amazon", "Microsoft", "Samsung", "Flipkart", "Walmart", "Paytm", "Adobe"],
-  a: `<div class="cx"><b>O(n) time</b><span>each node visited at most once per part</span><b>O(h) space</b><span>recursion depth</span></div>
-<p>Print the root, then the left boundary top-down, then all the leaves left to right, then the right boundary bottom-up, without printing any node twice. It is a popular question because it is three easy traversals with several easy-to-miss edge cases.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>each node is visited at most once per part</span><b>O(h) space</b><span>the recursion depth</span></div>
+<p>Print the root, then the left edge from top to bottom, then all the leaves from left to right, then the right edge from bottom to top, without printing any node twice. It is a popular question because it is three easy traversals with several edge cases that are easy to miss.</p>
 <pre><code>              20
             /    \\
            8      22
@@ -238,6 +238,6 @@ static void addRight(TreeNode n, List&lt;Integer&gt; out) {
 <tr><td>Root with no left subtree</td><td>The left boundary is empty. The root's right child is <em>not</em> on the left boundary</td></tr>
 <tr><td>Right boundary order</td><td>Printed top-down instead of bottom-up, breaking the anticlockwise order</td></tr>
 </table>
-<p>Draw the tree, split the answer into the three parts before writing code, and list the edge cases out loud. Interviewers mostly score whether you spotted the double-counting of leaves and the one-node tree.</p>`
+<p>Draw the tree, split the answer into the three parts before writing code, and list the edge cases out loud. Interviewers mostly mark whether you noticed leaves being counted twice and the tree with only one node.</p>`
 }
 ]);

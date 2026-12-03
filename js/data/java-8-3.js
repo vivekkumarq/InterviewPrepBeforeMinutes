@@ -32,9 +32,9 @@ static String describe(Object o) {
         default                           -&gt; "unknown";
     };
 }</code></pre>
-<p><strong>Why <code>sealed</code> plus pattern matching is the important combination:</strong> the compiler knows every possible subtype, so it can verify the switch is <strong>exhaustive</strong>. Adding a fourth <code>Shape</code> breaks the build in every switch that has not handled it: turning "someone forgot a case" from a runtime bug into a compile error. Without <code>sealed</code>, you need a <code>default</code> branch, which silently swallows new cases.</p>
-<p><strong>The design tension worth mentioning:</strong> classic OOP would put <code>area()</code> on each shape as a polymorphic method. Pattern matching is better when the <em>operations</em> change more often than the types (you keep adding new things to do with shapes), while polymorphism is better when the <em>types</em> change more often. That is the expression problem, and being able to name the trade-off rather than declaring one style superior is what distinguishes the answer.</p>
-<p>Also note <code>case null</code>: previously a switch on a null selector always threw <code>NullPointerException</code>; now null can be handled explicitly, which removes a common guard clause.</p>`
+<p><strong>Why <code>sealed</code> plus pattern matching is the key combination:</strong> the compiler knows every possible subtype, so it can check that the switch <strong>covers every case</strong>. Adding a fourth <code>Shape</code> breaks the build in every switch that does not handle it. That turns "someone forgot a case" from a runtime bug into a compile error. Without <code>sealed</code>, you need a <code>default</code> branch, which quietly swallows new cases.</p>
+<p><strong>The design trade-off worth mentioning:</strong> classic OOP would put <code>area()</code> on each shape as a polymorphic method. Pattern matching is better when the <em>operations</em> change more often than the types (you keep adding new things to do with shapes). Polymorphism is better when the <em>types</em> change more often. This is called the expression problem, and naming the trade-off, instead of declaring one style better, is what makes the answer stand out.</p>
+<p>Also note <code>case null</code>: before, a switch on a null value always threw <code>NullPointerException</code>. Now null can be handled directly, which removes a common guard check.</p>`
 },
 {
   q: "How do you use Optional correctly with Streams and collections?",
@@ -62,7 +62,7 @@ stream.reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
 repo.findById(id).ifPresentOrElse(
         this::send,
         () -&gt; log.warn("customer {} not found", id));</code></pre>
-<p><strong>The anti-patterns to name, because they are extremely common:</strong></p>
+<p><strong>The bad patterns to name, because they are very common:</strong></p>
 <pre><code>// ✘ Optional as a field — not Serializable, adds an object per field
 private Optional&lt;String&gt; middleName;
 
@@ -75,7 +75,7 @@ opt.orElse(expensiveDefault());            // use orElseGet(this::expensiveDefau
 
 // ✘ Optional&lt;List&lt;T&gt;&gt; — return an empty list instead
 // ✘ opt.isPresent() ? opt.get() : other   — that IS the null check you removed</code></pre>
-<p><strong>The rule that ties it together:</strong> <code>Optional</code> is designed as a <em>return type</em> to make absence explicit in an API. Used as a field, a parameter or a collection wrapper it adds allocation and ceremony without the benefit. Brian Goetz, who designed it, stated exactly that intent, which is a useful thing to be able to cite.</p>`
+<p><strong>The rule that ties it together:</strong> <code>Optional</code> was designed as a <em>return type</em>, to make "may be missing" clear in an API. Used as a field, a parameter or a wrapper around a collection, it adds extra objects and extra code without that benefit. Brian Goetz, who designed it, said exactly that, which is a useful thing to be able to quote.</p>`
 },
 {
   q: "What are the Java 9+ collection and stream API additions worth knowing?",
@@ -109,12 +109,12 @@ Collectors.flatMapping(fn, toList());
 // Java 21 — sequenced collections
 list.getFirst(); list.getLast(); list.reversed();
 map.firstEntry(); map.putFirst(k, v);</code></pre>
-<p><strong>Two traps worth flagging:</strong></p>
+<p><strong>Two traps worth pointing out:</strong></p>
 <ul>
-<li><strong><code>Stream.toList()</code> returns an immutable list</strong>, while <code>collect(Collectors.toList())</code> historically returns an <code>ArrayList</code>. Code that sorted or added to the result breaks when you switch. A very common migration surprise.</li>
-<li><strong><code>Set.of()</code> and <code>Map.of()</code> deliberately randomise iteration order</strong> per JVM run, specifically so nobody writes code depending on it. A test asserting on order passes locally and fails in CI.</li>
+<li><strong><code>Stream.toList()</code> returns a list you cannot change</strong>, while <code>collect(Collectors.toList())</code> has always returned an <code>ArrayList</code>. Code that sorted or added to the result breaks when you switch. A very common surprise when upgrading.</li>
+<li><strong><code>Set.of()</code> and <code>Map.of()</code> shuffle their iteration order on purpose</strong> each time the JVM runs, so that nobody writes code that depends on it. A test that checks the order passes on your machine and fails in CI.</li>
 </ul>
-<p><strong>The one I would highlight as most useful day to day</strong> is <code>takeWhile</code>/<code>dropWhile</code> on a sorted stream. They short-circuit, so processing a sorted list until a threshold no longer requires filtering the entire collection.</p>`
+<p><strong>The one I would call most useful day to day</strong> is <code>takeWhile</code>/<code>dropWhile</code> on a sorted stream. They stop early, so working through a sorted list up to a limit no longer means filtering the whole collection.</p>`
 },
 {
   q: "How do you write a parallel stream correctly and measure whether it helps?",
@@ -149,8 +149,8 @@ try {
 public long parallelSum(Blackhole bh) {
     return data.parallelStream().mapToLong(this::compute).sum();
 }</code></pre>
-<p><strong>The decision framework (the NQ model):</strong> parallelism pays when <em>N</em> (element count) × <em>Q</em> (cost per element) is large. A rough rule is 10,000+ elements with non-trivial work per element. Below that, the cost of splitting, scheduling and merging exceeds the benefit.</p>
-<p><strong>What silently ruins it:</strong> a source that splits badly (<code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>), any blocking I/O in the lambda (which starves the shared common pool and every other parallel stream in the JVM), stateful operations like <code>sorted()</code> and <code>distinct()</code> that must buffer everything, and running inside a web container where each request already has its own thread.</p>
-<p><strong>Something like:</strong> "I default to sequential and only parallelise after a JMH benchmark on realistic data shows a win. In a web service I almost never use parallel streams, because the container is already parallel across requests: adding intra-request parallelism usually reduces total throughput."</p>`
+<p><strong>How to decide (the NQ model):</strong> parallelism pays off when <em>N</em> (the number of items) × <em>Q</em> (the cost per item) is large. A rough rule is 10,000+ items with real work on each. Below that, the cost of splitting, scheduling and merging is bigger than the gain.</p>
+<p><strong>What quietly ruins it:</strong> a source that splits badly (<code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>). Any blocking I/O in the lambda, which starves the shared common pool and every other parallel stream in the JVM. Stateful operations like <code>sorted()</code> and <code>distinct()</code>, which have to hold everything. And running inside a web server, where each request already has its own thread.</p>
+<p><strong>Something like:</strong> "I use sequential by default and only go parallel after a JMH benchmark on realistic data shows a gain. In a web service I almost never use parallel streams, because the server already runs requests in parallel, and adding parallelism inside each request usually lowers total throughput."</p>`
 }
 ]);

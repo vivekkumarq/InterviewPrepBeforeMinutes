@@ -66,13 +66,13 @@ List&lt;OrderSummary&gt; summaries(@Param("s") Status s);
 // One query, only the columns needed, no persistence context, no dirty
 // checking, no lazy proxies. For a read-only screen this is strictly better
 // than loading entities — and it is what most "slow page" tickets need.</code></pre>
-<p><strong>Something like:</strong> "I default to LAZY everywhere and fetch explicitly per use case, eager fetching is a decision made once for every caller, which is always wrong somewhere. For lists I use <code>@BatchSize</code> because it survives pagination, <code>JOIN FETCH</code> when I need exactly one aggregate, and a DTO projection whenever the screen is read-only."</p>`
+<p><strong>Something like:</strong> "I default to LAZY everywhere and fetch on purpose for each use case. Eager fetching is a decision made once for every caller, so it is always wrong for someone. For lists I use <code>@BatchSize</code>, because it still works with pagination. I use <code>JOIN FETCH</code> when I need exactly one aggregate, and a DTO projection whenever the screen only reads data."</p>`
 },
 {
   q: "Explain the persistence context, dirty checking, and the entity lifecycle",
   level: "advanced", hot: true, tags: ["persistence-context", "lifecycle", "must-know"],
   companies: ["Amazon", "SAP", "Oracle", "Infosys", "TCS", "Capgemini", "Cognizant", "Flipkart"],
-  a: `<p>The persistence context is a first-level cache <em>and</em> a unit of work. Understanding it explains almost every surprising Hibernate behaviour.</p>
+  a: `<p>The persistence context is a first-level cache <em>and</em> a unit of work. Understanding it explains almost every surprising thing Hibernate does.</p>
 <table>
 <tr><th>State</th><th>Meaning</th><th>How it got there</th></tr>
 <tr><td><strong>Transient</strong></td><td>New object, no database identity</td><td><code>new Order()</code></td></tr>
@@ -141,6 +141,6 @@ spring.jpa.properties.hibernate.order_updates=true
 // And note: GenerationType.IDENTITY DISABLES JDBC batching entirely, because
 // Hibernate must round-trip for each generated id. Use a SEQUENCE with a
 // pooled optimiser instead. That detail is what a senior answer contains.</code></pre>
-<p><strong>You could say:</strong> "The persistence context is a unit of work, not just a cache. It buffers changes, gives identity guarantees within a transaction, and writes at flush. Almost every Hibernate surprise (phantom updates, lazy exceptions, batch memory growth) follows from forgetting one of those three properties."</p>`
+<p><strong>You could say:</strong> "The persistence context is a unit of work, not just a cache. It holds changes until later, guarantees one object per row within a transaction, and writes everything at flush. Almost every Hibernate surprise (updates nobody asked for, lazy-loading exceptions, memory growing in batch jobs) comes from forgetting one of those three things."</p>`
 }
 ]);

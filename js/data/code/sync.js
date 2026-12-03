@@ -1,5 +1,5 @@
 registerCode("sync", {
-intro: `<p>Synchronisation primitives exist to answer two different questions: <em>who may touch this data</em>, and <em>when may I proceed</em>. Picking the wrong one is usually what makes concurrent code slow rather than wrong.</p>
+intro: `<p>Synchronisation tools exist to answer two different questions: <em>who may touch this data?</em> and <em>when may I carry on?</em> Picking the wrong one usually makes concurrent code slow rather than wrong.</p>
 <table>
 <tr><th>Need</th><th>Java</th><th>Python</th></tr>
 <tr><td>Mutual exclusion</td><td><code>synchronized</code>, <code>ReentrantLock</code></td><td><code>threading.Lock</code>, <code>RLock</code></td></tr>
@@ -10,14 +10,14 @@ intro: `<p>Synchronisation primitives exist to answer two different questions: <
 <tr><td>Wait for N workers</td><td><code>CountDownLatch</code></td><td><code>Barrier</code> with parties</td></tr>
 <tr><td>Repeated rendezvous</td><td><code>CyclicBarrier</code>, <code>Phaser</code></td><td><code>threading.Barrier</code></td></tr>
 </table>
-<p><strong>The single most useful rule:</strong> hold a lock for the shortest possible time, and <em>never</em> perform I/O or call unknown code while holding one. A callback that acquires another lock is how deadlocks get into production.</p>`,
+<p><strong>The most useful rule:</strong> hold a lock for as short a time as possible, and <em>never</em> do I/O or call unknown code while holding one. A callback that takes another lock is how deadlocks get into production.</p>`,
 questions: [
 {
   slug: "protect-shared-data", n: 160, title: "Protect Shared Data With a Lock", difficulty: "easy",
-  statement: `<p>Make a class safe for concurrent use when several fields must change together.</p>`,
+  statement: `<p>Make a class safe to use from several threads at once, when several fields must change together.</p>`,
   approaches: [
     { name: "synchronized or a lock", time: "—", space: "O(1)", best: true,
-      note: "Both give mutual exclusion and a happens-before edge, so changes made under the lock are visible to the next holder. ReentrantLock adds tryLock, timeouts and interruptibility.",
+      note: "Both give mutual exclusion and a happens-before link, so changes made under the lock are seen by the next thread that takes it. ReentrantLock adds tryLock, timeouts, and the ability to be interrupted while waiting.",
       java: `public class Account {
     private final ReentrantLock lock = new ReentrantLock();
     private long balance;
@@ -54,7 +54,7 @@ class Account:
                 raise ValueError("insufficient")
             self._balance -= amount` },
     { name: "Reduce the critical section", time: "—", space: "O(1)",
-      note: "Do the expensive work outside the lock and hold it only for the mutation. This one change is usually worth more than any primitive swap.",
+      note: "Do the expensive work outside the lock, and hold it only while changing the data. This one change is usually worth more than swapping one lock type for another.",
       java: `// BAD: the network call happens while holding the lock,
 // so every other thread waits on a remote server.
 public synchronized void refresh(String id) {
@@ -79,15 +79,15 @@ def refresh(self, key: str) -> None:
     with self._lock:
         self._cache[key] = value` }
   ],
-  note: `<p>Both Java forms are <strong>reentrant</strong>: a thread already holding the lock may acquire it again, so one synchronised method can call another without deadlocking itself. Python's plain <code>Lock</code> is <em>not</em>; use <code>RLock</code> if you need that.</p>
-<p>Prefer a private lock object over <code>synchronized</code> on the instance. Locking on <code>this</code> lets any outside code lock your object and stall you.</p>`
+  note: `<p>Both Java forms are <strong>reentrant</strong>: a thread that already holds the lock can take it again, so one synchronised method can call another without deadlocking itself. Python's plain <code>Lock</code> is <em>not</em> reentrant; use <code>RLock</code> if you need that.</p>
+<p>Prefer a private lock object over <code>synchronized</code> on the instance. Locking on <code>this</code> lets any outside code lock your object and hold you up.</p>`
 },
 {
   slug: "atomic-updates", n: 161, title: "Lock-Free Updates With Atomics", difficulty: "medium",
   statement: `<p>Update a shared value from many threads without a lock.</p>`,
   approaches: [
     { name: "Compare-and-swap", time: "—", space: "O(1)", best: true,
-      note: "CAS is a single hardware instruction: change the value only if it still holds what you last read, otherwise retry. No blocking, no deadlock, but under heavy contention the retries themselves cost.",
+      note: "CAS is a single hardware instruction: change the value only if it still holds what you last read; otherwise, try again. No blocking and no deadlock, but when many threads compete, the retries themselves cost time.",
       java: `AtomicInteger counter = new AtomicInteger();
 counter.incrementAndGet();                    // atomic +1
 counter.addAndGet(5);
@@ -130,15 +130,15 @@ class AtomicInt:
             self._value = new
             return True` }
   ],
-  note: `<p><strong>The ABA problem</strong> is the classic follow-up: a value changes from A to B and back to A, so CAS succeeds even though the state was meddled with in between. <code>AtomicStampedReference</code> attaches a version counter to detect it.</p>
-<p>Atomics beat locks for a single variable. For several fields that must change together, a lock is both simpler and correct: CAS on one field cannot make two updates atomic.</p>`
+  note: `<p><strong>The ABA problem</strong> is the classic follow-up: a value changes from A to B and back to A, so CAS succeeds even though something changed in between. <code>AtomicStampedReference</code> adds a version counter to catch it.</p>
+<p>Atomics beat locks for a single variable. For several fields that must change together, a lock is both simpler and correct, because CAS on one field cannot make two updates happen as one.</p>`
 },
 {
   slug: "deadlock", n: 162, title: "Deadlock: Two Threads Waiting Forever", difficulty: "medium",
-  statement: `<p>Two threads each hold a lock the other needs. Neither can proceed. Show how it happens and how to prevent it.</p>`,
+  statement: `<p>Two threads each hold a lock the other one needs, so neither can carry on. Show how it happens and how to prevent it.</p>`,
   approaches: [
     { name: "The bug", time: "—", space: "—",
-      note: "A bank transfer locking both accounts in argument order. Thread A transfers X to Y while thread B transfers Y to X, and they grab the locks in opposite orders.",
+      note: "A bank transfer that locks both accounts in the order they were passed in. Thread A transfers from X to Y while thread B transfers from Y to X, and they take the locks in opposite orders.",
       java: `void transfer(Account from, Account to, long amount) {
     synchronized (from) {              // thread A: locks X then Y
         synchronized (to) {            // thread B: locks Y then X
@@ -153,7 +153,7 @@ class AtomicInt:
             frm.balance -= amount
             to.balance += amount` },
     { name: "Global lock ordering", time: "—", space: "—", best: true,
-      note: "Break the circular wait by always acquiring in the same order, using any stable total ordering. An id, or identity hash. This is the practical fix and the one to name.",
+      note: "Break the circular wait by always taking locks in the same order, using any fixed ordering, such as an ID or the identity hash. This is the practical fix, and the one to name.",
       java: `void transfer(Account a, Account b, long amount) {
     Account first  = a.id() < b.id() ? a : b;      // always the lower id first
     Account second = a.id() < b.id() ? b : a;
@@ -175,7 +175,7 @@ class AtomicInt:
             a.balance -= amount
             b.balance += amount` },
     { name: "tryLock with a timeout", time: "—", space: "—",
-      note: "Break the no-pre-emption condition instead: if the second lock is not available quickly, release the first and retry. Add jitter or two threads retry in lockstep forever, which is LIVELOCK.",
+      note: "Break a different condition instead: if the second lock is not free quickly, let go of the first and try again. Add a random delay, or two threads can keep retrying in step forever, which is LIVELOCK.",
       java: `boolean transfer(Account from, Account to, long amount)
         throws InterruptedException {
     if (!from.lock.tryLock(100, TimeUnit.MILLISECONDS)) return false;
@@ -215,14 +215,14 @@ def transfer(frm, to, amount: int) -> bool:
 <tr><td>No pre-emption</td><td><code>tryLock</code> with a timeout</td></tr>
 <tr><td><strong>Circular wait</strong></td><td><strong>Global lock ordering</strong>: the practical fix</td></tr>
 </table>
-<p><strong>Diagnosing it:</strong> <code>jcmd &lt;pid&gt; Thread.print</code>: the JVM detects and names the cycle outright: "Found one Java-level deadlock". Take three dumps ten seconds apart; threads stuck on the same monitor in all three are deadlocked, threads that move are merely contended.</p>`
+<p><strong>Diagnosing it:</strong> run <code>jcmd &lt;pid&gt; Thread.print</code>. The JVM spots the cycle and names it directly: "Found one Java-level deadlock". Take three dumps ten seconds apart: threads stuck on the same monitor in all three are deadlocked, while threads that move are just busy.</p>`
 },
 {
   slug: "limit-concurrency", n: 163, title: "Limit How Many Run at Once", difficulty: "medium",
-  statement: `<p>Allow at most N threads into a section at a time: for example to avoid overwhelming a downstream service.</p>`,
+  statement: `<p>Let at most N threads into a section at a time, for example to avoid overloading a service you call.</p>`,
   approaches: [
     { name: "Semaphore", time: "—", space: "O(1)", best: true,
-      note: "A counter of permits. Acquire blocks when none are left; release returns one. Unlike a lock, a permit may be released by a different thread than acquired it.",
+      note: "A counter of permits. Acquire waits when none are left, and release gives one back. Unlike a lock, a permit can be released by a different thread from the one that took it.",
       java: `public class RateLimitedClient {
     private final Semaphore permits = new Semaphore(10);   // at most 10 at once
 
@@ -260,7 +260,7 @@ class RateLimitedClient:
         finally:
             self._permits.release()` },
     { name: "Async semaphore", time: "—", space: "O(1)",
-      note: "The same idea for non-blocking code: bound how many coroutines or futures are in flight without blocking a thread each.",
+      note: "The same idea for non-blocking code: limit how many coroutines or futures are in progress, without tying up a thread for each.",
       java: `// Java 21: virtual threads make the blocking version cheap enough that
 // a Semaphore is already the right answer. For reactive code, bound the
 // concurrency at the operator instead:
@@ -278,14 +278,14 @@ async def fetch_all(urls: list[str], limit: int = 10) -> list:
 
     return await asyncio.gather(*(one(u) for u in urls))` }
   ],
-  note: `<p>Releasing a permit you never acquired silently <em>increases</em> the limit: semaphores do not track ownership. That is why the release belongs in a <code>finally</code>, and why a stray release is a nastier bug than a stray unlock.</p>`
+  note: `<p>Releasing a permit you never acquired quietly <em>raises</em> the limit, because semaphores do not track who owns what. That is why the release belongs in a <code>finally</code>, and why a stray release is a nastier bug than a stray unlock.</p>`
 },
 {
   slug: "read-write-lock", n: 164, title: "Many Readers, One Writer", difficulty: "medium",
-  statement: `<p>Allow unlimited concurrent readers, but give a writer exclusive access.</p>`,
+  statement: `<p>Allow any number of readers at once, but give a writer the data to itself.</p>`,
   approaches: [
     { name: "ReadWriteLock", time: "—", space: "O(1)",
-      note: "Worth it only when reads greatly outnumber writes AND the critical section is long enough to pay for the extra bookkeeping. For short sections a plain lock is often faster.",
+      note: "Only worth it when reads far outnumber writes AND the locked section is long enough to pay for the extra bookkeeping. For short sections, a plain lock is often faster.",
       java: `public class Cache<K, V> {
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
     private final Map<K, V> map = new HashMap<>();
@@ -335,7 +335,7 @@ class ReadWriteLock:
             self._writer = False
             self._cond.notify_all()` },
     { name: "A concurrent collection instead", time: "—", space: "O(n)", best: true,
-      note: "Usually the better answer. ConcurrentHashMap already does fine-grained locking internally and reads are lock-free. No read-write lock needed and far less to get wrong.",
+      note: "Usually the better answer. ConcurrentHashMap already uses small locks inside, and reads take no lock at all. No read-write lock needed, and far less to get wrong.",
       java: `// Almost always preferable to hand-rolling a read-write lock
 private final Map<K, V> map = new ConcurrentHashMap<>();
 
@@ -358,15 +358,15 @@ with lock:
     if "key" not in cache:      # check and insert must be one unit
         cache["key"] = compute()` }
   ],
-  note: `<p><strong>Writer starvation</strong> is the trap: with a constant stream of readers, an unfair read-write lock may never let a writer in. Java's implementation supports a fair mode, at a real throughput cost.</p>
-<p>Java 8's <code>StampedLock</code> adds optimistic reading: take a stamp, read, then validate it was not invalidated. Faster still, but it is not reentrant and misusing it corrupts data silently.</p>`
+  note: `<p><strong>Writer starvation</strong> is the trap: with a constant stream of readers, an unfair read-write lock may never let a writer in. Java's version has a fair mode, at a real cost to throughput.</p>
+<p>Java 8's <code>StampedLock</code> adds optimistic reading: take a stamp, read, then check that nothing changed. Faster still, but it is not reentrant, and using it wrongly corrupts data without any error.</p>`
 },
 {
   slug: "wait-for-signal", n: 165, title: "Wait for a Signal", difficulty: "medium",
-  statement: `<p>Block a thread until another thread says it may proceed.</p>`,
+  statement: `<p>Make a thread wait until another thread says it may carry on.</p>`,
   approaches: [
     { name: "Latch or event", time: "—", space: "O(1)", best: true,
-      note: "A one-shot gate. Every waiter is released when it opens, and it never closes again, which is exactly right for 'initialisation finished'.",
+      note: "A gate that opens once. Every waiting thread is let through when it opens, and it never closes again, which is exactly right for \"set-up has finished\".",
       java: `public class Service {
     private final CountDownLatch ready = new CountDownLatch(1);
 
@@ -403,7 +403,7 @@ class Service:
             raise RuntimeError("startup timed out")
         process(request)` },
     { name: "Condition with a predicate", time: "—", space: "O(1)",
-      note: "For a condition that can become true and false repeatedly. The wait MUST sit in a while loop, not an if: spurious wakeups are permitted by both languages.",
+      note: "For a condition that can become true and false again and again. The wait MUST be inside a while loop, not an if, because both languages allow a thread to wake up without being signalled.",
       java: `private final ReentrantLock lock = new ReentrantLock();
 private final Condition notEmpty = lock.newCondition();
 private final Queue<Task> queue = new ArrayDeque<>();
@@ -443,15 +443,15 @@ class TaskQueue:
             self._queue.append(task)
             self._cond.notify()` }
   ],
-  note: `<p><strong>Always <code>while</code>, never <code>if</code>.</strong> A thread can wake without being signalled (a spurious wakeup), and even a real signal does not guarantee the condition still holds by the time it reacquires the lock: another thread may have consumed it first.</p>
-<p>Always pass a timeout to <code>await</code>. An untimed wait on a signal that never comes is indistinguishable from a hang.</p>`
+  note: `<p><strong>Always <code>while</code>, never <code>if</code>.</strong> A thread can wake up without being signalled (a spurious wakeup), and even a real signal does not guarantee the condition is still true by the time the thread gets the lock back: another thread may have used it up first.</p>
+<p>Always pass a timeout to <code>await</code>. Waiting forever for a signal that never comes looks exactly like a hang.</p>`
 },
 {
   slug: "wait-for-n-workers", n: 166, title: "Wait for N Workers", difficulty: "medium",
   statement: `<p>Start N tasks and block until every one of them has finished.</p>`,
   approaches: [
     { name: "CountDownLatch", time: "—", space: "O(1)",
-      note: "Initialise to N, each worker counts down once, the coordinator awaits zero. The countdown must be in a finally block or one failing task hangs the coordinator forever.",
+      note: "Start it at N; each worker counts down once, and the coordinator waits for zero. The countdown must be in a finally block, or one failing task leaves the coordinator waiting forever.",
       java: `public void runAll(List<Task> tasks) throws InterruptedException {
     CountDownLatch done = new CountDownLatch(tasks.size());
     ExecutorService pool = Executors.newFixedThreadPool(8);
@@ -492,7 +492,7 @@ def run_all(tasks: list) -> None:
     for _ in tasks:
         done.acquire()` },
     { name: "Just close the executor", time: "—", space: "O(1)", best: true,
-      note: "Both languages already do this. Java's try-with-resources on an ExecutorService waits for every task on close; Python's with block does the same. No latch needed.",
+      note: "Both languages already do this. In Java, try-with-resources on an ExecutorService waits for every task when it closes, and Python's with block does the same. No latch needed.",
       java: `// Java 19+: close() waits for all submitted tasks
 try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
     for (Task t : tasks) pool.submit(t::run);
@@ -512,15 +512,15 @@ with ThreadPoolExecutor(max_workers=8) as pool:
 for f in futures:
     f.result()                             # re-raises any task exception` }
   ],
-  note: `<p>Prefer futures over a latch when failures matter: a latch tells you tasks <em>finished</em>, not that they <em>succeeded</em>. Calling <code>get()</code> on each future re-throws whatever it threw, so nothing fails silently.</p>
-<p>A <code>CountDownLatch</code> cannot be reset. For a repeated rendezvous use <code>CyclicBarrier</code> or <code>Phaser</code>.</p>`
+  note: `<p>Prefer futures over a latch when failures matter: a latch tells you tasks <em>finished</em>, not that they <em>succeeded</em>. Calling <code>get()</code> on each future throws again whatever the task threw, so nothing fails silently.</p>
+<p>A <code>CountDownLatch</code> cannot be reset. For a meeting point you use again and again, use <code>CyclicBarrier</code> or <code>Phaser</code>.</p>`
 },
 {
   slug: "barrier-phases", n: 167, title: "Work in Phases (Barrier)", difficulty: "medium",
-  statement: `<p>Several threads each do a chunk of work, all wait for the others, then all start the next phase together.</p>`,
+  statement: `<p>Several threads each do a chunk of work, all wait for one another, then all start the next stage together.</p>`,
   approaches: [
     { name: "CyclicBarrier", time: "—", space: "O(1)", best: true,
-      note: "Reusable, unlike a latch. The last thread to arrive releases everyone and optionally runs a barrier action. The natural place for the merge step between phases.",
+      note: "Can be reused, unlike a latch. The last thread to arrive lets everyone go, and can run a barrier action first, which is the natural place to merge results between stages.",
       java: `public class Simulation {
     private final CyclicBarrier barrier;
 
@@ -566,7 +566,7 @@ class Simulation:
             # one party failed; the barrier is broken for everyone
             pass` }
   ],
-  note: `<p><strong>Broken barriers are the point, not a flaw.</strong> If any party times out, is interrupted, or throws, the barrier breaks for <em>all</em> of them: otherwise the rest would wait forever for a party that is never coming.</p>
-<p>The party count is fixed at construction. If workers can come and go, use <code>Phaser</code>, which supports registering and deregistering dynamically.</p>`
+  note: `<p><strong>Broken barriers are a feature, not a flaw.</strong> If any thread times out, is interrupted, or throws, the barrier breaks for <em>all</em> of them. Otherwise the rest would wait forever for a thread that is never coming.</p>
+<p>The number of threads is fixed when the barrier is created. If workers can join and leave, use <code>Phaser</code>, which lets them register and deregister as they go.</p>`
 }
 ]});

@@ -23,7 +23,7 @@ public static String reverseRec(String s) {
 
 // What you would ACTUALLY write in production
 new StringBuilder(s).reverse().toString();</code></pre>
-<p><strong>The follow-ups that separate candidates:</strong></p>
+<p><strong>The follow-ups that set candidates apart:</strong></p>
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
 <tr><td>Why not <code>s += s.charAt(i)</code> in a loop?</td><td>Strings are immutable, each concatenation allocates a new string, making it O(n²)</td></tr>
@@ -39,13 +39,13 @@ public static String reverseUnicode(String s) {
 s.codePoints().collect(StringBuilder::new,
         (sb, cp) -&gt; sb.insert(0, Character.toChars(cp)), StringBuilder::append)
  .toString();</code></pre>
-<p><strong>A good way to put it:</strong> "In real code I would use <code>StringBuilder.reverse()</code>: it is correct for surrogate pairs, which my manual loop is not. I am writing the manual version because the question asks for it."</p>`
+<p><strong>A good way to put it:</strong> "In real code I would use <code>StringBuilder.reverse()</code>, because it handles surrogate pairs correctly, and my hand-written loop does not. I am writing the manual version because the question asks for it."</p>`
 },
 {
   q: "Check whether a string or number is a palindrome",
   level: "beginner", hot: true, tags: ["warmup", "strings", "two-pointers"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Zoho", "Amazon"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass from both ends</span><b>O(1) space</b><span>no reversed copy needed</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass in from both ends</span><b>O(1) space</b><span>no reversed copy needed</span></div>
 <pre><code>// String — two pointers, no extra allocation
 public static boolean isPalindrome(String s) {
     int i = 0, j = s.length() - 1;
@@ -79,7 +79,7 @@ public static boolean isPalindrome(int x) {
     // odd length:  12321 -> x=12, reversedHalf=123, drop the middle digit
     return x == reversedHalf || x == reversedHalf / 10;
 }</code></pre>
-<p><strong>Why the half-reversal matters:</strong> reversing the whole number can overflow <code>int</code>: <code>2147483647</code> reversed does not fit. Stopping at the midpoint avoids it entirely, and mentioning overflow unprompted is exactly the kind of care interviewers are grading.</p>
+<p><strong>Why reversing only half matters:</strong> reversing the whole number can overflow an <code>int</code>, because <code>2147483647</code> reversed does not fit. Stopping at the middle avoids that completely, and mentioning overflow without being asked is exactly the kind of care interviewers are marking.</p>
 <table>
 <tr><th>Edge case</th><th>Expected</th></tr>
 <tr><td><code>""</code> and <code>null</code></td><td>Decide and state it, usually <code>true</code> and a guard</td></tr>
@@ -149,13 +149,13 @@ public static long fib(int n) {
 <tr><td>Iterative (bottom-up)</td><td>O(n)</td><td><strong>O(1)</strong></td><td>What to write</td></tr>
 <tr><td>Matrix power / fast doubling</td><td>O(log n)</td><td>O(1)</td><td>Mention it; only write it if pushed</td></tr>
 </table>
-<p><strong>Overflow warning to volunteer:</strong> <code>fib(93)</code> overflows a <code>long</code>. If <code>n</code> can be large the return type must be <code>BigInteger</code>. Interviewers notice when you raise limits before they do.</p>`
+<p><strong>An overflow warning to offer:</strong> <code>fib(93)</code> overflows a <code>long</code>. If <code>n</code> can be large, the return type must be <code>BigInteger</code>. Interviewers notice when you point out limits before they do.</p>`
 },
 {
   q: "Check if a number is prime and print all primes up to N",
   level: "beginner", hot: true, tags: ["warmup", "math", "algorithms"],
   companies: ["TCS", "Infosys", "Wipro", "Accenture", "Cognizant", "Zoho", "Capgemini"],
-  a: `<div class="cx"><b>isPrime: O(√n)</b><span>test divisors only to the square root</span><b>Sieve: O(n log log n)</b><span>for all primes below n</span></div>
+  a: `<div class="cx"><b>isPrime: O(√n)</b><span>only test divisors up to the square root</span><b>Sieve: O(n log log n)</b><span>for all primes below n</span></div>
 <pre><code>// Single number — O(sqrt(n)), not O(n)
 public static boolean isPrime(int n) {
     if (n &lt; 2) return false;
@@ -165,7 +165,7 @@ public static boolean isPrime(int n) {
     }
     return true;
 }</code></pre>
-<p><strong>Why <code>i * i &lt;= n</code> and not <code>i &lt;= n/2</code>:</strong> if <code>n = a × b</code> then one factor is at most √n. Checking beyond √n finds nothing new. For n = 1,000,003 that is 1000 iterations instead of 500,000, and <code>(long) i * i</code> avoids the overflow that a naive <code>i * i</code> hits near <code>Integer.MAX_VALUE</code>.</p>
+<p><strong>Why <code>i * i &lt;= n</code> and not <code>i &lt;= n/2</code>:</strong> if <code>n = a × b</code>, then one of the factors is at most √n. Checking past √n finds nothing new. For n = 1,000,003 that is 1000 steps instead of 500,000. And <code>(long) i * i</code> avoids the overflow that a plain <code>i * i</code> hits near <code>Integer.MAX_VALUE</code>.</p>
 <pre><code>// All primes below n — Sieve of Eratosthenes
 public static List&lt;Integer&gt; sieve(int n) {
     boolean[] composite = new boolean[n + 1];
@@ -200,13 +200,13 @@ public static List&lt;Integer&gt; sieve(int n) {
 <tr><td>Many queries on a fixed range</td><td>Sieve once, then O(1) lookups</td></tr>
 <tr><td>Cryptographic sizes</td><td>Miller-Rabin probabilistic test: say the name, do not implement it</td></tr>
 </table>
-<p><strong>Edge cases they will check:</strong> 0 and 1 are <em>not</em> prime, 2 is the only even prime, and negative numbers are not prime. Getting <code>n &lt; 2</code> wrong is the most common failure on this question.</p>`
+<p><strong>Edge cases they will check:</strong> 0 and 1 are <em>not</em> prime, 2 is the only even prime, and negative numbers are not prime. Getting <code>n &lt; 2</code> wrong is the most common way to fail this question.</p>`
 },
 {
   q: "Find duplicate characters in a string and count each character's frequency",
   level: "beginner", hot: true, tags: ["warmup", "strings", "hashing"],
   companies: ["TCS", "Infosys", "Cognizant", "Accenture", "Wipro", "Capgemini", "Amazon"],
-  a: `<div class="cx"><b>O(n) time</b><span>single pass</span><b>O(k) space</b><span>k = distinct characters</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(k) space</b><span>k is the number of different characters</span></div>
 <pre><code>// Frequency count — the modern Java answer
 Map&lt;Character, Integer&gt; freq = new LinkedHashMap&lt;&gt;();   // preserves first-seen order
 for (char c : s.toCharArray()) {
@@ -231,7 +231,7 @@ public static void duplicates(String s) {
     }
 }
 // For lowercase a-z only, new int[26] and index with (c - 'a').</code></pre>
-<p><strong>The related problems that use the same counting array</strong>: recognising the family is worth more than any single solution:</p>
+<p><strong>Related problems that use the same counting array.</strong> Recognising the whole family is worth more than any one solution:</p>
 <pre><code>// First NON-REPEATING character
 public static char firstUnique(String s) {
     int[] count = new int[256];
@@ -279,7 +279,7 @@ a = a + b - (b = a);
 
 // What you should actually write
 int t = a; a = b; b = t;</code></pre>
-<p><strong>The XOR trap, concretely:</strong></p>
+<p><strong>The XOR trap, shown in code:</strong></p>
 <pre><code>void swap(int[] arr, int i, int j) {
     arr[i] ^= arr[j];
     arr[j] ^= arr[i];
@@ -287,7 +287,7 @@ int t = a; a = b; b = t;</code></pre>
 }
 swap(arr, 2, 2);   // arr[2] becomes 0 — silently corrupts the array
 // This is a real bug that has shipped. Always guard: if (i == j) return;</code></pre>
-<p><strong>Swapping objects</strong>: this is where the question gets interesting, because <strong>Java is strictly pass-by-value</strong>:</p>
+<p><strong>Swapping objects</strong> is where the question gets interesting, because <strong>Java always passes by value</strong>:</p>
 <pre><code>// This does NOTHING to the caller's variables
 static void swap(String a, String b) { String t = a; a = b; b = t; }
 // The references are COPIED into the method. Reassigning the copies
@@ -300,14 +300,14 @@ static &lt;T&gt; void swap(T[] arr, int i, int j) {
 static &lt;T&gt; void swap(List&lt;T&gt; list, int i, int j) {
     Collections.swap(list, i, j);
 }</code></pre>
-<p><strong>Something like:</strong> "Java passes references <em>by value</em>. I can mutate the object a reference points to, but I cannot make the caller's variable point somewhere else. That is why a two-argument <code>swap</code> is impossible in Java, and why the answer has to work through an array, a list, or a holder object."</p>
-<p>And the honest closing line: "The no-temp tricks are interview folklore. A temporary variable is clearer, cannot overflow, has no aliasing bug, and modern compilers produce identical machine code, so I would never use them in real work."</p>`
+<p><strong>Something like:</strong> "Java passes references <em>by value</em>. I can change the object a reference points to, but I cannot make the caller's variable point at something else. That is why a two-argument <code>swap</code> is impossible in Java, and why the answer has to go through an array, a list, or a holder object."</p>
+<p>And the honest closing line: "The tricks without a temporary variable are interview folklore. A temporary variable is clearer, cannot overflow, has no aliasing bug, and modern compilers produce the same machine code anyway, so I would never use them in real work."</p>`
 },
 {
   q: "Print the common star patterns: pyramid, Pascal's triangle and a diamond",
   level: "beginner", tags: ["warmup", "pattern-printing", "practice"],
   companies: ["TCS", "Infosys", "Wipro", "Capgemini", "HCL", "Tech Mahindra", "LTIMindtree"],
-  a: `<p>Pattern questions look trivial but they are testing one thing: can you reason about loop bounds precisely? The trick is always to write down, for row <code>i</code>, <em>how many spaces</em> and <em>how many stars</em>.</p>
+  a: `<p>Pattern questions look easy, but they test one thing: can you work out loop limits exactly? The trick is always to write down, for row <code>i</code>, <em>how many spaces</em> and <em>how many stars</em> it needs.</p>
 <pre><code>// RIGHT TRIANGLE          // n = 5
 // *                       row i -> i stars
 // **
@@ -356,13 +356,13 @@ public static void pascal(int n) {
 <tr><td>Diamond</td><td>Pyramid then inverted, middle row printed once</td></tr>
 <tr><td>Pascal</td><td><code>C(i,j+1) = C(i,j) × (i-j) / (j+1)</code></td></tr>
 </table>
-<p><strong>Two things that score points:</strong> use <code>String.repeat(n)</code> (Java 11+) instead of nested inner loops. It reads far better; and build one line in a <code>StringBuilder</code> and print once rather than calling <code>System.out.print</code> per character, which is genuinely slow because each call can flush.</p>`
+<p><strong>Two things that earn points:</strong> use <code>String.repeat(n)</code> (Java 11 and later) instead of an inner loop, because it reads much better. And build each line in a <code>StringBuilder</code> and print it once, instead of calling <code>System.out.print</code> for every character, which is really slow because each call can flush.</p>`
 },
 {
   q: "Find the second largest element in an array, and the missing number from 1..n",
   level: "advanced", hot: true, tags: ["warmup", "arrays", "math"],
   companies: ["TCS", "Infosys", "Cognizant", "Wipro", "Accenture", "Amazon", "Zoho"],
-  a: `<div class="cx"><b>O(n) time</b><span>single pass, no sorting</span><b>O(1) space</b><span>two tracked values</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass, no sorting</span><b>O(1) space</b><span>two values tracked</span></div>
 <pre><code>// SECOND LARGEST — one pass, handles duplicates
 public static int secondLargest(int[] a) {
     if (a.length &lt; 2) throw new IllegalArgumentException("need 2+ elements");
@@ -375,7 +375,7 @@ public static int secondLargest(int[] a) {
     return (int) second;
 }
 // Sorting is O(n log n) AND mutates the input — say why you did not.</code></pre>
-<p><strong>The clarifying question to ask first:</strong> for <code>[5, 5, 3]</code>, is the second largest <code>5</code> (second by position) or <code>3</code> (second <em>distinct</em> value)? Asking this before coding is the single highest-signal move on this problem.</p>
+<p><strong>The question to ask first:</strong> for <code>[5, 5, 3]</code>, is the second largest <code>5</code> (second by position) or <code>3</code> (the second <em>different</em> value)? Asking this before you code is the single most impressive move on this problem.</p>
 <pre><code>// MISSING NUMBER from 1..n, exactly one missing
 // Approach 1 — sum formula. Simple, but n*(n+1)/2 can overflow for large n.
 public static int missing(int[] a, int n) {
@@ -462,7 +462,7 @@ public static int removeDuplicates(int[] a) {
 List&lt;User&gt; unique = users.stream()
     .collect(Collectors.toMap(User::getEmail, u -&gt; u, (first, dup) -&gt; first, LinkedHashMap::new))
     .values().stream().toList();</code></pre>
-<p><strong>The gotcha for object de-duplication:</strong> <code>HashSet</code> and <code>distinct()</code> rely on <code>equals</code> and <code>hashCode</code>. If your class does not override both consistently, duplicates survive, and this is exactly the bug interviewers plant. Records give you both for free, which is why they are worth mentioning here.</p>`
+<p><strong>The catch when removing duplicate objects:</strong> <code>HashSet</code> and <code>distinct()</code> rely on <code>equals</code> and <code>hashCode</code>. If your class does not override both in a matching way, duplicates stay in, and that is exactly the bug interviewers plant. Records give you both for free, which is why they are worth mentioning here.</p>`
 },
 {
   q: "Sort an array without a built-in sort: write bubble, selection and insertion sort",
@@ -509,8 +509,8 @@ public static void insertionSort(int[] a) {
 <tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
 </table>
 <p>* only with the <code>swapped</code> early exit.</p>
-<p><strong>Why insertion sort actually matters in production:</strong> it is O(n) on nearly-sorted data and has tiny constant factors, so real library sorts switch to it for small subarrays. Java's <code>Arrays.sort(int[])</code> is a dual-pivot quicksort that falls back to insertion sort below about 47 elements; <code>Arrays.sort(Object[])</code> is TimSort, which is merge sort built on runs of already-sorted data plus insertion sort.</p>
-<p><strong>The follow-up to be ready for: "why two different algorithms?"</strong> Primitives have no identity, so an unstable sort is unobservable and quicksort's speed and O(1) space win. Objects can be equal but distinguishable, so stability is a guarantee the library must keep, and that requires a merge-based sort.</p>`
+<p><strong>Why insertion sort really matters in production:</strong> it is O(n) on data that is almost sorted and has very low overhead, so real library sorts switch to it for small pieces. Java's <code>Arrays.sort(int[])</code> is a dual-pivot quicksort that switches to insertion sort below about 47 items. <code>Arrays.sort(Object[])</code> is TimSort, which is merge sort built on runs of already-sorted data, plus insertion sort.</p>
+<p><strong>The follow-up to be ready for: "why two different algorithms?"</strong> Primitives have no identity, so you cannot tell whether a sort was stable, and quicksort wins on speed and O(1) space. Objects can be equal but still tell-apart-able, so keeping equal items in order is a promise the library must keep, and that needs a merge-based sort.</p>`
 },
 {
   q: "Count vowels, consonants, words and characters in a sentence",
@@ -552,7 +552,7 @@ Map&lt;String, Long&gt; freq = Arrays.stream(s.toLowerCase().split("\\\\W+"))
 <tr><td><code>s.length()</code> as "characters"</td><td>Returns UTF-16 units: an emoji counts as 2. Use <code>s.codePointCount(0, s.length())</code></td></tr>
 <tr><td>'y'</td><td>Ask whether it counts as a vowel: the interviewer usually has an opinion</td></tr>
 </table>
-<p>Ask about the definition before you code. "Is a hyphenated word one word or two? Do numbers count as words? Should I count Unicode characters or UTF-16 units?" Those are the questions a careful engineer asks, and they are cheap to ask.</p>`
+<p>Ask what counts as a word before you code. "Is a hyphenated word one word or two? Do numbers count as words? Should I count Unicode characters or UTF-16 units?" Those are the questions a careful engineer asks, and they cost nothing to ask.</p>`
 },
 {
   q: "Find the largest and smallest number, and the sum of digits, in an integer",
@@ -595,7 +595,7 @@ public static boolean isArmstrong(int n) {
     while (t &gt; 0) { sum += Math.pow(t % 10, digits); t /= 10; }
     return sum == n;
 }</code></pre>
-<div class="cx"><b>All O(d)</b><span>d = number of digits ≈ log₁₀(n), so effectively constant for an int</span></div>
+<div class="cx"><b>All O(d)</b><span>d is the number of digits, about log₁₀(n), so for an int it is basically constant</span></div>
 <table>
 <tr><th>Trap</th><th>Fix</th></tr>
 <tr><td>Seeding <code>min = 0</code> or <code>max = 0</code></td><td>Seed from <code>a[0]</code>, or use <code>Integer.MAX_VALUE</code>/<code>MIN_VALUE</code></td></tr>
@@ -604,6 +604,6 @@ public static boolean isArmstrong(int n) {
 <tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <code>Integer.MIN_VALUE</code>, still negative. Promote to <code>long</code>.</td></tr>
 <tr><td>Reversing overflows</td><td>Accumulate in a <code>long</code> and range-check before narrowing</td></tr>
 </table>
-<p><strong>The one that catches almost everyone:</strong> <code>Math.abs(Integer.MIN_VALUE)</code> is <em>negative</em>, because <code>-Integer.MIN_VALUE</code> overflows back to itself. Two's complement has one more negative value than positive. Raising this shows genuine awareness of the numeric type, not just the algorithm.</p>`
+<p><strong>The one that catches almost everyone:</strong> <code>Math.abs(Integer.MIN_VALUE)</code> is <em>negative</em>, because <code>-Integer.MIN_VALUE</code> overflows back to itself. Two's complement has one more negative value than positive ones. Bringing this up shows you really understand the number type, not just the algorithm.</p>`
 }
 ]);

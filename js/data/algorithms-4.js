@@ -3,7 +3,7 @@ appendTopic("algorithms", [
   q: "Backtracking: the template, and the pruning that makes it viable",
   level: "advanced", hot: true, tags: ["backtracking", "recursion", "pattern", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs"],
-  a: `<p>Backtracking is exhaustive search with the ability to abandon a branch early. The template never changes, only the choices, the constraint and the goal.</p>
+  a: `<p>Backtracking is trying every possibility, with the option to give up on a branch early. The template never changes. Only the choices, the rules and the goal change.</p>
 <pre><code>void backtrack(State s, List&lt;Choice&gt; path) {
     if (isGoal(s)) { results.add(new ArrayList&lt;&gt;(path)); return; }  // COPY it
     for (Choice c : choicesFrom(s)) {
@@ -63,7 +63,7 @@ void place(int row, int n) {
 <tr><td>Space: O(n) for the recursion and the path, <em>excluding</em> the output</td></tr>
 <tr><td>Pruning does not change the worst-case Big-O. It changes the constant by orders of magnitude, which is the only reason these problems are solvable at all</td></tr>
 </table>
-<p>Backtracking explores a tree of <em>choices</em> and undoes them; DP caches answers to overlapping <em>subproblems</em>. If the same subproblem recurs, memoise and it becomes DP. If every path is genuinely distinct, as in permutations, there is nothing to cache, and backtracking with hard pruning is the right and final answer.</p>`
+<p>Backtracking walks a tree of <em>choices</em> and undoes them. DP saves answers to <em>smaller problems</em> that come up more than once. If the same smaller problem keeps coming back, save its answer and it becomes DP. If every path really is different, as with permutations, there is nothing to save, and backtracking with strong pruning is the right and final answer.</p>`
 },
 {
   q: "String algorithms: rolling hash, Z-function and when to reach past brute force",
@@ -119,6 +119,6 @@ for (int i = 1, l = 0, r = 0; i &lt; n; i++) {
 //   hash(i..j) = (pre[j+1] - pre[i] * power[j-i+1]) mod p
 // That turns "are these two substrings equal?" into one arithmetic operation,
 // which is what makes the binary-search-on-length trick work.</code></pre>
-<p><strong>What to say when a string question appears:</strong> state the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m); precomputing prefix hashes makes each comparison O(1), so it drops to O(n²), and if I only need one length, a rolling hash makes it O(n)." Naming the mechanism matters more than writing the whole algorithm from memory.</p>`
+<p><strong>What to say when a string question comes up:</strong> give the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m). Working out prefix hashes ahead of time makes each comparison O(1), so it drops to O(n²). And if I only need one length, a rolling hash makes it O(n)." Naming how it works matters more than writing the whole algorithm from memory.</p>`
 }
 ]);

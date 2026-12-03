@@ -43,8 +43,8 @@ export class GlobalErrorHandler implements ErrorHandler {
 }
 
 providers: [{ provide: ErrorHandler, useClass: GlobalErrorHandler }]</code></pre>
-<p><strong>The ChunkLoadError case is worth calling out</strong>: after a deployment the hashed lazy chunks change, so a user with the page already open gets a 404 when they navigate to a lazily-loaded route. Handling it by reloading is the standard fix, and it is invisible in development where you never deploy mid-session.</p>
-<p><strong>Design points:</strong> distinguish errors the user can act on (validation, permission) from ones they cannot (a 500), show a friendly message plus a trace ID for the latter so support can correlate; never surface raw stack traces; and rethrow from the interceptor so a component can still handle a specific case. Wire the logger to Sentry or your APM so frontend errors are visible at all, which they usually are not.</p>`
+<p><strong>The ChunkLoadError case deserves a mention:</strong> after a deployment, the file names of the lazy-loaded pieces change. So a user who already has the page open gets a 404 when they move to a lazy-loaded route. Reloading the page is the standard fix, and you never see the problem in development, where you never deploy in the middle of a session.</p>
+<p><strong>Design points:</strong> tell apart errors the user can fix (validation, permissions) from ones they cannot (a 500). For the second kind, show a friendly message plus a trace ID, so support can find the matching server logs. Never show raw stack traces. Rethrow from the interceptor, so a component can still handle a particular case itself. And connect the logger to Sentry or your monitoring tool, so frontend errors are visible at all, which they usually are not.</p>`
 },
 {
   q: "What is the difference between BehaviorSubject, Subject, ReplaySubject and a signal for state?",
@@ -78,9 +78,9 @@ export class CartStore {
 
   add(item: CartItem) { this._items.update(list =&gt; [...list, item]); }
 }</code></pre>
-<p><strong>Why <code>BehaviorSubject</code> was the standard for state:</strong> a component subscribing after the value was set still receives it. With a plain <code>Subject</code>, a late subscriber sees nothing until the next change, which is why a component created after a login event never learns the user is logged in.</p>
-<p><strong>When to use which now:</strong> signals for synchronous derived state (simpler, no subscription to leak, and change detection becomes precise); RxJS for anything involving <em>time</em>, debouncing, cancellation with <code>switchMap</code>, retries, WebSocket streams, combining several async sources. They interoperate via <code>toSignal</code> and <code>toObservable</code>, so this is not an either/or decision.</p>
-<p><strong>The <code>shareReplay</code> detail matters:</strong> without <code>refCount: true</code> the subscription is never torn down, which is a genuine memory leak in a long-lived service.</p>`
+<p><strong>Why <code>BehaviorSubject</code> was the standard for state:</strong> a component that subscribes after the value was set still gets it. With a plain <code>Subject</code>, a late subscriber sees nothing until the next change, which is why a component created after a login event never finds out the user is logged in.</p>
+<p><strong>Which to use now:</strong> signals for values worked out right away from other values. They are simpler, there is no subscription to leak, and change detection becomes exact. Use RxJS for anything to do with <em>time</em>: debouncing, cancelling with <code>switchMap</code>, retries, WebSocket streams, and combining several async sources. They connect through <code>toSignal</code> and <code>toObservable</code>, so you do not have to choose one or the other.</p>
+<p><strong>The <code>shareReplay</code> detail matters:</strong> without <code>refCount: true</code>, the subscription is never cleaned up, which is a real memory leak in a service that lives for the whole app.</p>`
 },
 {
   q: "How do you handle internationalisation and accessibility in Angular?",
@@ -98,7 +98,7 @@ ng build --localize                              # one optimised bundle PER loca
 {{ 'orders.title' | transloco }}
 &lt;!-- Trade-off: translations load at runtime, so a slightly larger bundle and a
      flash of untranslated content, but one build serves every locale. --&gt;</code></pre>
-<p><strong>Accessibility. The things that actually get flagged in an audit:</strong></p>
+<p><strong>Accessibility, and the things that actually get flagged in an audit:</strong></p>
 <pre><code>&lt;!-- Semantic HTML first: a button IS focusable, keyboard-activatable and announced --&gt;
 &lt;button (click)="cancel()"&gt;Cancel&lt;/button&gt;          &lt;!-- ✔ --&gt;
 &lt;div (click)="cancel()"&gt;Cancel&lt;/div&gt;                &lt;!-- ✘ invisible to keyboard and screen readers --&gt;
@@ -116,8 +116,8 @@ ng build --localize                              # one optimised bundle PER loca
 
 &lt;!-- Route changes must move focus, or keyboard users stay at the old position --&gt;
 &lt;h1 tabindex="-1" #pageHeading&gt;{{ title }}&lt;/h1&gt;</code></pre>
-<p>It is not just text. Date, number and currency formats, plural rules (Arabic has six plural forms), text direction for RTL languages, and text expansion: German is routinely 30% longer than English, which breaks fixed-width layouts. Use the built-in <code>date</code>, <code>number</code> and <code>currency</code> pipes with a locale rather than hand-formatting.</p>
-<p><strong>On accessibility:</strong> Angular CDK's <code>a11y</code> module gives you <code>FocusTrap</code>, <code>LiveAnnouncer</code> and focus monitoring, which handle the hard parts of dialogs and dynamic content. Test with axe or Lighthouse in CI, but also try navigating your own app with only the keyboard: that surfaces more real problems than any automated tool.</p>`
+<p>It is not just the text. There are date, number and currency formats, plural rules (Arabic has six plural forms), right-to-left languages, and text that gets longer: German is often 30% longer than English, which breaks fixed-width layouts. Use the built-in <code>date</code>, <code>number</code> and <code>currency</code> pipes with a locale instead of formatting things by hand.</p>
+<p><strong>On accessibility:</strong> the <code>a11y</code> module in Angular CDK gives you <code>FocusTrap</code>, <code>LiveAnnouncer</code> and focus monitoring, which handle the hard parts of dialogs and changing content. Test with axe or Lighthouse in CI, but also try using your own app with only the keyboard. That finds more real problems than any automated tool.</p>`
 },
 {
   q: "What are Angular's build optimisations and how do you analyse the bundle?",
@@ -131,18 +131,18 @@ npx esbuild-visualizer --metadata dist/stats.json</code></pre>
   { "type": "initial",            "maximumWarning": "500kb", "maximumError": "1mb" },
   { "type": "anyComponentStyle",  "maximumWarning": "4kb",   "maximumError": "8kb" }
 ]</code></pre>
-<p><strong>What the production build already does:</strong> AOT compilation (templates compiled at build time, so no compiler ships to the browser), tree-shaking of unused exports, minification, dead-code elimination, and build-time optimisation of Angular-specific constructs. The esbuild/Vite-based builder (default since v17) is substantially faster than the old webpack one.</p>
-<p><strong>What you control, in order of impact:</strong></p>
+<p><strong>What the production build already does:</strong> AOT compilation (templates are compiled at build time, so no compiler is sent to the browser), tree-shaking of unused exports, minifying, removing dead code, and optimising Angular-specific code at build time. The esbuild/Vite-based builder (the default since v17) is much faster than the old webpack one.</p>
+<p><strong>What you control, starting with what helps most:</strong></p>
 <ol>
-<li><strong>Lazy load every feature route</strong>: <code>loadComponent</code>/<code>loadChildren</code>. This is the largest single lever; the initial bundle should contain only the first screen.</li>
-<li><strong>Check what large dependencies you are importing.</strong> The bundle analyser almost always reveals one library dominating. A full icon set, moment.js, a chart library imported at the top level, or lodash imported wholesale rather than per-function.</li>
-<li><strong>Standalone components</strong>: better tree-shaking than NgModules, since dependencies are declared per component.</li>
-<li><strong>Preloading strategy</strong>: fetch lazy chunks during idle time so navigation feels instant without inflating the initial load:
+<li><strong>Lazy-load every feature route</strong> with <code>loadComponent</code>/<code>loadChildren</code>. This is the biggest single lever. The first bundle should only contain the first screen.</li>
+<li><strong>Check which big dependencies you import.</strong> The bundle analyser almost always shows one library taking up most of the space: a whole icon set, moment.js, a chart library imported at the top level, or all of lodash imported instead of single functions.</li>
+<li><strong>Standalone components</strong>: better tree-shaking than NgModules, because each component lists its own dependencies.</li>
+<li><strong>A preloading strategy</strong>: download lazy pieces while the app is idle, so moving around feels instant without making the first load bigger:
 <pre><code>provideRouter(routes, withPreloading(PreloadAllModules))
 // or a custom strategy preloading only routes marked { data: { preload: true } }</code></pre></li>
-<li><strong><code>NgOptimizedImage</code></strong> for responsive <code>srcset</code>, lazy loading and a priority hint on the LCP image, often the biggest Core Web Vitals win.</li>
-<li><strong>Differential CSS</strong>: component styles are scoped and only shipped with their component; watch <code>anyComponentStyle</code> budgets.</li>
+<li><strong><code>NgOptimizedImage</code></strong> for responsive <code>srcset</code>, lazy loading, and loading the main (LCP) image first. This is often the biggest Core Web Vitals win.</li>
+<li><strong>Component CSS</strong>: component styles are scoped and only shipped with their component. Keep an eye on the <code>anyComponentStyle</code> budgets.</li>
 </ol>
-<p><strong>Measure the right thing:</strong> bundle size is a proxy; what matters is Core Web Vitals (LCP, CLS and INP) from real users. Lighthouse in CI catches regressions, but field data (web-vitals reporting to your analytics) is what reflects actual experience on mid-range phones and slow networks.</p>`
+<p><strong>Measure the right thing:</strong> bundle size is only a stand-in. What really matters is Core Web Vitals (LCP, CLS and INP) from real users. Lighthouse in CI catches regressions, but data from the field (web-vitals reported to your analytics) shows what people actually experience on mid-range phones and slow networks.</p>`
 }
 ]);

@@ -62,14 +62,14 @@ spring.jpa.open-in-view=false
 # And make the queries visible while developing
 spring.jpa.properties.hibernate.generate_statistics=true
 logging.level.org.hibernate.SQL=DEBUG</code></pre>
-<p><strong>The multiple-bags trap to mention:</strong> two <code>JOIN FETCH</code>es on <code>List</code> collections throws <code>MultipleBagFetchException</code>, because the cartesian product makes the row count ambiguous. Fix it by changing the collections to <code>Set</code>, or by fetching one collection per query and letting the persistence context stitch them together.</p>
-<p><strong>A good way to put it:</strong> "Everything is <code>LAZY</code>, and each query declares exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is precisely the wrong place. The same entity is read a dozen ways, and only the query knows what this particular caller wants."</p>`
+<p><strong>The multiple-bags trap to mention:</strong> two <code>JOIN FETCH</code>es on <code>List</code> collections throw <code>MultipleBagFetchException</code>, because the rows multiply together and Hibernate cannot tell how many belong to each list. Fix it by changing the collections to <code>Set</code>, or by fetching one collection per query and letting the persistence context join them up.</p>
+<p><strong>A good way to put it:</strong> "Everything is <code>LAZY</code>, and each query says exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is exactly the wrong place. The same entity is read a dozen different ways, and only the query knows what this particular caller wants."</p>`
 },
 {
   q: "Explain the N+1 problem and every way to fix it",
   level: "advanced", hot: true, tags: ["n+1", "performance", "queries", "must-know"],
   companies: ["Amazon", "Optum", "SAP", "Infosys", "Flipkart", "Walmart", "EPAM", "Oracle"],
-  a: `<div class="cx"><b>Symptom</b><span>fast in dev with 10 rows, unusable in prod with 10,000</span><b>Cause</b><span>one query for the parents, then one per parent for the children</span></div>
+  a: `<div class="cx"><b>Symptom</b><span>fast in development with 10 rows, unusable in production with 10,000</span><b>Cause</b><span>one query for the parents, then one more for each parent's children</span></div>
 <pre><code>List&lt;Order&gt; orders = repo.findAll();                     // 1 query
 for (Order o : orders) {
     o.getItems().size();                                  // + N queries, one per order
@@ -123,7 +123,7 @@ service.listOrders();
 assertThat(stats.getPrepareStatementCount() - before).isLessThanOrEqualTo(2);
 
 # Or add the datasource-proxy / p6spy library and fail the test on query count.</code></pre>
-<p><strong>Something like:</strong> "I default to <code>default_batch_fetch_size</code> globally, because it fixes the whole application at once and composes with pagination. Then I use fetch joins for the specific hot endpoints where one query matters, and DTO projections wherever I only need a handful of columns. What I do not do is switch associations to <code>EAGER</code>: that trades one N+1 for a cartesian product in every other query."</p>`
+<p><strong>Something like:</strong> "I turn on <code>default_batch_fetch_size</code> for the whole app first, because it fixes everything at once and works with pagination. Then I use fetch joins on the specific busy endpoints where a single query matters, and DTO projections wherever I only need a few columns. What I do not do is switch associations to <code>EAGER</code>: that swaps one N+1 for exploding joins in every other query."</p>`
 },
 {
   q: "How do you handle concurrent updates: optimistic or pessimistic locking?",
@@ -192,6 +192,6 @@ int decrement(@Param("id") Long id, @Param("qty") int qty);
 // Returns 0 if there was not enough stock. One statement, no lock, no retry,
 // and the database guarantees atomicity. Always ask whether the read is
 // needed at all before reaching for a locking strategy.</code></pre>
-<p><strong>You could say:</strong> "Optimistic locking is what lets you protect a <em>long</em> business conversation. The user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock for that, but you can detect that someone else edited the row and tell the user, which is what they actually want."</p>`
+<p><strong>You could say:</strong> "Optimistic locking is what lets you protect a <em>long</em> business conversation. The user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock that long, but you can spot that someone else edited the row and tell the user, which is what they actually want."</p>`
 }
 ]);

@@ -105,7 +105,7 @@ appendTopic("microservices", [
   q: "Your API calls five other services per request. How do you keep its latency down?",
   level: "advanced", hot: true, tags: ["latency", "fan-out", "performance", "resilience", "must-know"],
   companies: ["Amazon", "Uber", "Swiggy", "Zomato", "Flipkart", "Netflix", "Walmart"],
-  a: `<p>A product page needs data from the catalogue, pricing, inventory, reviews and recommendations services. Each is fast on its own, but the page is slow and gets slower at the worst moments. Start with the maths, because it explains everything that follows.</p>
+  a: `<p>A product page needs data from the catalogue, pricing, inventory, reviews and recommendations services. Each one is fast on its own, but the page is slow, and gets slower at the worst moments. Start with the maths, because it explains everything that follows.</p>
 <pre><code>Sequential calls: the latencies ADD UP
   catalogue 40ms + pricing 30 + inventory 25 + reviews 60 + recs 80 = 235ms
 
@@ -116,7 +116,7 @@ The tail problem: if each service is slow (above its p99) 1% of the time,
 the chance that at least one of 5 is slow on a given request is
   1 - 0.99^5 = 4.9%
 So YOUR p95 is roughly THEIR p99. Fan-out makes tail latency the normal case.</code></pre>
-<p><strong>1. Call in parallel</strong> whatever does not depend on another result.</p>
+<p><strong>1. Make calls in parallel</strong> whenever they do not depend on another call's result.</p>
 <pre><code>// Java 21: virtual threads make blocking-style parallel calls cheap
 try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
     var product = exec.submit(() -&gt; catalogue.get(id));
@@ -135,19 +135,19 @@ static &lt;T&gt; List&lt;T&gt; orEmpty(Future&lt;List&lt;T&gt;&gt; f, long ms) {
     try { return f.get(ms, TimeUnit.MILLISECONDS); }
     catch (Exception e) { f.cancel(true); return List.of(); }
 }</code></pre>
-<p><strong>2. Split required from optional.</strong> Catalogue and price are required: without them there is no page. Reviews and recommendations are optional: time-box them and degrade gracefully. This single decision usually removes most of the tail.</p>
-<p><strong>3. Give every call a deadline, and pass the deadline down.</strong> If the page must answer in 300ms and 200ms have passed, the next call gets 100ms, not its own default of 2 seconds. gRPC propagates deadlines natively; with HTTP, send the remaining budget in a header.</p>
-<p><strong>4. Cache what changes rarely.</strong> Catalogue data changes a few times a day; a local cache with a 60-second TTL removes a network call from most requests. Pricing may be cacheable for a few seconds.</p>
-<p><strong>5. Hedge the slowest, idempotent calls.</strong> If the reviews call has not answered by its p95 (say 40ms), send a second identical request to another instance and use whichever answers first. It costs a few percent extra load and cuts the tail sharply. Only for reads.</p>
-<p><strong>6. Reduce the number of calls.</strong></p>
+<p><strong>2. Separate what is required from what is optional.</strong> Catalogue and price are required: without them there is no page. Reviews and recommendations are optional: give them a time limit and show the page without them if they are late. This one decision usually removes most of the slow tail.</p>
+<p><strong>3. Give every call a deadline, and pass the deadline on.</strong> If the page must answer in 300ms and 200ms have already passed, the next call gets 100ms, not its own default of 2 seconds. gRPC passes deadlines along by itself; with HTTP, send the remaining time in a header.</p>
+<p><strong>4. Cache what rarely changes.</strong> Catalogue data changes a few times a day, so a local cache with a 60-second expiry removes a network call from most requests. Prices may be cacheable for a few seconds.</p>
+<p><strong>5. Hedge the slowest calls that only read.</strong> If the reviews call has not answered by its p95 (say 40ms), send a second identical request to another instance and use whichever answers first. It adds a few percent of extra load and cuts the slow tail sharply. Only do this for reads.</p>
+<p><strong>6. Make fewer calls.</strong></p>
 <table>
 <tr><th>Approach</th><th>How</th></tr>
 <tr><td>Batch endpoints</td><td><code>GET /prices?ids=1,2,3</code> instead of three calls for a list page</td></tr>
 <tr><td>Backend for Frontend</td><td>One service shaped around the page, which does the fan-out close to the data</td></tr>
 <tr><td>Local read models</td><td>Keep a copy of the data you need, updated from events, so the read needs no call at all</td></tr>
 </table>
-<p><strong>What to measure first:</strong> a distributed trace of a slow request. It shows at a glance whether calls run in sequence that could run in parallel, and which single dependency dominates the tail. Guessing without a trace usually optimises the wrong call.</p>
-<p><strong>Something like:</strong> "Parallelise independent calls, time-box optional ones with fallbacks, propagate a deadline budget, cache stable data, and reduce the call count with batching or a read model. Fan-out turns other services' p99 into your median, so the tail is what you design for."</p>`
+<p><strong>What to measure first:</strong> a distributed trace of a slow request. It shows at a glance whether calls run one after another that could run in parallel, and which single dependency causes the slow tail. Guessing without a trace usually speeds up the wrong call.</p>
+<p><strong>Something like:</strong> "Run independent calls in parallel, give optional ones a time limit and a fallback, pass a deadline budget down, cache stable data, and make fewer calls with batching or a read model. Calling many services turns their p99 into your median, so the slow tail is what you design for."</p>`
 },
 {
   q: "Two services need the same data. Share the database, call an API, or replicate with events?",
@@ -166,7 +166,7 @@ Option C: Customer publishes CustomerUpdated events; Shipping keeps its
 <tr><td>Customer team can change its schema</td><td><strong>No: Shipping breaks</strong></td><td>Yes, behind the API contract</td><td>Yes, behind the event contract</td></tr>
 <tr><td>Complexity</td><td>Lowest</td><td>Low</td><td>Highest: consumer, storage, backfill, replays</td></tr>
 </table>
-<p><strong>Option A is the one to argue against.</strong> It feels simplest, but it couples the two services at the deepest level. The Customer team can no longer rename a column, split a table, or change databases without breaking a service they may not even know reads their tables. You end up with a <em>distributed monolith</em>: separate deployments that still have to change together.</p>
+<p><strong>Option A is the one to argue against.</strong> It feels simplest, but it ties the two services together at the deepest level. The Customer team can no longer rename a column, split a table or change databases without breaking a service they may not even know reads their tables. You end up with a <em>distributed monolith</em>: separate deployments that still have to change together.</p>
 <p><strong>Choosing between B and C:</strong></p>
 <table>
 <tr><th>Prefer the API call (B) when</th><th>Prefer replication (C) when</th></tr>
@@ -188,7 +188,7 @@ void on(CustomerUpdated e) {
 }
 // Shipping now reads its own table: fast, and unaffected by Customer outages.
 // The Customer service still OWNS the data; Shipping's copy is read-only.</code></pre>
-<p><strong>The detail that decides correctness:</strong> for an order, you often do not want the <em>current</em> address at all. You want the address <strong>at the time the order was placed</strong>. Copy it into the order when it is created. That is not duplication, it is a historical fact, and it removes the dependency entirely.</p>
-<p><strong>You could say:</strong> "Never share tables across services: that couples their schemas. If I need the data rarely and it must be current, I call the owner's API. If I need it often, or must survive the owner being down, I replicate the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
+<p><strong>The detail that decides what is correct:</strong> for an order, you often do not want the <em>current</em> address at all. You want the address <strong>at the time the order was placed</strong>. Copy it into the order when the order is created. That is not duplication; it is a fact about the past, and it removes the dependency completely.</p>
+<p><strong>You could say:</strong> "Never share tables between services, because that ties their schemas together. If I need the data rarely and it must be up to date, I call the owner's API. If I need it often, or must keep working when the owner is down, I copy the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
 }
 ]);

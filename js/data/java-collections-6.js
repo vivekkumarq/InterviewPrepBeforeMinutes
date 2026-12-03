@@ -121,7 +121,7 @@ appendTopic("java-collections", [
   q: "Why does a mutable key break a HashMap? Show the entry that gets lost",
   level: "advanced", hot: true, tags: ["hashmap", "hashcode", "immutability", "must-know"],
   companies: ["Amazon", "Goldman Sachs", "Microsoft", "Oracle", "Adobe", "Infosys", "Flipkart"],
-  a: `<p>A HashMap decides <strong>which bucket</strong> an entry lives in once, at the moment you call <code>put</code>, using the key's hash code at that moment. If you then change a field that <code>hashCode()</code> reads, the key's hash changes but the entry does not move. It is now sitting in the wrong bucket, and no lookup will ever look there.</p>
+  a: `<p>A HashMap decides <strong>which bucket</strong> an entry goes in once, at the moment you call <code>put</code>, using the key's hash code at that moment. If you then change a field that <code>hashCode()</code> reads, the key's hash changes, but the entry does not move. It is now in the wrong bucket, and no lookup will ever look there.</p>
 <pre><code>class Employee {
     String email;                                // mutable, and used in hashCode
     Employee(String e) { email = e; }
@@ -143,7 +143,7 @@ desk.get(new Employee("asha@corp.com"));         // null   - right bucket, but e
                                                  //          now compares the NEW email
 desk.size();                                     // 1      - it is still in there
 desk.remove(asha);                               // null   - and you cannot remove it</code></pre>
-<p>The entry is <strong>still in the map</strong>: <code>size()</code> counts it and iterating finds it. It is just unreachable by key. In a long-running service that is a memory leak with no error message: a cache that grows forever while every lookup misses.</p>
+<p>The entry is <strong>still in the map</strong>: <code>size()</code> counts it, and looping finds it. You just cannot reach it by its key. In a long-running service, that is a memory leak with no error message: a cache that grows forever while every lookup misses.</p>
 <table>
 <tr><th>Situation</th><th>Result</th></tr>
 <tr><td>Change a field used by <code>hashCode</code> after <code>put</code></td><td>Entry stranded in the wrong bucket; get and remove both fail</td></tr>
@@ -151,7 +151,7 @@ desk.remove(asha);                               // null   - and you cannot remo
 <tr><td>Same thing with a <code>TreeMap</code></td><td>The tree's ordering is broken; lookups for <em>other</em> keys can fail too</td></tr>
 <tr><td>Change a field NOT used by equals/hashCode</td><td>Harmless</td></tr>
 </table>
-<p><strong>The fixes, in order of preference:</strong></p>
+<p><strong>The fixes, best first:</strong></p>
 <pre><code>// 1. Make keys immutable. Records are perfect for this.
 record EmployeeKey(String email) {}
 
@@ -162,14 +162,14 @@ Map&lt;Long, String&gt; deskByEmployeeId = new HashMap&lt;&gt;();
 String d = desk.remove(asha);
 asha.email = "asha.k@corp.com";
 desk.put(asha, d);</code></pre>
-<p><strong>Why String, Integer and the other wrappers are immutable</strong> is partly this exact reason. They are the most common map keys in Java, and a key that can change under the map is a key that can silently disappear.</p>
-<p><strong>The JPA version of this bug:</strong> an entity whose <code>hashCode</code> uses its generated <code>id</code>. Put a new, unsaved entity in a <code>HashSet</code> (id is null), save it (id becomes 42), and the set can no longer find it. The usual fix is to base equals/hashCode on a natural business key, or to return a constant hash code for entities.</p>`
+<p><strong>Part of the reason String, Integer and the other wrappers cannot be changed</strong> is exactly this. They are the most common map keys in Java, and a key that can change under the map is a key that can quietly disappear.</p>
+<p><strong>The JPA version of this bug:</strong> an entity whose <code>hashCode</code> uses its generated <code>id</code>. Put a new, unsaved entity in a <code>HashSet</code> (its id is null), save it (its id becomes 42), and the set can no longer find it. The usual fix is to base equals/hashCode on a natural business key, or to return the same constant hash code for every entity.</p>`
 },
 {
   q: "Count word frequencies three ways: merge, compute and groupingBy. Which do you use when?",
   level: "beginner", hot: true, tags: ["hashmap", "streams", "counting", "must-know"],
   companies: ["Amazon", "Microsoft", "Infosys", "TCS", "Wipro", "Accenture", "Cognizant", "Capgemini"],
-  a: `<p>"Count how many times each word appears" is probably the most common collections warm-up. Everyone can write it with <code>containsKey</code>. The point is to show you know the Java 8 map methods that make it one line, and to know which one to reach for.</p>
+  a: `<p>"Count how many times each word appears" is probably the most common collections warm-up question. Everyone can write it with <code>containsKey</code>. The point is to show you know the Java 8 map methods that make it one line, and which one to use when.</p>
 <pre><code>String text = "the cat and the hat and the bat";
 String[] words = text.split("\\\\s+");
 
@@ -222,6 +222,6 @@ Arrays.stream(text.toLowerCase().split("[^a-z]+"))
 ConcurrentHashMap&lt;String, Long&gt; shared = new ConcurrentHashMap&lt;&gt;();
 shared.merge(word, 1L, Long::sum);    // atomic per key on ConcurrentHashMap.
                                       // counts.put(w, counts.get(w) + 1) is NOT.</code></pre>
-<p><strong>A good way to put it:</strong> "<code>merge</code> for counters, <code>computeIfAbsent</code> for multimaps, <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code> the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe by changing only the map type."</p>`
+<p><strong>A good way to put it:</strong> "<code>merge</code> for counters, <code>computeIfAbsent</code> for maps of lists, and <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code>, the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe just by changing the map type."</p>`
 }
 ]);

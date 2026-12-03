@@ -3,7 +3,7 @@ appendTopic("graphql", [
   q: "How do you secure a GraphQL API against malicious or runaway queries?",
   level: "advanced", hot: true, tags: ["security", "graphql", "production"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Salesforce", "Walmart", "Publicis Sapient"],
-  a: `<p>GraphQL moves query construction to the client, which is the feature, and the attack surface. REST endpoints have a fixed cost; a GraphQL query does not.</p>
+  a: `<p>GraphQL lets the client build the query. That is the feature, and it is also what makes it open to attack. A REST endpoint has a fixed cost; a GraphQL query does not.</p>
 <pre><code># The classic denial-of-service query — nothing here is invalid
 query Bomb {
   user(id: 1) {
@@ -60,19 +60,19 @@ POST /graphql
 { "extensions": { "persistedQuery": { "sha256Hash": "a3f9..." } } }
 // The server rejects anything not in the manifest. Arbitrary queries become
 // impossible, request payloads shrink, and the queries are cacheable by hash.</code></pre>
-<p><strong>The authorization point that is unique to GraphQL:</strong> there is no URL to guard. A single query can traverse from a public object into a private one, so authorization has to live on the <em>resolver</em>. Every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
+<p><strong>The permission point that is unique to GraphQL:</strong> there is no URL to guard. One query can move from a public object into a private one, so permission checks have to live in the <em>resolver</em>. Every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
 <pre><code>@SchemaMapping(typeName = "Order")
 @PreAuthorize("#order.customerId == authentication.name or hasRole('ADMIN')")
 public PaymentDetails payment(Order order) { }
 // Also: return errors that do not distinguish "not found" from "not permitted",
 // or you leak the existence of records the caller cannot see.</code></pre>
-<p><strong>Something like:</strong> "For a public API I would ship persisted queries and disable arbitrary ones entirely. Depth and complexity limits are the fallback when clients genuinely need ad-hoc queries, and I would rate-limit by computed cost rather than by request count, because in GraphQL those two numbers have almost no relationship."</p>`
+<p><strong>Something like:</strong> "For a public API I would use persisted queries and turn off arbitrary queries completely. Depth and cost limits are the fallback when clients really need one-off queries. And I would rate-limit by the calculated cost, not by the number of requests, because in GraphQL those two numbers have almost nothing to do with each other."</p>`
 },
 {
   q: "How do you handle errors, nullability and partial responses in GraphQL?",
   level: "advanced", tags: ["errors", "schema", "design"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Salesforce", "Persistent", "Publicis Sapient"],
-  a: `<p><strong>GraphQL always returns HTTP 200</strong>, even for failures. Errors live in the body, and partial data is normal, which is unfamiliar coming from REST.</p>
+  a: `<p><strong>GraphQL always returns HTTP 200</strong>, even when something fails. Errors live in the body, and partial data is normal, which feels strange if you are used to REST.</p>
 <pre><code>{
   "data": {
     "order": { "id": "421", "total": 4999, "shipment": null }
@@ -140,6 +140,6 @@ public class ErrorAdapter extends DataFetcherExceptionResolverAdapter {
 <tr><td>Never leak internal details</td><td>Same rule as REST: extensions are visible to the client</td></tr>
 <tr><td>Do not distinguish "not found" from "not permitted"</td><td>Otherwise the API confirms which records exist</td></tr>
 </table>
-<p><strong>You could say:</strong> "Partial responses are genuinely useful. A dashboard renders what it can when one service is degraded. But they push complexity onto every client, which now has to handle a field being null for a reason. That is why I put predictable failures in the type system and keep the errors array for things nobody planned for."</p>`
+<p><strong>You could say:</strong> "Partial responses really are useful: a dashboard shows what it can when one service is struggling. But they push extra work onto every client, which now has to handle a field being null for a reason. That is why I put expected failures in the type system and keep the errors array for things nobody planned for."</p>`
 }
 ]);

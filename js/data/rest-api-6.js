@@ -107,7 +107,7 @@ appendTopic("rest-api", [
   q: "Review this badly designed API and fix every problem you find",
   level: "beginner", hot: true, tags: ["api-design", "code-review", "status-codes", "must-know"],
   companies: ["Amazon", "Microsoft", "Atlassian", "Infosys", "TCS", "Accenture", "Razorpay", "Stripe"],
-  a: `<p>A code-review question is a good test of API design because it needs judgement, not definitions. Here is an endpoint list from a real-looking pull request. Find the problems before reading the fixes.</p>
+  a: `<p>A code-review question is a good test of API design, because it needs judgement, not definitions. Here is a list of endpoints from a realistic-looking pull request. Find the problems before you read the fixes.</p>
 <pre><code>GET  /getAllUsers
 POST /createUser
 GET  /deleteUser?id=42
@@ -152,19 +152,19 @@ Content-Type: application/problem+json
 // Spring Boot 3 can produce this format for you:
 //   spring.mvc.problemdetails.enabled=true, or return ProblemDetail from
 //   an @ExceptionHandler</code></pre>
-<p><strong>How to deliver this in an interview:</strong> go through the list by severity, not by line. Start with what can cause damage (GET deleting data, leaked stack traces), then correctness (status codes), then scalability (pagination), then consistency (naming). It shows you know which problems actually matter.</p>`
+<p><strong>How to present this in an interview:</strong> go through the list by how serious each problem is, not line by line. Start with what can cause damage (a GET that deletes data, leaked stack traces), then correctness (status codes), then scaling (pagination), then consistency (naming). It shows you know which problems really matter.</p>`
 },
 {
   q: "Two users edit the same record at once. Prevent the lost update with ETag and If-Match",
   level: "advanced", hot: true, tags: ["concurrency", "etag", "optimistic-locking", "http"],
   companies: ["Atlassian", "Microsoft", "Amazon", "Salesforce", "SAP", "Adobe", "Google"],
-  a: `<p>The <strong>lost update</strong> problem: Asha and Ravi both open the same customer record. Asha changes the phone number and saves. Ravi, whose screen still shows the old data, changes the address and saves. Ravi's PUT sends the whole record, including the <em>old</em> phone number, and silently undoes Asha's change. Nobody gets an error.</p>
+  a: `<p>The <strong>lost update</strong> problem: Asha and Ravi both open the same customer record. Asha changes the phone number and saves. Ravi, whose screen still shows the old data, changes the address and saves. Ravi's PUT sends the whole record, including the <em>old</em> phone number, and quietly undoes Asha's change. Nobody sees an error.</p>
 <pre><code>09:00  Asha   GET /customers/7      -&gt; {phone: "111", address: "Pune"}
 09:00  Ravi   GET /customers/7      -&gt; {phone: "111", address: "Pune"}
 09:01  Asha   PUT /customers/7  {phone: "222", address: "Pune"}      200
 09:02  Ravi   PUT /customers/7  {phone: "111", address: "Mumbai"}    200
               -&gt; phone is back to "111". Asha's change is gone.</code></pre>
-<p><strong>HTTP already has the fix: conditional requests.</strong> The server gives every version of the resource an <code>ETag</code> (a version tag). The client sends it back in <code>If-Match</code> when saving. If the resource has changed since the client read it, the tags no longer match and the server refuses with <strong>412 Precondition Failed</strong>.</p>
+<p><strong>HTTP already has the fix: conditional requests.</strong> The server gives every version of the resource an <code>ETag</code> (a version tag). The client sends it back in <code>If-Match</code> when saving. If the resource has changed since the client read it, the tags no longer match, and the server refuses with <strong>412 Precondition Failed</strong>.</p>
 <pre><code>GET /customers/7
 200 OK
 ETag: "v5"
@@ -216,7 +216,7 @@ ResponseEntity&lt;CustomerDto&gt; put(@PathVariable long id,
 <tr><td>304 Not Modified</td><td>The GET-side twin: <code>If-None-Match</code> with a current ETag means "your cached copy is still good"</td></tr>
 <tr><td>409 Conflict</td><td>A business-level conflict (name taken). Not the right code for a version mismatch</td></tr>
 </table>
-<p><strong>Alternatives, and when they fit:</strong> PATCH with only the changed fields shrinks the problem (Ravi would only send the address) but does not remove it when two people edit the same field. Pessimistic locking ("Ravi is editing this record") suits long editing sessions in internal tools, but needs lock expiry. For most APIs, ETag plus <code>@Version</code> is the cheapest correct answer.</p>
-<p><strong>A good way to put it:</strong> "Optimistic concurrency over HTTP: return an ETag from the version column, require If-Match on writes, answer 412 when it is stale, and let <code>@Version</code> catch the race between the check and the write."</p>`
+<p><strong>Alternatives, and when they fit:</strong> PATCH with only the changed fields makes the problem smaller (Ravi would only send the address), but does not remove it when two people edit the same field. Pessimistic locking ("Ravi is editing this record") suits long editing sessions in internal tools, but the locks need to expire. For most APIs, an ETag plus <code>@Version</code> is the cheapest correct answer.</p>
+<p><strong>A good way to put it:</strong> "Optimistic concurrency over HTTP: return an ETag built from the version column, require If-Match on writes, answer 412 when it is out of date, and let <code>@Version</code> catch the race between the check and the write."</p>`
 }
 ]);

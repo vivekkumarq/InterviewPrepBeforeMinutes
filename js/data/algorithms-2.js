@@ -18,7 +18,7 @@ appendTopic("algorithms", [
 // - load factor 0.75, then double and rehash
 // - a bucket with 8+ entries becomes a red-black TREE, capping a hash-collision
 //   denial-of-service attack at O(log n) instead of O(n)</code></pre>
-<p><strong>Now the distributed problem.</strong> With <code>server = hash(key) % N</code>, adding one server changes N, and <strong>almost every key remaps</strong>. Your entire cache misses at once, and the stampede hits the database.</p>
+<p><strong>Now the distributed problem.</strong> With <code>server = hash(key) % N</code>, adding one server changes N, and <strong>almost every key moves to a different server</strong>. The whole cache misses at the same moment, and the flood of requests lands on the database.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 175" role="img" aria-label="Consistent hashing ring with virtual nodes">
   <circle class="dg-box" cx="150" cy="76" r="58" fill="none"/>
@@ -55,13 +55,13 @@ String serverFor(String key) {
 <tr><td>Bloom filter</td><td>"Is this <em>definitely not</em> present?" in a few bits per key</td></tr>
 <tr><td>HyperLogLog</td><td>Approximate distinct counts in kilobytes</td></tr>
 </table>
-<p><strong>Where you have already met it:</strong> Cassandra and DynamoDB partitioning, Memcached client sharding, and load balancers doing session affinity. It is also the reason a Kafka topic's partition count is painful to change. The key-to-partition mapping is a plain modulo, so changing it breaks per-key ordering.</p>`
+<p><strong>Where you have already met it:</strong> partitioning in Cassandra and DynamoDB, Memcached clients spreading keys across servers, and load balancers that keep a user on the same server. It is also why changing the number of partitions in a Kafka topic is painful: keys are mapped to partitions with a plain modulo, so changing the count breaks the ordering for each key.</p>`
 },
 {
   q: "How do you approach a problem you genuinely cannot solve in the interview?",
   level: "beginner", hot: true, tags: ["strategy", "problem-solving", "interview"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Goldman Sachs", "TCS"],
-  a: `<p>This happens to nearly everyone, and how you handle it is itself a strong signal. Interviewers are far more interested in how you behave when stuck than in whether you happened to have seen the problem.</p>
+  a: `<p>This happens to almost everyone, and how you handle it says a lot about you. Interviewers care much more about how you act when you are stuck than about whether you happened to have seen the problem before.</p>
 <table>
 <tr><th>Do</th><th>Instead of</th></tr>
 <tr><td><strong>Narrate what you know.</strong> "This needs the previous state, so it smells like DP. I am working out what the state should be."</td><td>Silence. Nobody can help a blank screen.</td></tr>
@@ -88,7 +88,7 @@ String serverFor(String key) {
 <tr><td>State time and space complexity</td><td>Name the specific step you had not finished</td></tr>
 <tr><td>Offer the trade-off you did not take</td><td>Do not apologise repeatedly: say it once and move on</td></tr>
 </table>
-<p><strong>What is actually being assessed:</strong> can you decompose an unfamiliar problem, do you communicate while thinking, do you check your own work, and are you someone a colleague could pair with for a day. A candidate who reaches a working brute force while explaining their reasoning usually scores above one who half-writes an optimal solution in silence.</p>
-<p><strong>And afterwards:</strong> if a problem beat you, look it up the same evening, not to memorise the answer, but to find the <em>pattern</em> you missed. That is the only part of the experience that compounds.</p>`
+<p><strong>What is really being judged:</strong> can you break down a problem you have not seen, do you talk while you think, do you check your own work, and could a colleague happily pair with you for a day. A candidate who gets to a working brute-force solution while explaining their thinking usually scores higher than one who half-writes the best solution in silence.</p>
+<p><strong>And afterwards:</strong> if a problem beat you, look it up that same evening. Not to memorise the answer, but to find the <em>pattern</em> you missed. That is the part of the experience that keeps paying off.</p>`
 }
 ]);

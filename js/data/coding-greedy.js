@@ -3,7 +3,7 @@ registerTopic("coding-greedy", [
   q: "When is a greedy algorithm actually correct?",
   level: "beginner", hot: true, tags: ["greedy", "strategy", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Goldman Sachs", "Uber", "Flipkart"],
-  a: `<p>Greedy makes the locally best choice and never reconsiders. That is only safe when the problem has two properties, and being able to name them is what this question is really about.</p>
+  a: `<p>Greedy makes the best-looking choice right now and never goes back on it. That is only safe when the problem has two properties, and being able to name them is what this question is really about.</p>
 <table>
 <tr><th>Property</th><th>Meaning</th></tr>
 <tr><td><strong>Greedy choice property</strong></td><td>A globally optimal solution can be built by making a locally optimal choice at each step</td></tr>
@@ -41,20 +41,20 @@ public int maxMeetings(int[][] meetings) {
 <tr><td>Coin change, arbitrary coins</td><td>✘</td><td>Counter-example above</td></tr>
 <tr><td>Longest increasing subsequence</td><td>✘</td><td>Taking the smallest next element is not optimal</td></tr>
 </table>
-<p><strong>How to decide in an interview, in order:</strong></p>
+<p><strong>How to decide in an interview, step by step:</strong></p>
 <ol>
-<li>Propose a greedy rule and say it out loud.</li>
-<li><strong>Try to break it</strong> with a small counter-example before the interviewer does. Three or four elements is usually enough.</li>
-<li>If it survives, give a one-line <em>exchange argument</em>: "any optimal solution can be modified to include my greedy choice without getting worse."</li>
-<li>If it breaks, fall back to DP, and say what the greedy failure told you about the state you now need.</li>
+<li>Suggest a greedy rule and say it out loud.</li>
+<li><strong>Try to break it</strong> with a small counter-example before the interviewer does. Three or four items is usually enough.</li>
+<li>If it holds up, give a one-line <em>exchange argument</em>: "any best solution can be changed to include my greedy choice without getting worse."</li>
+<li>If it breaks, switch to DP, and say what the greedy failure told you about the state you now need.</li>
 </ol>
-<p><strong>A good way to put it:</strong> "Greedy is faster and simpler when it applies, but it applies less often than it looks. I would rather spend thirty seconds hunting a counter-example than write a fast wrong answer. A greedy solution that is subtly incorrect is worse than a correct O(n²) DP, because nothing about it looks wrong."</p>`
+<p><strong>A good way to put it:</strong> "Greedy is faster and simpler when it works, but it works less often than it seems. I would rather spend thirty seconds looking for a counter-example than write a fast wrong answer. A greedy solution that is quietly wrong is worse than a correct O(n²) DP, because nothing about it looks wrong."</p>`
 },
 {
   q: "Meeting rooms, merge intervals and the interval pattern",
   level: "advanced", hot: true, tags: ["intervals", "greedy", "heap", "sorting"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Walmart"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>the sort dominates every variant</span><b>O(n) space</b><span>heap or output list</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>the sort is the biggest cost in every version</span><b>O(n) space</b><span>the heap or the output list</span></div>
 <pre><code>// MEETING ROOMS II — the minimum number of rooms needed
 public int minMeetingRooms(int[][] intervals) {
     Arrays.sort(intervals, Comparator.comparingInt(a -&gt; a[0]));     // by START
@@ -107,14 +107,14 @@ public int minMeetingRoomsSweep(int[][] intervals) {
 <tr><td>Insert interval</td><td>already sorted</td><td>Three phases, no sort at all: O(n)</td></tr>
 <tr><td>Employee free time</td><td>start</td><td>Merge everything, the gaps are the answer</td></tr>
 </table>
-<p>If you are <em>counting or merging</em> overlaps, sort by <strong>start</strong>. If you are <em>selecting the most non-overlapping intervals</em>, sort by <strong>end</strong>: because finishing early leaves the most room for everything after it. Getting that backwards produces a solution that passes the easy tests and fails the rest.</p>
-<p><strong>Ask before coding:</strong> do touching intervals, <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? For meeting rooms they usually do not (a room frees at 3); for merging they usually do. It is one character in the comparison and it flips the answer.</p>`
+<p>If you are <em>counting or merging</em> overlaps, sort by <strong>start</strong>. If you are <em>picking as many non-overlapping intervals as possible</em>, sort by <strong>end</strong>, because finishing early leaves the most room for everything after it. Getting that the wrong way round gives a solution that passes the easy tests and fails the rest.</p>
+<p><strong>Ask before coding:</strong> do intervals that touch, like <code>[1,3]</code> and <code>[3,5]</code>, count as overlapping? For meeting rooms they usually do not (the room is free at 3). For merging they usually do. It is one character in the comparison, and it changes the answer.</p>`
 },
 {
   q: "Top K frequent elements and the heap pattern",
   level: "advanced", hot: true, tags: ["heap", "top-k", "hashing", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Salesforce"],
-  a: `<div class="cx"><b>O(n log k) with a heap</b><span>k ≪ n, streaming-friendly</span><b>O(n) with bucket sort</b><span>when frequencies are bounded by n</span></div>
+  a: `<div class="cx"><b>O(n log k) with a heap</b><span>k is much smaller than n, and it works on streams</span><b>O(n) with bucket sort</b><span>when counts can be at most n</span></div>
 <pre><code>// HEAP — O(n log k), and it works on a stream
 public int[] topKFrequent(int[] nums, int k) {
     Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
@@ -178,8 +178,8 @@ public int[] topKFrequentLinear(int[] nums, int k) {
 <tr><td>Merge k sorted lists</td><td>Min-heap of size k</td><td>O(N log k)</td></tr>
 <tr><td>Task scheduler</td><td>Max-heap by remaining count</td><td>Always run the most frequent available task</td></tr>
 </table>
-<p><strong>Why a min-heap for the k <em>largest</em></strong>: say this before they ask: the heap holds the current best k. The root is the <em>weakest</em> of those, so it is exactly the one to discard when something better arrives. A max-heap would put the strongest at the root, which is the one element you never want to remove.</p>
-<p><strong>You could say:</strong> "Sorting is O(n log n) and gives more than the question asked for. The heap is O(n log k), and it is the only version that works when the data is a stream too large to hold, which is why it is what I would actually deploy. Bucket sort is O(n) but assumes frequencies are bounded, so it fits this problem and not the general one."</p>`
+<p><strong>Why a min-heap for the k <em>largest</em>?</strong> Say this before they ask. The heap holds the best k so far. Its root is the <em>weakest</em> of those, so it is exactly the one to throw out when something better comes along. A max-heap would put the strongest at the root, which is the one item you never want to remove.</p>
+<p><strong>You could say:</strong> "Sorting is O(n log n) and gives more than the question asked for. The heap is O(n log k), and it is the only version that works when the data is a stream too big to hold in memory, which is why it is what I would actually use. Bucket sort is O(n), but it assumes the counts have an upper limit, so it fits this problem but not the general one."</p>`
 },
 {
   q: "Jump game, gas station and candy: greedy on arrays",
@@ -235,7 +235,7 @@ public int canCompleteCircuit(int[] gas, int[] cost) {
     }
     return total &gt;= 0 ? start : -1;
 }</code></pre>
-<p><strong>The two facts that make gas station a one-pass greedy:</strong> if the total gas is at least the total cost, a solution <em>must</em> exist. And if you run dry between <code>start</code> and <code>i</code>, no station in that range can be a valid start either. Every one of them would have even less fuel at that point. Those two observations collapse an O(n²) search into O(n), and stating them is the answer.</p>
+<p><strong>The two facts that make gas station a one-pass greedy:</strong> if the total gas is at least the total cost, a solution <em>must</em> exist. And if you run out of fuel between <code>start</code> and <code>i</code>, no station in that range can be a valid start either, because each of them would have even less fuel at that point. Those two facts shrink an O(n²) search to O(n), and stating them is the answer.</p>
 <pre><code>// CANDY — each child gets at least 1; a higher rating than a neighbour
 // means strictly more candy. Two passes, because the constraint is bidirectional.
 public int candy(int[] ratings) {
@@ -262,7 +262,7 @@ public int candy(int[] ratings) {
 <tr><td>Partition labels</td><td>Extend the partition to the last occurrence of every character seen</td></tr>
 <tr><td>Task scheduler</td><td>Schedule the most frequent task first, fill idle slots</td></tr>
 </table>
-<p><strong>The pattern behind candy:</strong> whenever a constraint applies in both directions, a single pass cannot satisfy it. You sweep once each way and combine with a max. The same shape appears in trapping rain water and product-except-self, which is worth naming because it turns three problems into one technique.</p>`
+<p><strong>The pattern behind candy:</strong> whenever a rule applies in both directions, one pass cannot satisfy it. You sweep once each way and combine the two with a max. The same shape shows up in trapping rain water and product-except-self, which is worth naming, because it turns three problems into one technique.</p>`
 },
 {
   q: "Huffman coding and building an optimal merge",
@@ -315,7 +315,7 @@ public void assignCodes(Node n, String code, Map&lt;Character, String&gt; out) {
   <text class="dg-s" x="16" y="160">no code is a prefix of another, so the stream decodes with no delimiters</text>
 </svg>
 </figure>
-<p><strong>Why merging the two rarest is provably optimal:</strong> in any optimal prefix-code tree, the two least frequent symbols must sit at the deepest level and be siblings, if they were not, swapping them with whatever is deeper would reduce the total cost. So merging them first never rules out an optimum. That exchange argument is the whole proof, and it is the answer to "how do you know greedy is right here?"</p>
+<p><strong>Why merging the two rarest symbols is always best:</strong> in any best prefix-code tree, the two least common symbols must be at the deepest level and be siblings. If they were not, swapping them with whatever is deeper would lower the total cost. So merging them first never rules out the best answer. That exchange argument is the whole proof, and it is the answer to "how do you know greedy is right here?"</p>
 <table>
 <tr><th>Property</th><th>Consequence</th></tr>
 <tr><td><strong>Prefix-free</strong></td><td>No code is a prefix of another, so decoding needs no separators</td></tr>
@@ -335,7 +335,7 @@ public int minCostToConnect(int[] ropes) {
     }
     return cost;
 }</code></pre>
-<p><strong>Where it is used:</strong> Huffman is inside DEFLATE, so it is in every gzip file, every PNG and every JAR. JPEG uses it for the coefficients after the DCT. Knowing that the algorithm you just wrote runs on essentially every file you download makes it a much more interesting answer than the tree alone.</p>`
+<p><strong>Where it is used:</strong> Huffman coding is inside DEFLATE, so it is in every gzip file, every PNG and every JAR. JPEG uses it for the values left after the DCT step. Knowing that the algorithm you just wrote runs on nearly every file you download makes the answer much more interesting than the tree alone.</p>`
 },
 {
   q: "Task scheduler and partition labels: greedy with counting",
@@ -376,7 +376,7 @@ public int leastInterval(char[] tasks, int n) {
   <text class="dg-s" x="16" y="146">plus one final slot per task that ties for the maximum → 7 intervals</text>
 </svg>
 </figure>
-<p><strong>Why <code>Math.max(slots, tasks.length)</code> is needed:</strong> the frame formula assumes idle time exists. With many distinct tasks (say A,B,C,D,E,F and n = 1) every gap is filled by real work and the answer is simply the number of tasks. Missing that clamp is the standard failure on this problem.</p>
+<p><strong>Why <code>Math.max(slots, tasks.length)</code> is needed:</strong> the frame formula assumes there will be idle time. With many different tasks (say A,B,C,D,E,F and n = 1), every gap is filled with real work, and the answer is just the number of tasks. Missing that clamp is the usual way to fail this problem.</p>
 <pre><code>// PARTITION LABELS — cut the string into the most pieces such that each
 // letter appears in only one piece.
 public List&lt;Integer&gt; partitionLabels(String s) {
@@ -402,6 +402,6 @@ public List&lt;Integer&gt; partitionLabels(String s) {
 <tr><td>Minimum number of platforms</td><td>Sweep line over arrivals and departures</td></tr>
 <tr><td>Rearrange so no two adjacent are equal</td><td>Fill even indices first with the most frequent, then the odd ones</td></tr>
 </table>
-<p><strong>The alternative worth mentioning for task scheduler:</strong> a max-heap simulation, repeatedly take up to n+1 distinct tasks, decrement them, push back the ones that remain. It is O(n log 26) and much easier to reason about under pressure. The closed-form counting solution is faster and shorter, but if you cannot derive the frame formula on the spot, the simulation is a correct answer you can definitely write.</p>`
+<p><strong>The alternative worth mentioning for task scheduler:</strong> simulate it with a max-heap. Keep taking up to n+1 different tasks, lower their counts, and push back the ones that are left. It is O(n log 26) and much easier to think through under pressure. The counting formula is faster and shorter, but if you cannot work out the frame formula on the spot, the simulation is a correct answer you can definitely write.</p>`
 }
 ]);

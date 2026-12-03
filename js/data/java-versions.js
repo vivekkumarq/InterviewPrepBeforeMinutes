@@ -3,7 +3,7 @@ registerTopic("java-versions", [
   q: "What are the Java LTS releases, and which version should a new project target?",
   level: "beginner", hot: true, tags: ["versions", "lts", "release-cadence"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Amazon", "Oracle", "SAP", "Optum"],
-  a: `<p>Since Java 9, a new feature release ships <strong>every six months</strong> and one release every two years is designated <strong>LTS</strong> (Long-Term Support). Non-LTS releases are supported only until the next one arrives, so production systems track the LTS line.</p>
+  a: `<p>Since Java 9, a new feature release comes out <strong>every six months</strong>, and one release every two years is marked <strong>LTS</strong> (Long-Term Support). Releases that are not LTS are only supported until the next one arrives, so production systems follow the LTS line.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Java release timeline with LTS versions marked">
   <path class="dg-line" d="M30 96 H596"/>
@@ -38,8 +38,8 @@ mvn -v                     // the JDK Maven is using — often a different one
 &lt;/properties&gt;                                            // source+target: it also
                                                          // checks the API you use
                                                          // exists in that version</code></pre>
-<p><strong>You could say:</strong> "For a new project I target the newest LTS the ecosystem supports, currently 21 or 25 depending on the libraries. For an existing system I would move to at least 17, because that is the floor for Spring Boot 3 and Jakarta EE 10, and because Java 8's free public updates from Oracle ended years ago. Running a non-LTS release in production means re-upgrading every six months, which no team wants to own."</p>
-<p>The <em>language version</em>, the <em>JDK you compile with</em>, and the <em>JVM you run on</em> are three separate choices. You can run on a Java 21 JVM while still compiling with <code>--release 11</code>, which is exactly how a careful migration starts, because you get the newer GC and performance work before you change a single line of code.</p>`
+<p><strong>You could say:</strong> "For a new project, I target the newest LTS that the libraries support, which today is 21 or 25 depending on them. For an existing system, I would move to at least 17, because that is the minimum for Spring Boot 3 and Jakarta EE 10, and because Oracle's free public updates for Java 8 ended years ago. Running a non-LTS release in production means upgrading again every six months, and no team wants to own that."</p>
+<p>The <em>language version</em>, the <em>JDK you compile with</em>, and the <em>JVM you run on</em> are three separate choices. You can run on a Java 21 JVM while still compiling with <code>--release 11</code>. That is exactly how a careful migration starts: you get the newer GC and speed improvements before you change a single line of code.</p>`
 },
 {
   q: "What did Java 9, 10 and 11 add beyond the module system?",
@@ -100,14 +100,14 @@ HttpResponse&lt;String&gt; res = client.send(
 <tr><td><strong>10</strong></td><td><code>var</code>, <code>List.copyOf</code>, <code>orElseThrow()</code>, application class-data sharing</td></tr>
 <tr><td><strong>11</strong> (LTS)</td><td>Standard <code>HttpClient</code>, String utilities, <code>Files.readString</code>, <code>Predicate.not</code>, single-file execution, <strong>Java EE and CORBA modules removed</strong>, ZGC (experimental), Flight Recorder open-sourced</td></tr>
 </table>
-<p><strong>The two invisible wins worth naming:</strong> <strong>compact strings</strong> (Java 9) store Latin-1 text as a <code>byte[]</code> rather than a <code>char[]</code>, roughly halving the memory most applications spend on strings. A free improvement with no code change. And G1 becoming the default replaced a parallel collector whose full GCs could stall a large heap for seconds.</p>
-<p><strong>The removal that breaks builds:</strong> Java 11 deleted <code>java.xml.bind</code>, <code>java.activation</code> and the CORBA modules. Code using <code>javax.xml.bind.DatatypeConverter</code> or JAXB stops compiling until you add the artefacts as ordinary dependencies. That is the single most common failure when moving from 8 to 11.</p>`
+<p><strong>The two hidden wins worth naming:</strong> <strong>compact strings</strong> (Java 9) store Latin-1 text as a <code>byte[]</code> instead of a <code>char[]</code>, which roughly halves the memory most applications spend on strings. A free improvement, with no code change. And making G1 the default replaced a parallel collector whose full GCs could freeze a large heap for seconds.</p>
+<p><strong>The removal that breaks builds:</strong> Java 11 deleted <code>java.xml.bind</code>, <code>java.activation</code> and the CORBA modules. Code that uses <code>javax.xml.bind.DatatypeConverter</code> or JAXB stops compiling until you add them back as ordinary dependencies. That is the most common failure when moving from 8 to 11.</p>`
 },
 {
   q: "What is var, and what are the rules for using it well?",
   level: "beginner", hot: true, tags: ["java10", "syntax", "best-practice"],
   companies: ["Amazon", "TCS", "Infosys", "Oracle", "SAP", "Cognizant", "EPAM", "Zoho"],
-  a: `<p><code>var</code> is <strong>local variable type inference</strong>, not dynamic typing. The type is fixed at compile time from the initialiser. The variable is exactly as statically typed as if you had written the type out.</p>
+  a: `<p><code>var</code> is <strong>local variable type inference</strong>, not dynamic typing. The type is fixed at compile time from the value it starts with. The variable is exactly as strongly typed as if you had written the type out.</p>
 <pre><code>var count = 10;                       // int
 var name = "Vivek";                   // String
 var list = new ArrayList&lt;String&gt;();   // ArrayList&lt;String&gt;
@@ -145,14 +145,14 @@ var list = new ArrayList&lt;String&gt;();   // ArrayList&lt;String&gt;, not List
 // ✗ And it can infer a type you cannot even name
 var x = new Object() { int count = 0; };   // anonymous class type
 x.count++;                                  // works, but nothing else can hold x</code></pre>
-<p><strong>Something like:</strong> "<code>var</code> is for the reader, not the writer. I use it when the initialiser already names the type: <code>new</code>, or a well-named method, and I write the type out when it would otherwise be guesswork. The test is whether someone reviewing the diff in a browser, with no IDE to hover over, can tell what the variable is."</p>
-<p><strong>The follow-up:</strong> "does <code>var</code> slow anything down?" No. It is purely compile-time; the generated bytecode is byte-for-byte identical to writing the type explicitly. There is no reflection and no runtime cost.</p>`
+<p><strong>Something like:</strong> "<code>var</code> is for the reader, not the writer. I use it when the right-hand side already names the type, like <code>new</code> or a well-named method, and I write the type out when the reader would otherwise have to guess. The test is whether someone reviewing the diff in a browser, with no IDE to hover over, can tell what the variable is."</p>
+<p><strong>The follow-up:</strong> "Does <code>var</code> slow anything down?" No. It only exists at compile time, and the bytecode is exactly the same as if you had written the type. There is no reflection and no runtime cost.</p>`
 },
 {
   q: "What is new in Java 17, and what would justify upgrading to it?",
   level: "advanced", hot: true, tags: ["java17", "versions", "lts"],
   companies: ["Amazon", "Optum", "SAP", "Infosys", "Oracle", "EPAM", "Goldman Sachs", "Cognizant"],
-  a: `<p>Java 17 is the LTS where the language features that had been in preview since 14 all landed together, so it is the version where modern Java stops being experimental.</p>
+  a: `<p>Java 17 is the LTS where all the language features that had been in preview since 14 arrived together, so it is the version where modern Java stops being experimental.</p>
 <pre><code>// SEALED CLASSES (final in 17) — a closed set of subtypes
 public sealed interface Shape permits Circle, Square, Triangle { }
 public record Circle(double radius) implements Shape { }
@@ -194,17 +194,17 @@ String label = switch (status) {
 // Java 8:  Exception in thread "main" java.lang.NullPointerException
 // Java 17: Cannot invoke "String.length()" because the return value of
 //          "java.util.Map.get(Object)" is null</code></pre>
-<p><strong>What breaks:</strong> Java 17 <strong>strongly encapsulates JDK internals</strong>, and unlike Java 16 there is no <code>--illegal-access=permit</code> escape hatch any more. Anything reflecting into <code>sun.misc.*</code> or private JDK fields now fails at runtime rather than warning. In practice that means old versions of Lombok, cglib, ASM, Mockito, Hibernate and Spring must be upgraded, which is usually the real work of the migration, not your own code.</p>
+<p><strong>What breaks:</strong> Java 17 <strong>strongly locks away the JDK's internals</strong>, and unlike Java 16 there is no <code>--illegal-access=permit</code> way out any more. Anything that uses reflection to reach into <code>sun.misc.*</code> or private JDK fields now fails at runtime instead of just warning. In practice, that means old versions of Lombok, cglib, ASM, Mockito, Hibernate and Spring must be upgraded, and that is usually the real work of the migration, not your own code.</p>
 <pre><code># The temporary escape hatch, if a dependency cannot be upgraded yet
 --add-opens java.base/java.lang=ALL-UNNAMED
 # Treat this as a migration aid with a ticket attached, not a permanent setting.</code></pre>
-<p>Spring Boot 3 requires Java 17 as a minimum, Oracle's free public updates for 8 ended long ago, and the newer collectors (and later ZGC) cut tail latency without a code change. The strongest argument is usually not the syntax. It is that staying on 8 means an ecosystem that has already moved on, and every year you wait the jump gets larger.</p>`
+<p>Spring Boot 3 needs at least Java 17, Oracle's free public updates for 8 ended long ago, and the newer collectors (and later ZGC) cut worst-case latency without any code change. The strongest argument is usually not the syntax. It is that staying on 8 means the rest of the ecosystem has already moved on, and every year you wait, the jump gets bigger.</p>`
 },
 {
   q: "What is new in Java 21, and what does it change in practice?",
   level: "advanced", hot: true, tags: ["java21", "versions", "concurrency", "lts"],
   companies: ["Amazon", "Optum", "SAP", "Goldman Sachs", "Flipkart", "EPAM", "Oracle", "Walmart"],
-  a: `<p>Java 21 is the most consequential LTS since 8, because <strong>virtual threads</strong> change how you write concurrent server code.</p>
+  a: `<p>Java 21 is the most important LTS since 8, because <strong>virtual threads</strong> change how you write concurrent server code.</p>
 <pre><code>// VIRTUAL THREADS — lightweight threads managed by the JVM, not the OS.
 // Millions of them are practical; blocking is cheap again.
 try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -271,13 +271,13 @@ linkedHashMap.firstEntry();  linkedHashSet.addFirst(x);
 <tr><td>Structured concurrency</td><td>Preview</td><td>Subtask lifetimes tied to a scope; cancellation propagates</td></tr>
 <tr><td>Scoped values</td><td>Preview</td><td>An immutable, virtual-thread-friendly <code>ThreadLocal</code></td></tr>
 </table>
-<p><strong>The caveats to raise about virtual threads,</strong> because "just turn it on" is the wrong answer:</p>
+<p><strong>The warnings to raise about virtual threads,</strong> because "just turn it on" is the wrong answer:</p>
 <ul>
-<li><strong>Pinning</strong>: a virtual thread inside a <code>synchronized</code> block cannot unmount, so it holds its carrier thread. Replace hot <code>synchronized</code> sections with <code>ReentrantLock</code>. (This was substantially improved in later releases, but it is still the first thing to check.)</li>
-<li><strong>They do not help CPU-bound work</strong>: you still have only as many cores as you have.</li>
-<li><strong>Pooling them is pointless</strong>; create one per task. The pool was only ever there because platform threads were expensive.</li>
-<li><strong>Downstream limits still apply</strong>: 10,000 virtual threads hitting a 20-connection database pool just moves the queue. Use a semaphore to bound concurrency deliberately.</li>
-<li><strong><code>ThreadLocal</code> at that scale</strong> costs real memory; scoped values are the intended replacement.</li>
+<li><strong>Pinning</strong>: a virtual thread inside a <code>synchronized</code> block cannot step off its carrier thread, so it holds that carrier. Replace busy <code>synchronized</code> sections with <code>ReentrantLock</code>. (Later releases improved this a lot, but it is still the first thing to check.)</li>
+<li><strong>They do not help CPU-heavy work</strong>: you still only have as many cores as you have.</li>
+<li><strong>Pooling them is pointless</strong>: create one per task. Pools only ever existed because platform threads were expensive.</li>
+<li><strong>Limits further down still apply</strong>: 10,000 virtual threads hitting a database pool of 20 connections just moves the queue somewhere else. Use a semaphore to limit concurrency on purpose.</li>
+<li><strong><code>ThreadLocal</code> at that scale</strong> costs real memory; scoped values are the planned replacement.</li>
 </ul>`
 },
 {
@@ -306,7 +306,7 @@ linkedHashMap.firstEntry();  linkedHashSet.addFirst(x);
   <defs><marker id="mg2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p>Running on a new JVM and compiling to a new bytecode level are separate steps. Phase 1 gets you the newer GC, better diagnostics and security patches with <em>zero</em> source changes, and it is where most runtime surprises surface, so you want it isolated.</p>
+<p>Running on a new JVM and compiling for a new bytecode level are separate steps. Phase 1 gives you the newer GC, better diagnostics and security patches with <em>zero</em> source changes. It is also where most runtime surprises show up, so you want it on its own.</p>
 <table>
 <tr><th>What breaks</th><th>Fix</th></tr>
 <tr><td><code>javax.xml.bind</code>, <code>javax.annotation</code>, CORBA removed in 11</td><td>Add <code>jakarta.xml.bind-api</code> and friends as explicit dependencies</td></tr>
@@ -326,8 +326,8 @@ jdeprscan --release 21 app.jar                   # deprecated and removed APIs
 # OpenRewrite has recipes that automate large parts of it:
 mvn org.openrewrite.maven:rewrite-maven-plugin:run \\
     -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21</code></pre>
-<p><strong>How to sequence it in a real team:</strong> upgrade one low-risk service first and use it to find the shared-library problems, because they will be the same everywhere. Keep the CI matrix building on both JDKs during the transition so you can revert without a code change. And do <em>not</em> mix the upgrade with a feature release, when something breaks in production at 2am, you want the change set to be "we changed the JDK", not "we changed the JDK and forty other things".</p>
-<p><strong>Something like:</strong> "The upgrade itself is usually easy; the dependencies are the work. So I start by running <code>jdeps</code> and the dependency report to size the job honestly, rather than promising a timeline based on how our own code looks."</p>`
+<p><strong>How to order it in a real team:</strong> upgrade one low-risk service first, and use it to find the problems in shared libraries, because they will be the same everywhere. Keep CI building on both JDKs during the move, so you can go back without a code change. And do <em>not</em> mix the upgrade with a feature release: when something breaks in production at 2am, you want the change to be "we changed the JDK", not "we changed the JDK and forty other things".</p>
+<p><strong>Something like:</strong> "The upgrade itself is usually easy; the dependencies are the real work. So I start by running <code>jdeps</code> and the dependency report to size the job honestly, instead of promising a timeline based on how our own code looks."</p>`
 },
 {
   q: "Text blocks, switch expressions and sequenced collections. The smaller features you use daily",
@@ -400,7 +400,7 @@ m.firstEntry(); m.lastEntry(); m.pollFirstEntry();</code></pre>
 <tr><td><code>Stream.toList()</code></td><td>16</td><td><code>collect(Collectors.toList())</code>, and it returns an <em>immutable</em> list</td></tr>
 <tr><td><code>Stream.mapMulti</code>, <code>Collectors.teeing</code></td><td>16 / 12</td><td>Awkward flatMap and two-pass collection</td></tr>
 </table>
-<p><strong>One difference worth knowing:</strong> <code>stream.toList()</code> returns an <strong>unmodifiable</strong> list, while <code>collect(Collectors.toList())</code> historically returns a mutable <code>ArrayList</code>. Switching mechanically from one to the other will throw <code>UnsupportedOperationException</code> at runtime if anything downstream mutates the result. A small, very common migration bug.</p>`
+<p><strong>One difference worth knowing:</strong> <code>stream.toList()</code> returns a list that <strong>cannot be changed</strong>, while <code>collect(Collectors.toList())</code> has always returned a changeable <code>ArrayList</code>. Swapping one for the other without thinking will throw <code>UnsupportedOperationException</code> at runtime if any later code changes the result. A small but very common migration bug.</p>`
 },
 {
   q: "What is the module system (JPMS), and does anyone actually use it?",
@@ -452,8 +452,8 @@ jlink --add-modules java.base,java.sql,java.net.http \\
 
 # jdeps tells you which modules you actually need
 jdeps --print-module-deps --ignore-missing-deps app.jar</code></pre>
-<p><strong>You could say:</strong> "The JDK itself is fully modular, and that is where JPMS delivered. It is why <code>jlink</code> works and why JDK internals could finally be encapsulated. But most <em>applications</em> never adopted it. Spring Boot applications run on the classpath, not the module path, and the encapsulation benefit is largely undone by the <code>opens</code> directives that frameworks require."</p>
-<p><strong>What to say if asked whether you would use it:</strong> "For a library with a public API and few dependencies, yes. It documents and enforces the boundary. For a typical Spring service, no; I would get the same benefit far more cheaply from package structure and ArchUnit tests, without constraining the dependency graph. I do use <code>jlink</code> for the runtime image, which needs the JDK to be modular but not my code."</p>`
+<p><strong>You could say:</strong> "The JDK itself is fully modular, and that is where JPMS paid off. It is why <code>jlink</code> works, and why the JDK's internals could finally be locked away. But most <em>applications</em> never adopted it. Spring Boot applications run on the classpath, not the module path, and the <code>opens</code> lines that frameworks need undo most of the protection anyway."</p>
+<p><strong>What to say if asked whether you would use it:</strong> "For a library with a public API and few dependencies, yes: it documents the boundary and enforces it. For a typical Spring service, no. I would get the same benefit much more cheaply from package structure and ArchUnit tests, without restricting my dependencies. I do use <code>jlink</code> for the runtime image, which needs the JDK to be modular, but not my code."</p>`
 },
 {
   q: "What are preview and incubator features, and how do you use them safely?",
@@ -479,7 +479,7 @@ java  --enable-preview Main
     &lt;compilerArgs&gt;&lt;arg&gt;--enable-preview&lt;/arg&gt;&lt;/compilerArgs&gt;
   &lt;/configuration&gt;
 &lt;/plugin&gt;</code></pre>
-<p><strong>The constraint that rules them out for production:</strong> a class file compiled with <code>--enable-preview</code> carries a minor version marking the exact JDK it was built with, and <strong>it refuses to load on any other release</strong>, even a newer one. So a preview feature is not merely "might change"; it makes your artefact non-portable across JDK upgrades, which is the opposite of what a deployable build should be.</p>
+<p><strong>The limit that rules them out for production:</strong> a class file compiled with <code>--enable-preview</code> carries a version marker for the exact JDK it was built with, and <strong>it refuses to load on any other release</strong>, even a newer one. So a preview feature does not just "might change". It makes your build unable to move across JDK upgrades, which is the opposite of what a build you deploy should be.</p>
 <pre><code>// A feature typically previews for two or three releases before becoming final:
 // Records:                preview 14 → preview 15 → FINAL 16
 // Pattern matching switch: preview 17 → … → FINAL 21
@@ -495,6 +495,6 @@ java  --enable-preview Main
 <tr><td>Internal tooling you rebuild alongside every JDK upgrade</td></tr>
 <tr><td>Learning what is coming, so the migration is not a surprise</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "I follow preview features to know what is coming, and I will prototype with them on a branch. I do not ship them, because the class file is pinned to one JDK build and the feature can be changed or dropped: string templates were withdrawn after two previews, and anyone who had adopted them had to remove the code. The whole point of the preview mechanism is that the JDK team can still say no."</p>`
+<p><strong>A good way to put it:</strong> "I follow preview features to know what is coming, and I will try them out on a branch. I do not ship them, because the class file is tied to one JDK build, and the feature can be changed or dropped. String templates were withdrawn after two previews, and anyone who had used them had to take the code out. The whole point of the preview stage is that the JDK team can still say no."</p>`
 }
 ]);

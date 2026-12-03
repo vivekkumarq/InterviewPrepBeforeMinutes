@@ -106,8 +106,8 @@ appendTopic("coding-stack-queue", [
   level: "advanced", hot: true, tags: ["stack", "strings", "nesting", "must-know"],
   companies: ["Google", "Amazon", "Microsoft", "Bloomberg", "Adobe", "Flipkart", "Uber"],
   a: `<div class="cx"><b>O(output) time</b><span>each output character is built once</span><b>O(n) space</b><span>the stacks</span></div>
-<p><code>k[text]</code> means "repeat text k times", and brackets can nest. <code>3[a]2[bc]</code> → <code>aaabcbc</code>, and <code>3[a2[c]]</code> → <code>accaccacc</code>. Nesting is the signal: <strong>use a stack</strong> to remember the unfinished outer part while you work on the inner part.</p>
-<p>Keep a "current string" being built. On <code>[</code>, push the current string and the repeat count, and start a fresh current string. On <code>]</code>, pop them back, repeat the current string k times, and append it to what was popped.</p>
+<p><code>k[text]</code> means "repeat text k times", and brackets can be nested. <code>3[a]2[bc]</code> becomes <code>aaabcbc</code>, and <code>3[a2[c]]</code> becomes <code>accaccacc</code>. Nesting is the clue: <strong>use a stack</strong> to remember the unfinished outer part while you work on the inner part.</p>
+<p>Keep a "current string" that you are building. On <code>[</code>, push the current string and the repeat count, and start a new, empty current string. On <code>]</code>, pop them back, repeat the current string k times, and add it to what you popped.</p>
 <pre><code>static String decode(String s) {
     Deque&lt;Integer&gt; counts = new ArrayDeque&lt;&gt;();
     Deque&lt;StringBuilder&gt; outers = new ArrayDeque&lt;&gt;();
@@ -151,16 +151,16 @@ appendTopic("coding-stack-queue", [
 <tr><td>Two stacks moving together</td><td>Each <code>[</code> needs both its count and its outer string back at the matching <code>]</code></td></tr>
 <tr><td><code>StringBuilder</code>, not <code>+</code></td><td>Repeated string concatenation is quadratic</td></tr>
 </table>
-<p><strong>The recursive version</strong> is equally good and some find it clearer: a function that decodes until it hits <code>]</code> and returns the result plus the position it stopped at. The call stack plays the role of the explicit stacks. Mention that the explicit stack cannot overflow on very deep nesting, while recursion can.</p>
-<p><strong>Same pattern:</strong> evaluating nested arithmetic expressions, flattening nested lists, parsing JSON, and "remove the minimum brackets to make it valid".</p>`
+<p><strong>The recursive version</strong> is just as good, and some people find it clearer: a function that decodes until it reaches <code>]</code>, and returns the result plus the position where it stopped. The call stack does the job of your own stacks. Mention that your own stack cannot overflow on very deep nesting, while recursion can.</p>
+<p><strong>The same pattern solves:</strong> evaluating nested maths expressions, flattening nested lists, parsing JSON, and "remove the fewest brackets to make it valid".</p>`
 },
 {
   q: "Find the largest rectangle in a histogram with a monotonic stack",
   level: "advanced", hot: true, tags: ["monotonic-stack", "arrays", "hard"],
   companies: ["Google", "Amazon", "Microsoft", "Uber", "Goldman Sachs", "Adobe", "Walmart"],
-  a: `<div class="cx"><b>O(n) time</b><span>each bar pushed and popped once</span><b>O(n) space</b><span>the stack</span></div>
-<p>Bars of width 1 with heights <code>[2, 1, 5, 6, 2, 3]</code>. What is the largest rectangle that fits inside? Answer: <strong>10</strong>, using the bars of height 5 and 6 at height 5.</p>
-<p><strong>Reframe it:</strong> the best rectangle uses some bar as its <em>shortest</em> bar. For each bar, stretch left and right until you hit a shorter bar; the rectangle is <code>height × width</code>. Doing that for every bar naively is O(n²). The trick is to find each bar's "first shorter bar on the left and on the right" for all bars in one pass with a stack kept in <strong>increasing</strong> order of height.</p>
+  a: `<div class="cx"><b>O(n) time</b><span>each bar is pushed and popped once</span><b>O(n) space</b><span>the stack</span></div>
+<p>Bars 1 unit wide, with heights <code>[2, 1, 5, 6, 2, 3]</code>. What is the biggest rectangle that fits inside? The answer is <strong>10</strong>, using the bars of height 5 and 6, at height 5.</p>
+<p><strong>Look at it another way:</strong> the best rectangle uses some bar as its <em>shortest</em> bar. For each bar, stretch left and right until you hit a shorter bar, and the rectangle is <code>height × width</code>. Doing that for every bar the simple way is O(n²). The trick is to find every bar's "first shorter bar to the left and to the right" in one pass, using a stack kept in <strong>rising</strong> order of height.</p>
 <pre><code>static int largestRectangle(int[] h) {
     Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();       // indices, heights increasing
     int best = 0;
@@ -197,6 +197,6 @@ appendTopic("coding-stack-queue", [
 <tr><td>Sentinel height 0 at the end</td><td>Forces every remaining bar to be popped and measured, with no separate clean-up loop</td></tr>
 <tr><td>Why O(n)</td><td>Each index is pushed once and popped once, however many times the inner loop runs in total</td></tr>
 </table>
-<p><strong>Where it leads:</strong> "maximal rectangle of 1s in a binary matrix" is this function called once per row, where each row's heights are the count of consecutive 1s above. That is the usual follow-up, and recognising it is the point of the question.</p>`
+<p><strong>Where it leads:</strong> "biggest rectangle of 1s in a binary matrix" is this function called once per row, where each row's heights are the number of 1s stacked directly above. That is the usual follow-up, and spotting it is the point of the question.</p>`
 }
 ]);

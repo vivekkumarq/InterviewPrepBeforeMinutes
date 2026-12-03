@@ -9,7 +9,7 @@ appendTopic("coding-graphs", [
 <tr><td><strong>Adjacency matrix</strong></td><td>O(V²)</td><td><strong>O(1)</strong></td><td>O(V), even for an isolated node</td></tr>
 <tr><td>Edge list</td><td>O(E)</td><td>O(E)</td><td>O(E)</td></tr>
 </table>
-<p>Adjacency list unless the graph is dense (E approaching V²) or you need constant-time edge lookup. Real-world graphs (roads, social networks, dependencies) are sparse, so the list wins almost always. An edge list is what Kruskal's and Bellman-Ford consume directly.</p>
+<p>Use an adjacency list, unless the graph is dense (E close to V²) or you need to check for an edge instantly. Real-world graphs (roads, social networks, dependencies) are sparse, so the list almost always wins. An edge list is what Kruskal's and Bellman-Ford take directly.</p>
 <pre><code>// BUILDING AN ADJACENCY LIST from an edge array — write this fluently
 List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
 for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
@@ -65,6 +65,6 @@ return true;
 // The tell: "shortest number of steps", "can you reach", "in how many moves".
 // Recognising a graph inside a problem that never says "graph" is most of
 // what these questions test.</code></pre>
-<p><strong>Complexity to quote:</strong> BFS and DFS are O(V + E) with an adjacency list, not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS, which is the detail that decides whether DFS overflows the stack on a large graph.</p>`
+<p><strong>Complexity to quote:</strong> BFS and DFS are O(V + E) with an adjacency list, not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS. That last detail decides whether DFS overflows the stack on a big graph.</p>`
 }
 ]);

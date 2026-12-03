@@ -1,5 +1,5 @@
 registerCode("linked-lists", {
-intro: `<p>A linked list stores each value in its own node, with a pointer to the next. Nothing is contiguous, so there is no index arithmetic: reaching position k means walking k nodes.</p>
+intro: `<p>A linked list stores each value in its own node, with a pointer to the next node. Nothing sits side by side in memory, so you cannot jump to an index: reaching position k means walking past k nodes.</p>
 <table>
 <tr><th>Operation</th><th>Array</th><th>Linked list</th></tr>
 <tr><td>Access by index</td><td>O(1)</td><td>O(n)</td></tr>
@@ -13,14 +13,14 @@ intro: `<p>A linked list stores each value in its own node, with a pointer to th
 <tr><td><strong>Use a dummy head node.</strong> Deleting or inserting at position 0 stops being a special case, because there is always a node before the one you are changing.</td></tr>
 <tr><td><strong>Save <code>next</code> before you reassign it.</strong> Overwrite a pointer without saving it and the rest of the list is unreachable. The single most common mistake here.</td></tr>
 </table>
-<p>Draw three nodes on paper before coding. Every pointer bug is visible in a three-node example.</p>`,
+<p>Draw three nodes on paper before you code. Every pointer bug shows up in a three-node example.</p>`,
 questions: [
 {
   slug: "build-a-linked-list", n: 60, title: "Build Your Own Linked List", difficulty: "easy",
   statement: `<p>Implement a singly linked list with add, insert at index, delete by value and search.</p>`,
   approaches: [
     { name: "Node class with a tail pointer", time: "varies", space: "O(n)", best: true,
-      note: "Keeping a tail reference makes append O(1) instead of O(n). Keeping a size counter makes length O(1). Both are cheap and both get asked about.",
+      note: "Keeping a reference to the tail makes adding to the end O(1) instead of O(n), and keeping a size counter makes the length O(1). Both are cheap, and both get asked about.",
       java: `public class MyLinkedList<T> {
     private static class Node<T> {
         T value; Node<T> next;
@@ -121,14 +121,14 @@ class MyLinkedList:
             prev = prev.next
         return False` }
   ],
-  note: `<p>Notice the tail fix-up inside <code>remove</code>. Deleting the last node leaves <code>tail</code> dangling, and the next append then writes into a detached node: a bug that shows up only later, which is what makes it nasty.</p>`
+  note: `<p>Notice the tail fix inside <code>remove</code>. Deleting the last node leaves <code>tail</code> pointing at a removed node, and the next add then writes into a node that is no longer in the list. The bug only shows up later, which is what makes it nasty.</p>`
 },
 {
   slug: "reverse-linked-list", n: 61, title: "Reverse a Linked List", difficulty: "easy",
   statement: `<p>Reverse a singly linked list and return the new head.</p>`,
   approaches: [
     { name: "Iterative, three pointers", time: "O(n)", space: "O(1)", best: true,
-      note: "Save next, flip the link, advance both pointers. The order of those four lines is the entire question.",
+      note: "Save the next node, flip the link, then move both pointers forward. The order of those four lines is the whole question.",
       java: `public static ListNode reverse(ListNode head) {
     ListNode prev = null, cur = head;
     while (cur != null) {
@@ -148,7 +148,7 @@ class MyLinkedList:
         cur = nxt
     return prev` },
     { name: "Recursive", time: "O(n)", space: "O(n)",
-      note: "Elegant, but one stack frame per node. A million-node list overflows. Python also caps recursion near 1000 by default.",
+      note: "Neat, but it uses one stack frame per node, so a list of a million nodes overflows. Python also limits recursion to about 1000 calls by default.",
       java: `public static ListNode reverse(ListNode head) {
     if (head == null || head.next == null) return head;
     ListNode newHead = reverse(head.next);
@@ -164,14 +164,14 @@ class MyLinkedList:
     head.next = None
     return new_head` }
   ],
-  note: `<p>Two ways to get the iterative version wrong, and only two: skip the save and you lose the rest of the list; return <code>cur</code> instead of <code>prev</code> and you return null.</p>`
+  note: `<p>There are only two ways to get the iterative version wrong: skip saving the next node and you lose the rest of the list; return <code>cur</code> instead of <code>prev</code> and you return null.</p>`
 },
 {
   slug: "middle-of-list", n: 62, title: "Middle of a Linked List", difficulty: "easy",
   statement: `<p>Return the middle node. For an even length, return the second of the two middles.</p>`,
   approaches: [
     { name: "Count, then walk again", time: "O(n)", space: "O(1)",
-      note: "Two passes: measure the length, then walk half of it.",
+      note: "Two passes: count the length, then walk half of it.",
       java: `public static ListNode middle(ListNode head) {
     int n = 0;
     for (ListNode p = head; p != null; p = p.next) n++;
@@ -189,7 +189,7 @@ class MyLinkedList:
         p = p.next
     return p` },
     { name: "Fast and slow pointers", time: "O(n)", space: "O(1)", best: true,
-      note: "Fast moves two steps per one of slow, so when fast reaches the end slow is halfway. One pass, and the basis of half the linked-list toolkit.",
+      note: "Fast moves two steps for every one step of slow, so when fast reaches the end, slow is halfway. One pass, and the basis of half the linked-list toolkit.",
       java: `public static ListNode middle(ListNode head) {
     ListNode slow = head, fast = head;
     while (fast != null && fast.next != null) {
@@ -205,7 +205,7 @@ class MyLinkedList:
         fast = fast.next.next
     return slow` }
   ],
-  note: `<p>This returns the <strong>second</strong> middle for an even length. Start <code>fast</code> at <code>head.next</code> to get the first instead: ask which is wanted, because both are "the middle".</p>`
+  note: `<p>This returns the <strong>second</strong> middle for an even length. Start <code>fast</code> at <code>head.next</code> to get the first one instead. Ask which is wanted, because both are "the middle".</p>`
 },
 {
   slug: "detect-cycle", n: 63, title: "Detect a Cycle in a Linked List", difficulty: "easy",
@@ -229,7 +229,7 @@ class MyLinkedList:
         p = p.next
     return None` },
     { name: "Floyd's tortoise and hare", time: "O(n)", space: "O(1)", best: true,
-      note: "Inside a loop the gap between the two pointers changes by exactly one each step, so it must reach zero. They cannot jump past each other. After they meet, a pointer from the head moves in step with one from the meeting point and they collide at the entry.",
+      note: "Inside a loop, the gap between the two pointers changes by exactly one each step, so it must reach zero; they cannot jump past each other. After they meet, a pointer from the head and a pointer from the meeting point move one step at a time together, and they meet at the start of the loop.",
       java: `public static ListNode detect(ListNode head) {
     ListNode slow = head, fast = head;
     while (fast != null && fast.next != null) {
@@ -254,14 +254,14 @@ class MyLinkedList:
         return p
     return None` }
   ],
-  note: `<p>The entry-point proof: with <em>a</em> = head to entry, <em>b</em> = entry to meeting point and <em>L</em> = loop length, fast has travelled 2(a+b) and slow a+b, and their difference is a whole number of loops. That gives a ≡ L − b, which is exactly why the two walkers meet at the entry.</p>`
+  note: `<p>The proof for the loop's start: let <em>a</em> be the distance from the head to the loop's start, <em>b</em> the distance from there to the meeting point, and <em>L</em> the loop's length. Fast has travelled 2(a+b) and slow a+b, and the difference is a whole number of loops. That gives a ≡ L − b, which is exactly why the two walkers meet at the loop's start.</p>`
 },
 {
   slug: "merge-two-sorted-lists", n: 64, title: "Merge Two Sorted Lists", difficulty: "easy",
   statement: `<p>Merge two sorted lists into one sorted list by relinking nodes, not copying values.</p>`,
   approaches: [
     { name: "Dummy head and a tail pointer", time: "O(m+n)", space: "O(1)", best: true,
-      note: "The dummy removes the &quot;which list starts the result?&quot; special case. Attaching the leftover tail wholesale avoids walking it.",
+      note: "The dummy node removes the special case of \"which list starts the result?\". Attaching the leftover part in one go avoids walking through it.",
       java: `public static ListNode merge(ListNode a, ListNode b) {
     ListNode dummy = new ListNode(0), tail = dummy;
     while (a != null && b != null) {
@@ -284,18 +284,18 @@ class MyLinkedList:
     tail.next = a or b
     return dummy.next` }
   ],
-  note: `<p><code>&lt;=</code> rather than <code>&lt;</code> keeps the merge stable: equal values keep their original relative order, which matters when this is the merge step of a list-based merge sort.</p>`
+  note: `<p><code>&lt;=</code> instead of <code>&lt;</code> keeps the merge stable: equal values keep their original order, which matters when this is the merge step of a merge sort on lists.</p>`
 },
 {
   slug: "remove-nth-from-end", n: 65, title: "Remove the N-th Node From the End", difficulty: "medium",
   statement: `<p>Remove the n-th node counting from the end, in one pass.</p>`,
   approaches: [
     { name: "Two passes", time: "O(n)", space: "O(1)",
-      note: "Measure the length, then delete at position length − n.",
+      note: "Count the length, then delete at position length − n.",
       java: `// Walk once to count, then walk again to (length - n) and unlink.`,
       python: `# Walk once to count, then walk again to (length - n) and unlink.` },
     { name: "Gap of n, with a dummy head", time: "O(n)", space: "O(1)", best: true,
-      note: "Open an n-node gap, then advance both until the leader falls off the end. Starting from a dummy makes removing the FIRST node just another iteration.",
+      note: "Open a gap of n nodes, then move both pointers until the front one falls off the end. Starting from a dummy node makes removing the FIRST node just another normal step.",
       java: `public static ListNode removeNthFromEnd(ListNode head, int n) {
     ListNode dummy = new ListNode(0);
     dummy.next = head;
@@ -316,14 +316,14 @@ class MyLinkedList:
     trail.next = trail.next.next
     return dummy.next` }
   ],
-  note: `<p>Without the dummy, removing the head needs its own branch, and that branch is where the bug always is. Starting both pointers at the dummy makes every position uniform.</p>`
+  note: `<p>Without the dummy, removing the head needs its own branch, and that branch is where the bug always is. Starting both pointers at the dummy makes every position work the same way.</p>`
 },
 {
   slug: "palindrome-linked-list", n: 66, title: "Palindrome Linked List", difficulty: "easy",
   statement: `<p>Decide whether a list reads the same forwards and backwards, in O(1) space.</p>`,
   approaches: [
     { name: "Copy to an array", time: "O(n)", space: "O(n)",
-      note: "Copy the values out and two-pointer the array. Perfectly fine unless O(1) space is demanded.",
+      note: "Copy the values into an array and use two pointers on it. Perfectly fine, unless O(1) space is required.",
       java: `public static boolean isPalindrome(ListNode head) {
     List<Integer> vals = new ArrayList<>();
     for (ListNode p = head; p != null; p = p.next) vals.add(p.val);
@@ -339,7 +339,7 @@ class MyLinkedList:
         p = p.next
     return vals == vals[::-1]` },
     { name: "Find middle, reverse half, compare", time: "O(n)", space: "O(1)", best: true,
-      note: "Three known techniques composed: fast/slow to the middle, reverse the second half, then walk both. Restoring the list afterwards is the mark of a careful answer.",
+      note: "Three known techniques put together: fast/slow pointers to find the middle, reverse the second half, then walk both halves. Putting the list back afterwards is the sign of a careful answer.",
       java: `public static boolean isPalindrome(ListNode head) {
     if (head == null || head.next == null) return true;
 
@@ -376,14 +376,14 @@ class MyLinkedList:
     slow.next = reverse(second)      # restore
     return ok` }
   ],
-  note: `<p>Comparing only while the <em>second</em> half is non-null handles odd lengths for free: the extra middle node has no partner and does not need one.</p>`
+  note: `<p>Comparing only while the <em>second</em> half has nodes left handles odd lengths for free: the extra middle node has no partner, and does not need one.</p>`
 },
 {
   slug: "intersection-of-lists", n: 67, title: "Where Two Lists Meet", difficulty: "easy",
   statement: `<p>Two lists may share a common tail. Return the first shared node, or null.</p>`,
   approaches: [
     { name: "Set of one list's nodes", time: "O(m+n)", space: "O(m)",
-      note: "Store every node of the first list, then walk the second looking for a hit. Must compare identity, not value.",
+      note: "Store every node of the first list, then walk the second list looking for a match. You must compare the nodes themselves, not their values.",
       java: `public static ListNode intersection(ListNode a, ListNode b) {
     Set<ListNode> seen = new HashSet<>();
     for (ListNode p = a; p != null; p = p.next) seen.add(p);
@@ -403,7 +403,7 @@ def _walk(node):
         yield node
         node = node.next` },
     { name: "Two pointers that swap lists", time: "O(m+n)", space: "O(1)", best: true,
-      note: "When a pointer hits the end, restart it at the other list's head. Both then travel exactly a+b+c and arrive at the junction together, or at null together if there is none.",
+      note: "When a pointer reaches the end, restart it at the head of the other list. Both then travel exactly a+b+c and arrive at the shared node together, or at null together if there is none.",
       java: `public static ListNode intersection(ListNode a, ListNode b) {
     if (a == null || b == null) return null;
     ListNode p = a, q = b;
@@ -422,14 +422,14 @@ def _walk(node):
         q = a if q is None else q.next
     return p` }
   ],
-  note: `<p>It terminates even when they never meet: both pointers become null on the same step, and <code>null == null</code> ends the loop. That is why the switch happens <em>at</em> null rather than at the last node.</p>`
+  note: `<p>It finishes even when the lists never meet: both pointers become null on the same step, and <code>null == null</code> ends the loop. That is why the switch happens <em>at</em> null, not at the last node.</p>`
 },
 {
   slug: "add-two-numbers", n: 68, title: "Add Two Numbers Stored in Lists", difficulty: "medium",
   statement: `<p>Each list holds a number with its digits reversed, so the ones digit comes first. Return the sum in the same form.</p>`,
   approaches: [
     { name: "Walk both, carrying", time: "O(max(m,n))", space: "O(1)*", best: true,
-      note: "Reversed storage is a gift: you meet the ones digit first, which is exactly the order addition needs. The loop condition keeps going while either list remains OR a carry is outstanding. *Excluding the output.",
+      note: "Storing the digits in reverse is a gift: you meet the ones digit first, which is exactly the order addition needs. The loop keeps going while either list has digits left OR there is still a carry. *Not counting the output.",
       java: `public static ListNode addTwoNumbers(ListNode a, ListNode b) {
     ListNode dummy = new ListNode(0), tail = dummy;
     int carry = 0;
@@ -459,15 +459,15 @@ def _walk(node):
         tail = tail.next
     return dummy.next` }
   ],
-  note: `<p><code>|| carry != 0</code> is the part people forget: 5 + 5 must produce two nodes, and without it the final carry is silently dropped.</p>
-<p>If the digits are stored <strong>most significant first</strong>, either reverse both lists first or push onto two stacks and pop: that is the usual follow-up.</p>`
+  note: `<p><code>|| carry != 0</code> is the part people forget: 5 + 5 must produce two nodes, and without it the final carry is quietly lost.</p>
+<p>If the digits are stored <strong>most significant first</strong>, either reverse both lists first, or push them onto two stacks and pop. That is the usual follow-up.</p>`
 },
 {
   slug: "doubly-linked-list", n: 69, title: "Build a Doubly Linked List", difficulty: "medium",
   statement: `<p>Implement a doubly linked list supporting O(1) insertion and removal at both ends, and O(1) removal of a known node.</p>`,
   approaches: [
     { name: "Sentinel head and tail", time: "O(1) at the ends", space: "O(n)", best: true,
-      note: "Two permanent dummy nodes mean every real node always has a neighbour on both sides, so unlink is three lines with no null checks at all.",
+      note: "Two permanent dummy nodes mean every real node always has a neighbour on both sides, so unlinking a node is three lines with no null checks at all.",
       java: `public class DoublyLinkedList<T> {
     public static class Node<T> {
         T value; Node<T> prev, next;
@@ -537,14 +537,14 @@ class DoublyLinkedList:
         node.prev = node.next = None
         self.size -= 1` }
   ],
-  note: `<p>The sentinels are why this is worth building: without them, removing the only node, the first node or the last node are three separate branches. With them there are none.</p>`
+  note: `<p>The dummy nodes are why this is worth building: without them, removing the only node, the first node or the last node are three separate branches. With them, there are none.</p>`
 },
 {
   slug: "lru-cache", n: 70, title: "LRU Cache", difficulty: "medium",
   statement: `<p>Build a cache with a fixed capacity where both <code>get</code> and <code>put</code> are O(1), evicting the least recently used entry when full.</p>`,
   approaches: [
     { name: "Hash map plus doubly linked list", time: "O(1)", space: "O(n)", best: true,
-      note: "Neither structure can do this alone: a map has no order, a list has no O(1) lookup. The map finds the node, the list reorders and evicts.",
+      note: "Neither structure can do this alone: a map has no order, and a list cannot find a key in O(1). The map finds the node, and the list keeps the order and decides what to evict.",
       java: `public class LRUCache {
     private static class Node {
         int key, value; Node prev, next;
@@ -610,7 +610,7 @@ class LRUCache:
             self._data.popitem(last=False)   # drop the least recent
         self._data[key] = value` }
   ],
-  note: `<p>The node must store its <strong>key</strong>, not just its value: on eviction you hold the node and need the key to delete the map entry. Forgetting that is the classic bug.</p>
+  note: `<p>The node must store its <strong>key</strong>, not just its value: when you evict a node, you need its key to delete the map entry. Forgetting that is the classic bug.</p>
 <p>Java has a one-liner too: <code>LinkedHashMap</code> with access order and an overridden <code>removeEldestEntry</code>. Mention it to show you know the JDK, then write the version above, because that is what is being asked.</p>`
 },
 {
@@ -618,7 +618,7 @@ class LRUCache:
   statement: `<p>Reverse the list in consecutive groups of k. A trailing group of fewer than k stays as it is.</p>`,
   approaches: [
     { name: "Group by group, with a dummy", time: "O(n)", space: "O(1)", best: true,
-      note: "Check that k nodes remain, reverse exactly that span, then stitch it back. Seeding prev with the node AFTER the group joins it to the rest automatically.",
+      note: "Check that k nodes are left, reverse exactly those k, then join them back in. Starting prev at the node AFTER the group links the reversed group to the rest automatically.",
       java: `public static ListNode reverseKGroup(ListNode head, int k) {
     ListNode dummy = new ListNode(0), groupPrev = dummy;
     dummy.next = head;
@@ -663,6 +663,6 @@ class LRUCache:
         group_prev.next = kth
         group_prev = new_group_prev` }
   ],
-  note: `<p>Seeding <code>prev</code> with <code>groupNext</code> rather than null is the trick that makes this clean: the reversed group's tail already points at the rest of the list, so no separate re-attachment step is needed.</p>`
+  note: `<p>Starting <code>prev</code> at <code>groupNext</code> instead of null is the trick that keeps this clean: the reversed group's last node already points at the rest of the list, so no separate step is needed to reattach it.</p>`
 }
 ]});

@@ -3,7 +3,7 @@ appendTopic("java-concurrency", [
   q: "What is the Java Memory Model, and what does happens-before actually guarantee?",
   level: "advanced", hot: true, tags: ["jmm", "concurrency", "internals", "must-know"],
   companies: ["Amazon", "Oracle", "Goldman Sachs", "SAP", "Morgan Stanley", "Barclays", "Flipkart"],
-  a: `<p>The JMM defines when a write by one thread becomes <strong>visible</strong> to another. Without it, the compiler, the JIT and the CPU are all free to reorder and cache, and they do.</p>
+  a: `<p>The JMM defines when a write by one thread becomes <strong>visible</strong> to another. Without it, the compiler, the JIT and the CPU are all free to reorder and cache things, and they do.</p>
 <pre><code>// The classic broken example
 boolean running = true;                 // NOT volatile
 
@@ -55,13 +55,13 @@ if (instance == null) {
 }
 // Simpler and equivalent — the classloader guarantees it:
 private static class Holder { static final Singleton I = new Singleton(); }</code></pre>
-<p><strong>Something like:</strong> "The JMM is a contract about <em>visibility</em>, not about timing. It does not say when another thread will see my write. It says that if there is a happens-before edge, it <em>must</em> see it, and if there is not, it may never. So concurrency bugs are not slow-machine bugs; correct code on one CPU can be wrong on another."</p>`
+<p><strong>Something like:</strong> "The JMM is a promise about <em>visibility</em>, not about timing. It does not say when another thread will see my write. It says that if there is a happens-before link, it <em>must</em> see it, and if there is not, it may never see it. So concurrency bugs are not just slow-machine bugs: code that works on one CPU can be wrong on another."</p>`
 },
 {
   q: "What is structured concurrency, and how does it improve on CompletableFuture?",
   level: "advanced", tags: ["java21", "concurrency", "modern-java"],
   companies: ["Amazon", "Optum", "SAP", "Goldman Sachs", "EPAM", "Oracle"],
-  a: `<p>The problem with unstructured concurrency: tasks outlive the method that started them, errors surface far from their cause, and cancellation has to be wired by hand.</p>
+  a: `<p>The problem with unstructured concurrency: tasks keep running after the method that started them has finished, errors show up far away from their cause, and you have to wire up cancellation by hand.</p>
 <pre><code>// CompletableFuture — works, but the lifetime is implicit
 var a = CompletableFuture.supplyAsync(this::user, pool);
 var b = CompletableFuture.supplyAsync(this::orders, pool);
@@ -94,7 +94,7 @@ try (var scope = new StructuredTaskScope.ShutdownOnSuccess&lt;Quote&gt;()) {
     scope.join();
     return scope.result();           // the first success; the others are cancelled
 }</code></pre>
-<p><strong>Why it works now:</strong> it is built on virtual threads, so forking a task per subtask is cheap. The pattern would be unaffordable with platform threads. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code> and the class file will not load on another JDK release.</p>
-<p><strong>You could say:</strong> "It restores the property that makes ordinary code readable: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains beyond three or four stages become hard to reason about precisely because that property is gone, and structured concurrency is the direct answer to it."</p>`
+<p><strong>Why it works now:</strong> it is built on virtual threads, so starting one per subtask is cheap. With platform threads, the pattern would cost far too much. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code>, and the class file will not load on a different JDK release.</p>
+<p><strong>You could say:</strong> "It brings back the property that makes ordinary code easy to read: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains longer than three or four steps become hard to reason about exactly because that property is gone, and structured concurrency is the direct answer to it."</p>`
 }
 ]);

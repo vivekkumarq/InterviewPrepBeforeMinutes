@@ -79,7 +79,7 @@ SELECT * FROM department WHERE id NOT IN (SELECT dept_id FROM employee);
 <tr><td>"Not present in the other table"</td><td><code>NOT EXISTS</code> or a <code>LEFT JOIN ... IS NULL</code>, never <code>NOT IN</code></td></tr>
 <tr><td>Hierarchies (org chart, categories)</td><td><code>WITH RECURSIVE</code></td></tr>
 </table>
-<p>Say what the query returns before writing it, and name the edge case you are handling: ties, NULLs, empty groups, division by zero. Interviewers ask these questions precisely because the naive answer is nearly right, and the difference is in the edges.</p>`
+<p>Say what the query returns before you write it, and name the edge case you are handling: ties, NULLs, empty groups, division by zero. Interviewers ask these questions exactly because the simple answer is nearly right, and the difference is in the edges.</p>`
 },
 {
   q: "How do you read an execution plan and decide what to fix?",
@@ -147,6 +147,6 @@ WHERE status::text = 'PENDING'       -- ✗ a cast can also defeat the index</co
 <tr><td>Sort in the plan</td><td>Add an index that already provides the order (including <code>DESC</code>)</td></tr>
 <tr><td>Slow only for some parameters</td><td>Parameter sniffing / skewed data: the plan suits one value and not another</td></tr>
 </table>
-<p><strong>Something like:</strong> "I use <code>EXPLAIN ANALYZE</code>, not plain <code>EXPLAIN</code>, because the estimates are the thing I am checking. The first question is always whether the planner's row counts match reality: if they do not, the plan is a symptom and the statistics are the cause. Adding an index to fix a misestimate usually just moves the problem."</p>`
+<p><strong>Something like:</strong> "I use <code>EXPLAIN ANALYZE</code>, not plain <code>EXPLAIN</code>, because the estimates are the thing I am checking. The first question is always whether the planner's row counts match reality. If they do not, the plan is a symptom and the statistics are the cause. Adding an index to fix a bad estimate usually just moves the problem somewhere else."</p>`
 }
 ]);

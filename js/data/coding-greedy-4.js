@@ -91,8 +91,8 @@ appendTopic("coding-greedy", [
   level: "advanced", hot: true, tags: ["greedy", "two-pointers", "sorting", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Flipkart", "Walmart", "Adobe"],
   a: `<div class="cx"><b>O(n log n) time</b><span>the sort</span><b>O(1) extra space</b><span>two pointers</span></div>
-<p>Each boat carries at most <strong>two people</strong> and at most <code>limit</code> weight. What is the fewest boats that carry everyone? Weights <code>[3, 2, 2, 1]</code>, limit 3: answer 3 (<code>{1,2}</code>, <code>{2}</code>, <code>{3}</code>).</p>
-<p><strong>The greedy idea:</strong> the heaviest person needs a boat no matter what. The best partner for them, if anyone fits, is the lightest person, because the lightest person is the easiest to fit with <em>anyone</em>. If even the lightest does not fit, the heaviest goes alone.</p>
+<p>Each boat carries at most <strong>two people</strong> and at most <code>limit</code> weight. What is the smallest number of boats that can carry everyone? With weights <code>[3, 2, 2, 1]</code> and a limit of 3, the answer is 3 (<code>{1,2}</code>, <code>{2}</code>, <code>{3}</code>).</p>
+<p><strong>The greedy idea:</strong> the heaviest person needs a boat no matter what. The best partner for them, if anyone fits, is the lightest person, because the lightest person is the easiest to fit with <em>anyone</em>. If even the lightest person does not fit, the heaviest goes alone.</p>
 <pre><code>static int numBoats(int[] people, int limit) {
     Arrays.sort(people);
     int light = 0, heavy = people.length - 1, boats = 0;
@@ -110,7 +110,7 @@ appendTopic("coding-greedy", [
   1       2     1 + 2 = 3    yes     2   ({1, 2})
   2       2     same person  -       3   (2 alone: light == heavy)
 Answer: 3</code></pre>
-<p><strong>Why it is correct (exchange argument):</strong> suppose some best arrangement puts the heaviest person <code>H</code> with someone other than the lightest, <code>L</code>. Swap: put <code>L</code> with <code>H</code> and move <code>L</code>'s old partner into <code>L</code>'s old place. <code>L</code> weighs no more than the person it replaced, so every boat still fits, and the boat count is unchanged. So pairing <code>H</code> with <code>L</code> is never worse.</p>
+<p><strong>Why it is correct (the exchange argument):</strong> suppose some best arrangement puts the heaviest person <code>H</code> with someone other than the lightest, <code>L</code>. Swap them: put <code>L</code> with <code>H</code>, and move <code>L</code>'s old partner into <code>L</code>'s old seat. <code>L</code> weighs no more than the person they replaced, so every boat still fits, and the number of boats does not change. So pairing <code>H</code> with <code>L</code> is never worse.</p>
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Boats can carry any number of people</td><td>Different problem (bin packing), NP-hard in general: greedy gives only an approximation</td></tr>
@@ -130,7 +130,7 @@ Answer: 3</code></pre>
  A       10       60        6.0
  B       20      100        5.0
  C       30      120        4.0</code></pre>
-<p><strong>Fractional knapsack: items can be cut</strong> (gold dust, grain, fuel). Greedy is optimal: take the best value per kg first, as much as fits, then the next best.</p>
+<p><strong>Fractional knapsack: items can be cut</strong> (gold dust, grain, fuel). Greedy gives the best answer here: take the item with the best value per kg first, as much as fits, then the next best.</p>
 <pre><code>static double fractional(int[] w, int[] v, int capacity) {
     Integer[] idx = new Integer[w.length];
     for (int i = 0; i &lt; w.length; i++) idx[i] = i;
@@ -152,7 +152,7 @@ Answer: 3</code></pre>
 <pre><code>Greedy by value per kg:  A (10 kg) + B (20 kg) = 30 kg, value 160.
                          C does not fit in the remaining 20 kg.  Total: 160
 Best:                    B (20 kg) + C (30 kg) = 50 kg.          Total: 220</code></pre>
-<p>Greedy filled the bag with the "most efficient" items but left 20 kg of space it could not use. Once you cannot cut items, <strong>leftover capacity matters</strong>, and no simple rule decides it. You have to consider combinations, which is what DP does:</p>
+<p>Greedy filled the bag with the "most efficient" items but left 20 kg of space it could not use. Once you cannot cut items, <strong>leftover space matters</strong>, and no simple rule can decide it. You have to try combinations, which is what DP does:</p>
 <pre><code>static int zeroOne(int[] w, int[] v, int capacity) {
     int[] dp = new int[capacity + 1];              // dp[c] = best value using capacity c
     for (int i = 0; i &lt; w.length; i++)
@@ -168,6 +168,6 @@ Best:                    B (20 kg) + C (30 kg) = 50 kg.          Total: 220</cod
 <tr><td>Time</td><td>O(n log n)</td><td>O(n · W): pseudo-polynomial, grows with the capacity number</td></tr>
 <tr><td>Why the difference</td><td>Any leftover space is filled with a fraction of the next item, so no space is ever wasted</td><td>A locally efficient item can leave space that nothing else fits into</td></tr>
 </table>
-<p>Greedy works when a choice never reduces what the later choices can achieve. Making items indivisible breaks that property, which is exactly why the same-looking problem needs DP. A useful habit is to test greedy on a small case like this one before trusting it.</p>`
+<p>Greedy works when a choice never reduces what later choices can achieve. Making items whole-only breaks that, which is exactly why a problem that looks the same needs DP. A good habit is to test greedy on a small case like this one before trusting it.</p>`
 }
 ]);

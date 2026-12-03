@@ -25,19 +25,19 @@ jstack &lt;pid&gt; | grep -A 20 "BLOCKED"
 # jlink / jdeps — build a minimal runtime
 jdeps --print-module-deps app.jar
 jlink --add-modules java.base,java.sql --strip-debug --output /runtime</code></pre>
-<p><strong>The triage order I would describe:</strong></p>
+<p><strong>The order I would check things in:</strong></p>
 <ol>
-<li><strong>High CPU</strong> → <code>top -H -p &lt;pid&gt;</code> to find the hot thread, convert the TID to hex, then find <code>nid=0x...</code> in <code>jcmd Thread.print</code>.</li>
-<li><strong>Requests hanging</strong> → three thread dumps ten seconds apart. What is <em>stuck</em> in the same place across all three is your problem; a deadlock is reported explicitly.</li>
-<li><strong>Memory growth</strong> → <code>jstat -gcutil</code> first (is old-gen occupancy rising after full GCs?), then <code>jmap -histo:live</code>, then a full heap dump only if needed.</li>
-<li><strong>Container killed with no Java error</strong> → <code>VM.native_memory</code>, because the problem is outside the heap.</li>
+<li><strong>High CPU</strong>: run <code>top -H -p &lt;pid&gt;</code> to find the busy thread, convert its thread ID to hex, then look for <code>nid=0x...</code> in <code>jcmd Thread.print</code>.</li>
+<li><strong>Requests hanging</strong>: take three thread dumps ten seconds apart. Whatever is <em>stuck</em> in the same place in all three is your problem; a deadlock is reported by name.</li>
+<li><strong>Memory growing</strong>: run <code>jstat -gcutil</code> first (is the old generation getting fuller after each full GC?), then <code>jmap -histo:live</code>, and only take a full heap dump if you need one.</li>
+<li><strong>Container killed with no Java error</strong>: check <code>VM.native_memory</code>, because the problem is outside the heap.</li>
 </ol>
-<p><strong>The practical caveat:</strong> these tools must run as the same user, in the same container namespace. In Kubernetes that means <code>kubectl exec</code> into the pod, and on a distroless image there is no shell, so use <code>kubectl debug --target=app</code> to attach a container that shares the process namespace. Also note <code>jcmd GC.heap_dump</code> pauses the JVM and writes a file the size of your heap, so take the pod out of the load balancer first.</p>`
+<p><strong>The practical catch:</strong> these tools must run as the same user and inside the same container. In Kubernetes, that means <code>kubectl exec</code> into the pod. On a distroless image there is no shell, so use <code>kubectl debug --target=app</code> to attach a container that can see the app's processes. Also note that <code>jcmd GC.heap_dump</code> pauses the JVM and writes a file as big as your heap, so take the pod out of the load balancer first.</p>`
 },
 {
   q: "How does the JVM handle exceptions and what do they cost?",
   level: "advanced", tags: ["performance", "internals"],
-  a: `<p>Each method has an <strong>exception table</strong> in its bytecode mapping instruction ranges to handlers. Throwing walks the stack looking for a matching handler, so the <code>try</code> block itself is free when nothing is thrown, and only the <em>throw</em> costs.</p>
+  a: `<p>Each method's bytecode has an <strong>exception table</strong> that maps ranges of instructions to their handlers. Throwing walks up the stack looking for a matching handler. So the <code>try</code> block itself costs nothing when nothing is thrown; only the <em>throw</em> costs.</p>
 <pre><code>// The expensive part is fillInStackTrace(), called by the Throwable constructor.
 // It walks the entire stack and captures every frame.
 
@@ -54,15 +54,15 @@ public class FastLookupException extends RuntimeException {
 <p><strong>The rules that follow:</strong></p>
 <ul>
 <li><strong>Never use exceptions for normal control flow.</strong> Returning <code>Optional.empty()</code> or a result object is both faster and clearer than throwing on a cache miss.</li>
-<li><strong>Do not catch and rethrow without adding value</strong>: each rethrow of a new exception captures another stack trace.</li>
-<li><strong>Always preserve the cause</strong>: <code>throw new OrderFailedException(msg, e)</code>. Losing the original is the most common code-review comment and makes production debugging far harder.</li>
-<li><strong>Beware stackless exceptions in production</strong>: the JIT can optimise a repeatedly-thrown exception into a preallocated instance with <em>no</em> stack trace at all, producing the confusing "exception with no message and no trace" in logs. The flag is <code>-XX:-OmitStackTraceInFastThrow</code>, which is worth disabling in production so traces are always complete.</li>
+<li><strong>Do not catch and rethrow without adding anything</strong>: each new exception you throw captures another stack trace.</li>
+<li><strong>Always keep the cause</strong>: <code>throw new OrderFailedException(msg, e)</code>. Losing the original is the most common code-review comment, and makes debugging production far harder.</li>
+<li><strong>Watch out for exceptions with no stack trace in production</strong>: the JIT can replace an exception that is thrown again and again with a ready-made one that has <em>no</em> stack trace at all. That is where the confusing "exception with no message and no trace" in logs comes from. The flag is <code>-XX:-OmitStackTraceInFastThrow</code>, and it is worth setting in production so traces are always complete.</li>
 </ul>
 <pre><code>// The bug this flag causes: after thousands of NPEs at the same site,
 // the JIT replaces them with a preallocated exception. Your logs then show:
 // java.lang.NullPointerException: null      (no stack trace whatsoever)
 -XX:-OmitStackTraceInFastThrow</code></pre>
-<p>That last point is a strong signal. It is a real production experience rather than textbook knowledge.</p>`
+<p>That last point is a strong signal: it comes from real production experience, not a textbook.</p>`
 },
 {
   q: "What is the difference between heap and off-heap memory, and when do you use direct buffers?",
@@ -77,11 +77,11 @@ ByteBuffer direct = ByteBuffer.allocateDirect(1024);  // NATIVE memory, outside 
 <tr><td>I/O</td><td>Copied to a native buffer first</td><td><strong>No copy</strong>: the OS reads/writes it directly</td></tr>
 <tr><td>Bounded by</td><td><code>-Xmx</code></td><td><code>-XX:MaxDirectMemorySize</code></td></tr>
 </table>
-<p><strong>Why direct buffers exist:</strong> the OS cannot perform I/O into a heap buffer, because the garbage collector may move it. So a heap buffer is copied into a temporary native buffer for every read or write. A direct buffer eliminates that copy, which is why Netty, NIO channels and high-throughput I/O libraries use them.</p>
-<p><strong>The failure mode to know:</strong> direct memory is <em>not</em> managed by the ordinary GC. A <code>DirectByteBuffer</code> is freed only when its Java wrapper object is collected and its <code>Cleaner</code> runs, so if the heap is comfortable, the GC has no pressure to run, and native memory grows until you hit <code>OutOfMemoryError: Direct buffer memory</code> or the container is OOM-killed. The heap looks perfectly healthy while the process dies.</p>
+<p><strong>Why direct buffers exist:</strong> the OS cannot do I/O straight into a heap buffer, because the garbage collector might move it. So a heap buffer gets copied into a temporary native buffer on every read or write. A direct buffer removes that copy, which is why Netty, NIO channels and fast I/O libraries use them.</p>
+<p><strong>The failure to know about:</strong> direct memory is <em>not</em> managed by the normal GC. A <code>DirectByteBuffer</code> is only freed when its small Java wrapper object is collected and its <code>Cleaner</code> runs. So if the heap has plenty of room, the GC has no reason to run, and native memory keeps growing until you get <code>OutOfMemoryError: Direct buffer memory</code>, or the container is killed. The heap looks perfectly healthy while the process dies.</p>
 <pre><code>-XX:MaxDirectMemorySize=256m           # bound it explicitly; the default is roughly -Xmx
 -XX:NativeMemoryTracking=summary       # then: jcmd &lt;pid&gt; VM.native_memory summary</code></pre>
-<p><strong>Guidance:</strong> use direct buffers for long-lived, reused I/O buffers (which is why they are pooled in Netty), never for short-lived ones. The allocation cost dominates. And when diagnosing a container killed at 137 with a healthy heap, direct buffers and thread stacks are the first two things to check.</p>`
+<p><strong>Advice:</strong> use direct buffers for I/O buffers that live a long time and get reused (which is why Netty pools them), and never for short-lived ones, where the cost of allocating them outweighs the gain. And when a container is killed with code 137 while the heap looks healthy, direct buffers and thread stacks are the first two things to check.</p>`
 },
 {
   q: "What is GraalVM native image and what are the trade-offs?",
@@ -100,14 +100,14 @@ mvn -Pnative spring-boot:build-image</code></pre>
 <tr><td>Build time</td><td>Seconds</td><td><strong>3–10 minutes</strong></td></tr>
 <tr><td>Image size</td><td>~250 MB</td><td>~80 MB</td></tr>
 </table>
-<p><strong>How it works and why that constrains you:</strong> native image performs <strong>closed-world analysis</strong> at build time. It must determine every reachable class and method statically, then compiles them ahead of time. Anything resolved dynamically at runtime is invisible to that analysis:</p>
+<p><strong>How it works, and why that limits you:</strong> native image does a <strong>closed-world analysis</strong> at build time. It must work out every class and method that can be reached, then compiles them ahead of time. Anything that is only worked out at runtime is invisible to it:</p>
 <ul>
-<li><strong>Reflection, dynamic proxies, JNI and resource loading</strong> must be declared in configuration. Spring's AOT processing generates most of it for you, which is why Spring Boot 3 made this practical.</li>
-<li><strong>No class loading at runtime</strong>: anything not present at build time does not exist.</li>
-<li><strong>Static initialisers</strong> may run at build time, so a class caching the current time or a hostname captures the <em>build machine's</em> value. A genuinely confusing bug class.</li>
-<li><strong>Debugging and profiling</strong> are harder; JFR support exists but is more limited.</li>
+<li><strong>Reflection, dynamic proxies, JNI and resource loading</strong> must be listed in configuration. Spring's AOT processing generates most of this for you, which is why Spring Boot 3 made native images practical.</li>
+<li><strong>No class loading at runtime</strong>: anything not there at build time does not exist.</li>
+<li><strong>Static initialisers</strong> may run at build time, so a class that stores the current time or a hostname captures the <em>build machine's</em> value. A really confusing kind of bug.</li>
+<li><strong>Debugging and profiling</strong> are harder; JFR works, but with more limits.</li>
 </ul>
-<p><strong>When it is worth it:</strong> serverless and scale-to-zero (where cold start is user-visible), CLI tools, and very high replica counts where 400 MB × 200 pods is real money. <strong>When it is not:</strong> a long-running service where peak throughput matters more than startup. A warmed-up JIT beats AOT code, so a native image can be measurably slower under sustained load.</p>
-<p><strong>The middle ground worth naming:</strong> Class Data Sharing plus Spring AOT on a normal JVM gives a meaningful startup improvement with none of the reflection constraints, often the better trade for a typical microservice.</p>`
+<p><strong>When it is worth it:</strong> serverless and scale-to-zero (where users notice cold starts), command-line tools, and very large numbers of replicas, where 400 MB × 200 pods is real money. <strong>When it is not:</strong> a long-running service where top throughput matters more than startup. A warmed-up JIT beats ahead-of-time code, so a native image can be noticeably slower under steady load.</p>
+<p><strong>The middle ground worth naming:</strong> Class Data Sharing plus Spring AOT on a normal JVM gives a real startup improvement with none of the reflection limits. For a typical microservice, that is often the better deal.</p>`
 }
 ]);

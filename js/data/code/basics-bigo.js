@@ -1,6 +1,6 @@
 registerCode("basics-bigo", {
-intro: `<p>Start here. These are the warm-up problems almost every first round opens with, and the point is not that they are hard, it is that each one has a <strong>slow obvious way</strong> and a <strong>fast deliberate way</strong>. Knowing why the second is better is the whole interview.</p>
-<p>Before the problems, the one table worth memorising:</p>
+intro: `<p>Start here. These are the warm-up problems that almost every first round opens with. The point is not that they are hard; it is that each one has a <strong>slow, obvious way</strong> and a <strong>fast, deliberate way</strong>. Knowing why the second is better is the whole interview.</p>
+<p>Before the problems, the one table worth learning by heart:</p>
 <table>
 <tr><th>Class</th><th>Doubling n does what?</th><th>Typical source</th></tr>
 <tr><td>O(1)</td><td>Nothing</td><td>Array index, hash lookup</td></tr>
@@ -10,7 +10,7 @@ intro: `<p>Start here. These are the warm-up problems almost every first round o
 <tr><td>O(n²)</td><td><strong>Quadruples</strong></td><td>Every pair</td></tr>
 <tr><td>O(2ⁿ)</td><td><strong>Squares</strong></td><td>Naive recursion over subsets</td></tr>
 </table>
-<p><strong>Say the complexity out loud before you write code.</strong> Interviewers grade the reasoning, not the typing, and stating "this is O(n²), I think we can do O(n)" earns more than silently writing the fast version.</p>`,
+<p><strong>Say the complexity out loud before you write code.</strong> Interviewers mark the reasoning, not the typing, and saying "this is O(n²), I think we can do O(n)" earns more than quietly writing the fast version.</p>`,
 questions: [
 {
   slug: "reverse-a-string", n: 1, title: "Reverse a String", difficulty: "easy",
@@ -25,7 +25,7 @@ questions: [
       python: `def reverse(s: str) -> str:
     return s[::-1]` },
     { name: "Build a new string by appending", time: "O(n²)", space: "O(n)",
-      note: "The trap. Strings are immutable in both languages, so every += copies the whole accumulated string. Ten characters looks instant; a million characters hangs.",
+      note: "The trap. Strings cannot be changed in either language, so every += copies the whole string built so far. Ten characters looks instant; a million characters hangs.",
       java: `public static String reverseSlow(String s) {
     String out = "";
     for (int i = s.length() - 1; i >= 0; i--)
@@ -38,7 +38,7 @@ questions: [
         out += ch                    # same trap: a new string every loop
     return out` },
     { name: "Two pointers, in place", time: "O(n)", space: "O(1)*", best: true,
-      note: "The expected answer. Walk one pointer from each end and swap, stopping when they meet. *O(1) extra beyond the character array itself, which you need because strings are immutable.",
+      note: "The expected answer. Move one pointer in from each end and swap, stopping when they meet. *O(1) extra on top of the character array itself, which you need because strings cannot be changed.",
       java: `public static String reverse(String s) {
     char[] c = s.toCharArray();
     int i = 0, j = c.length - 1;
@@ -58,7 +58,7 @@ questions: [
         j -= 1
     return "".join(c)` }
   ],
-  note: `<p><strong>Follow-up they like:</strong> reverse the <em>words</em> instead of the characters. Split, reverse the list, join, but ask first whether multiple spaces must be preserved, because that single question changes the whole implementation.</p>`
+  note: `<p><strong>A follow-up they like:</strong> reverse the <em>words</em> instead of the characters. Split, reverse the list, and join, but first ask whether extra spaces must be kept, because that one question changes the whole implementation.</p>`
 },
 {
   slug: "palindrome-check", n: 2, title: "Palindrome Check", difficulty: "easy",
@@ -66,7 +66,7 @@ questions: [
 <p><strong>Ask before coding:</strong> ignore case? ignore punctuation and spaces? Those three words change the answer, and asking is a point in your favour.</p>`,
   approaches: [
     { name: "Reverse and compare", time: "O(n)", space: "O(n)",
-      note: "Correct and instantly readable. Its only cost is building a whole second string just to throw it away.",
+      note: "Correct, and easy to read at a glance. Its only cost is building a whole second string just to throw it away.",
       java: `public static boolean isPalindrome(String s) {
     String lower = s.toLowerCase();
     String reversed = new StringBuilder(lower).reverse().toString();
@@ -76,7 +76,7 @@ questions: [
     low = s.lower()
     return low == low[::-1]` },
     { name: "Two pointers", time: "O(n)", space: "O(1)", best: true,
-      note: "Compare the ends and walk inwards. Allocates nothing, and returns false on the FIRST mismatch instead of doing all the work first.",
+      note: "Compare the two ends and move inwards. It creates nothing new, and returns false at the FIRST mismatch instead of doing all the work first.",
       java: `public static boolean isPalindrome(String s) {
     for (int i = 0, j = s.length() - 1; i < j; i++, j--)
         if (s.charAt(i) != s.charAt(j)) return false;
@@ -91,7 +91,7 @@ questions: [
         j -= 1
     return True` },
     { name: "Two pointers, skipping non-letters", time: "O(n)", space: "O(1)",
-      note: "The real-world version, and the usual follow-up. Handles \"A man, a plan, a canal: Panama\" without building a cleaned copy first.",
+      note: "The real-world version, and the usual follow-up. It handles \"A man, a plan, a canal: Panama\" without first building a cleaned-up copy.",
       java: `public static boolean isPalindrome(String s) {
     int i = 0, j = s.length() - 1;
     while (i < j) {
@@ -116,7 +116,7 @@ questions: [
         j -= 1
     return True` }
   ],
-  note: `<p>The inner <code>while</code> loops keep the <code>i &lt; j</code> guard. Drop it and a string of pure punctuation walks a pointer straight off the end.</p>`
+  note: `<p>The inner <code>while</code> loops keep the <code>i &lt; j</code> check. Remove it, and a string that is all punctuation sends a pointer straight off the end.</p>`
 },
 {
   slug: "fizzbuzz", n: 3, title: "FizzBuzz", difficulty: "easy",
@@ -124,7 +124,7 @@ questions: [
 <p>It is a filter question. The only way to fail is to check 3 and 5 before checking 15.</p>`,
   approaches: [
     { name: "Check 15 first", time: "O(n)", space: "O(1)",
-      note: "The order is the entire problem. Test the most specific condition first, or 15 prints Fizz and never reaches the FizzBuzz branch.",
+      note: "The order is the whole problem. Test the most specific condition first, or 15 prints Fizz and never reaches the FizzBuzz branch.",
       java: `public static void fizzBuzz(int n) {
     for (int i = 1; i <= n; i++) {
         if (i % 15 == 0)      System.out.println("FizzBuzz");
@@ -144,7 +144,7 @@ questions: [
         else:
             print(i)` },
     { name: "Build the word, no 15 case", time: "O(n)", space: "O(1)", best: true,
-      note: "Append instead of branching. There is no 15 case because 15 simply matches both tests. This is the version that extends cleanly when they add a seventh rule.",
+      note: "Build the word up instead of branching. There is no special case for 15, because 15 simply passes both tests. This is the version that grows cleanly when they add a seventh rule.",
       java: `public static void fizzBuzz(int n) {
     for (int i = 1; i <= n; i++) {
         StringBuilder sb = new StringBuilder();
@@ -162,7 +162,7 @@ questions: [
             out += "Buzz"
         print(out or i)` }
   ],
-  note: `<p><strong>The follow-up is the real test:</strong> "now add 7 becomes Bazz". With the first approach you need every combination: 21, 35, 105. With the second you add two lines. Mention that trade-off unprompted.</p>`
+  note: `<p><strong>The follow-up is the real test:</strong> "now 7 becomes Bazz". With the first approach you need every combination: 21, 35, 105. With the second, you add two lines. Mention that trade-off without being asked.</p>`
 },
 {
   slug: "factorial", n: 4, title: "Factorial", difficulty: "easy",
@@ -170,7 +170,7 @@ questions: [
 <p>The interesting part is not the loop. It is knowing how fast this overflows.</p>`,
   approaches: [
     { name: "Iterative", time: "O(n)", space: "O(1)", best: true,
-      note: "No stack growth, no overhead. The default choice.",
+      note: "No stack growth and no overhead. The default choice.",
       java: `public static long factorial(int n) {
     if (n < 0) throw new IllegalArgumentException("n must be >= 0");
     long result = 1;
@@ -185,14 +185,14 @@ questions: [
         result *= i
     return result` },
     { name: "Recursive", time: "O(n)", space: "O(n)",
-      note: "Reads like the definition, but each call holds a stack frame. Python also caps recursion at about 1000 frames by default.",
+      note: "Reads just like the definition, but each call holds a stack frame. Python also limits recursion to about 1000 calls by default.",
       java: `public static long factorial(int n) {
     return n <= 1 ? 1 : n * factorial(n - 1);
 }`,
       python: `def factorial(n: int) -> int:
     return 1 if n <= 1 else n * factorial(n - 1)` },
     { name: "Arbitrary precision", time: "O(n)", space: "O(n)",
-      note: "Java overflows a long at 21! and an int at 13!, silently wrapping to a wrong number. BigInteger is the honest answer past that. Python integers grow automatically, so it is already correct.",
+      note: "Java overflows a long at 21! and an int at 13!, quietly wrapping round to a wrong number. Past that, BigInteger is the honest answer. Python integers grow on their own, so the Python version is already correct.",
       java: `public static BigInteger factorial(int n) {
     BigInteger result = BigInteger.ONE;
     for (int i = 2; i <= n; i++)
@@ -204,7 +204,7 @@ questions: [
 def factorial(n: int) -> int:
     return math.factorial(n)   # exact at any size` }
   ],
-  note: `<p><strong>Say the ceiling unprompted:</strong> "an int overflows at 13!, a long at 21!, so beyond that I would return BigInteger." That one sentence is the difference between answering the question and understanding it.</p>`
+  note: `<p><strong>Mention the limit without being asked:</strong> "an int overflows at 13!, and a long at 21!, so beyond that I would return a BigInteger." That one sentence is the difference between answering the question and understanding it.</p>`
 },
 {
   slug: "fibonacci-number", n: 5, title: "Fibonacci Number", difficulty: "easy",
@@ -212,14 +212,14 @@ def factorial(n: int) -> int:
 <p>This is the standard bridge into dynamic programming. The naive version is exponential for a reason worth explaining.</p>`,
   approaches: [
     { name: "Naive recursion", time: "O(2ⁿ)", space: "O(n)",
-      note: "Recomputes the same subproblems over and over: fib(30) evaluates fib(10) hundreds of times. fib(50) takes minutes. Show it, then explain why it is wrong.",
+      note: "Works out the same smaller answers again and again: fib(30) calculates fib(10) hundreds of times, and fib(50) takes minutes. Show it, then explain why it is wrong.",
       java: `public static long fib(int n) {
     return n < 2 ? n : fib(n - 1) + fib(n - 2);
 }`,
       python: `def fib(n: int) -> int:
     return n if n < 2 else fib(n - 1) + fib(n - 2)` },
     { name: "Memoised recursion", time: "O(n)", space: "O(n)",
-      note: "Same shape, but each value is computed once and cached. This is top-down dynamic programming, and naming it that way scores well.",
+      note: "Same shape, but each value is worked out once and saved. This is top-down dynamic programming, and calling it that scores well.",
       java: `public static long fib(int n, Map<Integer, Long> memo) {
     if (n < 2) return n;
     Long hit = memo.get(n);
@@ -234,7 +234,7 @@ def factorial(n: int) -> int:
 def fib(n: int) -> int:
     return n if n < 2 else fib(n - 1) + fib(n - 2)` },
     { name: "Iterative, two variables", time: "O(n)", space: "O(1)", best: true,
-      note: "Only the last two values are ever needed, so the whole table collapses to two variables. This is the answer to give.",
+      note: "Only the last two values are ever needed, so the whole table shrinks to two variables. This is the answer to give.",
       java: `public static long fib(int n) {
     long a = 0, b = 1;
     for (int i = 0; i < n; i++) {
@@ -250,14 +250,14 @@ def fib(n: int) -> int:
         a, b = b, a + b
     return a` }
   ],
-  note: `<p>There is also an O(log n) form using matrix exponentiation. Worth naming ("there's a log-n matrix-power version if n is huge"), but nobody expects you to write it under time pressure.</p>`
+  note: `<p>There is also an O(log n) version using matrix powers. Worth naming ("there's a log-n matrix-power version if n is huge"), but nobody expects you to write it under time pressure.</p>`
 },
 {
   slug: "is-prime", n: 6, title: "Is It a Prime Number?", difficulty: "easy",
   statement: `<p>Decide whether n is prime: greater than 1 and divisible only by 1 and itself.</p>`,
   approaches: [
     { name: "Trial division to n", time: "O(n)", space: "O(1)",
-      note: "Works, and does far more effort than necessary.",
+      note: "Works, but does far more work than it needs to.",
       java: `public static boolean isPrime(int n) {
     if (n < 2) return false;
     for (int i = 2; i < n; i++)
@@ -269,7 +269,7 @@ def fib(n: int) -> int:
         return False
     return all(n % i for i in range(2, n))` },
     { name: "Stop at the square root", time: "O(√n)", space: "O(1)", best: true,
-      note: "Any factor above the square root pairs with one below it, so if none exists below, none exists at all. Skipping even numbers halves the work again.",
+      note: "Any factor above the square root pairs up with one below it, so if there is none below, there is none at all. Skipping even numbers halves the work again.",
       java: `public static boolean isPrime(int n) {
     if (n < 2) return false;
     if (n % 2 == 0) return n == 2;
@@ -289,7 +289,7 @@ def fib(n: int) -> int:
         i += 2
     return True` }
   ],
-  note: `<p>The <code>(long)</code> cast in the Java loop is a real bug fix, not decoration: <code>i * i</code> overflows a signed int just past 46,340, and the loop then runs forever or exits early. Python has no such limit.</p>`
+  note: `<p>The <code>(long)</code> cast in the Java loop is a real bug fix, not decoration: <code>i * i</code> overflows a signed int just past 46,340, and the loop then runs forever or stops early. Python has no such limit.</p>`
 },
 {
   slug: "primes-up-to-n", n: 7, title: "All Primes up to N", difficulty: "medium",
@@ -297,7 +297,7 @@ def fib(n: int) -> int:
 <p>The deciding question: are you testing <em>one</em> number or <em>many</em>? That alone picks the algorithm.</p>`,
   approaches: [
     { name: "Test each number", time: "O(n√n)", space: "O(1)",
-      note: "Reuses the single-number check n times. Fine for small n, wasteful at scale because it rediscovers the same factors repeatedly.",
+      note: "Runs the single-number check n times. Fine for small n, but wasteful at scale, because it finds the same factors over and over.",
       java: `public static List<Integer> primes(int n) {
     List<Integer> out = new ArrayList<>();
     for (int i = 2; i <= n; i++)
@@ -307,7 +307,7 @@ def fib(n: int) -> int:
       python: `def primes(n: int) -> list[int]:
     return [i for i in range(2, n + 1) if is_prime(i)]` },
     { name: "Sieve of Eratosthenes", time: "O(n log log n)", space: "O(n)", best: true,
-      note: "Instead of testing numbers, cross out multiples. Start striking at i*i, because every smaller multiple was already struck by a smaller prime.",
+      note: "Instead of testing each number, cross out multiples. Start crossing out at i*i, because every smaller multiple was already crossed out by a smaller prime.",
       java: `public static List<Integer> primes(int n) {
     boolean[] composite = new boolean[n + 1];
     List<Integer> out = new ArrayList<>();
@@ -330,14 +330,14 @@ def fib(n: int) -> int:
             composite[j] = True
     return out` }
   ],
-  note: `<p><strong>The trade-off to state:</strong> the sieve buys speed with O(n) memory. For n = 10⁹ that array does not fit, and you would need a segmented sieve: worth naming even if you do not write it.</p>`
+  note: `<p><strong>The trade-off to state:</strong> the sieve buys speed with O(n) memory. For n = 10⁹ that array does not fit, and you would need a segmented sieve. Worth naming even if you do not write it.</p>`
 },
 {
   slug: "gcd", n: 8, title: "Greatest Common Divisor (GCD)", difficulty: "easy",
   statement: `<p>Find the largest number that divides both a and b. LCM follows from it directly.</p>`,
   approaches: [
     { name: "Count down from the smaller", time: "O(min(a,b))", space: "O(1)",
-      note: "The brute force. Correct, and unnecessary once you know Euclid.",
+      note: "The brute force. Correct, and unnecessary once you know Euclid's method.",
       java: `public static int gcd(int a, int b) {
     for (int i = Math.min(a, b); i >= 1; i--)
         if (a % i == 0 && b % i == 0) return i;
@@ -349,7 +349,7 @@ def fib(n: int) -> int:
             return i
     return 1` },
     { name: "Euclid's algorithm", time: "O(log min(a,b))", space: "O(1)", best: true,
-      note: "gcd(a,b) = gcd(b, a mod b). Each step shrinks the numbers fast, so even huge inputs finish in a handful of iterations.",
+      note: "gcd(a,b) = gcd(b, a mod b). Each step shrinks the numbers quickly, so even huge inputs finish in a handful of steps.",
       java: `public static int gcd(int a, int b) {
     while (b != 0) {
         int t = b;
@@ -370,14 +370,14 @@ public static long lcm(int a, int b) {
 def lcm(a: int, b: int) -> int:
     return a // gcd(a, b) * b` }
   ],
-  note: `<p>In the LCM, dividing before multiplying is not stylistic: <code>a * b</code> can overflow even when the correct answer fits comfortably.</p>`
+  note: `<p>In the LCM, dividing before multiplying is not a matter of style: <code>a * b</code> can overflow even when the correct answer fits easily.</p>`
 },
 {
   slug: "power", n: 9, title: "Power (x to the n)", difficulty: "medium",
   statement: `<p>Compute x raised to n, where n may be negative.</p>`,
   approaches: [
     { name: "Multiply n times", time: "O(n)", space: "O(1)",
-      note: "Obvious and linear. For n in the billions it is hopeless.",
+      note: "Obvious, and linear. For n in the billions it is hopeless.",
       java: `public static double power(double x, int n) {
     double result = 1;
     for (int i = 0; i < Math.abs((long) n); i++) result *= x;
@@ -389,7 +389,7 @@ def lcm(a: int, b: int) -> int:
         result *= x
     return 1 / result if n < 0 else result` },
     { name: "Fast exponentiation by squaring", time: "O(log n)", space: "O(1)", best: true,
-      note: "x^10 = (x^5)², so halving the exponent each step needs only about 30 multiplications for n near two billion instead of two billion.",
+      note: "x^10 = (x^5)², so halving the power at each step needs only about 30 multiplications for n near two billion, instead of two billion.",
       java: `public static double power(double x, int n) {
     long e = n;                       // widen BEFORE negating:
     if (e < 0) { x = 1 / x; e = -e; } // -Integer.MIN_VALUE overflows an int
@@ -413,14 +413,14 @@ def lcm(a: int, b: int) -> int:
         e >>= 1
     return result` }
   ],
-  note: `<p><strong>The edge case interviewers plant:</strong> n = <code>Integer.MIN_VALUE</code>. Negating it inside an int overflows back to itself, and the loop never terminates. Widening to <code>long</code> first is the fix.</p>`
+  note: `<p><strong>The edge case interviewers plant:</strong> n = <code>Integer.MIN_VALUE</code>. Negating it as an int overflows back to the same number, and the loop never ends. Converting to <code>long</code> first fixes it.</p>`
 },
 {
   slug: "reverse-digits", n: 10, title: "Reverse the Digits of a Number", difficulty: "medium",
   statement: `<p>Turn 12345 into 54321. Return 0 if the reversed value would overflow a 32-bit signed integer.</p>`,
   approaches: [
     { name: "Via a string", time: "O(d)", space: "O(d)",
-      note: "Readable, and usually accepted, but converting to text and back is doing extra work to avoid arithmetic you already know.",
+      note: "Easy to read, and usually accepted, but turning the number into text and back is extra work to avoid arithmetic you already know.",
       java: `public static int reverse(int n) {
     String digits = new StringBuilder(String.valueOf(Math.abs((long) n)))
                         .reverse().toString();
@@ -433,7 +433,7 @@ def lcm(a: int, b: int) -> int:
     value = sign * int(str(abs(n))[::-1])
     return 0 if value < -2**31 or value > 2**31 - 1 else value` },
     { name: "Arithmetic, with an overflow guard", time: "O(d)", space: "O(1)", best: true,
-      note: "Peel the last digit with %10, drop it with /10. The guard checks BEFORE multiplying: once it has overflowed, the value is already wrong and cannot be tested.",
+      note: "Take the last digit with %10, and drop it with /10. The check happens BEFORE multiplying: once the value has overflowed, it is already wrong and cannot be tested.",
       java: `public static int reverse(int n) {
     int result = 0;
     while (n != 0) {
@@ -454,6 +454,6 @@ def lcm(a: int, b: int) -> int:
     result *= sign
     return 0 if result < -2**31 or result > 2**31 - 1 else result` }
   ],
-  note: `<p>Java's <code>%</code> keeps the sign of the left operand, so this handles negatives without a special case. Python's <code>%</code> does not, which is exactly why the Python version strips the sign first and reapplies it. That difference catches people who translate the code literally between the two languages.</p>`
+  note: `<p>Java's <code>%</code> keeps the sign of the left-hand number, so this handles negatives without a special case. Python's <code>%</code> does not, which is exactly why the Python version removes the sign first and puts it back at the end. That difference trips up people who translate code word for word between the two languages.</p>`
 }
 ]});

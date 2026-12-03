@@ -58,7 +58,7 @@ git reset --keep &lt;sha&gt;         # like --hard but refuses if it would lose 
 git cherry-pick &lt;sha&gt;          # take one commit elsewhere
 git bisect start / good / bad  # binary search for the commit that broke it
 git reflog                     # the safety net — recovers almost anything for ~90 days</code></pre>
-<p><strong>Something like:</strong> "For a service deployed continuously I use trunk-based development with short branches and feature flags, GitFlow's <code>develop</code> branch adds ceremony that only pays off when you ship on a schedule or support several versions. What matters more than the model is that branches are short, <code>main</code> is always releasable, and there is a rehearsed path to production for an emergency fix."</p>`
+<p><strong>Something like:</strong> "For a service that is deployed all the time, I use trunk-based development with short branches and feature flags. GitFlow's <code>develop</code> branch adds ceremony that only pays off when you ship on a schedule or support several versions at once. What matters more than the model is that branches are short, <code>main</code> is always ready to release, and there is a practised path to production for an emergency fix."</p>`
 },
 {
   q: "How do you do blue-green and canary deployments, and how do you decide to roll back?",
@@ -124,7 +124,7 @@ spec:
 <tr><td>Saturation: CPU, memory, pool usage</td><td>No new saturation</td></tr>
 <tr><td>Business metric</td><td>Checkout completion rate unchanged: catches the bugs that return 200</td></tr>
 </table>
-<p><strong>The business-metric point is the one that separates answers.</strong> A change that breaks the "Pay" button still returns HTTP 200 and normal latency; only conversion rate reveals it. Technical signals catch crashes; business signals catch correctness.</p>
+<p><strong>The business-metric point is the one that sets answers apart.</strong> A change that breaks the "Pay" button still returns HTTP 200 with normal latency. Only the conversion rate shows the problem. Technical signals catch crashes, and business signals catch things that are quietly wrong.</p>
 <pre><code># The prerequisite nobody mentions until it hurts: BACKWARD COMPATIBILITY.
 # During any canary or rolling deploy, v1 and v2 run at the same time against
 # ONE database and ONE message topic. So:
@@ -132,6 +132,6 @@ spec:
 #   - message schemas must be forward and backward compatible
 #   - session data written by v2 must be readable by v1
 # Without that, no deployment strategy helps — you have coupled the versions.</code></pre>
-<p><strong>How to answer "when do you roll back?"</strong>: decide the criteria <em>before</em> the deploy, not during the incident: "abort if the error rate exceeds 1% or p99 latency rises more than 20% over two consecutive minutes." Automate that check so it does not depend on someone watching a dashboard at 11pm. And roll back first, diagnose second: restoring service is not the same task as finding the cause, and doing them in the wrong order extends every outage.</p>`
+<p><strong>How to answer "when do you roll back?"</strong>: decide the rules <em>before</em> the deploy, not in the middle of the incident. For example: "stop if the error rate goes above 1%, or p99 latency rises more than 20%, for two minutes in a row." Automate that check so it does not depend on someone watching a dashboard at 11pm. And roll back first, investigate second. Getting the service back is a different job from finding the cause, and doing them in the wrong order makes every outage longer.</p>`
 }
 ]);

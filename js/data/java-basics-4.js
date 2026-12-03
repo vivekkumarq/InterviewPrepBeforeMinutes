@@ -50,14 +50,14 @@ if (k1 == k2) { }             // FALSE — both are objects, no unboxing happens
 
 // The rule that avoids all of it:
 // compare objects with equals(), primitives with ==, and never mix.</code></pre>
-<p><strong>The subtlety worth stating:</strong> when one side is a primitive <code>int</code>, the boxed side is <em>unboxed</em> and it becomes a value comparison. When both sides are wrappers, it is a reference comparison. That asymmetry is why the bug is so hard to spot in review.</p>
-<p><strong>And the null trap:</strong> <code>Integer i = map.get("missing"); if (i == 1)</code> throws <code>NullPointerException</code>, because unboxing <code>null</code> calls <code>intValue()</code> on it. That is one of the most common NPEs in production Java, and it has no visible dereference at the call site.</p>`
+<p><strong>The detail worth stating:</strong> when one side is a primitive <code>int</code>, the boxed side is <em>unboxed</em>, and it becomes a comparison of values. When both sides are wrappers, it compares references. That difference is why the bug is so hard to spot in a code review.</p>
+<p><strong>And the null trap:</strong> <code>Integer i = map.get("missing"); if (i == 1)</code> throws <code>NullPointerException</code>, because unboxing <code>null</code> calls <code>intValue()</code> on it. It is one of the most common NPEs in production Java, and there is no visible method call or field access on that line.</p>`
 },
 {
   q: "Explain the String pool, immutability, and why String is immutable",
   level: "beginner", hot: true, tags: ["string", "memory", "immutability"],
   companies: ["TCS", "Infosys", "Wipro", "Amazon", "Oracle", "Accenture", "Capgemini", "Zoho"],
-  a: `<p><strong>Four reasons String is immutable</strong>: give them in this order, because the security one is the strongest:</p>
+  a: `<p><strong>Four reasons String is immutable.</strong> Give them in this order, because the security one is the strongest:</p>
 <table>
 <tr><th>Reason</th><th>Consequence if it were mutable</th></tr>
 <tr><td><strong>Security</strong></td><td>A file path or JDBC URL validated then passed to the OS could be changed in between by another thread. A classic time-of-check-to-time-of-use attack</td></tr>
@@ -94,8 +94,8 @@ String result = sb.toString();
 <tr><td>Speed</td><td>Slow for repeated edits</td><td><strong>Fastest</strong></td><td>Slower: lock overhead</td></tr>
 <tr><td>Use for</td><td>Keys, constants, anything shared</td><td>Building strings in a method</td><td>Almost never: a builder in a local variable is not shared</td></tr>
 </table>
-<p><strong>Two modern details worth adding:</strong> since Java 9, <code>String</code> stores a <code>byte[]</code> with an encoding flag (compact strings) rather than a <code>char[]</code>, which roughly halves memory for Latin-1 text. And since Java 15, text blocks (<code>"""</code>) give multi-line literals: still immutable, still pooled if constant.</p>
-<p><strong>The security follow-up:</strong> "then why is a password a <code>char[]</code> and not a <code>String</code>?" Because a String cannot be cleared. It lives in the pool until garbage collected and could appear in a heap dump. A <code>char[]</code> can be overwritten with zeros immediately after use. That is why <code>JPasswordField.getPassword()</code> returns <code>char[]</code>.</p>`
+<p><strong>Two modern details worth adding:</strong> since Java 9, <code>String</code> stores a <code>byte[]</code> plus an encoding flag (compact strings) instead of a <code>char[]</code>, which roughly halves the memory for Latin-1 text. And since Java 15, text blocks (<code>"""</code>) give you multi-line strings, which are still immutable, and still pooled if they are constants.</p>
+<p><strong>The security follow-up:</strong> "then why is a password a <code>char[]</code> and not a <code>String</code>?" Because a String cannot be wiped. It stays in the pool until it is garbage collected, and could show up in a heap dump. A <code>char[]</code> can be overwritten with zeros right after use. That is why <code>JPasswordField.getPassword()</code> returns <code>char[]</code>.</p>`
 },
 {
   q: "What are checked and unchecked exceptions, and how do you design exception handling?",
@@ -145,11 +145,11 @@ try (var conn = pool.get(); var stmt = conn.prepare(sql)) {
 }</code></pre>
 <p><strong>The design rules to state:</strong></p>
 <ul>
-<li><strong>Throw early, catch late.</strong> Validate arguments at the boundary; handle the failure where you can actually do something about it.</li>
-<li><strong>Catch only what you can handle.</strong> If the only response is to log and rethrow, do not catch it at all: let it propagate to one place that handles it.</li>
-<li><strong>Never lose the cause.</strong> Always pass the original exception to the new one's constructor.</li>
-<li><strong>Do not use exceptions for control flow.</strong> Filling in a stack trace is expensive, and it turns an ordinary path into something a reader has to reason about.</li>
-<li><strong>Prefer unchecked for anything the caller cannot fix</strong>: the industry has largely moved that way, and Spring wraps every <code>SQLException</code> into an unchecked <code>DataAccessException</code> for exactly this reason.</li>
+<li><strong>Throw early, catch late.</strong> Check arguments at the edge, and handle the failure where you can actually do something about it.</li>
+<li><strong>Only catch what you can handle.</strong> If all you would do is log it and throw it again, do not catch it at all. Let it travel up to one place that handles it.</li>
+<li><strong>Never lose the cause.</strong> Always pass the original exception into the new one's constructor.</li>
+<li><strong>Do not use exceptions for normal flow.</strong> Filling in a stack trace is expensive, and it turns an ordinary path into something the reader has to puzzle over.</li>
+<li><strong>Prefer unchecked exceptions for anything the caller cannot fix.</strong> The industry has mostly moved that way, and Spring wraps every <code>SQLException</code> in an unchecked <code>DataAccessException</code> for exactly this reason.</li>
 </ul>
 <pre><code>// The finally trap worth knowing
 int f() {
@@ -161,7 +161,7 @@ int f() {
   q: "How does pass-by-value work in Java, and what happens with objects and arrays?",
   level: "beginner", hot: true, tags: ["basics", "memory", "gotcha"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Capgemini", "Amazon"],
-  a: `<p><strong>Java is always pass-by-value.</strong> There is no exception, no "objects are passed by reference". What is passed by value for an object is the <em>reference</em>: a copy of the pointer.</p>
+  a: `<p><strong>Java is always pass-by-value.</strong> There are no exceptions, and objects are not "passed by reference". What gets passed by value for an object is the <em>reference</em>: a copy of the pointer.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Caller and callee references pointing at the same object">
   <rect class="dg-fill" x="16" y="24" width="130" height="34" rx="6"/><text class="dg-s" x="81" y="46" text-anchor="middle">caller: list</text>
@@ -202,7 +202,7 @@ void swap(String a, String b) { String t = a; a = b; b = t; }   // does nothing
 // It must go through a shared container instead
 void swap(String[] arr, int i, int j) { String t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
 Collections.swap(list, i, j);</code></pre>
-<p><strong>A good way to put it:</strong> "Java passes references by value. I can change what the object <em>contains</em>, but I cannot change what the caller's variable <em>points to</em>. C++ has genuine pass-by-reference with <code>&amp;</code>; Java has nothing equivalent."</p>
-<p><strong>The practical consequence to raise:</strong> a method that takes a collection and mutates it is a hidden side effect on the caller. Either document it clearly, or take a copy, <code>List.copyOf(input)</code>, and return a new collection. Defensive copying at API boundaries prevents a whole class of "who modified my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
+<p><strong>A good way to put it:</strong> "Java passes references by value. I can change what the object <em>contains</em>, but I cannot change what the caller's variable <em>points to</em>. C++ has real pass-by-reference with <code>&amp;</code>; Java has nothing like it."</p>
+<p><strong>The practical point to raise:</strong> a method that takes a collection and changes it has a hidden side effect on the caller. Either document that clearly, or take a copy with <code>List.copyOf(input)</code> and return a new collection. Copying at API boundaries prevents a whole family of "who changed my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
 }
 ]);

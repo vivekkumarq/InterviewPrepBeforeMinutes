@@ -23,12 +23,12 @@ appendTopic("testing", [
 <tr><td><strong>Contract</strong></td><td>Producer/consumer API agreement</td><td>Fast</td><td>Pact, Spring Cloud Contract</td></tr>
 <tr><td><strong>E2E</strong></td><td>Whole system through the UI or public API</td><td>10 s – minutes</td><td>Playwright, Cypress, RestAssured</td></tr>
 </table>
-<p><strong>The two anti-patterns to name</strong>: this is what separates a real answer from a textbook one:</p>
+<p><strong>Name the two anti-patterns</strong>; this is what makes it a real answer rather than a textbook one:</p>
 <ul>
-<li><strong>The ice-cream cone</strong>: mostly E2E tests, few unit tests. Every failure takes an hour to diagnose because any of forty things could have caused it, and the suite is so flaky people re-run it until it passes.</li>
-<li><strong>The hourglass</strong>: many unit tests, many E2E tests, nothing in between. Every unit is individually correct and the system still does not work, because the wiring is untested.</li>
+<li><strong>The ice-cream cone</strong>: mostly end-to-end tests and few unit tests. Every failure takes an hour to diagnose, because any of forty things could have caused it, and the suite fails at random so often that people re-run it until it passes.</li>
+<li><strong>The hourglass</strong>: many unit tests, many end-to-end tests, and nothing in between. Each unit works on its own, and the system still does not work, because the wiring is never tested.</li>
 </ul>
-<p><strong>The nuance worth adding:</strong> the pyramid is about <em>cost and feedback speed</em>, not a quota. Modern tooling changed the economics: Testcontainers makes an integration test against a real PostgreSQL take two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now run a "testing trophy" with integration tests as the widest layer, because that is where the bugs actually are.</p>
+<p><strong>A point worth adding:</strong> the pyramid is about <em>cost and how fast you get feedback</em>, not a quota. Modern tools changed the sums: with Testcontainers, an integration test against a real PostgreSQL takes two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now use a "testing trophy" with integration tests as the widest layer, because that is where the bugs really are.</p>
 <pre><code>// The rule I apply to each test: what would break it?
 // If a REFACTOR breaks it, it is testing implementation -> low value, high maintenance.
 // If a BEHAVIOUR CHANGE breaks it, it is testing behaviour   -> that is the one to keep.</code></pre>`
@@ -76,7 +76,7 @@ class OrderApiIT {
         assertThat(repo.findAll()).hasSize(1);
     }
 }</code></pre>
-<p><strong>Why Testcontainers rather than H2</strong>: the strongest single argument in this answer: H2 is a <em>different database</em>. It does not have PostgreSQL's JSONB, window function details, <code>ON CONFLICT</code> semantics, array types, or its locking behaviour. Tests pass against H2 and the same code fails in production. Testcontainers runs the exact image and version production runs, so the test is meaningful.</p>
+<p><strong>Why Testcontainers instead of H2</strong> (the strongest single argument in this answer): H2 is a <em>different database</em>. It lacks PostgreSQL's JSONB, the details of its window functions, how <code>ON CONFLICT</code> behaves, array types, and its locking behaviour. Tests pass against H2, and the same code fails in production. Testcontainers runs the exact image and version that production runs, so the test means something.</p>
 <table>
 <tr><th>Annotation</th><th>Loads</th><th>Use for</th></tr>
 <tr><td><code>@SpringBootTest</code></td><td>The whole context</td><td>Full integration: slowest</td></tr>
@@ -84,7 +84,7 @@ class OrderApiIT {
 <tr><td><code>@WebMvcTest(X.class)</code></td><td>One controller + MVC infrastructure</td><td>Validation, status codes, JSON shape</td></tr>
 <tr><td><code>@RestClientTest</code></td><td><code>RestTemplate</code>/<code>WebClient</code> only</td><td>Outbound HTTP clients</td></tr>
 </table>
-<p><strong>Performance points to volunteer:</strong> use a <code>static</code> container so it starts once per class; keep the number of distinct context configurations small, because Spring caches contexts by configuration and every unique combination costs another startup; and prefer <code>@Transactional</code> rollback or explicit truncation over recreating the schema between tests.</p>
+<p><strong>Performance points to offer:</strong> use a <code>static</code> container so it starts once per class; keep the number of different context configurations small, because Spring caches contexts by configuration, and every unique combination costs another startup; and prefer <code>@Transactional</code> rollback or explicit truncation over rebuilding the schema between tests.</p>
 <pre><code>// Anti-pattern: this creates a NEW application context and defeats the cache
 @SpringBootTest
 @TestPropertySource(properties = "some.flag=true")   // unique config -> new context
@@ -123,20 +123,20 @@ class OrderApiIT {
     // This asserts that the code calls the methods you told it to call.
     // Rewrite the implementation identically in behaviour and it fails.
 }</code></pre>
-<p><strong>The alternatives to reach for first:</strong></p>
+<p><strong>The alternatives to try first:</strong></p>
 <ul>
-<li><strong>Fakes</strong>: a real working implementation, simplified. An in-memory repository backed by a <code>HashMap</code> is often better than five <code>when(...)</code> lines and survives refactoring.</li>
-<li><strong>Stubs</strong>: canned answers, no verification.</li>
-<li><strong>WireMock</strong>: a real HTTP server returning canned responses. Tests your serialisation, timeouts and error handling, which a mocked client cannot.</li>
-<li><strong>Test doubles you design for</strong>: injecting a <code>Clock</code> or a <code>Supplier&lt;UUID&gt;</code> removes the need to mock static calls entirely.</li>
+<li><strong>Fakes</strong>: a real, working, simplified implementation. An in-memory repository backed by a <code>HashMap</code> is often better than five <code>when(...)</code> lines, and survives refactoring.</li>
+<li><strong>Stubs</strong>: fixed answers, with no checking of calls.</li>
+<li><strong>WireMock</strong>: a real HTTP server returning fixed responses. It tests your serialisation, timeouts and error handling, which a mocked client cannot.</li>
+<li><strong>Designing for test doubles</strong>: injecting a <code>Clock</code> or a <code>Supplier&lt;UUID&gt;</code> removes the need to mock static calls at all.</li>
 </ul>
-<p><strong>The signal to mention:</strong> "If a test needs five mocks, that is design feedback, not a testing problem. The class has too many collaborators. I usually extract the logic into something pure that needs no mocks at all, and keep the thin coordinating layer covered by an integration test."</p>`
+<p><strong>The signal to mention:</strong> "If a test needs five mocks, that is feedback about the design, not a testing problem: the class depends on too many other classes. I usually pull the logic out into something pure that needs no mocks, and cover the thin coordinating layer with an integration test."</p>`
 },
 {
   q: "What is contract testing and why does it matter in microservices?",
   level: "advanced", tags: ["microservices", "contract"],
   companies: ["Amazon", "Flipkart", "ThoughtWorks", "Maersk", "Optum", "Societe Generale"],
-  a: `<p><strong>The problem it solves:</strong> in a system of thirty services, end-to-end tests across all of them are slow, flaky and impossible to keep green. But if each team only tests its own service with mocks, everyone's mocks drift from reality and integration breaks in production.</p>
+  a: `<p><strong>The problem it solves:</strong> in a system of thirty services, end-to-end tests across all of them are slow, unreliable, and impossible to keep passing. But if each team only tests its own service with mocks, everyone's mocks drift away from reality, and integration breaks in production.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Consumer driven contract testing flow">
   <rect class="dg-fill" x="16" y="30" width="130" height="48" rx="8"/>
@@ -174,7 +174,7 @@ class PaymentContractTest {
     @State("customer 42 has a valid card")
     void setup() { /* seed the fixture */ }
 }</code></pre>
-<p><strong>The key property:</strong> contracts are <em>consumer-driven</em>. They encode only the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one that a consumer depends on fails the provider's build immediately, at the cheapest possible point.</p>
+<p><strong>The key property:</strong> contracts are <em>driven by consumers</em>. They only include the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one a consumer depends on fails the provider's build straight away, at the cheapest possible point.</p>
 <table>
 <tr><th></th><th>E2E tests</th><th>Contract tests</th></tr>
 <tr><td>Needs all services running</td><td>Yes</td><td>No, each side runs alone</td></tr>
@@ -182,6 +182,6 @@ class PaymentContractTest {
 <tr><td>Flakiness</td><td>High</td><td>Low</td></tr>
 <tr><td>Catches</td><td>Anything, eventually</td><td>Interface breakage only</td></tr>
 </table>
-<p><strong>Be honest about the limits:</strong> contract tests verify the <em>shape and semantics of the interface</em>, not business correctness across services. You still want a small end-to-end suite for the two or three critical user journeys. Contract testing lets that suite stay small instead of growing to cover every pair of services.</p>`
+<p><strong>Be honest about the limits:</strong> contract tests check the <em>shape and meaning of the interface</em>, not whether the business logic is right across services. You still want a small end-to-end suite for the two or three most important user journeys. Contract testing lets that suite stay small, instead of growing to cover every pair of services.</p>`
 }
 ]);

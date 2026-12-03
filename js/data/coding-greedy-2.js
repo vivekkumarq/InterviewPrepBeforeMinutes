@@ -3,7 +3,7 @@ appendTopic("coding-greedy", [
   q: "Merge k sorted lists and find the median of a data stream",
   level: "advanced", hot: true, tags: ["heap", "two-heaps", "streaming", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Goldman Sachs", "Flipkart"],
-  a: `<div class="cx"><b>Merge k lists: O(N log k)</b><span>N elements, heap of size k</span><b>Median: O(log n) add, O(1) read</b></div>
+  a: `<div class="cx"><b>Merge k lists: O(N log k)</b><span>N items, a heap of size k</span><b>Median: O(log n) to add, O(1) to read</b></div>
 <pre><code>// MERGE K SORTED LISTS — a min-heap of the current head of each list
 public ListNode mergeKLists(ListNode[] lists) {
     PriorityQueue&lt;ListNode&gt; pq =
@@ -62,7 +62,7 @@ class MedianFinder {
 <tr><td>Kth largest in a stream</td><td>One min-heap of size k; the root is the answer</td></tr>
 <tr><td>Top K frequent in a stream</td><td>Count map + a min-heap of size k</td></tr>
 </table>
-<p><strong>The invariant to state explicitly:</strong> every element in <code>low</code> is ≤ every element in <code>high</code>, and the sizes differ by at most one. The three-line <code>addNum</code> maintains both without branching: offering into <code>low</code>, moving its maximum to <code>high</code>, then rebalancing is what guarantees the ordering rather than just the sizes.</p>`
+<p><strong>The rule to state clearly:</strong> every item in <code>low</code> is ≤ every item in <code>high</code>, and their sizes differ by at most one. The three-line <code>addNum</code> keeps both true without any if statements. Adding to <code>low</code>, moving its biggest item to <code>high</code>, then rebalancing is what guarantees the order, not just the sizes.</p>`
 },
 {
   q: "Scheduling problems: job sequencing, minimum platforms and task assignment",
@@ -117,6 +117,6 @@ long makespan = Collections.max(free);
 // Greedy is NOT optimal for the general makespan problem (it is NP-hard), but
 // longest-processing-time-first is a known 4/3 approximation — worth saying
 // rather than claiming optimality you cannot defend.</code></pre>
-<p>Several scheduling problems are NP-hard, and a greedy answer is an approximation. Saying "this is greedy and gives a good answer, but the optimal version is NP-hard so I would need DP or a solver for an exact result" is a much stronger answer than presenting the heuristic as exact.</p>`
+<p>Several scheduling problems are NP-hard, and a greedy answer there is only an approximation. Saying "this is greedy and gives a good answer, but the exact version is NP-hard, so I would need DP or a solver for the best result" is a much stronger answer than presenting the shortcut as exact.</p>`
 }
 ]);

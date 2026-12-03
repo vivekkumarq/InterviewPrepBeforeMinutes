@@ -3,7 +3,7 @@ appendTopic("hr", [
   q: "How do you explain a career gap, a layoff or short tenure?",
   level: "beginner", hot: true, tags: ["behavioural", "career", "honesty"],
   companies: ["Amazon", "TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Optum", "Deloitte"],
-  a: `<p>These are far more common than people assume, and interviewers ask mainly to check that the explanation is straightforward and that you are not evasive. Brevity and calm matter more than the reason itself.</p>
+  a: `<p>These are far more common than people think. Interviewers ask mainly to check that the explanation is simple and that you are not dodging. Keeping it short and calm matters more than the reason itself.</p>
 <table>
 <tr><th>Situation</th><th>Shape of a good answer</th></tr>
 <tr><td><strong>Layoff</strong></td><td>One neutral sentence on the business reason, then what you did with the time. "My team was cut when the division was restructured: about 40 of us. I spent the time finishing my Kubernetes certification and contributing to X."</td></tr>
@@ -20,14 +20,14 @@ appendTopic("hr", [
 <tr><td>Keep it to 20–30 seconds</td><td>Rehearsed-sounding spin</td></tr>
 <tr><td>Be consistent with what is written down</td><td>Anything that contradicts your CV or LinkedIn</td></tr>
 </table>
-<p><strong>Never lie about dates, titles or reasons.</strong> Background checks and references are routine, an inconsistency is much worse than the original fact, and it is usually grounds for withdrawing an offer even after you have started.</p>
-<p><strong>The reframe that helps:</strong> a gap is only a problem if you treat it as one. Interviewers take their cue from your tone: deliver it as an ordinary piece of career history, then move the conversation forward yourself with "since then I have been working on…". Most of the time the follow-up question never comes.</p>`
+<p><strong>Never lie about dates, titles or reasons.</strong> Background checks and references are routine. A mismatch is much worse than the original fact, and it is usually enough to withdraw an offer, even after you have started.</p>
+<p><strong>A helpful way to see it:</strong> a gap is only a problem if you treat it as one. Interviewers follow your tone. Say it as an ordinary part of your career history, then move the conversation on yourself with "since then I have been working on…". Most of the time, the follow-up question never comes.</p>`
 },
 {
   q: "How do you answer 'what is your weakness' and 'why should we hire you'?",
   level: "beginner", hot: true, tags: ["behavioural", "classic", "closing"],
   companies: ["Amazon", "TCS", "Infosys", "Wipro", "Cognizant", "Capgemini", "Accenture", "SAP"],
-  a: `<p><strong>Weakness.</strong> The trap is that everyone knows the humblebrag. "I am a perfectionist" and "I work too hard" are heard several times a day and score zero. The question is really testing self-awareness and whether you act on feedback.</p>
+  a: `<p><strong>Weakness.</strong> The trap is that everyone knows the disguised boast. "I am a perfectionist" and "I work too hard" are heard several times a day and score zero. The question is really testing how well you know yourself, and whether you act on feedback.</p>
 <table>
 <tr><th>Structure</th><th>Example</th></tr>
 <tr><td><strong>1. A real, specific weakness</strong></td><td>"I used to take on too much myself rather than delegating, partly because explaining felt slower than doing it."</td></tr>
@@ -43,7 +43,7 @@ appendTopic("hr", [
 <tr><td>Asking for help later than you should</td><td>Anything core to the job: "I find debugging hard" in a backend role</td></tr>
 <tr><td>Writing documentation as an afterthought</td><td>Anything about honesty, reliability or working with others</td></tr>
 </table>
-<p><strong>Why should we hire you?</strong> This is the one question where you should be specific and unapologetic. It is not arrogance. They asked.</p>
+<p><strong>Why should we hire you?</strong> This is the one question where you should be specific and make no apologies. It is not arrogance: they asked.</p>
 <pre><code>// Three sentences, mapped to THEIR job description:
 //
 // 1. The overlap:  "You are building out Spring Boot microservices on
@@ -65,6 +65,6 @@ appendTopic("hr", [
 <tr><td>"What motivates you?"</td><td>Tie it to work they actually have</td></tr>
 <tr><td>"Do you have questions?"</td><td><strong>Always yes.</strong> Have four ready.</td></tr>
 </table>
-<p><strong>The closing move that costs nothing:</strong> if something in the conversation genuinely appealed to you, say so at the end. "The way you described the migration is the kind of work I want to be doing" is honest, memorable, and the last thing they hear.</p>`
+<p><strong>The closing move that costs nothing:</strong> if something in the conversation really appealed to you, say so at the end. "The way you described the migration is the kind of work I want to be doing" is honest, easy to remember, and the last thing they hear.</p>`
 }
 ]);

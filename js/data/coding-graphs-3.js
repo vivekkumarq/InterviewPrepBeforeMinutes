@@ -31,7 +31,7 @@ while (!pq.isEmpty()) {
 // The stale-entry guard replaces a decrease-key operation the JDK heap lacks.
 // Without it the algorithm still terminates but does redundant work — and if
 // you also "mark visited on push" instead of on pop, it becomes WRONG.</code></pre>
-<p><strong>Why Dijkstra breaks on negative edges:</strong> it assumes that once a node is popped, its distance is final. Nothing later can improve it. A negative edge violates exactly that assumption. Bellman-Ford makes no such assumption: it relaxes every edge V−1 times, and a further relaxation on pass V proves a negative cycle exists.</p>
+<p><strong>Why Dijkstra breaks on negative edges:</strong> it assumes that once a node is taken off the queue, its distance is final and nothing later can improve it. A negative edge breaks exactly that assumption. Bellman-Ford assumes nothing like that: it relaxes every edge V−1 times, and if any edge can still be relaxed on pass V, that proves there is a negative cycle.</p>
 <pre><code>// TOPOLOGICAL SORT — Kahn's algorithm, and cycle detection for free
 int[] indeg = new int[n];
 for (int u = 0; u &lt; n; u++) for (int v : adj.get(u)) indeg[v]++;
@@ -51,7 +51,7 @@ if (order.size() != n) throw new IllegalStateException("cycle — no valid order
 // DIRECTED:   three colours. WHITE unvisited, GREY on the current stack,
 //             BLACK done. An edge to a GREY node is a BACK EDGE -> cycle.
 //             A "visited" boolean alone is wrong: it flags cross edges too.</code></pre>
-<p><strong>The one-line decision:</strong> unweighted → BFS. Non-negative weights → Dijkstra. Negative weights → Bellman-Ford. All pairs on a small dense graph → Floyd-Warshall. Weights of 0 and 1 only → 0-1 BFS with a deque, which is the variant almost nobody mentions and always lands well.</p>`
+<p><strong>The one-line decision:</strong> no weights → BFS. Weights that are never negative → Dijkstra. Negative weights → Bellman-Ford. Every pair of nodes on a small, dense graph → Floyd-Warshall. Weights of only 0 and 1 → 0-1 BFS with a deque, the version almost nobody mentions, and one that always goes down well.</p>`
 },
 {
   q: "Union-Find (Disjoint Set Union) and where it beats DFS",
@@ -121,13 +121,13 @@ for (int[] e : edges) if (dsu.union(e[0], e[1])) cost += e[2];
 // - Number of islands II (islands appear one at a time)
 // - Satisfiability of equality equations (union the ==, then verify the !=)
 // - Most stones removed with same row or column</code></pre>
-<p><strong>DSU cannot undo a union.</strong> If the problem deletes edges, run it <em>backwards</em> in time so deletions become additions: that reversal trick is the standard escape, and worth naming even if you do not code it.</p>`
+<p><strong>DSU cannot undo a union.</strong> If the problem deletes edges, run it <em>backwards</em> in time, so deletions become additions. That reversal trick is the standard way out, and it is worth naming even if you do not code it.</p>`
 },
 {
   q: "Grid problems: the traversal template and the variations built on it",
   level: "beginner", hot: true, tags: ["grid", "bfs", "dfs", "matrix", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Walmart", "Uber", "Zoho"],
-  a: `<p>A grid is a graph where the neighbours are implied. Write the template once; nearly every matrix question is a variation of it.</p>
+  a: `<p>A grid is a graph where the neighbours are implied. Write the template once, and nearly every matrix question becomes a variation of it.</p>
 <pre><code>private static final int[][] DIRS = {{1,0},{-1,0},{0,1},{0,-1}};   // 8-dir adds diagonals
 
 void dfs(char[][] g, int r, int c) {
@@ -173,6 +173,6 @@ while (!q.isEmpty()) {
 // Backtracking:  mark, recurse, UNMARK        -> "does some path spell WORD"
 // Forget the unmark in word search and a cell used by a failed branch stays
 // blocked for every later branch. Silently wrong, no crash.</code></pre>
-<p><strong>The DFS depth warning:</strong> a 1000×1000 grid of all-land recurses a million frames deep and throws <code>StackOverflowError</code>. BFS with an explicit queue has no such ceiling. Saying that unprompted signals production experience rather than puzzle practice.</p>`
+<p><strong>A warning about DFS depth:</strong> a 1000×1000 grid that is all land recurses a million calls deep and throws <code>StackOverflowError</code>. BFS with your own queue has no such limit. Saying that without being asked shows real production experience, not just puzzle practice.</p>`
 }
 ]);

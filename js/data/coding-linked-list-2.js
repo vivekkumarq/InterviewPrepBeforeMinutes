@@ -28,7 +28,7 @@ public ListNode addTwoNumbers(ListNode a, ListNode b) {
 <tr><td>One list empty</td><td>Same guards</td></tr>
 <tr><td>Result longer than both inputs</td><td>The loop simply runs one more time</td></tr>
 </table>
-<p><strong>The follow-up that changes everything:</strong> "what if the digits are in <em>forward</em> order?" Now you cannot add left to right, because carries propagate the other way. Three options: reverse both lists, add, reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually cleanest and does not mutate the input.</p>
+<p><strong>The follow-up that changes everything:</strong> "what if the digits are in <em>forward</em> order?" Now you cannot add from left to right, because carries travel the other way. There are three options: reverse both lists, add, then reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually the cleanest, and it does not change the input.</p>
 <pre><code>// FORWARD order, using two stacks
 Deque&lt;Integer&gt; s1 = new ArrayDeque&lt;&gt;(), s2 = new ArrayDeque&lt;&gt;();
 while (a != null) { s1.push(a.val); a = a.next; }
@@ -44,13 +44,13 @@ while (!s1.isEmpty() || !s2.isEmpty() || carry != 0) {
     head = node;
 }
 return head;</code></pre>
-<p><strong>Why not convert to a number?</strong> Because the lists can be thousands of digits long: that is the whole point of the representation. Converting to <code>long</code> overflows; <code>BigInteger</code> works but sidesteps what is being tested. Say that out loud rather than just avoiding it.</p>`
+<p><strong>Why not turn it into a number?</strong> Because the lists can be thousands of digits long, which is the whole point of storing them this way. Converting to <code>long</code> overflows. <code>BigInteger</code> works, but it dodges what is being tested. Say that out loud instead of just quietly avoiding it.</p>`
 },
 {
   q: "Sort a linked list, and flatten a multilevel list",
   level: "advanced", tags: ["linked-list", "sorting", "recursion", "merge-sort"],
   companies: ["Amazon", "Microsoft", "Adobe", "Google", "Flipkart", "Oracle", "Goldman Sachs"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>merge sort</span><b>O(log n) space</b><span>recursion depth only</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>merge sort</span><b>O(log n) space</b><span>only the recursion depth</span></div>
 <pre><code>// MERGE SORT is the right choice for a list: no random access needed, and
 // unlike arrays it needs no auxiliary array — you just relink nodes.
 public ListNode sortList(ListNode head) {
@@ -105,6 +105,6 @@ public Node flatten(Node head) {
     return head;
 }
 // An explicit stack version avoids the recursion depth on a deeply nested list.</code></pre>
-<p><strong>The detail that decides both problems:</strong> cutting the link. In sortList, failing to set <code>prev.next = null</code> means both halves still see the whole list and the recursion never terminates. In flatten, failing to clear <code>cur.child</code> leaves the structure inconsistent even though traversal looks right. Both are invisible until you trace a small example.</p>`
+<p><strong>The detail that decides both problems:</strong> cutting the link. In sortList, if you forget to set <code>prev.next = null</code>, both halves still see the whole list and the recursion never ends. In flatten, if you forget to clear <code>cur.child</code>, the structure is left inconsistent, even though walking it looks right. You only see either bug when you trace a small example.</p>`
 }
 ]);

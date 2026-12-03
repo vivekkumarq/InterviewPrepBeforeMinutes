@@ -3,7 +3,7 @@ appendTopic("react", [
   q: "Why is my React component re-rendering, and how do I stop it?",
   level: "advanced", hot: true, tags: ["performance", "hooks"],
   companies: ["Amazon", "Meta", "Flipkart", "Walmart", "Adobe", "Optum", "EPAM"],
-  a: `<p><strong>A component re-renders when</strong> its state changes, its parent re-renders, its context value changes, or a hook it uses signals an update. Note the second one: <em>a parent re-render re-renders every child by default</em>, regardless of whether props changed.</p>
+  a: `<p><strong>A component re-renders when</strong> its state changes, its parent re-renders, a context value it reads changes, or a hook it uses signals an update. Note the second one: <em>when a parent re-renders, every child re-renders by default</em>, whether its props changed or not.</p>
 <pre><code>// The bug: a new object/function identity on every parent render
 function Parent() {
   const [count, setCount] = useState(0);
@@ -20,7 +20,7 @@ const Parent = () =&gt; {
   return &lt;Child config={config} onSave={onSave} /&gt;;
 };
 const Child = memo(function Child({ config, onSave }) { /* ... */ });</code></pre>
-<p><strong>But reach for composition before memoisation</strong>: it is free and does not need dependency arrays:</p>
+<p><strong>But try composition before memoisation</strong>: it costs nothing and needs no dependency arrays:</p>
 <pre><code>// Pattern 1: move the state DOWN, so the expensive tree is not in its render path
 function Parent() {
   return &lt;&gt;&lt;Counter /&gt;&lt;ExpensiveTree /&gt;&lt;/&gt;;   // Counter owns its own state now
@@ -40,8 +40,8 @@ function Wrapper({ children }) {
 <tr><td><code>useCallback</code></td><td>A function identity</td><td>Same, only useful if the consumer is memoised</td></tr>
 <tr><td><code>useTransition</code></td><td>—</td><td>Marks an update non-urgent so typing stays responsive</td></tr>
 </table>
-<p><strong>The context trap:</strong> every consumer of a context re-renders when the provider's <em>value</em> changes, and <code>value={{ user, setUser }}</code> is a new object every render. Memoise the value, or split into two contexts (one for the rarely-changing data, one for the setters, which never change).</p>
-<p><strong>What to say about React 19:</strong> "The React Compiler auto-memoises, so most manual <code>useMemo</code>/<code>useCallback</code> becomes unnecessary. Until it is in the project, my rule is still: measure with the Profiler first. Memoising everything adds real overhead and a lot of dependency-array bugs for no gain. The honest answer is that most re-renders are cheap and only the ones the Profiler flags are worth fixing."</p>`
+<p><strong>The context trap:</strong> every component that reads a context re-renders when the provider's <em>value</em> changes, and <code>value={{ user, setUser }}</code> is a new object on every render. Memoise the value, or split it into two contexts (one for the data that rarely changes, one for the setters, which never change).</p>
+<p><strong>What to say about React 19:</strong> "The React Compiler memoises for you, so most hand-written <code>useMemo</code>/<code>useCallback</code> becomes unnecessary. Until the project uses it, my rule is still to measure with the Profiler first. Memoising everything adds real overhead and lots of dependency-array bugs for no gain. The honest answer is that most re-renders are cheap, and only the ones the Profiler points out are worth fixing."</p>`
 },
 {
   q: "How do you fetch data in React without race conditions or memory leaks?",
@@ -74,7 +74,7 @@ useEffect(() =&gt; {
   load().then(d =&gt; { if (!ignore) setData(d); });
   return () =&gt; { ignore = true; };
 }, [id]);</code></pre>
-<p>Do not hand-roll this. A data library gives you request deduplication, caching, background refetch, retry, pagination and stale-while-revalidate: hundreds of lines you would otherwise write badly.</p>
+<p>Do not build this yourself. A data library gives you merged duplicate requests, caching, background refreshing, retries, pagination and stale-while-revalidate: hundreds of lines you would otherwise write badly.</p>
 <pre><code>// TanStack Query — the same feature in four lines, with caching
 const { data, isPending, error } = useQuery({
   queryKey: ['search', query],           // the key IS the cache identity
@@ -102,13 +102,13 @@ const { mutate } = useMutation({
 <tr><td>Stale value inside the callback</td><td>A closure captured an old render's variable: add it to the deps or use a ref</td></tr>
 <tr><td>"Cannot update state on unmounted component"</td><td>Missing cleanup (React 18+ no longer warns, but the leak is real)</td></tr>
 </table>
-<p><strong>And the framing that scores:</strong> "In a modern app I would not use <code>useEffect</code> for data fetching at all: server components or a route loader fetch on the server, which removes the client waterfall entirely. <code>useEffect</code> is for synchronising with something outside React, not for loading data."</p>`
+<p><strong>And the way of putting it that scores:</strong> "In a modern app I would not use <code>useEffect</code> to fetch data at all. Server components or a route loader fetch on the server, which removes the chain of requests in the browser completely. <code>useEffect</code> is for keeping in sync with something outside React, not for loading data."</p>`
 },
 {
   q: "How do you manage state in a large React application?",
   level: "advanced", tags: ["state", "architecture"],
   companies: ["Amazon", "Meta", "Flipkart", "Adobe", "Walmart", "Swiggy", "EPAM"],
-  a: `<p><strong>The first move is to classify the state</strong>, because most "state management" problems are really one category being handled with the wrong tool:</p>
+  a: `<p><strong>The first step is to sort the state into kinds</strong>, because most "state management" problems are really one kind of state being handled with the wrong tool:</p>
 <table>
 <tr><th>Kind</th><th>Example</th><th>Right tool</th></tr>
 <tr><td><strong>Server cache</strong></td><td>Orders fetched from an API</td><td>TanStack Query / RTK Query, <em>not</em> Redux by hand</td></tr>
@@ -117,7 +117,7 @@ const { mutate } = useMutation({
 <tr><td><strong>Form state</strong></td><td>The in-progress values</td><td>React Hook Form: uncontrolled, avoids per-keystroke renders</td></tr>
 <tr><td><strong>Global client state</strong></td><td>Theme, auth session, cart</td><td>Context (rarely changing) or Zustand/Jotai</td></tr>
 </table>
-<p><strong>The observation that matters:</strong> the majority of what teams put in Redux is server cache. Once that moves to a query library, the genuinely global client state left over is usually small enough for Context or Zustand, and the Redux boilerplate disappears.</p>
+<p><strong>The point that matters:</strong> most of what teams put in Redux is server cache. Once that moves to a query library, the truly global client state that is left is usually small enough for Context or Zustand, and the Redux boilerplate disappears.</p>
 <pre><code>// Zustand — no provider, no boilerplate, selectors prevent over-rendering
 const useCart = create&lt;CartState&gt;((set) =&gt; ({
   items: [],
@@ -140,8 +140,8 @@ function reducer(state: State, action: Action): State {
 // Beats five useState calls: impossible combinations (saving AND error) cannot exist.</code></pre>
 <p><strong>Two principles to state:</strong></p>
 <ul>
-<li><strong>Keep state as local as possible.</strong> Lift it only when a second component genuinely needs it. Global-by-default makes every change a potential app-wide re-render and makes components untestable in isolation.</li>
-<li><strong>Do not duplicate derived state.</strong> If <code>total</code> can be computed from <code>items</code>, compute it during render: storing it creates two sources of truth that drift.</li>
+<li><strong>Keep state as local as possible.</strong> Lift it up only when a second component really needs it. Making things global by default means every change can re-render the whole app, and components cannot be tested on their own.</li>
+<li><strong>Do not store state you can work out.</strong> If <code>total</code> can be calculated from <code>items</code>, calculate it during render. Storing it creates two sources of truth that drift apart.</li>
 </ul>`
 },
 {
@@ -161,11 +161,11 @@ function reducer(state: State, action: Action): State {
   <defs><marker id="r1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p>The virtual DOM is a lightweight JavaScript description of the UI. On each render React builds a new one, <strong>diffs it against the previous</strong>, and applies only the differences to the real DOM. Direct DOM manipulation is not slow in itself: what is slow is the layout and paint work triggered by many uncoordinated writes, and batching avoids that.</p>
-<p><strong>The diff uses two heuristics</strong> to stay O(n) rather than O(n³):</p>
+<p>The virtual DOM is a lightweight JavaScript description of the UI. On each render, React builds a new one, <strong>compares it with the previous one</strong>, and applies only the differences to the real DOM. Changing the DOM directly is not slow in itself. What is slow is the layout and paint work caused by lots of uncoordinated changes, and batching avoids that.</p>
+<p><strong>The comparison uses two shortcuts</strong> to stay O(n) instead of O(n³):</p>
 <ol>
-<li><strong>Different element types produce different trees.</strong> Changing <code>&lt;div&gt;</code> to <code>&lt;span&gt;</code> unmounts the whole subtree and rebuilds it, all state inside is lost.</li>
-<li><strong>Keys identify children across renders.</strong> Without them React matches list children by position.</li>
+<li><strong>Different element types give different trees.</strong> Changing <code>&lt;div&gt;</code> to <code>&lt;span&gt;</code> unmounts the whole subtree and rebuilds it, and all the state inside is lost.</li>
+<li><strong>Keys identify children from one render to the next.</strong> Without them, React matches list children by their position.</li>
 </ol>
 <pre><code>// The index-as-key bug, with a concrete failure
 const [items, setItems] = useState(['Apple', 'Banana', 'Cherry']);
@@ -186,6 +186,6 @@ const [items, setItems] = useState(['Apple', 'Banana', 'Cherry']);
 <tr><td>Array index</td><td>Only if the list never reorders, filters or deletes</td></tr>
 <tr><td><code>Math.random()</code></td><td>Never: remounts every row on every render, the worst case</td></tr>
 </table>
-<p><strong>The trick worth knowing:</strong> because a key change remounts a component, you can use it deliberately: <code>&lt;ProfileForm key={userId} /&gt;</code> resets the entire form when you switch user, with no reset logic at all.</p>`
+<p><strong>The trick worth knowing:</strong> because changing a key remounts a component, you can use it on purpose: <code>&lt;ProfileForm key={userId} /&gt;</code> resets the whole form when you switch user, with no reset code at all.</p>`
 }
 ]);

@@ -1,5 +1,5 @@
 registerCode("classic-concurrency", {
-intro: `<p>These are the puzzles interviewers reach for when they want to see whether you can reason about ordering rather than recite API names. Each one is small, and each has a specific trap.</p>
+intro: `<p>These are the puzzles interviewers choose when they want to see whether you can reason about the order things happen in, rather than recite API names. Each one is small, and each has its own trap.</p>
 <table>
 <tr><th>Puzzle</th><th>What it really tests</th></tr>
 <tr><td>Print in order</td><td>Signalling between threads</td></tr>
@@ -12,14 +12,14 @@ intro: `<p>These are the puzzles interviewers reach for when they want to see wh
 <tr><td>Web crawler</td><td>Knowing when concurrent work is finished</td></tr>
 <tr><td>Rate limiter</td><td>Time plus shared state</td></tr>
 </table>
-<p><strong>The rule that solves most of them:</strong> always wait in a <code>while</code> loop testing a predicate, never an <code>if</code>. A thread can wake without being signalled, and even a genuine signal does not guarantee the condition still holds once the lock is reacquired: another thread may have consumed it first.</p>`,
+<p><strong>The rule that solves most of them:</strong> always wait inside a <code>while</code> loop that tests a condition, never an <code>if</code>. A thread can wake up without being signalled, and even a real signal does not guarantee the condition is still true once the lock is taken back, because another thread may have used it up first.</p>`,
 questions: [
 {
   slug: "print-in-order", n: 190, title: "Print in Order", difficulty: "easy",
   statement: `<p>Three threads call <code>first()</code>, <code>second()</code> and <code>third()</code> in any order. Ensure the output is always first, second, third.</p>`,
   approaches: [
     { name: "Semaphores as gates", time: "—", space: "O(1)", best: true,
-      note: "Start each gate closed and open it when its predecessor finishes. Clean, and it generalises to any number of stages.",
+      note: "Start each gate closed, and open it when the step before it finishes. Clean, and it works for any number of steps.",
       java: `public class Foo {
     private final Semaphore gateSecond = new Semaphore(0);   // closed
     private final Semaphore gateThird = new Semaphore(0);    // closed
@@ -60,7 +60,7 @@ class Foo:
         self._gate_third.acquire()
         print_third()` },
     { name: "Latches", time: "—", space: "O(1)",
-      note: "Same shape with CountDownLatch. Slightly clearer intent. A latch is explicitly one-shot, where a semaphore could be released more than once.",
+      note: "The same shape with CountDownLatch, which shows the intent a little more clearly: a latch can only be opened once, while a semaphore could be released more than once.",
       java: `public class Foo {
     private final CountDownLatch firstDone = new CountDownLatch(1);
     private final CountDownLatch secondDone = new CountDownLatch(1);
@@ -98,14 +98,14 @@ class Foo:
         self._second_done.wait()
         r()` }
   ],
-  note: `<p>A busy-wait on a <code>volatile</code> flag would also "work" and is the wrong answer: it burns a core spinning. Say why you rejected it: that reasoning is what is being graded.</p>`
+  note: `<p>Spinning in a loop on a <code>volatile</code> flag would also "work", and it is the wrong answer: it keeps a CPU core busy doing nothing. Say why you rejected it, because that reasoning is what is being marked.</p>`
 },
 {
   slug: "odd-even-threads", n: 191, title: "Two Threads Take Turns: Odd and Even", difficulty: "medium",
   statement: `<p>One thread prints odd numbers, another prints even, strictly alternating up to n.</p>`,
   approaches: [
     { name: "Condition variable with a turn flag", time: "—", space: "O(1)", best: true,
-      note: "Shared state says whose turn it is. Each thread waits WHILE it is not its turn, prints, flips the flag, and signals. The while loop is not optional.",
+      note: "Shared state says whose turn it is. Each thread waits WHILE it is not its turn, then prints, flips the flag, and signals. The while loop is not optional.",
       java: `public class OddEven {
     private final Object lock = new Object();
     private int value = 1;
@@ -167,15 +167,15 @@ class OddEven:
                 self._value += 1
                 self._cond.notify_all()` }
   ],
-  note: `<p><strong>The termination trap:</strong> when the counter passes <code>max</code>, the waiting thread must be woken and must re-check, or it waits forever for a turn that will never come. That is why the predicate includes <code>value &gt; max</code> and why <code>notifyAll</code> is called on the way out.</p>
-<p>Prefer <code>notifyAll</code> to <code>notify</code> here. With only two threads either works, but <code>notify</code> can wake the wrong one in the general case and stall the whole exchange.</p>`
+  note: `<p><strong>The trap at the end:</strong> when the counter passes <code>max</code>, the waiting thread must be woken and must check again, or it waits forever for a turn that will never come. That is why the condition includes <code>value &gt; max</code>, and why <code>notifyAll</code> is called on the way out.</p>
+<p>Prefer <code>notifyAll</code> to <code>notify</code> here. With only two threads either works, but in general <code>notify</code> can wake the wrong thread and stall the whole exchange.</p>`
 },
 {
   slug: "fizzbuzz-threads", n: 192, title: "FizzBuzz With Four Threads", difficulty: "medium",
   statement: `<p>Four threads, fizz, buzz, fizzbuzz and number, cooperate to print FizzBuzz from 1 to n in order.</p>`,
   approaches: [
     { name: "One shared counter, four predicates", time: "—", space: "O(1)", best: true,
-      note: "Each thread waits until the counter is a value it owns. Only one predicate can be true at a time, so exactly one thread proceeds per number.",
+      note: "Each thread waits until the counter is a value that belongs to it. Only one condition can be true at a time, so exactly one thread goes ahead for each number.",
       java: `public class FizzBuzz {
     private final int n;
     private final Object lock = new Object();
@@ -251,15 +251,15 @@ class FizzBuzz:
     def number(self, p) -> None:
         self._run(lambda i: i % 3 != 0 and i % 5 != 0, p)` }
   ],
-  note: `<p>Check the multiple of 15 <em>first</em>, or exclude it from the others as done here: otherwise fizz and buzz both claim it and the ordering breaks. The same precedence bug as single-threaded FizzBuzz, now with a race on top.</p>
-<p>Every thread must <code>notifyAll</code> before returning at the end, or the other three wait forever on a counter that will never advance.</p>`
+  note: `<p>Check for multiples of 15 <em>first</em>, or leave them out of the other checks as done here. Otherwise fizz and buzz both claim the number and the order breaks. It is the same ordering bug as single-threaded FizzBuzz, with a race on top.</p>
+<p>Every thread must call <code>notifyAll</code> before it returns at the end, or the other three wait forever on a counter that will never move.</p>`
 },
 {
   slug: "building-h2o", n: 193, title: "Building H₂O", difficulty: "medium",
-  statement: `<p>Hydrogen and oxygen threads arrive arbitrarily. Release them only in groups of two hydrogen and one oxygen.</p>`,
+  statement: `<p>Hydrogen and oxygen threads arrive in any order. Let them through only in groups of two hydrogen and one oxygen.</p>`,
   approaches: [
     { name: "Semaphores plus a barrier", time: "—", space: "O(1)", best: true,
-      note: "Two hydrogen permits and one oxygen permit control who may enter a group; a three-party barrier holds them until the molecule is complete before any of them leaves.",
+      note: "Two hydrogen permits and one oxygen permit control who may join a group, and a barrier for three holds them all until the molecule is complete, before any of them leaves.",
       java: `public class H2O {
     private final Semaphore hydrogen = new Semaphore(2);   // 2 at a time
     private final Semaphore oxygen = new Semaphore(1);     // 1 at a time
@@ -313,15 +313,15 @@ class H2O:
         finally:
             self._oxygen.release()` }
   ],
-  note: `<p>Both mechanisms are needed and they do different jobs. The <strong>semaphores</strong> control who may join the current molecule; the <strong>barrier</strong> stops anyone leaving until all three have arrived. Drop the barrier and two hydrogens could be emitted before any oxygen shows up.</p>
-<p>Release the permit only <em>after</em> the barrier, in a <code>finally</code>: releasing earlier lets a fourth thread into a molecule that is still forming.</p>`
+  note: `<p>Both tools are needed, and they do different jobs. The <strong>semaphores</strong> control who may join the current molecule; the <strong>barrier</strong> stops anyone leaving until all three have arrived. Remove the barrier, and two hydrogens could leave before any oxygen turns up.</p>
+<p>Release the permit only <em>after</em> the barrier, in a <code>finally</code>. Releasing it earlier lets a fourth thread into a molecule that is still forming.</p>`
 },
 {
   slug: "dining-philosophers", n: 194, title: "Dining Philosophers", difficulty: "hard",
   statement: `<p>Five philosophers sit in a circle with one fork between each pair. Each needs both neighbouring forks to eat. Prevent deadlock and starvation.</p>`,
   approaches: [
     { name: "Everyone grabs left first", time: "—", space: "O(1)",
-      note: "DEADLOCKS. If all five pick up their left fork simultaneously, every fork is held and every philosopher waits forever for their right. The textbook circular wait.",
+      note: "DEADLOCKS. If all five pick up their left fork at the same moment, every fork is taken and every philosopher waits forever for their right one. The textbook circular wait.",
       java: `// BROKEN: every philosopher takes left then right
 synchronized (forks[i]) {                    // left
     synchronized (forks[(i + 1) % 5]) {      // right
@@ -333,7 +333,7 @@ with forks[i]:
     with forks[(i + 1) % 5]:
         eat()` },
     { name: "Break the symmetry", time: "—", space: "O(1)", best: true,
-      note: "Make one philosopher pick up right first. That single asymmetry breaks the cycle, with no circular wait, deadlock is impossible.",
+      note: "Make one philosopher pick up the right fork first. That one difference breaks the cycle, and with no circular wait, deadlock is impossible.",
       java: `public void dine(int id) throws InterruptedException {
     Lock left = forks[id];
     Lock right = forks[(id + 1) % 5];
@@ -360,7 +360,7 @@ def dine(philosopher_id: int, forks: list[threading.Lock]) -> None:
         with second:
             eat()` },
     { name: "Limit how many sit down", time: "—", space: "O(1)",
-      note: "Allow only four philosophers at the table at once. With five forks and four diners, at least one can always get both. A pigeonhole argument rather than an ordering one.",
+      note: "Let only four philosophers sit at the table at a time. With five forks and four diners, at least one of them can always get both forks. This works by counting, not by ordering.",
       java: `private final Semaphore seats = new Semaphore(4);    // one fewer than forks
 
 public void dine(int id) throws InterruptedException {
@@ -385,15 +385,15 @@ def dine(philosopher_id: int, forks: list[threading.Lock]) -> None:
             with forks[(philosopher_id + 1) % len(forks)]:
                 eat()` }
   ],
-  note: `<p>Both fixes attack a different Coffman condition: reversing the order breaks <strong>circular wait</strong>; limiting the seats breaks <strong>hold and wait</strong>. Naming which condition you are breaking is what turns a memorised trick into an argument.</p>
-<p><strong>Deadlock-free is not starvation-free.</strong> A philosopher can still be repeatedly unlucky. Fair locks or an explicit queue fix that, at a throughput cost.</p>`
+  note: `<p>The two fixes break different Coffman conditions: reversing the order breaks <strong>circular wait</strong>, and limiting the seats breaks <strong>hold and wait</strong>. Naming which condition you are breaking is what turns a memorised trick into an argument.</p>
+<p><strong>Free of deadlock does not mean free of starvation.</strong> One philosopher can still be unlucky again and again. Fair locks or an explicit queue fix that, at some cost to throughput.</p>`
 },
 {
   slug: "bounded-blocking-queue", n: 195, title: "Build a Bounded Blocking Queue", difficulty: "medium",
   statement: `<p>Implement a thread-safe queue with a fixed capacity: <code>put</code> blocks when full, <code>take</code> blocks when empty.</p>`,
   approaches: [
     { name: "One lock, two conditions", time: "O(1)", space: "O(capacity)", best: true,
-      note: "Two separate conditions so a producer waiting for space is not woken by another producer. Using one condition for both works but wakes threads that cannot proceed.",
+      note: "Two separate conditions, so a producer waiting for space is not woken up by another producer. One condition for both works, but wakes threads that cannot do anything yet.",
       java: `public class BoundedQueue<T> {
     private final Queue<T> items = new ArrayDeque<>();
     private final int capacity;
@@ -459,15 +459,15 @@ class BoundedQueue:
         with self._lock:
             return len(self._items)` }
   ],
-  note: `<p>Two conditions on <strong>one</strong> lock, not two locks. They guard the same state, so they must share a monitor or the waits and signals race.</p>
-<p><code>signal</code> rather than <code>signalAll</code> is safe here because each wake-up makes exactly one slot or item available, so waking one waiter is precisely right. With a single shared condition you would need <code>signalAll</code>, and most wakes would be wasted.</p>`
+  note: `<p>Two conditions on <strong>one</strong> lock, not two locks. They protect the same state, so they must share one monitor, or the waits and signals race each other.</p>
+<p><code>signal</code> is safe here instead of <code>signalAll</code>, because each wake-up frees exactly one slot or adds exactly one item, so waking one waiter is exactly right. With one shared condition you would need <code>signalAll</code>, and most wake-ups would be wasted.</p>`
 },
 {
   slug: "thread-safe-singleton", n: 196, title: "Thread-Safe Singleton", difficulty: "medium",
-  statement: `<p>Create exactly one instance, lazily, safely, with no lock on the common path.</p>`,
+  statement: `<p>Create exactly one instance, only when first needed, safely, and without taking a lock on the common path.</p>`,
   approaches: [
     { name: "Naive lazy initialisation", time: "—", space: "O(1)",
-      note: "BROKEN. Two threads can both see null and both construct. Synchronising the whole method fixes it but locks on every single read forever.",
+      note: "BROKEN. Two threads can both see null and both create an instance. Synchronising the whole method fixes it, but then every single read takes a lock, forever.",
       java: `// BROKEN under concurrency
 public static Singleton getInstance() {
     if (instance == null) instance = new Singleton();    // race
@@ -486,7 +486,7 @@ def get_instance():
         _instance = Singleton()      # two threads can both get here
     return _instance` },
     { name: "Double-checked locking with volatile", time: "—", space: "O(1)",
-      note: "No lock on the fast path. The volatile is MANDATORY: object construction is allocate, initialise, assign, and the last two can be reordered, so another thread could see a non-null reference to a half-built object.",
+      note: "No lock on the fast path. The volatile is REQUIRED: creating an object means allocate, initialise, assign, and the last two can be swapped, so another thread could see a non-null reference to a half-built object.",
       java: `public class Singleton {
     private static volatile Singleton instance;      // volatile REQUIRED
 
@@ -514,7 +514,7 @@ class Singleton:
                     cls._instance = cls()
         return cls._instance` },
     { name: "Let the class loader do it", time: "—", space: "O(1)", best: true,
-      note: "The JVM already guarantees a class is initialised exactly once, safely. The holder class loads on first access, so it is still lazy, with no lock, no volatile and nothing to get wrong.",
+      note: "The JVM already guarantees that a class is initialised exactly once, safely. The holder class is loaded the first time it is used, so it is still lazy, with no lock, no volatile, and nothing to get wrong.",
       java: `public class Singleton {
     private Singleton() {}
 
@@ -543,15 +543,15 @@ instance = _Config()      # created once, on first import
 
 # elsewhere:  from config import instance` }
   ],
-  note: `<p><strong>Why double-checked locking needs volatile:</strong> <code>new Singleton()</code> is three steps: allocate, run the constructor, assign the reference. Steps 2 and 3 may be reordered, so another thread can see a non-null reference to an object whose fields are still zero. <code>volatile</code> forbids that reordering.</p>
-<p>The holder idiom is the better answer precisely because it has none of that subtlety. It delegates the hard part to a guarantee the JVM already makes.</p>`
+  note: `<p><strong>Why double-checked locking needs volatile:</strong> <code>new Singleton()</code> is three steps: allocate memory, run the constructor, assign the reference. Steps 2 and 3 can be swapped, so another thread can see a non-null reference to an object whose fields are still zero. <code>volatile</code> forbids that reordering.</p>
+<p>The holder idiom is the better answer exactly because it has none of that subtlety. It hands the hard part to a guarantee the JVM already makes.</p>`
 },
 {
   slug: "concurrent-crawler", n: 197, title: "Concurrent Web Crawler", difficulty: "hard",
   statement: `<p>Crawl pages in parallel, visit each URL once, and terminate when everything reachable has been fetched.</p>`,
   approaches: [
     { name: "Shared visited set plus a task counter", time: "—", space: "O(urls)", best: true,
-      note: "The hard part is not the crawling, it is knowing when to STOP. The queue being empty does not mean the work is done, because a running task may still add more.",
+      note: "The hard part is not the crawling; it is knowing when to STOP. An empty queue does not mean the work is finished, because a task that is still running may add more.",
       java: `public class Crawler {
     private final Set<String> seen = ConcurrentHashMap.newKeySet();
     private final AtomicInteger pending = new AtomicInteger();
@@ -606,15 +606,15 @@ async def crawl(start: str, workers: int = 16) -> set[str]:
         t.cancel()
     return seen` }
   ],
-  note: `<p><code>seen.add(url)</code> returning false is an <strong>atomic</strong> check-and-insert. Writing <code>if (!seen.contains(url)) seen.add(url)</code> is a race no matter how concurrent the set is, and it fetches some pages twice.</p>
-<p>The counter must be decremented in a <code>finally</code>. One task throwing without decrementing means the count never reaches zero and the crawl hangs forever.</p>`
+  note: `<p><code>seen.add(url)</code> returning false is an <strong>atomic</strong> check-and-insert. Writing <code>if (!seen.contains(url)) seen.add(url)</code> is a race however thread-safe the set is, and it fetches some pages twice.</p>
+<p>The counter must be decremented in a <code>finally</code>. If one task throws without decrementing it, the count never reaches zero, and the crawl hangs forever.</p>`
 },
 {
   slug: "rate-limiter", n: 198, title: "Rate Limiter", difficulty: "hard",
   statement: `<p>Allow at most N operations per time window, safely under concurrent access.</p>`,
   approaches: [
     { name: "Fixed window counter", time: "O(1)", space: "O(1)",
-      note: "Simplest, and it allows a burst of 2N across a window boundary, N at the end of one window and N at the start of the next.",
+      note: "The simplest, and it allows a burst of 2N around a window boundary: N at the end of one window and N at the start of the next.",
       java: `public class FixedWindowLimiter {
     private final int limit;
     private final long windowMillis;
@@ -657,7 +657,7 @@ class FixedWindowLimiter:
                 return True
             return False` },
     { name: "Token bucket", time: "O(1)", space: "O(1)", best: true,
-      note: "Tokens refill at a steady rate up to a cap. Allows a controlled burst up to the bucket size while holding the long-run average at the refill rate, which is what real APIs use.",
+      note: "Tokens are added back at a steady rate, up to a limit. It allows a controlled burst up to the size of the bucket, while keeping the long-run average at the refill rate. This is what real APIs use.",
       java: `public class TokenBucket {
     private final double capacity, refillPerSecond;
     private double tokens;
@@ -705,7 +705,7 @@ class TokenBucket:
                 return True
             return False` },
     { name: "Sliding window log", time: "O(n) per call", space: "O(n)",
-      note: "Keep the timestamp of every allowed call and drop those outside the window. Exact, with no boundary burst, but memory grows with the rate.",
+      note: "Keep the time of every allowed call, and drop the ones older than the window. Exact, with no burst at the boundary, but memory grows with the request rate.",
       java: `public class SlidingWindowLimiter {
     private final int limit;
     private final long windowMillis;
@@ -740,7 +740,7 @@ class SlidingWindowLimiter:
                 return True
             return False` }
   ],
-  note: `<p><strong>Use a monotonic clock.</strong> <code>System.currentTimeMillis</code> and <code>time.time</code> can jump backwards when NTP adjusts the system clock, which makes a limiter either stall or let everything through. <code>System.nanoTime</code> and <code>time.monotonic</code> never go backwards.</p>
-<p><strong>Distributed rate limiting is a different problem.</strong> Per-instance limits multiply by the number of instances, so the real limit is N × instances. A shared counter in Redis with a Lua script for atomicity is the usual answer, and it is the follow-up worth raising yourself.</p>`
+  note: `<p><strong>Use a monotonic clock.</strong> <code>System.currentTimeMillis</code> and <code>time.time</code> can jump backwards when NTP corrects the system clock, which makes a limiter either freeze or let everything through. <code>System.nanoTime</code> and <code>time.monotonic</code> never go backwards.</p>
+<p><strong>Rate limiting across many servers is a different problem.</strong> A limit on each instance gets multiplied by the number of instances, so the real limit becomes N × instances. A shared counter in Redis, with a Lua script to keep it atomic, is the usual answer, and it is a follow-up worth raising yourself.</p>`
 }
 ]});

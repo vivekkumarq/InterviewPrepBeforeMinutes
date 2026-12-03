@@ -3,7 +3,7 @@ appendTopic("java-8", [
   q: "What are Stream gatherers, and what problem do they solve?",
   level: "advanced", tags: ["streams", "modern-java", "java22"],
   companies: ["Amazon", "SAP", "Oracle", "Optum", "EPAM", "Goldman Sachs"],
-  a: `<p>Until recently the Stream API had a fixed set of intermediate operations. You could write a custom <em>terminal</em> operation with a <code>Collector</code>, but not a custom <em>intermediate</em> one, so windowing, running totals and stateful de-duplication all meant dropping out of the pipeline.</p>
+  a: `<p>Until recently, the Stream API had a fixed set of intermediate operations. You could write your own <em>terminal</em> operation with a <code>Collector</code>, but not your own <em>intermediate</em> one. So windowing, running totals and de-duplication that needed to remember things all meant leaving the pipeline.</p>
 <pre><code>// Gatherers (final in Java 24) fill that gap.
 // Built-ins cover the common cases:
 Stream.of(1,2,3,4,5)
@@ -43,7 +43,7 @@ static &lt;T&gt; Gatherer&lt;T, ?, T&gt; distinctConsecutive() {
 <tr><td>Can short-circuit</td><td>No</td><td><strong>Yes</strong>: <code>push</code> returning false stops upstream</td></tr>
 <tr><td>Keeps state</td><td>Yes, in the accumulator</td><td>Yes, and it is explicit and sequential-safe</td></tr>
 </table>
-<p><strong>Something like:</strong> "Most application code will use the four built-ins, fixed and sliding windows especially, for batching a stream into database round trips. Writing a custom gatherer is a library-author job. The thing worth knowing for an interview is <em>why</em> it exists: it is the missing half of the extension story that <code>Collector</code> started."</p>`
+<p><strong>Something like:</strong> "Most application code will use the four built-in ones, especially the fixed and sliding windows, for grouping a stream into batches of database calls. Writing your own gatherer is a job for library authors. The thing worth knowing for an interview is <em>why</em> it exists: it is the missing half of the extension story that <code>Collector</code> started."</p>`
 },
 {
   q: "How do you avoid the common Stream API performance mistakes?",
@@ -87,6 +87,6 @@ List&lt;String&gt; first3 = hugeList.stream()
 
 // anyMatch / allMatch / noneMatch all short-circuit — prefer them to
 // filter(...).count() &gt; 0, which processes everything.</code></pre>
-<p><strong>You could say:</strong> "Streams are for readability first. I reach for them when the pipeline expresses intent better than a loop, and I drop back to a loop in genuinely hot code where the profiler says it matters. A stream allocates a pipeline per call, and a <code>for</code> over an <code>int[]</code> does not. What I never do is guess: the difference is only visible under measurement."</p>`
+<p><strong>You could say:</strong> "Streams are about readability first. I use them when the pipeline shows what I mean better than a loop, and I go back to a loop in really busy code where the profiler says it matters. A stream creates a pipeline on every call, and a <code>for</code> over an <code>int[]</code> does not. What I never do is guess: the difference only shows up when you measure."</p>`
 }
 ]);

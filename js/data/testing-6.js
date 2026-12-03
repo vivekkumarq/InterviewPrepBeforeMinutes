@@ -3,7 +3,7 @@ appendTopic("testing", [
   q: "What is a flaky test, and how do you deal with one?",
   level: "advanced", hot: true, tags: ["flaky", "process", "production", "best-practice"],
   companies: ["Amazon", "Google", "Optum", "SAP", "ThoughtWorks", "Flipkart", "EPAM", "Maersk"],
-  a: `<p>A flaky test passes and fails on the same code. It is worse than a failing test, because it destroys the signal: once people expect red, nobody investigates red.</p>
+  a: `<p>A flaky test passes and fails on the same code. It is worse than a failing test, because it ruins the signal: once people expect red, nobody looks into red.</p>
 <table>
 <tr><th>Cause</th><th>Fix</th></tr>
 <tr><td><strong>Timing</strong>: <code>Thread.sleep</code>, races</td><td>Await a condition: <code>await().atMost(5, SECONDS).untilAsserted(...)</code></td></tr>
@@ -35,7 +35,7 @@ void order() { }                   // and the real bug ships
 <tr><td>Track flake rate as a metric</td><td>It is a health indicator for the whole suite</td></tr>
 <tr><td>Never retry to green in CI</td><td>It converts a signal into noise</td></tr>
 </table>
-<p><strong>You could say:</strong> "I treat a flaky test as a bug with the same severity as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising share of them are not test bugs at all. They are genuine race conditions that the test happened to expose and production will expose later, less conveniently."</p>`
+<p><strong>You could say:</strong> "I treat a flaky test as a bug just as serious as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising number of them are not test bugs at all. They are real race conditions that the test happened to expose, and that production will expose later, less conveniently."</p>`
 },
 {
   q: "What is Test-Driven Development, and do you actually use it?",
@@ -75,7 +75,7 @@ void order() { }                   // and the real bug ships
 //
 // Skipping step 1 means you never proved you fixed the reported problem —
 // only that the symptom you imagined went away.</code></pre>
-<p><strong>An honest answer beats a dogmatic one.</strong> Claiming strict TDD on everything is not credible, and interviewers know it. Something like: "I use it where the behaviour is clear enough to express as a test first, business rules, bug fixes, anything algorithmic. For exploratory work I spike first, then throw the spike away and rebuild it test-first. What I do not do is skip tests and promise to add them later, because that never happens."</p>
-<p><strong>The related idea to name:</strong> BDD moves the same cycle up a level, tests written in the language of the business (<code>Given/When/Then</code>), readable by a product owner. Useful where the requirements <em>are</em> the hard part; overhead where they are not.</p>`
+<p><strong>An honest answer beats a rigid one.</strong> Claiming strict TDD on everything is not believable, and interviewers know it. Something like: "I use it where the behaviour is clear enough to write as a test first: business rules, bug fixes, anything algorithmic. For exploratory work I build a quick throwaway version first, then delete it and rebuild it test-first. What I do not do is skip tests and promise to add them later, because that never happens."</p>
+<p><strong>The related idea to name:</strong> BDD moves the same cycle up a level, with tests written in the language of the business (<code>Given/When/Then</code>) that a product owner can read. It is useful where the requirements <em>are</em> the hard part, and extra overhead where they are not.</p>`
 }
 ]);

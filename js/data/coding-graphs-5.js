@@ -119,13 +119,13 @@ appendTopic("coding-graphs", [
   level: "advanced", hot: true, tags: ["mst", "kruskal", "prim", "union-find", "greedy"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Goldman Sachs", "Samsung", "Walmart"],
   a: `<div class="cx"><b>O(E log E) time</b><span>sorting the edges (Kruskal)</span><b>O(V + E) space</b></div>
-<p>You have cities and the cost of building a road between some pairs. Choose roads so every city is reachable from every other, at the lowest total cost. That set of roads is a <strong>minimum spanning tree</strong> (MST): it connects all V nodes with exactly V − 1 edges and no cycles. Same problem: laying cable, connecting servers, "min cost to connect all points".</p>
+<p>You have cities, and the cost of building a road between some pairs of them. Pick roads so every city can reach every other city, for the lowest total cost. That set of roads is a <strong>minimum spanning tree</strong> (MST): it connects all V nodes with exactly V − 1 edges and no cycles. The same problem shows up as laying cable, connecting servers, or "min cost to connect all points".</p>
 <pre><code>Cities 0-3, possible roads (a, b, cost):
   (0,1,1)  (1,2,2)  (0,2,3)  (2,3,4)  (1,3,5)
 
 MST: 0-1 (1) + 1-2 (2) + 2-3 (4) = 7
 0-2 (3) is skipped: 0 and 2 are already connected through 1.</code></pre>
-<p><strong>Kruskal:</strong> sort all edges by cost, then take each edge if it joins two parts that are not yet connected. "Already connected?" is exactly what Union-Find answers in near-constant time.</p>
+<p><strong>Kruskal:</strong> sort all the edges by cost, then take each edge if it joins two parts that are not connected yet. "Are these already connected?" is exactly what Union-Find answers, almost instantly.</p>
 <pre><code>static int kruskal(int n, int[][] edges) {        // edges: {a, b, cost}
     Arrays.sort(edges, Comparator.comparingInt(e -&gt; e[2]));
     int[] parent = new int[n];
@@ -146,7 +146,7 @@ static int find(int[] p, int x) {
     while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }   // path halving
     return x;
 }</code></pre>
-<p><strong>Prim:</strong> grow one tree from any start node. Repeatedly add the cheapest edge that leaves the tree, using a priority queue.</p>
+<p><strong>Prim:</strong> grow one tree from any starting node. Keep adding the cheapest edge that leads out of the tree, using a priority queue.</p>
 <pre><code>static int prim(int n, List&lt;List&lt;int[]&gt;&gt; adj) {   // adj.get(u) = list of {v, cost}
     boolean[] inTree = new boolean[n];
     PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingInt(x -&gt; x[1]));
@@ -170,23 +170,23 @@ static int find(int[] p, int x) {
 <tr><td>Best for</td><td>Sparse graphs; edges already listed</td><td>Dense graphs; "all points" problems where every pair is an edge</td></tr>
 <tr><td>Time</td><td>O(E log E)</td><td>O(E log V) with a heap</td></tr>
 </table>
-<p><strong>Why greedy works here</strong> (the "cut property"): split the nodes into any two groups; the cheapest edge crossing between them must be in some MST. Both algorithms only ever add such an edge, so they cannot go wrong.</p>
-<p><strong>Do not confuse it with shortest paths:</strong> an MST minimises the <em>total</em> cost of the network, not the distance between two particular nodes. The path between two cities in the MST can be much longer than their direct shortest path. Dijkstra answers that question instead.</p>`
+<p><strong>Why greedy works here</strong> (the "cut property"): split the nodes into any two groups. The cheapest edge between the two groups must be in some MST. Both algorithms only ever add an edge like that, so they cannot go wrong.</p>
+<p><strong>Do not mix it up with shortest paths:</strong> an MST makes the <em>total</em> cost of the network as small as possible, not the distance between two particular nodes. The route between two cities in the MST can be much longer than their shortest direct path. Dijkstra answers that question instead.</p>`
 },
 {
   q: "Work out an alien alphabet from a sorted list of words (topological sort)",
   level: "advanced", hot: true, tags: ["topological-sort", "graphs", "kahn", "hard"],
   companies: ["Google", "Meta", "Amazon", "Airbnb", "Uber", "Microsoft", "Pinterest"],
-  a: `<div class="cx"><b>O(C) time</b><span>C = total characters in all words</span><b>O(1) space</b><span>at most 26 letters and their edges</span></div>
-<p>An alien language uses English letters in a different order. You get a dictionary sorted in <em>their</em> order, for example <code>["wrt", "wrf", "er", "ett", "rftt"]</code>, and must return a valid letter order, here <code>"wertf"</code>. Return <code>""</code> if the input is contradictory.</p>
-<p><strong>Step 1: turn it into a graph.</strong> Compare each pair of neighbouring words. The first position where they differ tells you one letter comes before another. Nothing after that position tells you anything.</p>
+  a: `<div class="cx"><b>O(C) time</b><span>C is the total number of characters in all the words</span><b>O(1) space</b><span>at most 26 letters and their edges</span></div>
+<p>An alien language uses English letters in a different order. You get a dictionary sorted in <em>their</em> order, for example <code>["wrt", "wrf", "er", "ett", "rftt"]</code>, and must return a valid order for the letters, here <code>"wertf"</code>. Return <code>""</code> if the input contradicts itself.</p>
+<p><strong>Step 1: turn it into a graph.</strong> Compare each pair of words that sit next to each other. The first position where they differ tells you that one letter comes before another. Nothing after that position tells you anything.</p>
 <pre><code>wrt  vs wrf   first difference t / f   -&gt;  t before f
 wrf  vs er    w / e                    -&gt;  w before e
 er   vs ett   r / t                    -&gt;  r before t
 ett  vs rftt  e / r                    -&gt;  e before r
 
 Edges: t-&gt;f, w-&gt;e, r-&gt;t, e-&gt;r      Chain: w -&gt; e -&gt; r -&gt; t -&gt; f</code></pre>
-<p><strong>Step 2: topological sort</strong> (Kahn's algorithm): repeatedly output a letter with no remaining incoming edges.</p>
+<p><strong>Step 2: topological sort</strong> (Kahn's algorithm): keep outputting a letter that has no incoming edges left.</p>
 <pre><code>static String alienOrder(String[] words) {
     Map&lt;Character, Set&lt;Character&gt;&gt; adj = new HashMap&lt;&gt;();
     Map&lt;Character, Integer&gt; indegree = new HashMap&lt;&gt;();
@@ -227,6 +227,6 @@ Edges: t-&gt;f, w-&gt;e, r-&gt;t, e-&gt;r      Chain: w -&gt; e -&gt; r -&gt; t 
 <tr><td>Contradictions (a before b, b before a)</td><td>A cycle: the sort outputs fewer letters than exist, so return <code>""</code></td></tr>
 <tr><td>Comparing beyond the first difference</td><td>Wrong: later letters are not ordered by that comparison</td></tr>
 </table>
-<p><strong>The recognisable pattern:</strong> "some things must come before others" means a directed graph plus topological sort. Course schedules, build order, task dependencies and spreadsheet recalculation are all this problem with a different story around it.</p>`
+<p><strong>The pattern to recognise:</strong> "some things must come before others" means a directed graph plus a topological sort. Course schedules, build order, task dependencies and recalculating a spreadsheet are all this problem with a different story around it.</p>`
 }
 ]);

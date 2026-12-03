@@ -32,8 +32,8 @@ type Getters&lt;T&gt; = {
 };
 type OrderGetters = Getters&lt;{ id: string; total: number }&gt;;
 // { getId: () =&gt; string; getTotal: () =&gt; number }</code></pre>
-<p><strong>Where this is genuinely useful rather than clever:</strong> deriving types instead of duplicating them. An API client can infer response types from a route map; a form library can derive field names from a schema; an event emitter can type its listeners from an event map. In every case the compiler catches a mismatch that would otherwise be a runtime bug.</p>
-<p><strong>The caution worth voicing:</strong> deeply nested conditional types produce error messages that are genuinely unreadable, and slow the compiler noticeably on large codebases. I keep advanced type gymnastics to shared library boundaries where the payoff is real, and write plain, obvious types in application code. The next developer has to maintain it.</p>`
+<p><strong>Where this is really useful, and not just clever:</strong> building types from other types instead of copying them. An API client can work out its response types from a map of routes. A form library can get field names from a schema. An event emitter can type its listeners from a map of events. Each time, the compiler catches a mismatch that would otherwise be a runtime bug.</p>
+<p><strong>A word of caution:</strong> deeply nested conditional types produce error messages that are truly unreadable, and they slow the compiler down noticeably on big codebases. I keep fancy type tricks to shared library code where they really pay off, and write plain, obvious types in application code. The next developer has to maintain it.</p>`
 },
 {
   q: "How do you type an API client and handle unknown data safely?",
@@ -64,9 +64,9 @@ async function getOrder(id: string): Promise&lt;Order&gt; {
 // safeParse when you want to handle it rather than throw
 const result = OrderSchema.safeParse(data);
 if (!result.success) { logger.warn('contract violation', result.error.issues); }</code></pre>
-<p><strong>Why <code>as</code> is dangerous:</strong> a type assertion tells the compiler to stop checking. If the API returns <code>total</code> as a string, or omits <code>status</code>, TypeScript reports nothing and the failure surfaces later as <code>undefined is not a function</code> somewhere unrelated. Validating at the boundary converts a mysterious downstream crash into a precise, immediate error naming the field.</p>
-<p>Validate at every trust boundary: HTTP responses, <code>JSON.parse</code>, <code>localStorage</code>, URL parameters, environment variables, WebSocket messages. Inside that boundary, trust the types completely. That is what makes strict TypeScript actually meaningful rather than decorative.</p>
-<p><strong>Generating rather than hand-writing:</strong> if the API has an OpenAPI spec, generate the client and types from it (<code>openapi-typescript</code>, or OpenAPI Generator's <code>typescript-axios</code>) so the frontend cannot drift from the contract, and a breaking backend change becomes a compile error in CI.</p>`
+<p><strong>Why <code>as</code> is dangerous:</strong> a type assertion tells the compiler to stop checking. If the API sends <code>total</code> as a string, or leaves out <code>status</code>, TypeScript says nothing, and the failure shows up later as <code>undefined is not a function</code> somewhere unrelated. Checking the data where it comes in turns a confusing crash later on into a clear, immediate error that names the field.</p>
+<p>Check data everywhere it enters from outside: HTTP responses, <code>JSON.parse</code>, <code>localStorage</code>, URL parameters, environment variables and WebSocket messages. Inside that line, trust the types completely. That is what makes strict TypeScript really mean something, instead of being decoration.</p>
+<p><strong>Generate types instead of writing them by hand:</strong> if the API has an OpenAPI spec, generate the client and types from it (<code>openapi-typescript</code>, or OpenAPI Generator's <code>typescript-axios</code>). Then the frontend cannot drift away from the contract, and a breaking backend change becomes a compile error in CI.</p>`
 },
 {
   q: "What is the difference between unknown, any, never and void?",
@@ -107,8 +107,8 @@ function label(s: Status): string {
 
 // never as a return type — the function never completes normally
 function fail(msg: string): never { throw new Error(msg); }</code></pre>
-<p><strong>The practical rule:</strong> replace <code>any</code> with <code>unknown</code> in every signature that accepts arbitrary data. A caught error (<code>catch (e: unknown)</code> is the default under <code>useUnknownInCatchVariables</code>), a JSON payload, a third-party callback. It costs one narrowing check and eliminates a whole class of runtime failure.</p>
-<p><strong>The <code>never</code> exhaustiveness trick is worth emphasising</strong>: it turns "someone added an enum value and forgot to handle it" from a production bug into a compile error, in every switch across the codebase. That single pattern justifies discriminated unions on its own.</p>`
+<p><strong>The practical rule:</strong> use <code>unknown</code> instead of <code>any</code> wherever a function accepts data that could be anything: a caught error (<code>catch (e: unknown)</code> is the default under <code>useUnknownInCatchVariables</code>), a JSON payload, or a callback from a third-party library. It costs one narrowing check and removes a whole kind of runtime failure.</p>
+<p><strong>The <code>never</code> exhaustiveness trick deserves a mention:</strong> it turns "someone added an enum value and forgot to handle it" from a production bug into a compile error, in every switch across the codebase. That one pattern is reason enough to use discriminated unions.</p>`
 },
 {
   q: "How do modules, imports and tree-shaking work in modern JavaScript?",
@@ -125,7 +125,7 @@ const { heavyChart } = await import('./charts');  // code splitting
 
 // CommonJS — DYNAMIC, resolved at runtime
 const { formatMoney } = require('./money');       // cannot be statically analysed</code></pre>
-<p><strong>Why the static/dynamic distinction matters:</strong> ES module imports are resolved at <em>compile</em> time, so a bundler can build an exact dependency graph and remove code nothing imports, <strong>tree-shaking</strong>. CommonJS <code>require</code> can be called conditionally with a computed path, so the bundler must keep everything.</p>
+<p><strong>Why it matters that one is fixed and the other is not:</strong> ES module imports are worked out at <em>build</em> time, so a bundler can draw an exact map of what depends on what and drop code that nothing imports. This is called <strong>tree-shaking</strong>. A CommonJS <code>require</code> can be called inside an if statement with a path built at runtime, so the bundler has to keep everything.</p>
 <pre><code>// ✘ imports the entire library — often hundreds of kilobytes
 import _ from 'lodash';
 import * as dateFns from 'date-fns';
@@ -133,18 +133,18 @@ import * as dateFns from 'date-fns';
 // ✔ only what is used survives bundling
 import debounce from 'lodash/debounce';
 import { format } from 'date-fns';</code></pre>
-<p><strong>What breaks tree-shaking</strong>: worth knowing, because it explains most oversized bundles:</p>
+<p><strong>What stops tree-shaking</strong> is worth knowing, because it explains most oversized bundles:</p>
 <ul>
-<li><strong>Side effects at module scope.</strong> If importing a module runs code (registering a polyfill, mutating a prototype), the bundler cannot remove it. Declare <code>"sideEffects": false</code> in <code>package.json</code> when your package is genuinely pure.</li>
-<li><strong>CommonJS dependencies</strong>: a single CJS package in the graph can pull in everything.</li>
-<li><strong>Namespace imports</strong> and re-export barrels (<code>index.ts</code> re-exporting 200 modules) frequently defeat it.</li>
+<li><strong>Code that runs as soon as a module is imported.</strong> If importing a module does something (registers a polyfill, changes a prototype), the bundler cannot remove it. Set <code>"sideEffects": false</code> in <code>package.json</code> when your package really has no such code.</li>
+<li><strong>CommonJS dependencies</strong>: one CJS package in the mix can drag in everything.</li>
+<li><strong>Namespace imports</strong> and barrel files that re-export everything (an <code>index.ts</code> re-exporting 200 modules) often defeat it.</li>
 </ul>
-<p><strong>The practical workflow:</strong> analyse the bundle (<code>source-map-explorer</code>, <code>vite-bundle-visualizer</code>, webpack-bundle-analyzer), find the largest entries, and check whether each is imported correctly and actually needed. The usual finds are moment.js, a full icon set, and a chart library imported at the top level rather than lazily.</p>`
+<p><strong>How to deal with it in practice:</strong> look inside the bundle (<code>source-map-explorer</code>, <code>vite-bundle-visualizer</code>, webpack-bundle-analyzer), find the biggest pieces, and check whether each one is imported correctly and really needed. The usual culprits are moment.js, a whole icon set, and a chart library imported at the top level instead of loaded when needed.</p>`
 },
 {
   q: "What is the prototype chain and how does class inheritance work in JavaScript?",
   level: "advanced", tags: ["javascript", "fundamentals"],
-  a: `<p>JavaScript has no classes at runtime: <code>class</code> is syntax over <strong>prototypal inheritance</strong>. Every object has an internal link to another object (its prototype), and property lookup walks that chain until it finds the property or reaches <code>null</code>.</p>
+  a: `<p>JavaScript has no real classes at runtime: <code>class</code> is just nicer syntax for <strong>prototype-based inheritance</strong>. Every object has a hidden link to another object (its prototype), and looking up a property follows that chain of links until it finds the property or reaches <code>null</code>.</p>
 <pre><code>const order = new Order();
 // lookup: order -&gt; Order.prototype -&gt; Object.prototype -&gt; null
 
@@ -163,19 +163,19 @@ class RushOrder extends Order {
   constructor(total) { super(total); }            // super() MUST come first
   describe() { return \`RUSH: \${super.describe()}\`; }
 }</code></pre>
-<p>Methods live on the prototype and are <em>shared</em> by every instance. One function object, not one per instance. A method defined as a class <em>field</em> (<code>describe = () =&gt; {}</code>) is created per instance instead: more memory, but it binds <code>this</code> lexically, which is why React class components used that form for event handlers.</p>
-<p><strong>Practical consequences worth stating:</strong></p>
+<p>Methods live on the prototype and are <em>shared</em> by every instance: one function, not one per object. A method written as a class <em>field</em> (<code>describe = () =&gt; {}</code>) is created again for every instance instead. That uses more memory, but it fixes <code>this</code> to the instance, which is why React class components used that form for event handlers.</p>
+<p><strong>What this means in practice:</strong></p>
 <ul>
-<li><strong>Never mutate built-in prototypes</strong> (<code>Array.prototype.foo = ...</code>). It affects every array in the process, breaks <code>for...in</code>, and collides with future language features. This is how the "smoosh-gate" incident happened.</li>
-<li><strong><code>Object.create(null)</code></strong> creates an object with no prototype: useful as a dictionary, because it cannot be confused by an inherited <code>toString</code> or the <code>__proto__</code> key. This is also the defence against <strong>prototype pollution</strong>, a real vulnerability class where merging untrusted JSON containing <code>__proto__</code> modifies <code>Object.prototype</code> globally.</li>
-<li><strong><code>instanceof</code> walks the prototype chain</strong>, so it fails across realms (iframes, worker threads) where each has its own <code>Array</code>. Use <code>Array.isArray</code> instead.</li>
+<li><strong>Never change built-in prototypes</strong> (<code>Array.prototype.foo = ...</code>). It affects every array in the program, breaks <code>for...in</code>, and clashes with future language features. This is how the "smoosh-gate" incident happened.</li>
+<li><strong><code>Object.create(null)</code></strong> makes an object with no prototype. It is useful as a dictionary, because an inherited <code>toString</code> or a <code>__proto__</code> key cannot confuse it. It is also the defence against <strong>prototype pollution</strong>, a real kind of security hole where merging untrusted JSON that contains <code>__proto__</code> changes <code>Object.prototype</code> for the whole program.</li>
+<li><strong><code>instanceof</code> follows the prototype chain</strong>, so it fails across realms (iframes and worker threads), where each one has its own <code>Array</code>. Use <code>Array.isArray</code> instead.</li>
 </ul>`
 },
 {
   q: "What are the JavaScript memory management and garbage collection concepts?",
   level: "advanced", tags: ["javascript", "memory"],
-  a: `<p>JavaScript engines use <strong>mark-and-sweep</strong>: starting from roots (the global object, the current call stack, closures in scope), the collector marks everything reachable and frees the rest. Reference cycles are collected correctly, unlike naive reference counting.</p>
-<p><strong>The common leak sources in a browser application:</strong></p>
+  a: `<p>JavaScript engines use <strong>mark-and-sweep</strong>. Starting from the roots (the global object, the current call stack, and closures in scope), the collector marks everything it can reach and frees the rest. Objects that point at each other in a loop are still collected properly, unlike with simple reference counting.</p>
+<p><strong>The usual causes of leaks in a browser app:</strong></p>
 <pre><code>// 1. Forgotten timers — the closure keeps the whole component alive
 useEffect(() =&gt; {
   const id = setInterval(poll, 1000);
@@ -205,7 +205,7 @@ const metadata = new WeakMap();
 metadata.set(domNode, { clicks: 0 });
 // When domNode is removed and unreferenced, the entry disappears automatically.
 // Ideal for attaching data to objects you do not own.</code></pre>
-<p><strong>How to find a leak in practice:</strong> Chrome DevTools → Memory. Take a heap snapshot, exercise the suspected flow (navigate away and back several times), take another, and use the <strong>Comparison</strong> view to see what grew. Detached DOM nodes appear explicitly. The Performance panel's memory timeline shows whether the sawtooth returns to the same baseline. A rising baseline is the signature of a leak.</p>
-<p><strong>The single most common cause in SPAs</strong> is a subscription or listener registered on mount and never cleaned up, so every navigation leaves another copy of the component alive. That is exactly why <code>useEffect</code> returns a cleanup function and why Angular has <code>takeUntilDestroyed</code>.</p>`
+<p><strong>How to find a leak in practice:</strong> open Chrome DevTools → Memory. Take a heap snapshot, repeat the suspect action (navigate away and back several times), take another snapshot, and use the <strong>Comparison</strong> view to see what grew. Detached DOM nodes are listed by name. The memory timeline in the Performance panel shows whether the sawtooth drops back to the same level each time. A level that keeps rising is the sign of a leak.</p>
+<p><strong>The most common cause in single-page apps</strong> is a subscription or listener added when a component appears and never removed, so every navigation leaves one more copy of the component alive. That is exactly why <code>useEffect</code> returns a cleanup function, and why Angular has <code>takeUntilDestroyed</code>.</p>`
 }
 ]);

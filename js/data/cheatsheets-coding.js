@@ -5,13 +5,13 @@ registerSheet("coding-basics", [
 "// anagram: counts, O(n); sorting is O(n log n)\nint[] c = new int[26];\nfor (char ch : a.toCharArray()) c[ch-'a']++;\nfor (char ch : b.toCharArray()) if (--c[ch-'a'] < 0) return false;\n\n// first non-repeating character\nMap<Character,Integer> f = new LinkedHashMap<>();\nfor (char ch : s.toCharArray()) f.merge(ch, 1, Integer::sum);\n\n// duplicates\nSet<Integer> seen = new HashSet<>();\nfor (int x : a) if (!seen.add(x)) return x;" },
   { h: "Edge cases they check", t: "list", items: [
     "Empty string / empty array / single element",
-    "<code>null</code> input: ask whether it is possible",
-    "Negative numbers, and <code>Integer.MIN_VALUE</code> (its absolute value overflows)",
+    "<code>null</code> input: ask whether it can happen",
+    "Negative numbers, and <code>Integer.MIN_VALUE</code> (its absolute value does not fit in an int)",
     "Overflow: use <code>long</code>, or <code>lo + (hi-lo)/2</code>",
-    "Case sensitivity and Unicode: <code>charAt</code> is a UTF-16 <i>code unit</i>, not always a character",
+    "Upper/lower case and Unicode: <code>charAt</code> returns one UTF-16 <i>code unit</i>, which is not always a whole character",
     "Duplicates, and whether the input is already sorted"
   ]},
-  { h: "Say this", t: "quote", text: "State the brute force first. You then have a working solution to fall back on. Then name the bottleneck: what am I recomputing that I could remember?" }
+  { h: "Say this", t: "quote", text: "State the brute force first, so you have a working answer to fall back on. Then name the bottleneck: what am I working out again that I could remember instead?" }
 ]);
 
 registerSheet("coding-arrays", [
@@ -39,7 +39,7 @@ registerSheet("coding-arrays", [
 registerSheet("coding-linked-list", [
   { h: "The three primitives", t: "code", lang: "java", code:
 "// REVERSE\nListNode prev = null, cur = head;\nwhile (cur != null) { ListNode nx = cur.next; cur.next = prev; prev = cur; cur = nx; }\nreturn prev;\n\n// MIDDLE (slow/fast)\nListNode s = head, f = head;\nwhile (f != null && f.next != null) { s = s.next; f = f.next.next; }\n\n// CYCLE: Floyd, then find the entry\nwhile (f != null && f.next != null) {\n    s = s.next; f = f.next.next;\n    if (s == f) { s = head; while (s != f) { s = s.next; f = f.next; } return s; }\n}" },
-  { h: "Why the entry-finding works", t: "quote", text: "Meeting point is a distance k inside the cycle, where k is the distance from head to the cycle entry modulo the loop length. Restart one pointer at head, move both one step, and they meet at the entry." },
+  { h: "Why the entry-finding works", t: "quote", text: "The pointers meet k steps inside the cycle, where k is the distance from the head to the cycle's start, modulo the loop length. Move one pointer back to the head, step both one at a time, and they meet at the start of the cycle." },
   { h: "Dummy head", t: "code", lang: "java", code:
 "ListNode dummy = new ListNode(0, head);\n// Removes every 'is it the first node?' special case:\n// remove Nth from end, merge two lists, remove duplicates, partition.\nreturn dummy.next;" },
   { h: "Problem map", t: "table", rows: [
@@ -49,7 +49,7 @@ registerSheet("coding-linked-list", [
     ["Merge k sorted lists", "Min-heap, O(N log k)"],
     ["Remove Nth from end", "Two pointers n apart, one pass"],
     ["Palindrome list", "Find middle, reverse half, compare"],
-    ["Intersection of two lists", "Swap heads at the end, both walk a+b"],
+    ["Intersection of two lists", "When a pointer reaches the end, move it to the other list's head; both then walk a+b"],
     ["<b>LRU cache</b>", "<b>HashMap + doubly linked list</b>"],
     ["Copy list with random pointer", "Interleave copies, or a map"]
   ]},
@@ -66,14 +66,14 @@ registerSheet("coding-stack-queue", [
     ["Next smaller right", "Increasing", "current &lt; top"],
     ["Daily temperatures", "Decreasing indices", "Answer is the index difference"],
     ["Largest rectangle in histogram", "Increasing heights", "Width spans prev/next smaller"],
-    ["Trapping rain water", "Decreasing", "Each pop bounds a water layer"],
+    ["Trapping rain water", "Decreasing", "Each pop marks the top of one layer of water"],
     ["Stock span", "Decreasing", "Count consecutive smaller days"]
   ]},
   { h: "Sliding window maximum", t: "code", lang: "java", code:
 "Deque<Integer> dq = new ArrayDeque<>();          // indices, values decreasing\nfor (int i = 0; i < n; i++) {\n    if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();   // slid out\n    while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.pollLast();\n    dq.offerLast(i);\n    if (i >= k-1) out[i-k+1] = a[dq.peekFirst()];\n}\n// Anything smaller that arrived earlier can never win: store INDICES." },
   { h: "Min stack", t: "code", lang: "java", code:
 "void push(int x) {\n    data.push(x);\n    mins.push(mins.isEmpty() || x <= mins.peek() ? x : mins.peek());\n}\n// <= not < : duplicates of the minimum must each be recorded, or popping\n// one of them loses the minimum. Interviewers test push(2); push(2); pop()." },
-  { h: "Balanced brackets", t: "quote", text: "With one bracket type a counter is enough. With three, \"([)]\" has balanced counts and invalid nesting: that case is the whole reason the problem needs a stack. Use ArrayDeque, not Stack (which extends Vector and iterates the wrong way)." }
+  { h: "Balanced brackets", t: "quote", text: "With one kind of bracket, a counter is enough. With three kinds, \"([)]\" has balanced counts but bad nesting, and that case is the whole reason the problem needs a stack. Use ArrayDeque, not Stack (which extends Vector and iterates in the wrong order)." }
 ]);
 
 registerSheet("coding-trees", [
@@ -105,10 +105,10 @@ registerSheet("coding-graphs", [
 "for (int i = 0; i < n; i++) if (indeg[i] == 0) q.offer(i);\nwhile (!q.isEmpty()) {\n    int u = q.poll(); order[idx++] = u;\n    for (int v : adj.get(u)) if (--indeg[v] == 0) q.offer(v);\n}\nreturn idx == n ? order : NO_ORDER;   // fewer than n emitted -> CYCLE\n\n// Use a PriorityQueue for the lexicographically smallest order." },
   { h: "Cycle detection", t: "table", rows: [
     ["Graph", "Method"],
-    ["<b>Undirected</b>, DFS", "A visited neighbour that is <b>not the parent</b>"],
+    ["<b>Undirected</b>, DFS", "A visited neighbour that is <b>not the node you came from</b>"],
     ["<b>Undirected</b>, Union-Find", "<code>union</code> returns false, usually cleanest"],
-    ["<b>Directed</b>, DFS", "Back edge to a node still <b>on the stack</b> (3 colours)"],
-    ["<b>Directed</b>, BFS", "Kahn emits fewer than V nodes"]
+    ["<b>Directed</b>, DFS", "An edge back to a node that is still <b>on the current path</b> (3 colours)"],
+    ["<b>Directed</b>, BFS", "Kahn's algorithm outputs fewer than V nodes"]
   ]},
   { h: "Union-Find", t: "code", lang: "java", code:
 "int find(int x) {                        // path compression\n    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }\n    return x;\n}\nboolean union(int a, int b) {             // union by rank\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;           // already connected -> a CYCLE\n    if (rank[ra] < rank[rb]) { int t = ra; ra = rb; rb = t; }\n    p[rb] = ra;\n    if (rank[ra] == rank[rb]) rank[ra]++;\n    return true;\n}\n// O(α(n)), but you need BOTH optimisations; either alone gives O(log n)." },
@@ -118,16 +118,16 @@ registerSheet("coding-graphs", [
 
 registerSheet("coding-dp", [
   { h: "How to present a DP answer", t: "list", items: [
-    "Name the <b>state</b> in one sentence: “dp[i] is the max loot using the first i houses.”",
-    "Write the <b>recurrence</b> and justify each branch aloud.",
-    "State the <b>base cases</b> and the iteration order.",
-    "Only <i>then</i> mention the space optimisation."
+    "Describe the <b>state</b> in one sentence: “dp[i] is the most money you can take from the first i houses.”",
+    "Write the <b>formula</b>, and explain each branch out loud.",
+    "State the <b>base cases</b> and the order you fill the table in.",
+    "Only <i>then</i> mention how to save space."
   ]},
   { h: "Classic recurrences", t: "table", rows: [
     ["Problem", "Recurrence"],
     ["Climbing stairs", "<code>dp[i] = dp[i-1] + dp[i-2]</code>"],
     ["House robber", "<code>max(dp[i-1], dp[i-2] + a[i])</code>"],
-    ["House robber II (circular)", "Run it twice, excluding first / last"],
+    ["House robber II (circular)", "Run it twice: once without the first house, once without the last"],
     ["LCS", "match → <code>dp[i-1][j-1]+1</code>; else <code>max(up, left)</code>"],
     ["Edit distance", "match → diagonal; else <code>1 + min(all three)</code>"],
     ["Coin change (min)", "<code>dp[a] = min(dp[a], dp[a-c] + 1)</code>"],
@@ -140,28 +140,28 @@ registerSheet("coding-dp", [
 "// ✔ COMBINATIONS (1+2 counted once)      ✗ PERMUTATIONS (1+2 and 2+1)\nfor (int c : coins)                        for (int a = 1; a <= amt; a++)\n  for (int a = c; a <= amt; a++)             for (int c : coins)\n    dp[a] += dp[a-c];                          if (c <= a) dp[a] += dp[a-c];" },
   { h: "LIS in O(n log n)", t: "code", lang: "java", code:
 "List<Integer> tails = new ArrayList<>();\nfor (int x : nums) {\n    int i = Collections.binarySearch(tails, x);\n    if (i < 0) i = -(i + 1);\n    if (i == tails.size()) tails.add(x); else tails.set(i, x);\n}\nreturn tails.size();\n// tails is NOT the subsequence, only its LENGTH is meaningful.\n// Claiming otherwise is the standard way this question is failed." },
-  { h: "Complexity note", t: "quote", text: "Knapsack's O(n·W) is pseudo-polynomial, W is a value, not an input size. A capacity of 10⁹ is intractable with 3 items. Knapsack is NP-complete; the DP is efficient only when W is small." }
+  { h: "Complexity note", t: "quote", text: "Knapsack's O(n·W) is pseudo-polynomial: W is a value, not the size of the input. A capacity of 10⁹ is hopeless even with 3 items. Knapsack is NP-complete, and the DP is only fast when W is small." }
 ]);
 
 registerSheet("coding-greedy", [
   { h: "When greedy is correct", t: "list", items: [
-    "<b>Greedy choice property</b>: a locally optimal choice can build a global optimum.",
-    "<b>Optimal substructure</b>: what remains is the same problem, smaller.",
-    "Prove it with an <b>exchange argument</b>: any optimum can be modified to include my greedy choice without getting worse.",
-    "Try to break it with a 3–4 element counter-example <i>before</i> the interviewer does.",
-    "Coins [1,3,4], amount 6: greedy gives 4+1+1, optimal is 3+3. That is why coin change needs DP."
+    "<b>Greedy choice property</b>: the choice that looks best now can be part of the best overall answer.",
+    "<b>Optimal substructure</b>: what is left is the same problem, only smaller.",
+    "Prove it with an <b>exchange argument</b>: any best solution can be changed to include my greedy choice without getting worse.",
+    "Try to break it with a 3–4 element counterexample <i>before</i> the interviewer does.",
+    "Coins [1,3,4], amount 6: greedy gives 4+1+1, but the best is 3+3. That is why coin change needs DP."
   ]},
   { h: "Intervals, which sort key", t: "table", rows: [
     ["Goal", "Sort by", "Then"],
     ["Merge overlaps", "<b>start</b>", "Extend while <code>next.start ≤ cur.end</code>"],
-    ["Minimum rooms", "<b>start</b>", "Min-heap of end times, or a sweep line"],
+    ["Minimum rooms", "<b>start</b>", "A min-heap of end times, or a sweep line"],
     ["Most non-overlapping", "<b>end</b>", "Greedily keep the earliest finisher"],
     ["Min arrows to burst balloons", "<b>end</b>", "Same greedy"],
     ["Insert interval", "already sorted", "Three phases, O(n), no sort"]
   ]},
   { h: "Heap patterns", t: "table", rows: [
     ["Problem", "Heap"],
-    ["K <b>largest</b>", "<b>Min</b>-heap of size k. The root is what you evict"],
+    ["K <b>largest</b>", "A <b>min</b>-heap of size k. The root is what you throw out"],
     ["K smallest", "Max-heap of size k"],
     ["K closest points", "Max-heap on <i>squared</i> distance"],
     ["Kth largest in a stream", "Min-heap of size k. The root <i>is</i> the answer"],
@@ -171,7 +171,7 @@ registerSheet("coding-greedy", [
   ]},
   { h: "Greedy on arrays", t: "code", lang: "java", code:
 "// JUMP GAME: furthest reachable\nint furthest = 0;\nfor (int i = 0; i < n; i++) {\n    if (i > furthest) return false;\n    furthest = Math.max(furthest, i + a[i]);\n}\n\n// GAS STATION: restart wherever the tank goes negative\nif (tank < 0) { start = i + 1; tank = 0; }\nreturn total >= 0 ? start : -1;\n\n// CANDY, bidirectional constraint needs TWO passes\nleft-to-right, then right-to-left with Math.max to keep pass one." },
-  { h: "Building a heap", t: "quote", text: "Building a heap from n elements is O(n), not O(n log n), sifting down from the middle outwards means most nodes barely move. That is why new PriorityQueue<>(collection) beats n separate inserts." }
+  { h: "Building a heap", t: "quote", text: "Building a heap from n elements is O(n), not O(n log n): sifting down from the middle outwards means most nodes barely move. That is why new PriorityQueue<>(collection) beats n separate inserts." }
 ]);
 
 registerSheet("algorithms", [
@@ -183,7 +183,7 @@ registerSheet("algorithms", [
     ["Heap", "O(n log n)", "O(n log n)", "O(1)", "No"],
     ["Counting / Radix", "O(n+k) / O(d·n)", "same", "O(k)", "Yes"]
   ]},
-  { h: "Why Java ships two sorts", t: "quote", text: "Arrays.sort(int[]) uses dual-pivot quicksort, two equal ints are indistinguishable, so instability is unobservable. Arrays.sort(Object[]) uses TimSort because equal objects can differ in other fields, and sorting by department then name requires stability." },
+  { h: "Why Java ships two sorts", t: "quote", text: "Arrays.sort(int[]) uses dual-pivot quicksort: two equal ints cannot be told apart, so it does not matter that it is not stable. Arrays.sort(Object[]) uses TimSort, because equal objects can differ in other fields, and sorting by department and then by name needs a stable sort." },
   { h: "Binary search conventions", t: "code", lang: "java", code:
 "int mid = lo + (hi - lo) / 2;    // NEVER (lo+hi)/2: overflowed in the JDK\n                                  // itself for nine years\n\nwhile (lo <= hi)   // \"find an exact value\", inclusive range\nwhile (lo < hi)    // \"converge on a boundary\", answer is a[lo] at the end\n\n// BINARY SEARCH ON THE ANSWER. The pattern most people miss.\n// If the answer is monotonic and feasibility is cheap to test, search\n// the VALUE space: Koko bananas, ship packages, split array." },
   { h: "Bit tricks", t: "code", lang: "java", code:
@@ -194,7 +194,7 @@ registerSheet("algorithms", [
     ["Floyd tortoise/hare", "Cycle in a list, array or any iterated function", "O(n)/O(1)"],
     ["Boyer-Moore voting", "Majority element", "O(n)/O(1)"],
     ["Kadane", "Max subarray", "O(n)/O(1)"],
-    ["Reservoir sampling", "K random from an unknown-length stream", "O(n)/O(k)"],
+    ["Reservoir sampling", "K random items from a stream of unknown length", "O(n)/O(k)"],
     ["<b>Fisher-Yates</b>", "Uniform shuffle", "O(n)"],
     ["Fast exponentiation", "a^b mod m", "O(log b)"],
     ["KMP / LPS table", "Substring search, smallest repeating unit", "O(n+m)"]

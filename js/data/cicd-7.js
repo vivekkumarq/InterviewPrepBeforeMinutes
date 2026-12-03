@@ -95,7 +95,7 @@ appendTopic("cicd", [
   q: "Rebase or merge? And how do you recover when a rebase goes wrong?",
   level: "beginner", hot: true, tags: ["git", "rebase", "reflog", "must-know"],
   companies: ["Atlassian", "Microsoft", "Amazon", "Infosys", "TCS", "Accenture", "GitHub"],
-  a: `<p>Both combine work from two branches. They differ in the history they leave behind.</p>
+  a: `<p>Both bring together work from two branches. The difference is the history they leave behind.</p>
 <pre><code>Start:  main:     A---B---C
                        \\
         feature:        D---E
@@ -115,7 +115,7 @@ git merge main   (on feature)            git rebase main   (on feature)
 <tr><td>Safe on shared branches</td><td>Yes</td><td><strong>No</strong>: others still have the old commits</td></tr>
 <tr><td>Conflicts</td><td>Resolved once</td><td>Possibly once per replayed commit</td></tr>
 </table>
-<p>Rebase your <em>own</em> branch onto main to stay current before opening or updating a PR; never rebase a branch someone else has pulled; merge PRs into main (often as a squash merge, which turns the PR into one commit).</p>
+<p>Rebase your <em>own</em> branch onto main to stay up to date before opening or updating a PR. Never rebase a branch someone else has pulled. Merge PRs into main (often as a squash merge, which turns the whole PR into one commit).</p>
 <pre><code># Keep your branch current with main, cleanly
 git fetch origin
 git rebase origin/main
@@ -124,7 +124,7 @@ git rebase origin/main
 git push --force-with-lease    # needed after a rebase; refuses if someone else
                                # pushed to the branch meanwhile (plain --force
                                # would silently delete their work)</code></pre>
-<p><strong>When it goes wrong: the reflog.</strong> Git records every position <code>HEAD</code> has been at, including commits that no branch points to anymore. A "lost" commit after a bad rebase or reset is almost always still there for about 90 days.</p>
+<p><strong>When it goes wrong, use the reflog.</strong> Git records every place <code>HEAD</code> has been, including commits that no branch points to any more. A commit that seems "lost" after a bad rebase or reset is almost always still there for about 90 days.</p>
 <pre><code>git reflog
 # 4e1a9c2 HEAD@{0}: rebase (finish): returning to refs/heads/feature
 # 9b7d310 HEAD@{1}: rebase (pick): Add discount rules
@@ -148,8 +148,8 @@ git reset --hard c81f0aa         # or move the current branch back (only once yo
   q: "A secret was committed to the repository and pushed. What do you do in the next hour?",
   level: "advanced", hot: true, tags: ["secrets", "security", "incident-response", "git", "must-know"],
   companies: ["Amazon", "Microsoft", "Razorpay", "PhonePe", "Atlassian", "GitHub", "Goldman Sachs"],
-  a: `<p>This happens at every company eventually: an API key, database password or cloud access key ends up in a commit. The most common wrong answer is "delete the file and commit again". The secret is still in the history, and on a public repo automated scanners find new keys within minutes.</p>
-<p><strong>The order matters. Revoke first, clean up second.</strong></p>
+  a: `<p>This happens at every company sooner or later: an API key, database password or cloud access key ends up in a commit. The most common wrong answer is "delete the file and commit again". The secret is still in the history, and on a public repo, automated scanners find new keys within minutes.</p>
+<p><strong>The order matters. Revoke the secret first, clean up second.</strong></p>
 <table>
 <tr><th>#</th><th>Step</th><th>Why in this order</th></tr>
 <tr><td>1</td><td><strong>Revoke or rotate the secret now</strong>, at the provider (cloud console, payment gateway, database)</td><td>Once rotated, the leaked value is useless, whatever happens to the history. Everything else is secondary</td></tr>
@@ -166,7 +166,7 @@ git push --force --all
 git push --force --tags
 # GitHub also keeps cached views of old commits and pull requests. Ask
 # GitHub support to purge them for a sensitive leak.</code></pre>
-<p><strong>Step 6: make it hard to happen again.</strong></p>
+<p><strong>Step 6: make it hard for this to happen again.</strong></p>
 <pre><code># A pre-commit hook that scans staged changes (gitleaks shown)
 # .pre-commit-config.yaml
 repos:
@@ -187,6 +187,6 @@ repos:
 <tr><td>Short-lived credentials (OIDC from CI to the cloud, instead of stored access keys)</td><td>Nothing long-lived exists to leak</td></tr>
 <tr><td>Masked variables in CI logs; never <code>echo</code> a secret</td><td>Leaks through build logs, which are often widely readable</td></tr>
 </table>
-<p><strong>What interviewers listen for:</strong> rotating <em>before</em> cleaning history, checking the audit logs for use, and changing the process rather than blaming the person. "Deleting the file fixes it" is the answer that fails the question.</p>`
+<p><strong>What interviewers listen for:</strong> replacing the secret <em>before</em> cleaning the history, checking the audit logs to see if it was used, and fixing the process instead of blaming the person. "Deleting the file fixes it" is the answer that fails the question.</p>`
 }
 ]);

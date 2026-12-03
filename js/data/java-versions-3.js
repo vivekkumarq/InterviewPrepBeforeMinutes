@@ -3,7 +3,7 @@ appendTopic("java-versions", [
   q: "You are on Java 8 and asked to move to 17 or 21. What actually breaks?",
   level: "advanced", hot: true, tags: ["migration", "java-17", "java-21", "must-know"],
   companies: ["Amazon", "Infosys", "TCS", "Wipro", "Accenture", "Capgemini", "Cognizant", "SAP", "Oracle"],
-  a: `<p>This is the question that separates "I read the release notes" from "I have done it". The language features are the easy part; the breakage is in the module system, removed APIs and reflective access.</p>
+  a: `<p>This is the question that separates "I read the release notes" from "I have actually done it". The language features are the easy part. Things break in the module system, in removed APIs, and in code that uses reflection to reach inside the JDK.</p>
 <table>
 <tr><th>What breaks</th><th>Symptom</th><th>Fix</th></tr>
 <tr><td><strong>Removed Java EE modules</strong> (Java 11)</td><td><code>NoClassDefFoundError: javax/xml/bind/JAXBException</code></td><td>Add <code>jakarta.xml.bind</code> as an explicit dependency. It is no longer in the JDK</td></tr>
@@ -32,7 +32,7 @@ java -Xlog:gc*:file=gc.log -jar app.jar                   # -XX:+PrintGCDetails 
 <tr><td><strong>Virtual threads</strong> (21): blocking I/O stops costing a platform thread</td></tr>
 <tr><td><strong>Support</strong>: public Java 8 updates ended long ago; 17 and 21 are the current LTS releases</td></tr>
 </table>
-<p><strong>The container point is the one worth leading with</strong> in an interview: on Java 8 early builds, a JVM in a 512 MB container read the <em>host</em> memory and sized its heap accordingly, then got OOM-killed. Modern JDKs honour the cgroup limit, and <code>-XX:MaxRAMPercentage</code> replaces hard-coded <code>-Xmx</code> values. That single fix is why many teams upgrade.</p>`
+<p><strong>The container point is the one to lead with</strong> in an interview. On early Java 8 builds, a JVM inside a 512 MB container read the <em>host machine's</em> memory, sized its heap to match, and then got killed for using too much memory. Modern JDKs respect the container's limit, and <code>-XX:MaxRAMPercentage</code> replaces fixed <code>-Xmx</code> values. That one fix is why many teams upgrade.</p>`
 },
 {
   q: "Records, sealed classes and pattern matching. What problem does each solve?",
@@ -98,13 +98,13 @@ static String describe(Object o) {
 <tr><td>Switch patterns</td><td>Chains of <code>if/else instanceof</code></td><td>Adding a case becomes a compile error, not a silent gap</td></tr>
 <tr><td>Text blocks (15)</td><td>Escaped multi-line SQL and JSON</td><td>Readable queries; no <code>\\n\\"</code> noise</td></tr>
 </table>
-<p>Sealed types plus records give Java algebraic data types: "a Shape is exactly one of these three, each carrying exactly this data." That moves a whole class of bug from runtime to compile time, which is the same reason teams reach for Kotlin or Scala. Saying <em>that</em>, rather than listing syntax, is what the question is really probing.</p>`
+<p>Sealed types plus records give Java algebraic data types: "a Shape is exactly one of these three, and each carries exactly this data." That moves a whole family of bugs from runtime to compile time, which is the same reason teams turn to Kotlin or Scala. Saying <em>that</em>, instead of listing syntax, is what the question is really looking for.</p>`
 },
 {
   q: "Virtual threads in Java 21: what changes and what does not",
   level: "advanced", hot: true, tags: ["virtual-threads", "loom", "java-21", "concurrency", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Goldman Sachs", "SAP", "Oracle", "Flipkart"],
-  a: `<div class="cx"><b>Platform thread</b><span>1:1 with an OS thread · ~1 MB stack · thousands max</span><b>Virtual thread</b><span>scheduled by the JVM · starts at a few hundred bytes · millions</span></div>
+  a: `<div class="cx"><b>Platform thread</b><span>one OS thread each · about 1 MB stack · thousands at most</span><b>Virtual thread</b><span>scheduled by the JVM · starts at a few hundred bytes · millions</span></div>
 <pre><code>// Before — a bounded pool, and blocking I/O wastes an expensive OS thread
 ExecutorService pool = Executors.newFixedThreadPool(200);
 
@@ -156,6 +156,6 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 // If one subtask fails, the others are CANCELLED. No leaked threads, and the
 // error propagates like an ordinary exception — which is exactly what
 // CompletableFuture.allOf makes awkward.</code></pre>
-<p><strong>Something like:</strong> "Virtual threads make the simple blocking style scale, so the reason to write reactive code shrinks to backpressure and streaming. But they move the bottleneck rather than removing it. The database connection pool is usually the next wall, and now nothing upstream is throttling you."</p>`
+<p><strong>Something like:</strong> "Virtual threads let the simple blocking style scale, so the reasons to write reactive code shrink to backpressure and streaming. But they move the bottleneck instead of removing it. The database connection pool is usually the next wall, and now nothing earlier in the chain is slowing requests down."</p>`
 }
 ]);

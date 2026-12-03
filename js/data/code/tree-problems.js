@@ -1,5 +1,5 @@
 registerCode("tree-problems", {
-intro: `<p>These are the tree questions that actually get asked in senior rounds. Nearly all of them share one shape, worth internalising before the individual problems:</p>
+intro: `<p>These are the tree questions that really get asked in senior rounds. Nearly all of them share one shape, which is worth absorbing before the individual problems:</p>
 <pre><code>// TREE DP: return what the PARENT needs; update a global for the answer.
 int solve(TreeNode node) {
     if (node == null) return 0;
@@ -8,20 +8,20 @@ int solve(TreeNode node) {
     best = Math.max(best, /* answer BENDING at this node */);
     return /* what an ancestor can extend */;
 }</code></pre>
-<p>The two lines return <strong>different things</strong>, and that is the whole idea. A path <em>through</em> a node uses both children; a path an ancestor can <em>extend</em> may use only one. Diameter, maximum path sum, longest univalue path and the balance check are all this template with the middle line changed.</p>
+<p>The two lines return <strong>different things</strong>, and that is the whole idea. A path <em>through</em> a node uses both children; a path that a node higher up can <em>extend</em> may use only one. Diameter, maximum path sum, longest same-value path and the balance check are all this template with the middle line changed.</p>
 <table>
 <tr><th>Direction</th><th>When</th><th>Examples</th></tr>
 <tr><td><strong>Pass information down</strong></td><td>A child's answer depends on its ancestors</td><td>Valid BST, count good nodes, path sum</td></tr>
 <tr><td><strong>Return information up</strong></td><td>A parent's answer depends on its children</td><td>Height, diameter, LCA, subtree sums</td></tr>
 </table>
-<p>Before writing anything, answer one question: <em>what does this function return, in one sentence, and what does it update on the side?</em> Nearly every wrong tree solution conflates those two.</p>`,
+<p>Before writing anything, answer one question: <em>what does this function return, in one sentence, and what does it update on the side?</em> Nearly every wrong tree solution mixes those two up.</p>`,
 questions: [
 {
   slug: "diameter", n: 134, title: "Diameter of a Binary Tree", difficulty: "easy",
   statement: `<p>Find the longest path between any two nodes, measured in edges. It need not pass through the root.</p>`,
   approaches: [
     { name: "Height computed at every node", time: "O(n²)", space: "O(h)",
-      note: "At each node, diameter = left height + right height. Recomputing the heights from scratch per node is what makes it quadratic.",
+      note: "At each node, the diameter = left height + right height. Working out the heights again from scratch at every node is what makes it quadratic.",
       java: `public static int diameter(TreeNode node) {
     if (node == null) return 0;
     int through = height(node.left) + height(node.right);
@@ -34,7 +34,7 @@ questions: [
     through = height(node.left) + height(node.right)
     return max(through, diameter(node.left), diameter(node.right))` },
     { name: "One post-order pass", time: "O(n)", space: "O(h)", best: true,
-      note: "Return the height upward while updating the best diameter on the side. Each node is visited once.",
+      note: "Return the height upwards, while updating the best diameter on the side. Each node is visited once.",
       java: `private int best = 0;
 
 public int diameter(TreeNode root) {
@@ -62,14 +62,14 @@ private int height(TreeNode node) {
     height(root)
     return best` }
   ],
-  note: `<p>Measured in <strong>edges</strong>, so <code>left + right</code> with no <code>+1</code>. If the problem counts <em>nodes</em> instead, it becomes <code>left + right + 1</code>. Ask which: the off-by-one is deliberate in many versions of this question.</p>`
+  note: `<p>It is measured in <strong>edges</strong>, so <code>left + right</code> with no <code>+1</code>. If the problem counts <em>nodes</em> instead, it becomes <code>left + right + 1</code>. Ask which: many versions of this question include the off-by-one on purpose.</p>`
 },
 {
   slug: "balanced-tree", n: 135, title: "Is the Tree Balanced?", difficulty: "easy",
   statement: `<p>Decide whether every node's two subtrees differ in height by at most one.</p>`,
   approaches: [
     { name: "Check height at every node", time: "O(n²)", space: "O(h)",
-      note: "Correct, but recomputes heights repeatedly down the tree.",
+      note: "Correct, but works out the same heights again and again down the tree.",
       java: `public static boolean isBalanced(TreeNode node) {
     if (node == null) return true;
     if (Math.abs(height(node.left) - height(node.right)) > 1) return false;
@@ -82,7 +82,7 @@ private int height(TreeNode node) {
         return False
     return is_balanced(node.left) and is_balanced(node.right)` },
     { name: "Height with a sentinel", time: "O(n)", space: "O(h)", best: true,
-      note: "Return −1 to mean 'already unbalanced below'. It propagates straight up and short-circuits the rest of the tree.",
+      note: "Return −1 to mean \"already unbalanced somewhere below\". It passes straight up and skips the rest of the tree.",
       java: `public static boolean isBalanced(TreeNode root) {
     return height(root) != -1;
 }
@@ -112,14 +112,14 @@ private static int height(TreeNode node) {
 
     return height(root) != -1` }
   ],
-  note: `<p>Using an impossible value as a failure signal, a real height is never negative, avoids threading a boolean flag through every call. It is the same trick as the <code>amount + 1</code> sentinel in coin change.</p>`
+  note: `<p>Using an impossible value as a failure signal (a real height is never negative) avoids passing a true/false flag through every call. It is the same trick as the <code>amount + 1</code> marker in coin change.</p>`
 },
 {
   slug: "zigzag-level-order", n: 136, title: "Zigzag Level Order", difficulty: "medium",
   statement: `<p>Level-order traversal, but alternate direction each level: left to right, then right to left.</p>`,
   approaches: [
     { name: "BFS with a direction flag", time: "O(n)", space: "O(w)", best: true,
-      note: "Traverse normally and reverse alternate levels, or insert at the front, which avoids the reverse entirely.",
+      note: "Traverse normally and reverse every other level, or insert at the front, which avoids the reverse completely.",
       java: `public static List<List<Integer>> zigzag(TreeNode root) {
     List<List<Integer>> out = new ArrayList<>();
     if (root == null) return out;
@@ -164,14 +164,14 @@ def zigzag(root) -> list[list[int]]:
         left_to_right = not left_to_right
     return out` }
   ],
-  note: `<p>Do not reverse the <em>queue</em>: only the output order flips. Reversing the queue changes which children get enqueued first and corrupts every level after.</p>`
+  note: `<p>Do not reverse the <em>queue</em>; only the output order flips. Reversing the queue changes which children are queued first, and spoils every level after it.</p>`
 },
 {
   slug: "right-side-view", n: 137, title: "Right Side View", difficulty: "medium",
   statement: `<p>Return the values visible when looking at the tree from the right: the last node of each level.</p>`,
   approaches: [
     { name: "BFS, last of each level", time: "O(n)", space: "O(w)", best: true,
-      note: "The level template with one condition: take the node when the loop index is the last of the level.",
+      note: "The level template with one condition: take the node when the loop index is the last one in the level.",
       java: `public static List<Integer> rightSideView(TreeNode root) {
     List<Integer> out = new ArrayList<>();
     if (root == null) return out;
@@ -206,7 +206,7 @@ def right_side_view(root) -> list[int]:
                 queue.append(node.right)
     return out` },
     { name: "DFS, right child first", time: "O(n)", space: "O(h)",
-      note: "Visit right before left and record the first node seen at each depth. Shorter, and it generalises to the left view by flipping the order.",
+      note: "Visit right before left, and record the first node you see at each depth. Shorter, and it gives the left view if you flip the order.",
       java: `public static List<Integer> rightSideView(TreeNode root) {
     List<Integer> out = new ArrayList<>();
     dfs(root, 0, out);
@@ -233,14 +233,14 @@ private static void dfs(TreeNode node, int depth, List<Integer> out) {
     dfs(root, 0)
     return out` }
   ],
-  note: `<p><code>depth == out.size()</code> is the neat part: it is true exactly once per depth, for whichever node is reached first: which, going right first, is the rightmost.</p>`
+  note: `<p><code>depth == out.size()</code> is the neat part: it is true exactly once per depth, for whichever node gets there first, which, going right first, is the rightmost one.</p>`
 },
 {
   slug: "top-view", n: 138, title: "Top View of a Tree", difficulty: "medium",
   statement: `<p>Return the nodes visible from directly above, left to right.</p>`,
   approaches: [
     { name: "BFS with horizontal distance", time: "O(n log n)", space: "O(n)", best: true,
-      note: "Give the root column 0, left children column−1, right children column+1. The first node seen in each column is the visible one, and it must be BFS, because DFS could reach a deeper node in a column first.",
+      note: "Give the root column 0, a left child its parent's column −1, and a right child its parent's column +1. The first node seen in each column is the visible one. It has to be BFS, because DFS could reach a deeper node in a column first.",
       java: `public static List<Integer> topView(TreeNode root) {
     if (root == null) return List.of();
     Map<Integer, Integer> firstAtColumn = new TreeMap<>();   // sorted by column
@@ -274,8 +274,8 @@ def top_view(root) -> list[int]:
             queue.append((node.right, column + 1))
     return [first[c] for c in sorted(first)]` }
   ],
-  note: `<p><strong>BFS is required, not a preference.</strong> With DFS you might reach a deep left-leaning node in column −2 before a shallow one in the same column, and record the wrong value. Level order guarantees the shallowest arrives first.</p>
-<p>Bottom view is the same code with <code>put</code> instead of <code>putIfAbsent</code>: keep the last rather than the first.</p>`
+  note: `<p><strong>BFS is required, not a matter of taste.</strong> With DFS, you might reach a deep node in column −2 before a shallow one in the same column, and record the wrong value. Level order guarantees the shallowest arrives first.</p>
+<p>The bottom view is the same code with <code>put</code> instead of <code>putIfAbsent</code>: keep the last node instead of the first.</p>`
 },
 {
   slug: "vertical-order", n: 139, title: "Vertical Order Traversal", difficulty: "hard",
@@ -330,14 +330,14 @@ private static void collect(TreeNode node, int column, int row, List<int[]> out)
         out[-1].append(value)
     return out` }
   ],
-  note: `<p>Python's tuple sort gives the three-level tie-break for free, which is why this version is so much shorter. In Java the comparator has to spell it out, and the value tie-break is the part people omit.</p>`
+  note: `<p>Python's tuple sort gives the three-level tie-break for free, which is why that version is so much shorter. In Java the comparator has to spell it out, and the value tie-break is the part people leave out.</p>`
 },
 {
   slug: "path-sum", n: 140, title: "Root-to-Leaf Paths With a Given Sum", difficulty: "medium",
   statement: `<p>Return every root-to-leaf path whose values add up to a target.</p>`,
   approaches: [
     { name: "DFS with backtracking", time: "O(n²)", space: "O(h)", best: true,
-      note: "Carry the remaining target down and the path with you. Two details matter: a LEAF is a node with no children, and the path must be copied when recorded.",
+      note: "Carry the remaining target and the path down with you. Two details matter: a LEAF is a node with no children, and the path must be copied when you record it.",
       java: `public static List<List<Integer>> pathSum(TreeNode root, int target) {
     List<List<Integer>> out = new ArrayList<>();
     dfs(root, target, new ArrayList<>(), out);
@@ -377,15 +377,15 @@ private static void dfs(TreeNode node, int remain,
     dfs(root, target, [])
     return out` }
   ],
-  note: `<p>A node with one child is <strong>not</strong> a leaf. Checking only <code>node.left == null</code> would accept a path ending mid-tree, and with negative values allowed, that produces genuinely wrong answers rather than merely extra ones.</p>
-<p>The O(n²) is the path copying, not the traversal: there can be O(n) paths, each O(n) long.</p>`
+  note: `<p>A node with one child is <strong>not</strong> a leaf. Checking only <code>node.left == null</code> would accept a path that ends halfway down the tree, and when negative values are allowed, that gives truly wrong answers, not just extra ones.</p>
+<p>The O(n²) comes from copying paths, not from the traversal: there can be O(n) paths, each up to O(n) long.</p>`
 },
 {
   slug: "lca-binary-tree", n: 141, title: "Lowest Common Ancestor", difficulty: "medium",
   statement: `<p>Find the deepest node that is an ancestor of two given nodes, in a plain binary tree with no ordering.</p>`,
   approaches: [
     { name: "Post-order, six lines", time: "O(n)", space: "O(h)", best: true,
-      note: "Return a node if it is p, q, or the meeting point below. If both sides come back non-null, the two targets are in opposite subtrees, so THIS node is the split.",
+      note: "Return a node if it is p or q, or the meeting point below it. If both sides come back with something, the two targets are in different subtrees, so THIS node is where they split.",
       java: `public static TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {
     if (root == null || root == p || root == q) return root;
     TreeNode left  = lca(root.left, p, q);
@@ -401,15 +401,15 @@ private static void dfs(TreeNode node, int remain,
         return root
     return left or right` }
   ],
-  note: `<p><strong>The unstated assumption:</strong> both nodes exist in the tree. If one might be absent, this returns the other one, which is wrong. Guard it with a second pass confirming both were found. Interviewers ask this follow-up almost every time.</p>
-<p>The base case <code>root == p || root == q</code> also encodes that a node is its own ancestor, so <code>LCA(5, 6)</code> is 5 when 6 sits below it.</p>`
+  note: `<p><strong>The hidden assumption:</strong> both nodes are in the tree. If one might be missing, this returns the other one, which is wrong. Guard against it with a second pass that confirms both were found. Interviewers ask this follow-up almost every time.</p>
+<p>The base case <code>root == p || root == q</code> also means a node counts as its own ancestor, so <code>LCA(5, 6)</code> is 5 when 6 is below it.</p>`
 },
 {
   slug: "max-path-sum", n: 142, title: "Maximum Path Sum", difficulty: "hard",
   statement: `<p>Find the largest sum along any path between two nodes. The path need not touch the root, and values may be negative.</p>`,
   approaches: [
     { name: "Post-order with a global best", time: "O(n)", space: "O(h)", best: true,
-      note: "The purest example of the tree-DP template. Clamping a negative branch to zero is the same as choosing not to use it at all.",
+      note: "The clearest example of the tree-DP template. Treating a negative branch as zero is the same as choosing not to use it.",
       java: `private int best = Integer.MIN_VALUE;
 
 public int maxPathSum(TreeNode root) {
@@ -439,15 +439,15 @@ private int gain(TreeNode node) {
     gain(root)
     return best` }
   ],
-  note: `<p>The two lines <strong>must</strong> differ. Returning <code>node.val + left + right</code> would let an ancestor extend a path that already forks, which is not a path. Candidates who return the bent value get plausible but wrong answers.</p>
-<p>Seed <code>best</code> with negative infinity, not 0: a tree of all-negative values has a genuine maximum, and 0 would wrongly win.</p>`
+  note: `<p>The two lines <strong>must</strong> be different. Returning <code>node.val + left + right</code> would let a node higher up extend a path that already splits in two, which is not a path. Candidates who return the bent value get answers that look right but are wrong.</p>
+<p>Start <code>best</code> at negative infinity, not 0: a tree of only negative values still has a real maximum, and 0 would wrongly win.</p>`
 },
 {
   slug: "build-from-preorder-inorder", n: 143, title: "Build a Tree From Preorder and Inorder", difficulty: "medium",
   statement: `<p>Reconstruct a binary tree from its preorder and inorder traversals, assuming distinct values.</p>`,
   approaches: [
     { name: "Recursive with a value-to-index map", time: "O(n)", space: "O(n)", best: true,
-      note: "Preorder gives the root; inorder says which values are left and right of it. The map turns an O(n) search per node into O(1), and the shared pointer must consume LEFT before RIGHT.",
+      note: "Preorder tells you the root; inorder tells you which values are to its left and right. The map turns an O(n) search at every node into O(1), and the shared pointer must build the LEFT subtree before the RIGHT.",
       java: `private int preIndex = 0;
 private Map<Integer, Integer> inorderIndex;
 
@@ -498,7 +498,7 @@ private TreeNode build(int[] preorder, int inLeft, int inRight) {
   statement: `<p>Encode a binary tree as a string and rebuild it exactly.</p>`,
   approaches: [
     { name: "Preorder with null markers", time: "O(n)", space: "O(n)", best: true,
-      note: "Preorder ALONE does not determine a tree, several trees share one. Explicit null markers make the encoding unique, and that is the entire insight.",
+      note: "Preorder ON ITS OWN does not identify a tree, because several trees share one. Explicit null markers make the encoding unique, and that is the entire insight.",
       java: `public String serialize(TreeNode root) {
     StringBuilder sb = new StringBuilder();
     write(root, sb);
@@ -553,15 +553,15 @@ def deserialize(data: str):
 
     return read()` }
   ],
-  note: `<p>The reader must consume in exactly the writer's order. Swap the two lines and you silently build a mirrored tree.</p>
-<p>For a <strong>BST</strong> the markers are unnecessary: value ranges disambiguate, so preorder alone suffices and the encoding is shorter. That is a good follow-up answer.</p>`
+  note: `<p>The reader must read things in exactly the order the writer wrote them. Swap the two lines, and you quietly build a mirrored tree.</p>
+<p>For a <strong>BST</strong> the markers are not needed, because the value ranges tell the cases apart, so preorder alone is enough, and the encoding is shorter. That is a good follow-up answer.</p>`
 },
 {
   slug: "flatten-tree", n: 145, title: "Flatten a Tree Into a Linked List", difficulty: "medium",
   statement: `<p>Flatten the tree in place into a right-leaning list following preorder, with every left pointer null.</p>`,
   approaches: [
     { name: "Reverse post-order with a pointer", time: "O(n)", space: "O(h)",
-      note: "Process right, then left, then the node, the reverse of preorder, so each node can simply point at what was built after it.",
+      note: "Handle the right side, then the left, then the node (the reverse of preorder), so each node can simply point at what was built after it.",
       java: `private TreeNode previous = null;
 
 public void flatten(TreeNode node) {
@@ -586,7 +586,7 @@ public void flatten(TreeNode node) {
 
     walk(root)` },
     { name: "Morris-style rewiring", time: "O(n)", space: "O(1)", best: true,
-      note: "For each node with a left child, find that subtree's rightmost node, hang the current right subtree off it, then move the left subtree across. No recursion, no stack.",
+      note: "For each node with a left child, find the rightmost node of that left subtree, attach the current right subtree to it, then move the left subtree over to the right. No recursion and no stack.",
       java: `public void flatten(TreeNode root) {
     TreeNode cur = root;
     while (cur != null) {
@@ -611,14 +611,14 @@ public void flatten(TreeNode node) {
             cur.right, cur.left = cur.left, None
         cur = cur.right` }
   ],
-  note: `<p>The O(1) version is worth writing out: it is the same threading idea as Morris traversal, and it comes up again in "BST to sorted doubly linked list".</p>`
+  note: `<p>The O(1) version is worth writing out: it uses the same linking idea as Morris traversal, and it comes up again in "BST to sorted doubly linked list".</p>`
 },
 {
   slug: "boundary-traversal", n: 146, title: "Boundary of a Binary Tree", difficulty: "medium",
   statement: `<p>Return the boundary anticlockwise: the root, the left edge downward, all leaves left to right, then the right edge upward.</p>`,
   approaches: [
     { name: "Three separate walks", time: "O(n)", space: "O(h)", best: true,
-      note: "Left edge excluding leaves, then every leaf, then the right edge reversed and excluding leaves. The exclusions are what stop corner nodes appearing twice.",
+      note: "The left edge without its leaves, then every leaf, then the right edge reversed and without its leaves. Leaving those out is what stops corner nodes appearing twice.",
       java: `public List<Integer> boundary(TreeNode root) {
     List<Integer> out = new ArrayList<>();
     if (root == null) return out;
@@ -689,6 +689,6 @@ private void leaves(TreeNode n, List<Integer> out) {
     out.extend(reversed(right))
     return out` }
   ],
-  note: `<p>Fiddly rather than deep, and that is the point: it tests whether you enumerate edge cases before coding. A single-node tree, a tree with only a left spine, and a root that is itself a leaf all break naive versions.</p>`
+  note: `<p>Fiddly rather than deep, and that is the point: it tests whether you list the edge cases before coding. A single-node tree, a tree that only goes left, and a root that is itself a leaf all break simple versions.</p>`
 }
 ]});

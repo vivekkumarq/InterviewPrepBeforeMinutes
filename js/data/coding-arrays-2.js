@@ -3,7 +3,7 @@ appendTopic("coding-arrays", [
   q: "Longest substring without repeating characters",
   level: "advanced", hot: true, tags: ["sliding-window", "strings", "hashing", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Zoho"],
-  a: `<div class="cx"><b>O(n) time</b><span>each index visited at most twice</span><b>O(min(n, charset)) space</b></div>
+  a: `<div class="cx"><b>O(n) time</b><span>each position is visited at most twice</span><b>O(min(n, charset)) space</b></div>
 <pre><code>public int lengthOfLongestSubstring(String s) {
     int[] lastSeen = new int[128];              // ASCII; use a HashMap otherwise
     Arrays.fill(lastSeen, -1);
@@ -53,13 +53,13 @@ for (int right = 0; right &lt; n; right++) {
 }
 // For a MINIMUM window, record inside the while instead — you want the
 // smallest valid window, not the largest.</code></pre>
-<p><strong>The bug to watch for:</strong> <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window drags <code>left</code> backwards, the window grows wrongly and the answer is too large. Test with <code>"abba"</code>: that input exists specifically to catch it.</p>`
+<p><strong>The bug to watch for:</strong> <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window pulls <code>left</code> backwards, the window grows when it should not, and the answer comes out too big. Test with <code>"abba"</code>, an input made exactly to catch this.</p>`
 },
 {
   q: "Merge intervals, and the interval problems built on it",
   level: "advanced", hot: true, tags: ["intervals", "sorting", "arrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Walmart"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>the sort dominates</span><b>O(n) space</b><span>the output</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>the sort is the biggest cost</span><b>O(n) space</b><span>the output</span></div>
 <pre><code>public int[][] merge(int[][] intervals) {
     Arrays.sort(intervals, Comparator.comparingInt(a -&gt; a[0]));   // by START
 
@@ -112,6 +112,6 @@ while (i &lt; n &amp;&amp; intervals[i][0] &lt;= newInterval[1]) {              
 }
 out.add(newInterval);
 while (i &lt; n) out.add(intervals[i++]);                                      // after</code></pre>
-<p><strong>Always ask:</strong> do touching intervals count as overlapping? <code>[1,3]</code> and <code>[3,5]</code> merge into <code>[1,5]</code> if closed, stay separate if half-open. It is one character, <code>&lt;=</code> versus <code>&lt;</code>, and it flips the answer, so confirm it before you write the comparison.</p>`
+<p><strong>Always ask:</strong> do intervals that touch count as overlapping? <code>[1,3]</code> and <code>[3,5]</code> merge into <code>[1,5]</code> if the ends are included, and stay separate if they are not. It is one character, <code>&lt;=</code> or <code>&lt;</code>, and it changes the answer, so check it before you write the comparison.</p>`
 }
 ]);

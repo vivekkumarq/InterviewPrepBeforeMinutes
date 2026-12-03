@@ -124,7 +124,7 @@ appendTopic("spring-security", [
   q: "A user can see another user's order by changing the id in the URL. How do you fix it?",
   level: "advanced", hot: true, tags: ["authorization", "idor", "owasp", "must-know"],
   companies: ["Amazon", "Razorpay", "PhonePe", "Paytm", "Flipkart", "Swiggy", "Goldman Sachs"],
-  a: `<p>This bug is called <strong>IDOR</strong> (Insecure Direct Object Reference), and it sits under <strong>Broken Access Control</strong>, which is number one in the OWASP Top 10. It is extremely common because the code looks secure: the endpoint requires login, so it feels protected. But being logged in only proves <em>who</em> you are. Nobody checked that the order is <em>yours</em>.</p>
+  a: `<p>This bug is called <strong>IDOR</strong> (Insecure Direct Object Reference), and it falls under <strong>Broken Access Control</strong>, number one in the OWASP Top 10. It is extremely common because the code looks secure: the endpoint needs a login, so it feels protected. But being logged in only proves <em>who</em> you are. Nobody checked that the order is <em>yours</em>.</p>
 <pre><code>// VULNERABLE: any logged-in user can read any order
 @GetMapping("/orders/{id}")
 OrderDto get(@PathVariable long id) {
@@ -146,7 +146,7 @@ OrderDto get(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
 }
 // 404, not 403: a 403 confirms "this order exists, it just is not yours",
 // which tells an attacker which ids are real.</code></pre>
-<p><strong>Fix 2: a method-level rule</strong>, when the check is more complex than ownership (a support agent may read orders in their region, a manager may read their team's).</p>
+<p><strong>Fix 2: a rule on the method</strong>, when the check is more complex than ownership (a support agent may read orders in their region, a manager may read their team's).</p>
 <pre><code>@Component("orderAccess")
 class OrderAccess {
     private final OrderRepository orders;
@@ -176,13 +176,13 @@ void cannotReadSomeoneElsesOrder() throws Exception {
     long alicesOrder = givenOrderOwnedBy("alice");
     mvc.perform(get("/orders/" + alicesOrder)).andExpect(status().isNotFound());
 }</code></pre>
-<p><strong>Where else the same bug hides:</strong> updates and deletes (<code>PUT /orders/{id}</code>), file downloads (<code>/invoices/{id}.pdf</code>), nested resources (<code>/users/{userId}/addresses</code> where the userId in the path is trusted), and bulk endpoints that accept a list of ids. The rule is always the same: <strong>never trust an id from the client to decide ownership. Derive the owner from the authenticated principal.</strong></p>`
+<p><strong>Where else the same bug hides:</strong> updates and deletes (<code>PUT /orders/{id}</code>), file downloads (<code>/invoices/{id}.pdf</code>), nested resources (<code>/users/{userId}/addresses</code>, where the userId in the path is trusted), and bulk endpoints that take a list of IDs. The rule is always the same: <strong>never trust an ID from the client to decide who owns something. Take the owner from the logged-in user.</strong></p>`
 },
 {
   q: "Every request returns 403 after you add Spring Security. How do you debug it?",
   level: "beginner", hot: true, tags: ["debugging", "csrf", "roles", "configuration", "must-know"],
   companies: ["Infosys", "TCS", "Wipro", "Accenture", "Cognizant", "Capgemini", "Amazon"],
-  a: `<p>A 403 with no explanation is the most common Spring Security complaint. The good news: there are only a handful of causes, and Spring will tell you which one if you ask it to.</p>
+  a: `<p>A 403 with no explanation is the most common Spring Security complaint. The good news is that there are only a handful of causes, and Spring will tell you which one if you ask it to.</p>
 <pre><code># Step 1, always: make Spring Security explain itself
 logging:
   level:
@@ -192,13 +192,13 @@ logging:
 #   Invoking CsrfFilter (5/15)
 #   Invalid CSRF token found for http://localhost:8080/orders
 #   Responding with 403 status code</code></pre>
-<p><strong>Cause 1: CSRF on POST, PUT and DELETE.</strong> CSRF protection is on by default. GET requests work, but every POST from Postman or another service returns 403 because it carries no CSRF token. This is the answer most of the time.</p>
+<p><strong>Cause 1: CSRF on POST, PUT and DELETE.</strong> CSRF protection is on by default. GET requests work, but every POST from Postman or another service returns 403, because it carries no CSRF token. This is the answer most of the time.</p>
 <pre><code>// For a stateless API that uses bearer tokens (no cookies), CSRF is not a
 // risk, so turn it off:
 http.csrf(csrf -&gt; csrf.disable());
 // Keep it ON for browser apps that log in with a session cookie. That is
 // exactly the attack CSRF protection exists to stop.</code></pre>
-<p><strong>Cause 2: role name mismatch.</strong></p>
+<p><strong>Cause 2: role names that do not match.</strong></p>
 <pre><code>.requestMatchers("/admin/**").hasRole("ADMIN")   // checks for authority "ROLE_ADMIN"
 
 // ...but the JWT has "roles": ["ADMIN"], mapped as authority "ADMIN" (no prefix),
@@ -206,15 +206,15 @@ http.csrf(csrf -&gt; csrf.disable());
 
 .requestMatchers("/admin/**").hasAuthority("SCOPE_admin")    // match what is really there
 // Find out what IS there: log authentication.getAuthorities() in a test endpoint.</code></pre>
-<p><strong>Cause 3: matcher order.</strong> Rules are checked top to bottom and the first match wins.</p>
+<p><strong>Cause 3: the order of matchers.</strong> Rules are checked from top to bottom, and the first match wins.</p>
 <pre><code>.authorizeHttpRequests(auth -&gt; auth
     .anyRequest().authenticated()                 // matches EVERYTHING
     .requestMatchers("/public/**").permitAll())   // never reached
 // Spring actually refuses to start with anyRequest() before other matchers,
 // but the same trap applies to broad patterns: put "/api/admin/**" BEFORE "/api/**".</code></pre>
-<p><strong>Cause 4: the error page itself is secured.</strong> Your controller throws, Spring forwards to <code>/error</code>, that path is not permitted, and the real 500 becomes a confusing 403 (or 401). Permit it:</p>
+<p><strong>Cause 4: the error page itself is secured.</strong> Your controller throws, Spring forwards to <code>/error</code>, that path is not allowed, and the real 500 turns into a confusing 403 (or 401). Allow it:</p>
 <pre><code>.requestMatchers("/error").permitAll()</code></pre>
-<p><strong>Cause 5: CORS preflight.</strong> The browser sends an <code>OPTIONS</code> request first, it is rejected, and the real call never happens. The console says "CORS error", the network tab shows 403 on the OPTIONS. Configure <code>http.cors(...)</code> with a <code>CorsConfigurationSource</code> bean so the CORS filter answers preflights before authorization runs.</p>
+<p><strong>Cause 5: the CORS preflight.</strong> The browser sends an <code>OPTIONS</code> request first, it is rejected, and the real call never happens. The console says "CORS error", and the network tab shows a 403 on the OPTIONS request. Configure <code>http.cors(...)</code> with a <code>CorsConfigurationSource</code> bean, so the CORS filter answers preflights before authorization runs.</p>
 <table>
 <tr><th>Symptom</th><th>Likely cause</th></tr>
 <tr><td>GET works, POST/PUT/DELETE get 403</td><td>CSRF</td></tr>

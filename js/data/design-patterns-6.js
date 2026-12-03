@@ -3,7 +3,7 @@ appendTopic("design-patterns", [
   q: "Design an elevator system",
   level: "advanced", hot: true, tags: ["design", "lld", "state", "must-know"],
   companies: ["Amazon", "Microsoft", "Adobe", "Uber", "Flipkart", "Goldman Sachs", "Oracle"],
-  a: `<p><strong>Clarify:</strong> how many lifts and floors? Is there a separate up/down call outside? Does the scheduling strategy need to change? Then model the domain before writing any algorithm.</p>
+  a: `<p><strong>Ask first:</strong> how many lifts and floors? Are there separate up and down buttons outside? Will the scheduling strategy need to change? Then model the domain before writing any algorithm.</p>
 <pre><code>public enum Direction { UP, DOWN, IDLE }
 
 public class Elevator {
@@ -65,7 +65,7 @@ record Request(int floor, Direction direction, Source source) { }
 <tr><td>Command</td><td>A button press as an object: queueable, loggable, replayable</td></tr>
 <tr><td>Singleton / DI</td><td>One <code>ElevatorController</code> for the building</td></tr>
 </table>
-<p><strong>The follow-ups:</strong> what happens when two lifts are equally good (tie-break deterministically, or you get oscillation); how do you stop a lift starving a floor (age the requests); and what is the concurrency model. The usual answer is a single controller thread consuming a request queue, because that removes every race by construction.</p>`
+<p><strong>The follow-ups:</strong> what happens when two lifts are equally good (break the tie the same way every time, or the lifts flip back and forth). How do you stop a lift ignoring a floor for too long (give older requests more weight). And what is the concurrency model? The usual answer is a single controller thread reading from a request queue, because that rules out every race by design.</p>`
 },
 {
   q: "What are the anti-patterns, and when does a pattern make things worse?",
@@ -108,6 +108,6 @@ void transfer(AccountId from, AccountId to, Money amount) { }
 <tr><td>What does it cost a new reader. How many files to follow one call?</td></tr>
 <tr><td>Could a plain function or a parameter do the same job?</td></tr>
 </table>
-<p><strong>You could say:</strong> "Patterns are a response to change that has already happened, not a checklist to satisfy up front. The cost of a pattern is paid by every person who reads the code afterwards, so I want a concrete requirement it serves. 'We might need to swap the database one day' is not one; in twenty years of that argument, almost nobody has."</p>`
+<p><strong>You could say:</strong> "Patterns are a response to change that has already happened, not a checklist to tick off up front. Everyone who reads the code later pays the cost of a pattern, so I want a real requirement it serves. 'We might need to swap the database one day' is not one. In twenty years of hearing that argument, almost nobody ever has."</p>`
 }
 ]);

@@ -3,7 +3,7 @@ appendTopic("microservices", [
   q: "How do you keep data consistent across services without distributed transactions?",
   level: "advanced", hot: true, tags: ["saga", "consistency", "architecture", "must-know"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Goldman Sachs", "Swiggy", "PayPal"],
-  a: `<p><strong>Why not two-phase commit:</strong> 2PC needs every participant to hold locks until the coordinator decides. One slow service blocks all of them, a coordinator crash leaves everyone in doubt, and most modern data stores and message brokers do not support XA at all. So the industry answer is a <strong>saga</strong>: a sequence of local transactions, each with a compensating action.</p>
+  a: `<p><strong>Why not two-phase commit:</strong> 2PC needs every participant to hold its locks until the coordinator decides. One slow service blocks all of them, a coordinator crash leaves everyone unsure, and most modern databases and message brokers do not support XA at all. So the industry answer is a <strong>saga</strong>: a series of local transactions, each with an action that undoes it.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 175" role="img" aria-label="Choreographed saga with compensating transactions on failure">
   <rect class="dg-fill" x="16" y="30" width="120" height="34" rx="6"/><text class="dg-s" x="76" y="52" text-anchor="middle">1. Order created</text>
@@ -57,8 +57,8 @@ public void on(OrderCreated event) {
 <tr><td><strong>CQRS</strong></td><td>Read models shaped for queries, updated from events</td></tr>
 <tr><td>Change data capture (Debezium)</td><td>Outbox without a polling relay</td></tr>
 </table>
-<p><strong>The honest caveats to raise:</strong> compensations are not rollbacks. A refund is a new business fact, and some actions (an email sent, a package shipped) cannot be undone at all, so the saga must be designed so the irreversible step comes last. And sagas are only <em>eventually</em> consistent: there is a window where payment succeeded and stock is not yet reserved. The business has to accept that window, which makes this a product conversation as much as a technical one.</p>
-<p><strong>A good way to put it:</strong> "Before reaching for a saga I ask whether these operations belong in the same service. Needing a distributed transaction is often a sign the service boundary is wrong. The strongest fix is usually to move the data together, not to build coordination machinery around a split that should not exist."</p>`
+<p><strong>The honest warnings to raise:</strong> compensations are not rollbacks. A refund is a new business event, and some actions (an email sent, a parcel shipped) cannot be undone at all, so design the saga so the step that cannot be undone comes last. And sagas are only <em>eventually</em> consistent: there is a window where the payment has gone through but stock is not yet reserved. The business has to accept that window, which makes this a product conversation as much as a technical one.</p>
+<p><strong>A good way to put it:</strong> "Before reaching for a saga, I ask whether these operations belong in the same service. Needing a distributed transaction is often a sign the service boundary is in the wrong place. The best fix is usually to move the data together, not to build machinery to coordinate around a split that should not exist."</p>`
 },
 {
   q: "How do you implement resilience: circuit breakers, retries, timeouts and bulkheads?",
@@ -116,8 +116,8 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
     enableRandomizedWait: true      # JITTER — without it, every client retries in lockstep
     retryExceptions: [java.io.IOException, java.util.concurrent.TimeoutException]
     ignoreExceptions: [com.app.ValidationException]   # never retry a 4xx</code></pre>
-<p><strong>The retry-storm warning worth giving unprompted:</strong> retries <em>amplify</em> load on a struggling service. Three retries at every layer of a four-service chain is 81 requests for one user action. You turn a partial degradation into a full outage. That is why retries need jitter, a budget, and a circuit breaker above them, and why retrying at only one layer is usually the right design.</p>
-<p><strong>The bulkhead point:</strong> without it, one dependency that slows from 50 ms to 5 s consumes every thread in a shared pool, and requests that never touch that dependency start timing out too. Separate pools mean the failure stays contained, which is the entire reason the pattern is named after ship compartments.</p>`
+<p><strong>The retry-storm warning worth giving without being asked:</strong> retries <em>multiply</em> the load on a service that is already struggling. Three retries at every layer of a four-service chain means 81 requests for one user action. You turn a partial slowdown into a full outage. That is why retries need jitter, a budget and a circuit breaker above them, and why retrying at only one layer is usually the right design.</p>
+<p><strong>The bulkhead point:</strong> without it, one dependency that slows from 50 ms to 5 s uses up every thread in a shared pool, and requests that never touch that dependency start timing out too. Separate pools keep the failure contained, which is exactly why the pattern is named after the compartments in a ship.</p>`
 },
 {
   q: "How do you decide service boundaries, and when should you not use microservices?",
@@ -148,7 +148,7 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
   <defs><marker id="mb1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The failure mode to name:</strong> the <em>distributed monolith</em>, services split by technical layer, sharing a database, released together. You pay every cost of distribution (network failures, eventual consistency, tracing, deployment complexity) and get none of the benefits (independent deployment, independent scaling, fault isolation). It is strictly worse than the monolith it replaced.</p>
+<p><strong>The failure to name:</strong> the <em>distributed monolith</em>: services split by technical layer, sharing a database, and released together. You pay every cost of being distributed (network failures, eventual consistency, tracing, complex deployments) and get none of the benefits (deploying separately, scaling separately, failures staying contained). It is strictly worse than the monolith it replaced.</p>
 <table>
 <tr><th>Microservices genuinely help when</th><th>A modular monolith is better when</th></tr>
 <tr><td>Multiple teams need to deploy independently</td><td>One team, or fewer than about fifteen engineers</td></tr>
@@ -170,7 +170,7 @@ private CompletableFuture&lt;Price&gt; cachedPrice(String sku, Throwable t) {
 //   2. Extract ONE bounded context with its own data
 //   3. Route that traffic to the new service
 //   4. Repeat — and delete the old code each time, or you own two systems</code></pre>
-<p><strong>What to say when asked "would you use microservices here?":</strong> "It depends on the team more than the technology. Microservices are an organisational solution. They let teams deploy without coordinating. With one team, they add network calls, eventual consistency and operational overhead to solve a coordination problem you do not have. I would start with a modular monolith with clear internal boundaries, and extract a service when a specific pressure justifies it. A scaling need, a compliance boundary, or a second team."</p>
-<p>That answer is stronger than an enthusiastic yes, because the most expensive architecture mistakes come from adopting distribution before the boundaries are understood.</p>`
+<p><strong>What to say when asked "would you use microservices here?":</strong> "It depends on the team more than the technology. Microservices are an organisational solution: they let teams deploy without coordinating. With one team, they add network calls, eventual consistency and running costs to solve a coordination problem you do not have. I would start with a modular monolith with clear internal boundaries, and pull out a service when a specific pressure justifies it: a need to scale, a compliance boundary, or a second team."</p>
+<p>That answer is stronger than an excited yes, because the most expensive architecture mistakes come from going distributed before the boundaries are understood.</p>`
 }
 ]);

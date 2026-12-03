@@ -108,7 +108,7 @@ appendTopic("angular", [
   q: "Trace one click through Angular's change detection, with and without OnPush",
   level: "advanced", hot: true, tags: ["change-detection", "onpush", "signals", "must-know"],
   companies: ["Amazon", "SAP", "Infosys", "TCS", "Accenture", "Capgemini", "Cognizant"],
-  a: `<p>Change detection is the one Angular topic where people recite the words without being able to trace an actual click. Do the trace.</p>
+  a: `<p>Change detection is the Angular topic where people repeat the words without being able to follow what one click actually does. So follow it.</p>
 <pre><code>AppComponent  (Default)
  └─ HeaderComponent      (OnPush)
  └─ ListComponent        (Default)
@@ -121,7 +121,7 @@ appendTopic("angular", [
 <tr><td><strong>All Default</strong></td><td><strong>Every component in the app</strong>, top to bottom, all 500 rows, all 500 badges, every binding</td></tr>
 <tr><td><strong>As drawn above</strong></td><td>Angular marks the clicked Row and every <em>ancestor</em> dirty, then sweeps from the root. Header is OnPush and not dirty → <strong>skipped with its whole subtree</strong>. The other 499 OnPush rows → skipped. Only the clicked row and its Badge are checked</td></tr>
 </table>
-<p>An event inside a component marks it and all its ancestors dirty; the sweep then starts at the root and prunes any OnPush component that is not dirty, <em>along with everything beneath it</em>. That pruning of the subtree is where the performance comes from.</p>
+<p>An event inside a component marks it and all its parents as dirty. The check then starts at the root and skips any OnPush component that is not dirty, <em>together with everything under it</em>. Skipping whole branches like that is where the speed comes from.</p>
 <pre><code>// WHEN does an OnPush component get re-checked? Only these:
 @Component({ changeDetection: ChangeDetectionStrategy.OnPush })
 export class RowComponent {
@@ -138,7 +138,7 @@ this.row = { ...this.row, name: "changed" };   // new reference -> it updates
 // Same trap with arrays:
 this.items.push(newItem);          // invisible to an OnPush child
 this.items = [...this.items, newItem];         // visible</code></pre>
-<p>That is why OnPush and <strong>immutable updates</strong> are a package deal. Adopting OnPush while still mutating objects in place produces a component that updates <em>sometimes</em> (whenever something unrelated happens to trigger a check) which is far harder to debug than one that never updates.</p>
+<p>That is why OnPush and <strong>immutable updates</strong> go together. Turning on OnPush while still changing objects in place gives you a component that updates <em>sometimes</em> (whenever something unrelated happens to trigger a check), which is much harder to debug than one that never updates.</p>
 <pre><code>// Signals (16+) change the model entirely: fine-grained, no tree sweep.
 export class RowComponent {
   row = input.required&lt;Row&gt;();                    // a signal input
@@ -153,13 +153,13 @@ bootstrapApplication(App, { providers: [provideExperimentalZonelessChangeDetecti
 // Nothing is patched, nothing sweeps. Updates come from signals, the async
 // pipe and markForCheck. Smaller bundle, and no more "why did this run 40
 // times" from a setInterval being monkey-patched.</code></pre>
-<p><strong>What zone.js was doing all along:</strong> monkey-patching every async API: <code>setTimeout</code>, <code>addEventListener</code>, <code>fetch</code>, promises, so Angular could know something <em>might</em> have changed and run a check. It never knew <em>what</em> changed, only that something might have. Signals replace "something happened, re-check the world" with "this value changed, update exactly the views that read it".</p>`
+<p><strong>What zone.js was doing all along:</strong> patching every async API (<code>setTimeout</code>, <code>addEventListener</code>, <code>fetch</code>, promises) so Angular could know something <em>might</em> have changed and run a check. It never knew <em>what</em> changed, only that something might have. Signals replace "something happened, check everything again" with "this value changed, update exactly the views that read it".</p>`
 },
 {
   q: "Build a typed reactive form with cross-field validation and an async check",
   level: "advanced", hot: true, tags: ["forms", "validation", "rxjs", "must-know"],
   companies: ["Amazon", "SAP", "Infosys", "TCS", "Wipro", "Accenture", "Capgemini"],
-  a: `<p>"Have you used reactive forms" is a yes/no. The real question is whether you can validate <em>across</em> fields and hit a server without hammering it.</p>
+  a: `<p>"Have you used reactive forms?" is a yes or no question. The real question is whether you can check rules that span <em>several</em> fields, and call the server without flooding it.</p>
 <pre><code>// TYPED (Angular 14+): the generic is inferred, so form.value is typed
 // and a typo in a control name is a COMPILE error, not a runtime undefined.
 signupForm = this.fb.nonNullable.group({
@@ -192,7 +192,7 @@ emailTakenValidator(): AsyncValidatorFn {
         );                                       // the user from submitting
     };
 }</code></pre>
-<p><strong><code>switchMap</code> is doing real work here.</strong> Type "a", "ab", "abc" quickly and three requests start; <code>switchMap</code> cancels the first two, so a slow response for "a" can never arrive last and overwrite the answer for "abc". <code>mergeMap</code> there is a genuine race condition, and it is the difference the interviewer is listening for.</p>
+<p><strong><code>switchMap</code> is doing real work here.</strong> Type "a", "ab", "abc" quickly and three requests start. <code>switchMap</code> cancels the first two, so a slow reply for "a" can never arrive last and overwrite the answer for "abc". Using <code>mergeMap</code> there creates a real race condition, and that difference is what the interviewer is listening for.</p>
 <table>
 <tr><th>Control state</th><th>Means</th><th>Use it for</th></tr>
 <tr><td><code>touched</code></td><td>Has been focused and blurred</td><td><strong>Only show errors once touched</strong>: never shout at an untouched form</td></tr>
@@ -213,13 +213,13 @@ emailTakenValidator(): AsyncValidatorFn {
 &#64;if (f.email.pending) { &lt;span class="spinner"&gt;&lt;/span&gt; }
 
 // showError(name) { const c = this.f[name]; return c.invalid && c.touched; }</code></pre>
-<p><strong>Reactive or template-driven?</strong> Template-driven is fine for a login box. Reactive wins the moment you need cross-field rules, async validation, dynamic controls, or to unit test the form without rendering it, and being testable in isolation is the argument that usually settles it.</p>`
+<p><strong>Reactive or template-driven?</strong> Template-driven is fine for a login box. Reactive wins as soon as you need rules across fields, async checks, controls that appear and disappear, or unit tests for the form without drawing it. Being testable on its own is usually the argument that settles it.</p>`
 },
 {
   q: "Which RxJS operator, and why, with the bug each wrong choice causes",
   level: "advanced", hot: true, tags: ["rxjs", "operators", "must-know"],
   companies: ["Amazon", "SAP", "Infosys", "TCS", "Wipro", "Accenture", "Adobe"],
-  a: `<p>Everyone lists the four flattening operators. The question is which one you pick for a given job, and what breaks if you pick wrong.</p>
+  a: `<p>Everyone can list the four flattening operators. The real question is which one you pick for a given job, and what breaks if you pick the wrong one.</p>
 <table>
 <tr><th>Operator</th><th>On a new value</th><th>Correct for</th><th>Bug if misused</th></tr>
 <tr><td><strong>switchMap</strong></td><td><strong>Cancels</strong> the in-flight one</td><td>Search-as-you-type, route params, autocomplete</td><td>Used for saves → a slow save is silently cancelled and the write is lost</td></tr>
@@ -245,7 +245,7 @@ search = this.queryControl.valueChanges.pipe(
     )),                             // must not kill the outer stream
     shareReplay({ bufferSize: 1, refCount: true })
 );</code></pre>
-<p><strong>Where <code>catchError</code> sits is not cosmetic.</strong> Placed on the outer pipe, the first failed request completes the whole stream and the search box is dead until the page reloads. Placed inside the <code>switchMap</code>, only that one inner observable fails and the next keystroke works normally. This is the most common RxJS mistake in production Angular.</p>
+<p><strong>Where <code>catchError</code> goes really matters.</strong> On the outer pipe, the first failed request ends the whole stream, and the search box stays dead until the page is reloaded. Inside the <code>switchMap</code>, only that one inner request fails, and the next keystroke works normally. This is the most common RxJS mistake in production Angular apps.</p>
 <pre><code>// MEMORY LEAKS: a subscription outlives the component unless you end it.
 export class Cmp implements OnInit {
     private destroyRef = inject(DestroyRef);        // Angular 16+
@@ -260,6 +260,6 @@ export class Cmp implements OnInit {
 // Best of all: do not subscribe manually. The async pipe subscribes,
 // unsubscribes and marks OnPush components for check, all for free.
 // &lt;div&gt;{{ data$ | async }}&lt;/div&gt;</code></pre>
-<p><strong>Hot vs cold, in one line:</strong> an HTTP observable is <em>cold</em>. It does nothing until subscribed, and each subscriber fires its own request. Two <code>| async</code> pipes on the same <code>data$</code> means two HTTP calls. <code>shareReplay</code> fixes that, but use <code>refCount: true</code> or the subscription never releases and you have built a cache that never expires.</p>`
+<p><strong>Hot vs cold, in one line:</strong> an HTTP observable is <em>cold</em>. It does nothing until something subscribes, and each subscriber fires its own request. So two <code>| async</code> pipes on the same <code>data$</code> mean two HTTP calls. <code>shareReplay</code> fixes that, but use <code>refCount: true</code>, or the subscription is never released and you have built a cache that never expires.</p>`
 }
 ]);

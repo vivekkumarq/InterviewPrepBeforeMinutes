@@ -3,7 +3,7 @@ registerTopic("coding-linked-list", [
   q: "Reverse a linked list: iteratively, recursively, and in groups of k",
   level: "beginner", hot: true, tags: ["linked-list", "in-place", "interview-favourite"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Uber", "Walmart", "Zoho"],
-  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>iterative version</span></div>
+  a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>the loop version</span></div>
 <pre><code>// ITERATIVE — three pointers. This is the one to write.
 public ListNode reverseList(ListNode head) {
     ListNode prev = null, curr = head;
@@ -123,8 +123,8 @@ public ListNode detectCycle(ListNode head) {
     }
     return null;
 }</code></pre>
-<p><strong>The proof, in two lines</strong>: worth being able to state, because it is the whole reason phase 2 works:</p>
-<blockquote><p>Let <code>a</code> be the distance from head to the loop entry, <code>b</code> the distance from the entry to the meeting point, and <code>c</code> the rest of the loop. Slow travelled <code>a + b</code>; fast travelled <code>a + b + (b + c)</code> for one extra lap. Since fast moved twice as far: <code>2(a + b) = a + 2b + c</code>, so <strong><code>a = c</code></strong>. Walking <code>a</code> steps from the head and <code>c</code> steps from the meeting point lands on the same node.</p></blockquote>
+<p><strong>The proof, in two lines.</strong> It is worth being able to say, because it is the whole reason phase 2 works:</p>
+<blockquote><p>Let <code>a</code> be the distance from the head to where the loop starts, <code>b</code> the distance from there to the meeting point, and <code>c</code> the rest of the loop. Slow has travelled <code>a + b</code>. Fast has travelled <code>a + b + (b + c)</code>, one extra lap. Since fast went twice as far: <code>2(a + b) = a + 2b + c</code>, so <strong><code>a = c</code></strong>. Walking <code>a</code> steps from the head and <code>c</code> steps from the meeting point ends on the same node.</p></blockquote>
 <table>
 <tr><th>Problem</th><th>Same two-pointer trick</th></tr>
 <tr><td>Middle of the list</td><td>Fast moves 2, slow moves 1: slow ends at the middle in one pass</td></tr>
@@ -134,7 +134,7 @@ public ListNode detectCycle(ListNode head) {
 <tr><td>Happy number</td><td>The same algorithm on the digit-square sequence, not on nodes at all</td></tr>
 <tr><td>Find the duplicate number</td><td>Treat the array as a linked list where <code>i → nums[i]</code></td></tr>
 </table>
-<p><strong>The alternative to mention and reject:</strong> a <code>HashSet</code> of visited nodes solves it in O(n) time but O(n) space, and it needs identity comparison rather than <code>equals</code>. Floyd's is the same time with constant space, which is why it is the expected answer.</p>`
+<p><strong>The alternative to mention and turn down:</strong> a <code>HashSet</code> of visited nodes solves it in O(n) time but O(n) space, and it has to compare by identity, not <code>equals</code>. Floyd's takes the same time with constant space, which is why it is the expected answer.</p>`
 },
 {
   q: "Merge two sorted linked lists, and merge k sorted lists",
@@ -152,7 +152,7 @@ public ListNode mergeTwoLists(ListNode a, ListNode b) {
     tail.next = (a != null) ? a : b;      // attach whatever remains — no loop needed
     return dummy.next;
 }</code></pre>
-<div class="cx"><b>Two lists: O(n+m)</b><span>one pass</span><b>k lists: O(N log k)</b><span>N = total nodes</span></div>
+<div class="cx"><b>Two lists: O(n+m)</b><span>one pass</span><b>k lists: O(N log k)</b><span>N is the total number of nodes</span></div>
 <pre><code>// MERGE K LISTS — approach 1: min-heap of the current head of each list
 public ListNode mergeKLists(ListNode[] lists) {
     PriorityQueue&lt;ListNode&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingInt(n -&gt; n.val));
@@ -202,14 +202,14 @@ public ListNode mergeKLists2(ListNode[] lists) {
 <tr><td><strong>Min-heap</strong></td><td>O(N log k)</td><td>O(k)</td></tr>
 <tr><td><strong>Divide and conquer</strong></td><td>O(N log k)</td><td>O(1)</td></tr>
 </table>
-<p><strong>The real-world hook:</strong> this is exactly how an external merge sort combines sorted runs from disk, and how a log aggregator merges timestamped streams from k servers. The heap version is what you use when the lists are streams you cannot hold in memory: worth saying, because it turns a puzzle into engineering.</p>`
+<p><strong>The real-world link:</strong> this is exactly how an external merge sort combines sorted chunks from disk, and how a log collector merges timestamped streams from k servers. The heap version is what you use when the lists are streams too big to hold in memory. That is worth saying, because it turns a puzzle into engineering.</p>`
 },
 {
   q: "Design an LRU cache",
   level: "advanced", hot: true, tags: ["linked-list", "design", "hashing", "interview-favourite"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Oracle"],
-  a: `<div class="cx"><b>O(1) get</b><span>hash map lookup</span><b>O(1) put</b><span>doubly linked list splice</span></div>
-<p><strong>Why the combination is forced:</strong> a hash map gives O(1) lookup but no ordering. A list gives ordering but O(n) lookup. You need both, so the map stores <em>node references</em> into a doubly linked list, and every operation moves a node to the front in O(1).</p>
+  a: `<div class="cx"><b>O(1) get</b><span>a hash map lookup</span><b>O(1) put</b><span>relinking a doubly linked list</span></div>
+<p><strong>Why you need both:</strong> a hash map gives O(1) lookup but no order. A list gives order but O(n) lookup. You need both, so the map stores <em>references to nodes</em> in a doubly linked list, and every operation moves a node to the front in O(1).</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="LRU cache with a hash map pointing into a doubly linked list">
   <rect class="dg-fill" x="16" y="20" width="150" height="120" rx="10"/>
@@ -277,7 +277,7 @@ public ListNode mergeKLists2(ListNode[] lists) {
     }
     private void moveToFront(Node n) { unlink(n); insertAfterHead(n); }
 }</code></pre>
-<p><strong>The detail interviewers probe:</strong> why does the node store its <code>key</code> as well as its value? Because on eviction you have the <em>node</em> and must remove the corresponding <em>map entry</em>, without the key you would have to scan the map, and the O(1) guarantee collapses.</p>
+<p><strong>The detail interviewers dig into:</strong> why does the node store its <code>key</code> as well as its value? Because when you evict, you have the <em>node</em> and must remove the matching <em>map entry</em>. Without the key you would have to search the map, and the O(1) promise falls apart.</p>
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
 <tr><td>Make it thread-safe</td><td>A single lock around both structures is correct but serialises everything; production caches shard the map and use per-segment locks</td></tr>
@@ -295,7 +295,7 @@ Map&lt;K, V&gt; lru = new LinkedHashMap&lt;&gt;(16, 0.75f, true) {
   q: "Find the intersection node of two linked lists",
   level: "advanced", tags: ["linked-list", "two-pointers", "must-know"],
   companies: ["Amazon", "Microsoft", "Adobe", "Google", "Oracle", "Flipkart", "Cognizant"],
-  a: `<div class="cx"><b>O(n+m) time</b><span>each pointer walks both lists once</span><b>O(1) space</b><span>no set, no length arithmetic</span></div>
+  a: `<div class="cx"><b>O(n+m) time</b><span>each pointer walks both lists once</span><b>O(1) space</b><span>no set, and no length maths</span></div>
 <pre><code>// The two-pointer switch trick — the cleanest solution to this problem.
 public ListNode getIntersectionNode(ListNode a, ListNode b) {
     if (a == null || b == null) return null;
@@ -306,7 +306,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
     }
     return p;    // either the intersection node, or null if they never meet
 }</code></pre>
-<p><strong>Why it terminates and why it is correct:</strong> after the switch, both pointers have travelled exactly <code>lenA + lenB</code> steps, so they arrive at the same position simultaneously. If the lists intersect, that position is the intersection node. If they do not, both reach <code>null</code> at the same time and the loop exits, which is why the <code>null</code> case needs no special handling.</p>
+<p><strong>Why it stops, and why it is correct:</strong> after switching lists, both pointers have walked exactly <code>lenA + lenB</code> steps, so they reach the same spot at the same moment. If the lists meet, that spot is the shared node. If they do not, both reach <code>null</code> together and the loop ends, which is why the <code>null</code> case needs no special handling.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Two lists converging at a shared tail">
   <rect class="dg-fill" x="16" y="34" width="44" height="28" rx="6"/><text class="dg-t" x="38" y="53" text-anchor="middle">4</text>
@@ -332,7 +332,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
 <tr><td>Length difference, then advance the longer</td><td>O(n+m)</td><td>O(1)</td><td>Correct, more code</td></tr>
 <tr><td><strong>Pointer switch</strong></td><td>O(n+m)</td><td><strong>O(1)</strong></td><td>Shortest and cleanest</td></tr>
 </table>
-<p><strong>The trap in this question</strong> is comparing values instead of references. Two lists can contain equal values without sharing a single node. The problem is about object <em>identity</em>, so <code>p == q</code> is required and <code>p.val == q.val</code> is wrong. Interviewers plant lists with repeated values specifically to catch this.</p>`
+<p><strong>The trap in this question</strong> is comparing values instead of references. Two lists can hold equal values without sharing a single node. The problem is about object <em>identity</em>, so you need <code>p == q</code>, and <code>p.val == q.val</code> is wrong. Interviewers use lists with repeated values on purpose to catch this.</p>`
 },
 {
   q: "Remove the nth node from the end of a list",
@@ -370,8 +370,8 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
 </figure>
 <p><strong>Two details that decide this question:</strong></p>
 <ul>
-<li><strong>The dummy node.</strong> Removing the head (<code>n == length</code>) has no predecessor to rewire. The dummy gives it one, and the whole special case disappears.</li>
-<li><strong>The gap is n+1, not n.</strong> You need <code>slow</code> to land on the node <em>before</em> the one being removed, because a singly linked list cannot look backwards.</li>
+<li><strong>The dummy node.</strong> Removing the head (<code>n == length</code>) has no node before it to relink. The dummy gives it one, and the special case disappears.</li>
+<li><strong>The gap is n+1, not n.</strong> You need <code>slow</code> to stop on the node <em>before</em> the one being removed, because a singly linked list cannot look backwards.</li>
 </ul>
 <table>
 <tr><th>Edge case</th><th>Behaviour</th></tr>
@@ -409,7 +409,7 @@ public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
     return dummy.next;
 }</code></pre>
 <div class="cx"><b>O(max(n,m)) time</b><span>one pass</span><b>O(max(n,m)) space</b><span>the result list</span></div>
-<p><strong>The three-condition loop is the elegant part.</strong> Writing separate loops for "both lists", "remaining list" and "final carry" is three times the code and the usual place bugs appear. Most often forgetting the trailing carry, so <code>5 + 5</code> returns <code>0</code> instead of <code>0 → 1</code>.</p>
+<p><strong>The loop with three conditions is the neat part.</strong> Writing separate loops for "both lists", "the list that is left" and "the final carry" is three times the code, and it is where bugs usually appear. Most often the final carry is forgotten, so <code>5 + 5</code> returns <code>0</code> instead of <code>0 → 1</code>.</p>
 <pre><code>// FORWARD order (most significant digit first) — the harder variant.
 // You cannot add left to right, because the carry propagates backwards.
 public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
@@ -437,7 +437,7 @@ public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
 <tr><td><code>[1,2,3] + [4]</code></td><td>Different lengths</td></tr>
 <tr><td><code>[0] + [0]</code></td><td>Must return <code>[0]</code>, not an empty list</td></tr>
 </table>
-<p><strong>Why the problem exists at all:</strong> this is arbitrary-precision arithmetic, exactly what <code>BigInteger</code> does internally, and why bank balances are never stored as <code>double</code>. Mentioning that connection shows you understand the point rather than just the puzzle.</p>`
+<p><strong>Why the problem exists at all:</strong> this is arithmetic on numbers of any size, exactly what <code>BigInteger</code> does inside, and the reason bank balances are never stored as <code>double</code>. Mentioning that link shows you understand the point, not just the puzzle.</p>`
 },
 {
   q: "Flatten a multilevel doubly linked list and copy a list with random pointers",
@@ -522,13 +522,13 @@ public Node flatten(Node head) {
 <tr><td><code>n.child = null</code></td><td>Leaving it set means the flattened list still claims to be multilevel</td></tr>
 <tr><td>The map version maps null to null</td><td>That is why it needs no null checks: worth pointing out, it is not an accident</td></tr>
 </table>
-<p>Give the hash-map solution first. It is obviously correct and takes a minute. Then offer the interleaving version as the O(1)-space refinement. Leading with the clever one and getting a pointer wrong is a much worse outcome than shipping the simple one and improving it.</p>`
+<p>Give the hash-map solution first. It is clearly correct and takes a minute. Then offer the interleaving version as the O(1)-space improvement. Leading with the clever one and getting a pointer wrong is much worse than delivering the simple one and then improving it.</p>`
 },
 {
   q: "Sort a linked list in O(n log n). Why merge sort and not quicksort?",
   level: "advanced", tags: ["linked-list", "sorting", "divide-conquer"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Goldman Sachs", "Oracle"],
-  a: `<div class="cx"><b>O(n log n) time</b><span>guaranteed, not just average</span><b>O(log n) space</b><span>recursion only. No array copies</span></div>
+  a: `<div class="cx"><b>O(n log n) time</b><span>guaranteed, not just on average</span><b>O(log n) space</b><span>recursion only, no array copies</span></div>
 <pre><code>public ListNode sortList(ListNode head) {
     if (head == null || head.next == null) return head;
 
@@ -559,7 +559,7 @@ private ListNode merge(ListNode a, ListNode b) {
     tail.next = (a != null) ? a : b;
     return dummy.next;
 }</code></pre>
-<p><strong>Why merge sort is the right answer for a linked list</strong>: this comparison <em>is</em> the question:</p>
+<p><strong>Why merge sort is the right answer for a linked list.</strong> This comparison <em>is</em> the question:</p>
 <table>
 <tr><th></th><th>Array</th><th>Linked list</th></tr>
 <tr><td>Random access</td><td>O(1)</td><td><strong>O(n)</strong>: quicksort's partition needs it</td></tr>
@@ -568,7 +568,7 @@ private ListNode merge(ListNode a, ListNode b) {
 <tr><td>Cache locality</td><td>Excellent</td><td>Poor either way, so quicksort loses its main advantage</td></tr>
 <tr><td>Verdict</td><td>Quicksort (or TimSort for objects)</td><td><strong>Merge sort</strong></td></tr>
 </table>
-<p>So the trade-offs invert. On an array, merge sort's O(n) auxiliary space is its weakness and quicksort's in-place partition is its strength. On a list, merging costs nothing extra and partitioning is what becomes expensive.</p>
+<p>So the trade-offs flip. On an array, merge sort's O(n) extra space is its weak point, and quicksort's in-place partition is its strong point. On a list, merging costs nothing extra, and partitioning is what becomes expensive.</p>
 <pre><code>// Bottom-up merge sort — O(1) space, no recursion at all.
 // Worth mentioning if they ask for constant space including the stack.
 public ListNode sortListBottomUp(ListNode head) {
@@ -587,7 +587,7 @@ public ListNode sortListBottomUp(ListNode head) {
     }
     return dummy.next;
 }</code></pre>
-<p><strong>The bugs to guard against:</strong> forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list and the recursion never terminates. And a two-node list must split into 1+1: if your midpoint logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
+<p><strong>The bugs to guard against:</strong> forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list, and the recursion never stops. And a two-node list must split into 1+1. If your middle-finding logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
 },
 {
   q: "Detect and remove a loop, and check whether a list is a palindrome",
@@ -613,7 +613,7 @@ public void removeLoop(ListNode head) {
     }
     fast.next = null;                         // fast is now the loop's last node
 }</code></pre>
-<p>The head case needs its own branch: if the cycle begins at the head, <code>slow</code> and <code>fast</code> are already equal, so the usual "advance both until they match" loop would terminate immediately without finding the tail.</p>
+<p>The head case needs its own branch. If the cycle starts at the head, <code>slow</code> and <code>fast</code> are already equal, so the usual "move both until they match" loop would stop straight away without finding the tail.</p>
 <pre><code>// PALINDROME LIST — O(n) time, O(1) space
 public boolean isPalindrome(ListNode head) {
     if (head == null || head.next == null) return true;
@@ -666,6 +666,6 @@ private ListNode reverse(ListNode head) {
 <tr><td>Recursion comparing head and tail</td><td>O(n)</td><td>O(n) stack</td></tr>
 <tr><td><strong>Reverse the second half in place</strong></td><td>O(n)</td><td><strong>O(1)</strong></td></tr>
 </table>
-<p><strong>The step candidates skip is restoration.</strong> Mutating the caller's list and leaving it reversed is a side effect nobody asked for, and in a concurrent reader it is a genuine correctness bug. Restoring costs one more reversal and is the difference between a working answer and a good one.</p>`
+<p><strong>The step candidates skip is putting it back.</strong> Changing the caller's list and leaving it reversed is a side effect nobody asked for, and if another thread is reading it, it is a real bug. Putting it back costs one more reversal, and it is the difference between a working answer and a good one.</p>`
 }
 ]);

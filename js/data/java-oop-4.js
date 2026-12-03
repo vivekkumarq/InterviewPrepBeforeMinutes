@@ -35,9 +35,9 @@ set.add(new User("a@x.com"));        // adds a DUPLICATE
 </figure>
 <p><strong>The contract, stated exactly:</strong></p>
 <ol>
-<li>If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code>: <strong>mandatory</strong>.</li>
-<li>The reverse is <em>not</em> required: unequal objects may share a hash code. That is a collision, and it is fine.</li>
-<li><code>equals</code> must be reflexive, symmetric, transitive, consistent, and <code>x.equals(null)</code> must be false.</li>
+<li>If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code>. This one is <strong>required</strong>.</li>
+<li>The reverse is <em>not</em> required: objects that are not equal may share a hash code. That is a collision, and it is fine.</li>
+<li><code>equals</code> must be reflexive, symmetric, transitive and consistent, and <code>x.equals(null)</code> must be false.</li>
 </ol>
 <pre><code>// ✔ Correct, modern
 @Override public boolean equals(Object o) {
@@ -56,7 +56,7 @@ record User(String email, String name) { }</code></pre>
 <tr><td>Using <code>getClass()</code> vs <code>instanceof</code></td><td><code>getClass()</code> breaks symmetry with subclasses; <code>instanceof</code> can break transitivity. There is no perfect answer for inheritable classes, which is an argument for records and final classes.</td></tr>
 <tr><td>Returning a constant from <code>hashCode</code></td><td>Technically legal, but every entry collides and the map degrades to a list</td></tr>
 </table>
-<p><strong>The mutable-key trap is the strongest thing to raise unprompted:</strong> keys in a <code>HashMap</code> should be immutable. Mutating a field used in <code>hashCode</code> after insertion strands the entry. It is in the map, but no lookup will ever find it, and it is not garbage collected either. That is a genuine memory leak with no visible cause.</p>`
+<p><strong>The changeable-key trap is the strongest thing to raise without being asked:</strong> keys in a <code>HashMap</code> should never change. If you change a field used in <code>hashCode</code> after putting the key in, the entry gets stranded. It is still in the map, but no lookup will ever find it, and it is never garbage collected either. That is a real memory leak with no visible cause.</p>`
 },
 {
   q: "Abstract class or interface. How do you choose, and what changed in Java 8+?",
@@ -94,7 +94,7 @@ public abstract class Report {
     protected abstract String body();                  // subclasses must supply this
     protected String footer() { return ""; }
 }</code></pre>
-<p><strong>Why <code>default</code> methods were added</strong>: the real answer is API evolution: Java 8 needed to add <code>stream()</code> and <code>forEach()</code> to <code>Collection</code>, and adding an abstract method to an interface would have broken every implementation in existence. Defaults let an interface grow without breaking source or binary compatibility.</p>
+<p><strong>Why <code>default</code> methods were added</strong>: the real answer is so APIs could grow. Java 8 needed to add <code>stream()</code> and <code>forEach()</code> to <code>Collection</code>, and adding an abstract method to an interface would have broken every implementation in existence. Defaults let an interface grow without breaking existing source code or compiled code.</p>
 <pre><code>// The diamond problem, and how Java resolves it
 interface A { default String hi() { return "A"; } }
 interface B { default String hi() { return "B"; } }
@@ -112,7 +112,7 @@ class C implements A, B {
 <tr><td><strong>Both</strong></td><td>Common in libraries: <code>List</code> (contract) + <code>AbstractList</code> (skeleton) so implementers only write a few methods</td></tr>
 <tr><td><strong>Neither: composition</strong></td><td>Usually the better default. "Favour composition over inheritance" exists because inheritance couples you to a superclass you do not control.</td></tr>
 </table>
-<p><strong>The modern additions worth naming:</strong> <code>sealed</code> interfaces (Java 17) let you enumerate the permitted implementations, which gives exhaustive <code>switch</code> pattern matching. The closest Java has to an algebraic data type. And a <code>@FunctionalInterface</code> with a single abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces rather than abstract classes.</p>`
+<p><strong>The modern additions worth naming:</strong> <code>sealed</code> interfaces (Java 17) let you list exactly which implementations are allowed, which gives you <code>switch</code> pattern matching that covers every case. That is the closest Java gets to an algebraic data type. And a <code>@FunctionalInterface</code> with one abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces and not abstract classes.</p>`
 },
 {
   q: "What is composition over inheritance, and when does inheritance genuinely break?",
@@ -130,7 +130,7 @@ public class CountingSet&lt;E&gt; extends HashSet&lt;E&gt; {
     public int getAddCount() { return addCount; }
 }
 new CountingSet&lt;&gt;().addAll(List.of("a","b","c"));   // getAddCount() == 6, not 3</code></pre>
-<p>The subclass is broken by an implementation detail of the superclass that is not part of its documented contract, and a future version of <code>HashSet</code> could change it again. This is the fragile base class problem.</p>
+<p>The subclass is broken by an inner detail of the superclass that is not part of its documented contract, and a future version of <code>HashSet</code> could change it again. This is the fragile base class problem.</p>
 <pre><code>// ✔ COMPOSITION — the subclass owns a Set instead of being one
 public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
     private final Set&lt;E&gt; delegate;
@@ -171,8 +171,8 @@ public class CountingSet&lt;E&gt; implements Set&lt;E&gt; {
 <tr><td>One parent</td><td>Any number of collaborators</td></tr>
 <tr><td>Harder to test: the parent comes along</td><td>Inject a fake collaborator</td></tr>
 </table>
-<p><strong>The Liskov test for when inheritance <em>is</em> right:</strong> a subclass must be usable anywhere the superclass is, without the caller noticing. The classic violation is <code>Square extends Rectangle</code>: <code>setWidth(5); setHeight(4);</code> then asserting area is 20 fails for a square, so a square is not substitutable for a rectangle even though it is one mathematically.</p>
-<p><strong>Something like:</strong> "I use inheritance when there is a genuine IS-A relationship <em>and</em> the base class was designed for extension, documented, with <code>protected</code> hooks, as in Spring's <code>AbstractController</code>. Otherwise I compose. Effective Java's rule is 'design for inheritance or prohibit it', which is why I make classes <code>final</code> by default and open them deliberately."</p>`
+<p><strong>The Liskov test for when inheritance <em>is</em> right:</strong> you must be able to use a subclass anywhere the superclass is used, without the caller noticing. The classic violation is <code>Square extends Rectangle</code>: call <code>setWidth(5); setHeight(4);</code> and then check that the area is 20, and it fails for a square. So a square cannot stand in for a rectangle, even though in maths it is one.</p>
+<p><strong>Something like:</strong> "I use inheritance when there is a real IS-A relationship <em>and</em> the base class was designed to be extended: documented, with <code>protected</code> hooks, like Spring's <code>AbstractController</code>. Otherwise I compose. Effective Java's rule is 'design for inheritance or prohibit it', which is why I make classes <code>final</code> by default and only open them on purpose."</p>`
 },
 {
   q: "Explain method overloading versus overriding, and the rules Java uses to resolve them",
@@ -240,6 +240,6 @@ a.s();   // "A" — static calls bind to the declared type. Call it as A.s() ins
 <tr><td>Calling an overridable method from a constructor</td><td>The subclass override runs <em>before</em> its fields are initialised. A real and nasty bug</td></tr>
 <tr><td>Omitting <code>@Override</code></td><td>A typo silently becomes an overload instead of a compile error</td></tr>
 </table>
-<p><strong>The one habit that prevents most of these:</strong> always write <code>@Override</code>. It is not decoration. It makes the compiler verify that you are actually overriding something, and it catches the <code>equals</code> and typo cases immediately instead of at runtime.</p>`
+<p><strong>The one habit that prevents most of these:</strong> always write <code>@Override</code>. It is not decoration. It makes the compiler check that you really are overriding something, and it catches the <code>equals</code> mistake and typos straight away, instead of at runtime.</p>`
 }
 ]);

@@ -108,7 +108,7 @@ appendTopic("typescript", [
   q: "Work through what 'this' refers to in each of these five cases",
   level: "advanced", hot: true, tags: ["javascript", "this", "closures", "must-know"],
   companies: ["Amazon", "Microsoft", "Adobe", "Google", "Flipkart", "Uber", "Zoho"],
-  a: `<p>Six rules decide <code>this</code>, and they apply in order. Learn the order and every trick question collapses.</p>
+  a: `<p>Six rules decide what <code>this</code> is, and they are checked in order. Learn the order and every trick question falls apart.</p>
 <table>
 <tr><th>#</th><th>Call form</th><th><code>this</code> is</th></tr>
 <tr><td>1</td><td><code>new Fn()</code></td><td>The newly created object</td></tr>
@@ -154,8 +154,8 @@ class Timer {
 }
 // React class components needed bind-in-the-constructor for exactly this
 // reason. Hooks removed the problem by removing 'this' from the picture.</code></pre>
-<p><strong>You could say:</strong> "In JavaScript <code>this</code> is decided by <em>how a function is called</em>, not where it is defined: except for arrow functions, which have no <code>this</code> of their own and simply read the enclosing scope's. That one exception is why arrows fixed the callback problem."</p>
-<p><strong>The follow-up to be ready for:</strong> why does <code>obj.method()</code> work but <code>const m = obj.method; m()</code> throw? Because the dot is not part of the function. It is part of the <em>call</em>. Extracting the reference discards the receiver, and the function is then invoked with nothing on its left.</p>`
+<p><strong>You could say:</strong> "In JavaScript, <code>this</code> depends on <em>how a function is called</em>, not where it is written. The exception is arrow functions, which have no <code>this</code> of their own and just use the one from the code around them. That one exception is why arrow functions fixed the callback problem."</p>
+<p><strong>The follow-up to be ready for:</strong> why does <code>obj.method()</code> work, but <code>const m = obj.method; m()</code> throws? Because the dot is not part of the function. It is part of the <em>call</em>. Taking the function out on its own loses the object, so the function is then called with nothing to its left.</p>`
 },
 {
   q: "Predict the output of this event loop puzzle, and explain the ordering",
@@ -194,7 +194,7 @@ console.log("8 script end");</code></pre>
 <tr><td><strong>Macrotasks</strong></td><td><code>setTimeout</code>, <code>setInterval</code>, I/O, UI events</td><td>One per loop turn, only after microtasks are empty</td></tr>
 <tr><td><strong>Render</strong></td><td>Style, layout, paint</td><td>Between turns, never mid-microtask</td></tr>
 </table>
-<p><strong>The two facts that decide every puzzle of this kind:</strong> the entire microtask queue drains before <em>one</em> macrotask runs, and <code>await</code> is just "the rest of this function becomes a microtask". The part before the first <code>await</code> is ordinary synchronous code.</p>
+<p><strong>Two facts decide every puzzle like this:</strong> all waiting microtasks run before even <em>one</em> macrotask, and <code>await</code> simply means "the rest of this function becomes a microtask". Everything before the first <code>await</code> is ordinary code that runs straight away.</p>
 <pre><code>// Why this matters beyond quizzes: an infinite microtask chain FREEZES
 // the page. Microtasks drain fully before rendering, so the browser never
 // gets to paint.
@@ -210,13 +210,13 @@ async function processAll(items) {
         if (i % 500 === 0) await new Promise(r =&gt; setTimeout(r, 0));  // yield
     }
 }</code></pre>
-<p><strong>Node differs in one detail worth naming:</strong> it has extra phases, and <code>process.nextTick</code> jumps ahead of the promise microtask queue. In the browser there is just the one microtask queue.</p>`
+<p><strong>Node differs in one detail worth naming:</strong> it has extra phases, and <code>process.nextTick</code> jumps ahead of the promise microtasks. In the browser there is just the one microtask queue.</p>`
 },
 {
   q: "Take this loosely typed function and tighten it step by step",
   level: "advanced", tags: ["types", "generics", "narrowing", "must-know"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "SAP", "Flipkart", "Uber"],
-  a: `<p>TypeScript questions are best answered by refactoring something, not by listing features. Here is one function tightened in four passes.</p>
+  a: `<p>TypeScript questions are best answered by improving some real code, not by listing features. Here is one function tightened up in four passes.</p>
 <pre><code>// PASS 0 - the starting point. Compiles, guarantees nothing.
 function getField(obj: any, key: string): any {
     return obj[key];
@@ -286,6 +286,6 @@ raw.name;                                      // narrowed to User, and CHECKED<
 <tr><td>Discriminated union</td><td>All-optional fields</td><td>Makes illegal states unrepresentable</td></tr>
 <tr><td><code>never</code> in <code>default</code></td><td>Silent fallthrough</td><td>A new case becomes a compile error</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "TypeScript only helps where the types are honest. Every <code>as</code> and every <code>any</code> at an API boundary is a place where the compiler has been told to stop checking, so I validate once at the edge with a predicate, and everything inside can then be trusted."</p>`
+<p><strong>A good way to put it:</strong> "TypeScript only helps where the types are honest. Every <code>as</code> and every <code>any</code> where data comes in from an API is a place where the compiler has been told to stop checking. So I check the data once, where it enters, with a type guard, and everything inside can then be trusted."</p>`
 }
 ]);

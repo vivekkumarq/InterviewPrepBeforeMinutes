@@ -105,8 +105,8 @@ appendTopic("coding-basics", [
   level: "beginner", hot: true, tags: ["strings", "hashing", "counting", "must-know"],
   companies: ["Amazon", "Microsoft", "Infosys", "TCS", "Wipro", "Accenture", "Goldman Sachs", "Adobe"],
   a: `<div class="cx"><b>O(n · k) time</b><span>n words of length k</span><b>O(n · k) space</b><span>the groups</span></div>
-<p>The single-pair check is in the primer above: count letters, compare counts. The follow-up is almost always "now group these words": <code>["eat","tea","tan","ate","nat","bat"]</code> becomes <code>[["eat","tea","ate"], ["tan","nat"], ["bat"]]</code>.</p>
-<p>Give every word a <em>signature</em> that is identical for all its anagrams, then group by signature in a map.</p>
+<p>The check for a single pair is in the primer above: count the letters and compare the counts. The follow-up is almost always "now group these words": <code>["eat","tea","tan","ate","nat","bat"]</code> becomes <code>[["eat","tea","ate"], ["tan","nat"], ["bat"]]</code>.</p>
+<p>Give every word a <em>signature</em> that is the same for all of its anagrams, then group the words by signature in a map.</p>
 <pre><code>// Signature 1: the sorted letters. "eat", "tea", "ate" all become "aet".
 static List&lt;List&lt;String&gt;&gt; groupAnagramsSorted(String[] words) {
     Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
@@ -143,14 +143,14 @@ Map&lt;String, List&lt;String&gt;&gt; groups = Arrays.stream(words)
     .collect(Collectors.groupingBy(w -&gt; {
         char[] c = w.toCharArray(); Arrays.sort(c); return new String(c);
     }));</code></pre>
-<p><strong>Related questions with the same trick:</strong> "find all anagrams of a pattern in a text" (a sliding window with the count array), "is this string a permutation of a palindrome" (at most one letter with an odd count), and "minimum characters to change to make two strings anagrams" (half the sum of absolute count differences).</p>`
+<p><strong>Related questions that use the same trick:</strong> "find all anagrams of a pattern in a text" (a sliding window with the count array), "is this string a rearranged palindrome?" (at most one letter with an odd count), and "the fewest characters to change so two strings are anagrams" (half the total of the differences between the counts).</p>`
 },
 {
   q: "Reverse an integer safely, and check for Armstrong and perfect numbers",
   level: "beginner", hot: true, tags: ["numbers", "overflow", "digits", "must-know"],
   companies: ["Infosys", "TCS", "Wipro", "Cognizant", "Capgemini", "HCL", "Accenture", "Tech Mahindra"],
-  a: `<div class="cx"><b>O(d) time</b><span>d = number of digits</span><b>O(1) space</b></div>
-<p>All three questions use one loop: <strong>take the last digit with <code>% 10</code>, drop it with <code>/ 10</code></strong>. The part that separates candidates is handling overflow and negative numbers.</p>
+  a: `<div class="cx"><b>O(d) time</b><span>d is the number of digits</span><b>O(1) space</b></div>
+<p>All three questions use the same loop: <strong>take the last digit with <code>% 10</code>, and drop it with <code>/ 10</code></strong>. What sets candidates apart is how they handle overflow and negative numbers.</p>
 <pre><code>// Reverse 1234 -&gt; 4321, -120 -&gt; -21. Return 0 if the result overflows an int.
 static int reverse(int x) {
     int result = 0;
@@ -165,7 +165,7 @@ static int reverse(int x) {
 }
 // reverse(1534236469) would be 9646324351, which does not fit in an int.
 // Without the check it silently returns a garbage number (1056389759).</code></pre>
-<p><strong>Why check <em>before</em> multiplying?</strong> After an int overflows, the value has already wrapped around, so you cannot detect it afterwards by looking at the result. Checking against <code>MAX_VALUE / 10</code> first is the standard trick. (The last digit can never push it over the edge here, because a reversed 10-digit int always starts with 1 or 2.)</p>
+<p><strong>Why check <em>before</em> multiplying?</strong> Once an int overflows, the value has already wrapped around, so you cannot spot it afterwards by looking at the result. Comparing with <code>MAX_VALUE / 10</code> first is the standard trick. (The last digit can never push it over the edge here, because a reversed 10-digit int always starts with 1 or 2.)</p>
 <pre><code>// Armstrong number: equals the sum of its digits, each raised to the power
 // of the number of digits.  153 = 1³ + 5³ + 3³ = 1 + 125 + 27
 static boolean isArmstrong(int n) {
@@ -203,6 +203,6 @@ static boolean isPerfect(int n) {
 <tr><td>Armstrong</td><td><code>sum += digit^k</code></td><td>k is the digit count, not always 3</td></tr>
 <tr><td>Perfect number</td><td>(divisor loop instead)</td><td>Loop to √n, add divisor pairs, do not count n itself</td></tr>
 </table>
-<p><strong>The one thing to say:</strong> "I check for overflow before the multiply, because once an int has wrapped I can no longer detect it."</p>`
+<p><strong>The one thing to say:</strong> "I check for overflow before the multiply, because once an int has wrapped around I can no longer detect it."</p>`
 }
 ]);

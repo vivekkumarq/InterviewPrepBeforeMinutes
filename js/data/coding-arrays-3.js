@@ -3,7 +3,7 @@ appendTopic("coding-arrays", [
   q: "Sliding window: fixed size, variable size, and how to spot which one",
   level: "advanced", hot: true, tags: ["sliding-window", "arrays", "strings", "pattern", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart", "Salesforce"],
-  a: `<p>Sliding window turns a nested loop into one pass. It applies whenever the answer is a <strong>contiguous</strong> subarray or substring and growing the window moves the metric in one direction only.</p>
+  a: `<p>A sliding window turns a loop inside a loop into one pass. It works whenever the answer is a <strong>continuous</strong> run of items (a subarray or substring), and growing the window only ever pushes the total in one direction.</p>
 <pre><code>// VARIABLE SIZE — the template. Grow on the right, shrink on the left.
 int left = 0, best = 0;
 Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
@@ -60,13 +60,13 @@ for (int i = 0; i &lt; n; i++) {
 //
 // Always ask: "can the values be negative?" It is one sentence and it changes
 // the entire solution.</code></pre>
-<p><strong>Complexity to state:</strong> O(n) time, each pointer traverses the array at most once, so total work is bounded by 2n even though there is a loop inside a loop. O(k) space for the frequency map, or O(1) if the alphabet is fixed.</p>`
+<p><strong>Complexity to state:</strong> O(n) time. Each pointer moves across the array at most once, so the total work is at most 2n, even though there is a loop inside a loop. O(k) space for the count map, or O(1) if the alphabet is fixed.</p>`
 },
 {
   q: "Binary search beyond sorted arrays: search on the answer",
   level: "advanced", hot: true, tags: ["binary-search", "arrays", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Goldman Sachs", "Oracle"],
-  a: `<p>Binary search does not need a sorted array. It needs a <strong>monotone predicate</strong>: a boolean that is false, false, false, then true forever. Once you can phrase the problem that way, you can binary-search the <em>answer</em> itself.</p>
+  a: `<p>Binary search does not need a sorted array. It needs a <strong>yes/no test that only switches once</strong>: false, false, false, then true from there on. Once you can describe the problem that way, you can binary-search the <em>answer</em> itself.</p>
 <pre><code>// THE TEMPLATE THAT DOES NOT HAVE OFF-BY-ONE BUGS — find the FIRST true
 int lo = 0, hi = n;                       // hi is EXCLUSIVE
 while (lo &lt; hi) {
@@ -114,13 +114,13 @@ return lo;                                // first index where predicate is true
 
 // Before writing a single line, say the predicate aloud and check it is
 // monotone. If it flips true->false->true, binary search cannot be used.</code></pre>
-<p><strong>Java shortcuts worth knowing:</strong> <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code> when absent: that negative encoding is the answer to "how do I find where it would go". <code>TreeMap.floorKey</code>/<code>ceilingKey</code> give the same semantics on a map, and <code>Collections.binarySearch</code> needs the list to be sorted by the same comparator or the result is undefined rather than merely wrong.</p>`
+<p><strong>Java shortcuts worth knowing:</strong> <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code> when the value is missing, and that negative number tells you where it would go. <code>TreeMap.floorKey</code>/<code>ceilingKey</code> do the same kind of lookup on a map. And <code>Collections.binarySearch</code> needs the list sorted with the same comparator, or the result is undefined, not just wrong.</p>`
 },
 {
   q: "In-place array manipulation: cyclic sort, index marking, and Dutch national flag",
   level: "advanced", tags: ["arrays", "in-place", "space"],
   companies: ["Amazon", "Microsoft", "Google", "Adobe", "Flipkart", "Zoho", "Oracle"],
-  a: `<p>The follow-up is always "now do it in O(1) space." When the values are in a bounded range, the <strong>array itself can be the hash map</strong>. Its indices store the information you would otherwise allocate.</p>
+  a: `<p>The follow-up is always "now do it in O(1) space." When the values fall in a known range, <strong>the array itself can act as the hash map</strong>. Its positions store the information you would otherwise need extra memory for.</p>
 <pre><code>// CYCLIC SORT — for values in the range 1..n. Put each value at its index.
 int i = 0;
 while (i &lt; n) {
@@ -172,6 +172,6 @@ reverse(a, 0, n - 1);
 reverse(a, 0, k - 1);
 reverse(a, k, n - 1);
 // And k %= n first, or a k larger than the array walks off the end.</code></pre>
-<p><strong>Find the duplicate without mutating</strong> is the elegant one: treat <code>a[i]</code> as a pointer to index <code>a[i]</code>, and the duplicate becomes the entry point of a cycle, so Floyd's tortoise and hare finds it in O(n) time and O(1) space, with the input untouched. Recognising a linked-list algorithm inside an array problem is exactly the transfer interviewers are testing for.</p>`
+<p><strong>Finding the duplicate without changing the array</strong> is the elegant one. Treat <code>a[i]</code> as a pointer to position <code>a[i]</code>, and the duplicate becomes the start of a cycle. Floyd's tortoise and hare then finds it in O(n) time and O(1) space, without touching the input. Spotting a linked-list algorithm inside an array problem is exactly the kind of transfer interviewers are testing for.</p>`
 }
 ]);
