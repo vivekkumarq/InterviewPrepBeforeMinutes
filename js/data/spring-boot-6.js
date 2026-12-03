@@ -60,7 +60,7 @@ spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</
 <tr><td><code>application.yml</code></td></tr>
 <tr><td><code>@PropertySource</code>, then defaults in code</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Spring Boot is not magic. It is conditional configuration plus a fixed evaluation order. Everything it decided is visible in the conditions report, which is where I look first when a bean is not what I expected." That reframes it from memorised annotations to a mechanism you can debug.</p>`
+<p><strong>A good way to put it:</strong> "Spring Boot is not magic. It is configuration with conditions, checked in a fixed order. Everything it decided is shown in the conditions report, which is where I look first when a bean is not what I expected." That turns it from a list of memorised annotations into a mechanism you can debug.</p>`
 },
 {
   q: "How do you make a Spring Boot service production-ready?",
@@ -127,6 +127,6 @@ meterRegistry.counter("orders.placed", "channel", req.channel()).increment();
 <tr><td><code>max-lifetime</code></td><td>Shorter than any database or proxy idle timeout, or you get stale connections</td></tr>
 <tr><td><code>leak-detection-threshold</code></td><td>Set it: it names the exact stack that failed to close a connection</td></tr>
 </table>
-<p><strong>Something like:</strong> "Production-ready means the service can be restarted, scaled and debugged without me. That is graceful shutdown, correct liveness versus readiness, structured logs with a trace id, metrics with bounded tag cardinality, and a timeout on every outbound call."</p>`
+<p><strong>Something like:</strong> "Production-ready means the service can be restarted, scaled and debugged without me there. That means graceful shutdown, liveness and readiness set up correctly, structured logs with a trace ID, metrics whose tags have a small fixed set of values, and a timeout on every outgoing call."</p>`
 }
 ]);
