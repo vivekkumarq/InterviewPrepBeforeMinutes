@@ -1,5 +1,5 @@
 registerCode("tree-basics", {
-intro: `<p>A binary tree is nodes with at most two children. Almost every tree problem is a traversal with one line changed, so the first decision is always <em>which traversal</em>.</p>
+intro: `<p>A binary tree is made of nodes that each have at most two children. Almost every tree problem is a traversal with one line changed, so the first decision is always <em>which traversal</em>.</p>
 <table>
 <tr><th>Traversal</th><th>Order</th><th>Use it for</th></tr>
 <tr><td><strong>Pre-order</strong></td><td><b>Node</b>, Left, Right</td><td>Copying, serialising, prefix expressions</td></tr>
@@ -7,8 +7,8 @@ intro: `<p>A binary tree is nodes with at most two children. Almost every tree p
 <tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td>Anything needing children's answers first: height, diameter, deletion</td></tr>
 <tr><td><strong>Level-order</strong></td><td>BFS by depth</td><td>Per-level problems, shallowest anything</td></tr>
 </table>
-<p><strong>The decision rule:</strong> does this node's answer depend on its children's answers? Then it is post-order. Nearly every "return a value up the tree" problem is post-order even when nobody says the word.</p>
-<p><strong>Complexity for all of them:</strong> O(n) time, since every node is visited once. Space is <strong>O(h)</strong>, the height: O(log n) balanced, O(n) skewed. That <em>h</em>, and the skewed worst case, is what the follow-up question is about.</p>
+<p><strong>The rule for deciding:</strong> does this node's answer depend on its children's answers? Then it is post-order. Nearly every "pass a value back up the tree" problem is post-order, even when nobody uses the word.</p>
+<p><strong>Complexity for all of them:</strong> O(n) time, because every node is visited once. Space is <strong>O(h)</strong>, the height: O(log n) when balanced, O(n) when lopsided. That <em>h</em>, and the lopsided worst case, is what the follow-up question is about.</p>
 <pre><code>class TreeNode {
     int val;
     TreeNode left, right;
@@ -33,7 +33,7 @@ questions: [
     preorder(node.left, out)
     preorder(node.right, out)` },
     { name: "Iterative with a stack", time: "O(n)", space: "O(h)",
-      note: "Push RIGHT before LEFT, because a stack reverses order and left must come out first.",
+      note: "Push RIGHT before LEFT, because a stack reverses the order, and left must come out first.",
       java: `public static List<Integer> preorder(TreeNode root) {
     List<Integer> out = new ArrayList<>();
     if (root == null) return out;
@@ -58,14 +58,14 @@ questions: [
             stack.append(node.left)
     return out` }
   ],
-  note: `<p>Pre-order is what you want when the parent must be processed before its children: copying a tree, or writing it out so it can be rebuilt in the same shape.</p>`
+  note: `<p>Pre-order is what you want when the parent must be handled before its children: copying a tree, or writing it out so it can be rebuilt in the same shape.</p>`
 },
 {
   slug: "inorder-traversal", n: 126, title: "Inorder Traversal", difficulty: "easy",
   statement: `<p>Visit the left subtree, then the node, then the right.</p>`,
   approaches: [
     { name: "Recursive", time: "O(n)", space: "O(h)",
-      note: "On a BST this emits the values in sorted order, which is the whole reason in-order matters.",
+      note: "On a BST this gives the values in sorted order, which is the whole reason in-order matters.",
       java: `public static void inorder(TreeNode node, List<Integer> out) {
     if (node == null) return;
     inorder(node.left, out);
@@ -79,7 +79,7 @@ questions: [
     out.append(node.val)
     inorder(node.right, out)` },
     { name: "Iterative with a stack", time: "O(n)", space: "O(h)", best: true,
-      note: "Run left as far as possible, stacking as you go; pop, visit, then turn right. This is the one to know, because it is asked as 'now without recursion'.",
+      note: "Go left as far as you can, pushing nodes onto the stack as you go; then pop, visit, and turn right. This is the one to know, because it is asked as \"now do it without recursion\".",
       java: `public static List<Integer> inorder(TreeNode root) {
     List<Integer> out = new ArrayList<>();
     Deque<TreeNode> stack = new ArrayDeque<>();
@@ -103,14 +103,14 @@ questions: [
         cur = cur.right
     return out` }
   ],
-  note: `<p><strong>Morris traversal</strong> does this in O(1) space by temporarily threading each node's rightmost predecessor back to it, then undoing the link. Worth naming ("there's an O(1)-space version") even if you write the stack one.</p>`
+  note: `<p><strong>Morris traversal</strong> does this in O(1) space by temporarily linking each node's rightmost predecessor back to it, then removing the link. Worth naming ("there's an O(1)-space version"), even if you write the stack version.</p>`
 },
 {
   slug: "postorder-traversal", n: 127, title: "Postorder Traversal", difficulty: "easy",
   statement: `<p>Visit the left subtree, then the right, then the node.</p>`,
   approaches: [
     { name: "Recursive", time: "O(n)", space: "O(h)", best: true,
-      note: "The traversal behind height, diameter, subtree sums and safe deletion. Anything where children must be finished first.",
+      note: "The traversal behind height, diameter, subtree sums and safe deletion: anything where the children must be finished first.",
       java: `public static void postorder(TreeNode node, List<Integer> out) {
     if (node == null) return;
     postorder(node.left, out);
@@ -124,7 +124,7 @@ questions: [
     postorder(node.right, out)
     out.append(node.val)` },
     { name: "Reversed modified pre-order", time: "O(n)", space: "O(n)",
-      note: "Do node-right-left with one stack, then reverse. Far easier than a true single-stack post-order, and a neat thing to spot.",
+      note: "Do node-right-left with one stack, then reverse the result. Far easier than a true single-stack post-order, and a neat thing to spot.",
       java: `public static List<Integer> postorder(TreeNode root) {
     LinkedList<Integer> out = new LinkedList<>();
     if (root == null) return out;
@@ -149,14 +149,14 @@ questions: [
             stack.append(node.right)
     return out[::-1]` }
   ],
-  note: `<p>Post-order is the only safe order for freeing or deleting a tree: touch the node before its children and you have lost the pointers to them.</p>`
+  note: `<p>Post-order is the only safe order for freeing or deleting a tree: delete the node before its children, and you have lost the pointers to them.</p>`
 },
 {
   slug: "level-order-traversal", n: 128, title: "Level Order Traversal", difficulty: "medium",
   statement: `<p>Return the values grouped by depth, top level first.</p>`,
   approaches: [
     { name: "BFS with a level snapshot", time: "O(n)", space: "O(w)", best: true,
-      note: "Freezing the queue size at the top of each round is what turns breadth-first order into LEVELS. Without it you still visit correctly, you just cannot tell where one level ends. w is the maximum width.",
+      note: "Fixing the queue size at the start of each round is what turns breadth-first order into LEVELS. Without it you still visit every node correctly, but you cannot tell where one level ends. w is the greatest width of the tree.",
       java: `public static List<List<Integer>> levelOrder(TreeNode root) {
     List<List<Integer>> out = new ArrayList<>();
     if (root == null) return out;
@@ -193,14 +193,14 @@ def level_order(root) -> list[list[int]]:
         out.append(level)
     return out` }
   ],
-  note: `<p>This one template answers right side view (last of each level), level averages, zigzag order, minimum depth and connecting next-right pointers. Learn the shape, not the five problems.</p>`
+  note: `<p>This one template answers right side view (the last node of each level), level averages, zigzag order, minimum depth, and connecting next-right pointers. Learn the shape, not the five problems.</p>`
 },
 {
   slug: "max-depth", n: 129, title: "Maximum Depth (Height)", difficulty: "easy",
   statement: `<p>Return the number of nodes along the longest root-to-leaf path.</p>`,
   approaches: [
     { name: "Post-order recursion", time: "O(n)", space: "O(h)", best: true,
-      note: "One plus the taller child. The classic three-liner, and the base for diameter and the balance check.",
+      note: "One plus the taller child. The classic three-liner, and the starting point for diameter and the balance check.",
       java: `public static int maxDepth(TreeNode node) {
     if (node == null) return 0;
     return 1 + Math.max(maxDepth(node.left), maxDepth(node.right));
@@ -210,7 +210,7 @@ def level_order(root) -> list[list[int]]:
         return 0
     return 1 + max(max_depth(node.left), max_depth(node.right))` },
     { name: "BFS level counting", time: "O(n)", space: "O(w)",
-      note: "Count the levels. No recursion, so no stack-overflow risk on a badly skewed tree.",
+      note: "Count the levels. No recursion, so no risk of a stack overflow on a very lopsided tree.",
       java: `public static int maxDepth(TreeNode root) {
     if (root == null) return 0;
     Deque<TreeNode> queue = new ArrayDeque<>();
@@ -243,14 +243,14 @@ def max_depth(root) -> int:
         depth += 1
     return depth` }
   ],
-  note: `<p><strong>Minimum depth is not symmetric.</strong> <code>1 + min(left, right)</code> is wrong: a node with only a right child would report 1, treating a missing child as a leaf. It is not a leaf, it is absent. Either special-case the null side, or use BFS and return at the first leaf, which is also faster on a skewed tree.</p>`
+  note: `<p><strong>Minimum depth is not the mirror of maximum depth.</strong> <code>1 + min(left, right)</code> is wrong: a node with only a right child would report 1, treating the missing child as a leaf. It is not a leaf; it is not there at all. Either handle the null side specially, or use BFS and return at the first leaf, which is also faster on a lopsided tree.</p>`
 },
 {
   slug: "count-nodes-leaves", n: 130, title: "Count Nodes and Leaves", difficulty: "easy",
   statement: `<p>Count all nodes, and separately count the leaves.</p>`,
   approaches: [
     { name: "Post-order recursion", time: "O(n)", space: "O(h)", best: true,
-      note: "A leaf is a node with no children, check that before recursing, or a null child is miscounted as a leaf.",
+      note: "A leaf is a node with no children. Check that before recursing, or a null child gets wrongly counted as a leaf.",
       java: `public static int countNodes(TreeNode node) {
     if (node == null) return 0;
     return 1 + countNodes(node.left) + countNodes(node.right);
@@ -273,7 +273,7 @@ def count_leaves(node) -> int:
         return 1
     return count_leaves(node.left) + count_leaves(node.right)` },
     { name: "Count a COMPLETE tree in O(log²n)", time: "O(log²n)", space: "O(log n)",
-      note: "For a complete tree, compare the leftmost and rightmost depths. Equal means the subtree is perfect and holds 2^h − 1 nodes, with no need to walk it.",
+      note: "For a complete tree, compare the leftmost and rightmost depths. If they are equal, the subtree is perfect and holds 2^h − 1 nodes, with no need to walk it.",
       java: `public static int countComplete(TreeNode root) {
     if (root == null) return 0;
     int left = depthLeft(root), right = depthRight(root);
@@ -308,14 +308,14 @@ private static int depthRight(TreeNode n) {
         return (1 << left) - 1
     return 1 + count_complete(root.left) + count_complete(root.right)` }
   ],
-  note: `<p>The complete-tree trick is the interesting follow-up: it beats O(n) by exploiting a structural guarantee. Mention it only if the problem actually promises completeness: applying it to an arbitrary tree gives wrong counts.</p>`
+  note: `<p>The complete-tree trick is the interesting follow-up: it beats O(n) by using a guarantee about the tree's shape. Only mention it if the problem really promises a complete tree; on any other tree it gives wrong counts.</p>`
 },
 {
   slug: "same-tree", n: 131, title: "Are Two Trees the Same?", difficulty: "easy",
   statement: `<p>Decide whether two trees have identical structure and values.</p>`,
   approaches: [
     { name: "Parallel recursion", time: "O(n)", space: "O(h)", best: true,
-      note: "Walk both at once. The null handling is the whole question: both null is equal, one null is not.",
+      note: "Walk both trees at the same time. Handling null is the whole question: both null means equal, only one null means not equal.",
       java: `public static boolean isSame(TreeNode a, TreeNode b) {
     if (a == null && b == null) return true;      // both absent: equal
     if (a == null || b == null) return false;     // only one absent: not
@@ -332,14 +332,14 @@ private static int depthRight(TreeNode n) {
             and is_same(a.left, b.left)
             and is_same(a.right, b.right))` }
   ],
-  note: `<p><strong>Subtree of another tree</strong> builds directly on this: for each node of the big tree, ask whether <code>isSame</code> holds there. That is O(n·m), and the linear-time version serialises both trees and runs a substring search.</p>`
+  note: `<p><strong>Subtree of another tree</strong> builds straight on this: for each node of the big tree, ask whether <code>isSame</code> holds there. That is O(n·m); the linear-time version turns both trees into strings and runs a substring search.</p>`
 },
 {
   slug: "symmetric-tree", n: 132, title: "Symmetric Tree", difficulty: "easy",
   statement: `<p>Decide whether a tree is a mirror image of itself.</p>`,
   approaches: [
     { name: "Compare mirrored pairs", time: "O(n)", space: "O(h)", best: true,
-      note: "Not the same as comparing a tree with itself. Compare LEFT against RIGHT and RIGHT against LEFT. The crossover is the entire problem.",
+      note: "Not the same as comparing a tree with itself. Compare LEFT with RIGHT, and RIGHT with LEFT. That crossover is the entire problem.",
       java: `public static boolean isSymmetric(TreeNode root) {
     return root == null || isMirror(root.left, root.right);
 }
@@ -363,14 +363,14 @@ private static boolean isMirror(TreeNode a, TreeNode b) {
 
     return root is None or mirror(root.left, root.right)` }
   ],
-  note: `<p>Write <code>isMirror(a.left, b.left)</code> instead and you have written <code>isSame</code>, which returns true for every tree compared with itself, so the bug passes the obvious test cases.</p>`
+  note: `<p>Write <code>isMirror(a.left, b.left)</code> instead, and you have written <code>isSame</code>, which returns true for every tree compared with itself, so the bug passes the obvious test cases.</p>`
 },
 {
   slug: "invert-tree", n: 133, title: "Invert (Mirror) a Binary Tree", difficulty: "easy",
   statement: `<p>Swap every node's left and right children.</p>`,
   approaches: [
     { name: "Recursive swap", time: "O(n)", space: "O(h)", best: true,
-      note: "Swap the children at every node. Famous for being the question that got Homebrew's author rejected by Google.",
+      note: "Swap the children at every node. Famous as the question that got Homebrew's author rejected by Google.",
       java: `public static TreeNode invert(TreeNode node) {
     if (node == null) return null;
     TreeNode t = node.left;
@@ -384,7 +384,7 @@ private static boolean isMirror(TreeNode a, TreeNode b) {
     node.left, node.right = invert(node.right), invert(node.left)
     return node` },
     { name: "Iterative with a queue", time: "O(n)", space: "O(w)",
-      note: "Any traversal works, because the swap at each node is independent of every other.",
+      note: "Any traversal works, because the swap at each node does not depend on any other node.",
       java: `public static TreeNode invert(TreeNode root) {
     if (root == null) return null;
     Deque<TreeNode> queue = new ArrayDeque<>();
@@ -412,6 +412,6 @@ def invert(root):
             queue.append(node.right)
     return root` }
   ],
-  note: `<p>The Java version needs the temporary because <code>node.left = invert(node.right)</code> destroys the original left pointer before the second call reads it. Python's tuple assignment evaluates the whole right-hand side first, so it does not.</p>`
+  note: `<p>The Java version needs a temporary variable, because <code>node.left = invert(node.right)</code> overwrites the original left pointer before the second call reads it. Python's tuple assignment works out the whole right-hand side first, so it does not need one.</p>`
 }
 ]});
