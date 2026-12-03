@@ -28,8 +28,8 @@ Content-Type: application/json-patch+json
 <tr><td>Distinguishes "absent" from "set to null"</td><td>No: null means delete</td><td>Yes</td></tr>
 <tr><td>Conditional application</td><td>No</td><td><code>test</code> op</td></tr>
 </table>
-<p><strong>The Java problem with merge patch:</strong> Jackson cannot distinguish "field omitted" from "field explicitly null" when binding to a DTO, both arrive as <code>null</code>. Solutions: use <code>JsonNullable</code> (openapi-jackson-nullable), bind to a <code>Map</code>/<code>JsonNode</code> and apply only present keys, or use <code>Optional&lt;T&gt;</code> fields with a custom deserialiser.</p>
-<p><strong>Practical recommendation:</strong> merge patch for most APIs. It is what consumers expect and easiest to write. JSON Patch when you need precise array manipulation or conditional updates. And remember PATCH is <em>not</em> guaranteed idempotent: <code>{"op":"add","path":"/tags/-"}</code> appends every time it is applied.</p>`
+<p><strong>The Java problem with merge patch:</strong> when Jackson fills in a DTO, it cannot tell "field left out" from "field set to null on purpose", because both arrive as <code>null</code>. Fixes: use <code>JsonNullable</code> (openapi-jackson-nullable), read the body into a <code>Map</code>/<code>JsonNode</code> and apply only the keys that are present, or use <code>Optional&lt;T&gt;</code> fields with a custom deserialiser.</p>
+<p><strong>Practical advice:</strong> use merge patch for most APIs. It is what consumers expect, and the easiest to write. Use JSON Patch when you need precise changes to arrays or conditional updates. And remember PATCH is <em>not</em> guaranteed to be idempotent: <code>{"op":"add","path":"/tags/-"}</code> adds another item every time it runs.</p>`
 },
 {
   q: "How do you design a bulk/batch API endpoint?",
@@ -49,18 +49,18 @@ HTTP/1.1 207 Multi-Status
       "error": { "code": "INSUFFICIENT_STOCK", "detail": "SKU-9 has 2 available, 5 requested" } }
   ]
 }</code></pre>
-<p><strong>Design decisions to state explicitly:</strong></p>
+<p><strong>Design decisions to state clearly:</strong></p>
 <ol>
-<li><strong>All-or-nothing vs partial success.</strong> Decide and document it. Financial batches usually want atomic (one transaction, one failure rolls back everything); imports usually want partial with a per-item report. Do not leave it ambiguous.</li>
-<li><strong>Always return per-item results keyed by index or client-supplied ID</strong>, so the caller knows exactly what to retry.</li>
-<li><strong>Cap the batch size</strong> (say 100–1,000) and return <code>413</code> or <code>400</code> above it. An unbounded batch is a denial-of-service and a transaction that holds locks for minutes.</li>
-<li><strong>Idempotency</strong>: an <code>Idempotency-Key</code> for the batch, and ideally a client-supplied reference per item so a retry does not duplicate the successful half.</li>
-<li><strong>Go asynchronous above a threshold</strong>: return <code>202 Accepted</code> with a job URL rather than holding an HTTP connection for two minutes:</li>
+<li><strong>All-or-nothing, or partial success?</strong> Decide and write it down. Financial batches usually want all-or-nothing (one transaction, where one failure rolls back everything); imports usually want partial success with a report per item. Do not leave it unclear.</li>
+<li><strong>Always return a result for each item, keyed by position or by an ID the client sent</strong>, so the caller knows exactly what to retry.</li>
+<li><strong>Limit the batch size</strong> (say 100–1,000) and return <code>413</code> or <code>400</code> above it. A batch with no limit is a denial-of-service risk, and a transaction that holds locks for minutes.</li>
+<li><strong>Idempotency</strong>: an <code>Idempotency-Key</code> for the whole batch, and ideally a client-supplied reference for each item, so a retry does not duplicate the half that worked.</li>
+<li><strong>Go asynchronous above a certain size</strong>: return <code>202 Accepted</code> with a job URL, instead of holding an HTTP connection open for two minutes:</li>
 </ol>
 <pre><code>POST /api/v1/orders/import   -&gt; 202 Accepted, Location: /api/v1/jobs/8f2c
 GET  /api/v1/jobs/8f2c       -&gt; { "status": "RUNNING", "processed": 4200, "total": 10000 }
 GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
-<p><strong>Implementation notes:</strong> stream and chunk the processing rather than loading everything into memory, commit in batches so a failure at row 9,000 does not lose the first 8,999, and make the job resumable. The most common production incident here is a 50,000-row import that times out at the load balancer after 60 seconds having already written half the rows.</p>`
+<p><strong>Implementation notes:</strong> stream the data and process it in chunks instead of loading everything into memory; commit in batches, so a failure at row 9,000 does not lose the first 8,999; and make the job able to resume. The most common production incident here is a 50,000-row import that times out at the load balancer after 60 seconds, after already writing half the rows.</p>`
 },
 {
   q: "What are the HTTP headers every API developer should know?",
@@ -83,22 +83,22 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
 <tr><td><code>Strict-Transport-Security</code></td><td>Response</td><td>Force HTTPS</td></tr>
 <tr><td><code>X-RateLimit-*</code></td><td>Response</td><td>Quota state so clients can self-throttle</td></tr>
 </table>
-<p><strong>Two things that catch people out:</strong> omitting <code>Vary: Accept, Accept-Encoding</code> lets a CDN serve a gzipped or XML response to a client that asked for neither. And custom headers no longer use the <code>X-</code> prefix by convention (RFC 6648 deprecated it), though <code>X-Request-Id</code> survives by sheer momentum.</p>
-<p>For tracing, prefer the W3C standard <code>traceparent</code> header over a bespoke one. It interoperates with OpenTelemetry, service meshes and cloud providers automatically.</p>`
+<p><strong>Two things that catch people out:</strong> leaving out <code>Vary: Accept, Accept-Encoding</code> lets a CDN serve a gzipped or XML response to a client that asked for neither. And by convention, custom headers no longer start with <code>X-</code> (RFC 6648 retired it), although <code>X-Request-Id</code> lives on out of sheer habit.</p>
+<p>For tracing, prefer the W3C standard <code>traceparent</code> header over one of your own. It works automatically with OpenTelemetry, service meshes and cloud providers.</p>`
 },
 {
   q: "How do you design an API for a mobile client with poor connectivity?",
   level: "advanced", tags: ["design", "mobile"],
-  a: `<p>Constraints that change the design: high latency, intermittent connectivity, expensive data, and limited battery.</p>
+  a: `<p>The limits that change the design: slow networks, connections that come and go, expensive data, and limited battery.</p>
 <ol>
-<li><strong>Reduce round trips.</strong> Latency dominates on mobile. One 300 ms request beats five 100 ms ones. Provide a coarse-grained endpoint that returns a whole screen's data (a backend-for-frontend), rather than making the client orchestrate five calls.</li>
-<li><strong>Reduce payload size.</strong> gzip/brotli, sparse fieldsets (<code>?fields=id,name,total</code>), pagination with small pages, and avoid sending fields the screen does not render.</li>
-<li><strong>Make everything retry-safe.</strong> Connectivity drops mid-request constantly, so <strong>idempotency keys on every mutating endpoint</strong> are not optional: otherwise a retry double-charges.</li>
-<li><strong>Support delta sync.</strong> <code>GET /orders?updatedSince=2026-09-06T10:00:00Z</code> so the client fetches only changes, plus tombstones for deletions so it can remove local rows.</li>
-<li><strong>Conditional requests.</strong> ETags mean an unchanged resource costs a 304 with no body.</li>
-<li><strong>Design for offline-first.</strong> The client queues mutations locally and replays them on reconnect, which requires server-side conflict resolution (last-write-wins, version vectors, or returning 409 with the current state so the client can merge).</li>
-<li><strong>Push rather than poll.</strong> Use push notifications or a WebSocket to signal "something changed"; polling drains battery.</li>
-<li><strong>Version tolerantly.</strong> Old app versions live on user devices for years. You cannot force an upgrade, so the API must stay backwards compatible far longer than for a web client.</li>
+<li><strong>Make fewer round trips.</strong> On mobile, delay is what matters most: one 300 ms request beats five 100 ms ones. Offer one larger endpoint that returns all the data for a screen (a backend-for-frontend), instead of making the client coordinate five calls.</li>
+<li><strong>Send less data.</strong> gzip/brotli, choosing fields (<code>?fields=id,name,total</code>), small pages, and not sending fields the screen does not show.</li>
+<li><strong>Make everything safe to retry.</strong> The connection drops in the middle of requests all the time, so <strong>idempotency keys on every endpoint that changes data</strong> are not optional; otherwise a retry charges twice.</li>
+<li><strong>Support syncing only what changed.</strong> <code>GET /orders?updatedSince=2026-09-06T10:00:00Z</code>, so the client only fetches changes, plus "tombstones" for deleted items so it can remove local rows.</li>
+<li><strong>Conditional requests.</strong> With ETags, a resource that has not changed costs only a 304 with no body.</li>
+<li><strong>Design for offline first.</strong> The client queues changes locally and replays them when it reconnects. That needs conflict handling on the server (last write wins, version vectors, or returning 409 with the current state so the client can merge).</li>
+<li><strong>Push instead of polling.</strong> Use push notifications or a WebSocket to say "something changed"; polling drains the battery.</li>
+<li><strong>Be very tolerant with versions.</strong> Old app versions stay on users' phones for years. You cannot force an upgrade, so the API must stay backwards compatible for much longer than for a web client.</li>
 </ol>
 <pre><code>GET /api/v1/sync?since=1725609600&amp;limit=200
 {
@@ -108,7 +108,7 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
   "hasMore":  true,
   "serverTime": 1725610000
 }</code></pre>
-<p>Returning <code>serverTime</code> matters: mobile clocks are unreliable, so the client should use the server's cursor rather than its own timestamp.</p>`
+<p>Returning <code>serverTime</code> matters: phone clocks are unreliable, so the client should use the server's cursor, not its own timestamp.</p>`
 },
 {
   q: "What is the difference between REST and RPC style APIs?",
@@ -122,13 +122,13 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
 <tr><td>Discoverability</td><td>Uniform interface</td><td>Needs documentation or a schema</td></tr>
 <tr><td>Fit</td><td>CRUD-shaped domains, public APIs</td><td>Action-shaped domains, internal services</td></tr>
 </table>
-<p><strong>The honest observation:</strong> most real APIs are a hybrid. Even well-designed REST APIs need actions that are not CRUD: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for login. Purists dislike them; every production API has them.</p>
-<p><strong>How to keep it clean:</strong> model the action as a sub-resource representing the <em>result</em> of the action rather than the verb itself, so it still fits the resource model:</p>
+<p><strong>The honest point:</strong> most real APIs are a mix. Even well-designed REST APIs need actions that are not create/read/update/delete: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for logging in. Purists dislike them, but every production API has them.</p>
+<p><strong>How to keep it clean:</strong> model the action as a sub-resource that stands for the <em>result</em> of the action, not the verb itself, so it still fits the resource model:</p>
 <pre><code>POST /orders/42/cancellation      // creates a cancellation resource
 POST /orders/42/refunds           // creates a refund; GET lists them
 POST /documents/9/signatures      // creates a signature</code></pre>
-<p>That form also gives you a natural place to <code>GET</code> the history of those actions, which a plain <code>/cancelOrder</code> does not.</p>
-<p><strong>Where RPC is genuinely the better choice:</strong> internal service-to-service calls where the operations are procedures rather than resources, and where a schema-first contract with generated clients matters more than HTTP caching, which is exactly the case for <strong>gRPC</strong>. Choosing RPC deliberately for internal traffic and REST for public APIs is a defensible, common architecture.</p>`
+<p>That form also gives you an obvious place to <code>GET</code> the history of those actions, which a plain <code>/cancelOrder</code> does not.</p>
+<p><strong>Where RPC really is the better choice:</strong> internal calls between services, where the operations are procedures rather than resources, and where a schema-first contract with generated clients matters more than HTTP caching. That is exactly the case for <strong>gRPC</strong>. Choosing RPC on purpose for internal traffic and REST for public APIs is a sensible, common architecture.</p>`
 },
 {
   q: "How do you handle long-running operations and streaming responses?",
@@ -170,12 +170,12 @@ public StreamingResponseBody export() {
 <tr><td>Auto-reconnect</td><td>N/A</td><td><strong>Built in</strong></td><td>Manual</td></tr>
 <tr><td>Proxy friendly</td><td>Yes</td><td>Yes</td><td>Often problematic</td></tr>
 </table>
-<p><strong>Guidance:</strong> default to the async job pattern. It survives client disconnects, is trivially load-balanced, and gives you retry and audit for free. SSE is underrated for progress and notifications: it is far simpler than WebSocket and reconnects automatically. Reserve WebSocket for genuinely bidirectional, low-latency interaction like chat or collaborative editing.</p>`
+<p><strong>Advice:</strong> default to the async job pattern. It survives the client disconnecting, is easy to load-balance, and gives you retries and an audit trail for free. SSE is underrated for progress updates and notifications: it is much simpler than WebSocket and reconnects by itself. Keep WebSocket for interaction that really goes both ways with low delay, like chat or editing together.</p>`
 },
 {
   q: "How do you design consistent API responses and envelopes?",
   level: "beginner", tags: ["design"],
-  a: `<p>Two schools, and having a reasoned position matters more than which you pick:</p>
+  a: `<p>There are two schools of thought, and having a reasoned position matters more than which one you pick:</p>
 <pre><code>// A. Bare resource — HTTP carries the metadata
 GET /api/v1/orders/42
 200 OK
@@ -194,19 +194,19 @@ GET /api/v1/orders/42
 <tr><td>Uses HTTP properly</td><td>Yes</td><td>Tends to duplicate status in the body</td></tr>
 <tr><td>Consistent shape</td><td>Varies by endpoint</td><td>Always identical</td></tr>
 </table>
-<p><strong>My position:</strong> bare resources for single items, and a light envelope only where it carries genuine information, collections need pagination metadata regardless:</p>
+<p><strong>My position:</strong> plain resources for single items, and a light envelope only where it carries real information. Collections need paging details either way:</p>
 <pre><code>GET /api/v1/orders?page=0&amp;size=20
 {
   "content": [ ... ],
   "page": { "number": 0, "size": 20, "totalElements": 1543, "totalPages": 78 }
 }</code></pre>
-<p><strong>Non-negotiables whichever you choose:</strong> one consistent error format across the entire API (RFC 7807 Problem Details), consistent naming convention (pick <code>camelCase</code> or <code>snake_case</code> and never mix), ISO-8601 UTC timestamps, string identifiers rather than numbers where they may exceed JavaScript's safe integer range, and money as a string or minor units with an explicit currency, never a floating-point number.</p>
+<p><strong>Things you must do whichever you choose:</strong> one consistent error format across the whole API (RFC 7807 Problem Details); one naming style (pick <code>camelCase</code> or <code>snake_case</code> and never mix them); ISO-8601 UTC timestamps; IDs as strings instead of numbers where they might go past JavaScript's safe integer range; and money as a string or in the smallest unit with the currency stated, never as a floating-point number.</p>
 <p><strong>The anti-pattern to name:</strong> returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy and monitoring dashboard that reads status codes.</p>`
 },
 {
   q: "What is API-first design and how does it change the workflow?",
   level: "advanced", tags: ["process", "openapi"],
-  a: `<p><strong>API-first</strong> means the contract is written and agreed <em>before</em> implementation, rather than generated from finished code.</p>
+  a: `<p><strong>API-first</strong> means the contract is written and agreed <em>before</em> anything is built, instead of being generated from finished code.</p>
 <pre><code># 1. Write the OpenAPI spec, review it with consumers
 paths:
   /orders/{id}:
@@ -220,15 +220,15 @@ paths:
 # 2. Generate server stubs and client SDKs from it
 openapi-generator generate -i openapi.yaml -g spring        -o server
 openapi-generator generate -i openapi.yaml -g typescript-axios -o client-ts</code></pre>
-<p><strong>What changes in the workflow:</strong></p>
+<p><strong>What changes in the way you work:</strong></p>
 <ul>
-<li><strong>Frontend and backend start on day one.</strong> The frontend generates a client and works against a mock server (Prism, WireMock) while the backend implements, instead of waiting.</li>
-<li><strong>The contract is reviewed like code.</strong> Design mistakes are caught in a pull request rather than after three services depend on them.</li>
-<li><strong>Breaking changes fail the build.</strong> Diff the committed spec in CI (openapi-diff) and reject incompatible changes.</li>
-<li><strong>Consumers never hand-write clients</strong>, so they cannot drift from the contract.</li>
+<li><strong>Frontend and backend start on day one.</strong> The frontend generates a client and works against a mock server (Prism, WireMock) while the backend is being built, instead of waiting.</li>
+<li><strong>The contract is reviewed like code.</strong> Design mistakes are caught in a pull request, not after three services depend on them.</li>
+<li><strong>Breaking changes fail the build.</strong> Compare the committed spec in CI (openapi-diff) and reject incompatible changes.</li>
+<li><strong>Consumers never write clients by hand</strong>, so they cannot drift from the contract.</li>
 </ul>
-<p>Code-first (springdoc annotations generating the spec) is faster for a small internal service and the docs can never lie, because they are derived from the code. API-first pays off when several teams or external partners consume the API, or when the design deserves scrutiny before it is set.</p>
-<blockquote><p>Having contributed to <strong>OpenAPI Generator</strong> (the tool that produces those clients and server stubs) is worth mentioning here; it turns a process answer into a concrete one.</p></blockquote>`
+<p>Code-first (springdoc annotations generating the spec) is faster for a small internal service, and the docs can never be wrong, because they come from the code. API-first pays off when several teams or outside partners use the API, or when the design deserves a careful look before it is fixed in place.</p>
+<blockquote><p>If you have contributed to <strong>OpenAPI Generator</strong> (the tool that produces those clients and server stubs), mention it here; it turns an answer about process into a concrete one.</p></blockquote>`
 },
 {
   q: "How do you handle backwards compatibility when evolving an API?",
@@ -245,7 +245,7 @@ openapi-generator generate -i openapi.yaml -g typescript-axios -o client-ts</cod
 <tr><td>Tighten validation</td><td><strong>Yes</strong>: previously accepted requests now fail</td></tr>
 <tr><td>Change error codes or status semantics</td><td><strong>Yes</strong></td></tr>
 </table>
-<p><strong>The expand–contract migration</strong>, which is the practical answer:</p>
+<p><strong>The expand–contract migration</strong> is the practical answer:</p>
 <pre><code>// Renaming "amount" to "totalAmount"
 // 1. EXPAND — return both, accept both
 { "amount": 199.00, "totalAmount": { "value": 199.00, "currency": "INR" } }
@@ -255,7 +255,7 @@ openapi-generator generate -i openapi.yaml -g typescript-axios -o client-ts</cod
 <pre><code>Deprecation: Sat, 01 Nov 2026 00:00:00 GMT
 Sunset: Sun, 01 Feb 2027 00:00:00 GMT
 Link: &lt;https://docs.acme.com/migrations/total-amount&gt;; rel="deprecation"</code></pre>
-<p><strong>What makes this work operationally:</strong> you need <em>field-level usage metrics per client</em> to know when removal is safe, otherwise "monitor usage" is guesswork. Log which deprecated fields each API key reads, and you can contact the three clients still using it rather than breaking everyone.</p>
-<p><strong>The tolerant reader principle</strong> is the other half: your own clients should ignore unknown fields (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and handle unknown enum values gracefully, so <em>your</em> providers can evolve without breaking you.</p>`
+<p><strong>What makes this work in practice:</strong> you need <em>usage numbers per field, per client</em> to know when removing something is safe; otherwise "monitor usage" is guesswork. Log which deprecated fields each API key reads, and you can contact the three clients still using one instead of breaking everyone.</p>
+<p><strong>The tolerant reader rule</strong> is the other half: your own clients should ignore fields they do not know (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and cope with enum values they have not seen, so the services <em>you</em> call can change without breaking you.</p>`
 }
 ]);
