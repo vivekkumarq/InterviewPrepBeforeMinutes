@@ -28,9 +28,9 @@ dispatch({ type: 'FETCH_START' });</code></pre>
 <tr><td>Simple updates</td><td>Next state depends on the previous in non-trivial ways</td></tr>
 <tr><td>1–3 pieces of state</td><td>A state machine with defined transitions</td></tr>
 </table>
-<p><strong>The strongest argument for <code>useReducer</code>:</strong> it makes <strong>impossible states impossible</strong>. With four <code>useState</code> calls you can accidentally set <code>loading: true</code> and <code>error: 'failed'</code> at the same time. With a reducer, every transition is explicit and reviewable in one function, and that function is a pure function you can unit test without rendering anything.</p>
-<p><strong>Two more practical benefits:</strong> <code>dispatch</code> has a <em>stable identity</em> across renders, so passing it to a memoised child does not break memoisation the way an inline callback would. No <code>useCallback</code> needed. And updates are grouped, so a transition that changes four fields is one render rather than four.</p>
-<p><strong>When it is overkill:</strong> a toggle, a form field, a counter. Reaching for a reducer there adds ceremony with no benefit. And for <em>server</em> state, neither hook is the right answer: TanStack Query handles loading, error, caching and refetching far better than any hand-written reducer.</p>`
+<p><strong>The strongest argument for <code>useReducer</code>:</strong> it makes <strong>impossible states impossible</strong>. With four <code>useState</code> calls, you can accidentally set <code>loading: true</code> and <code>error: 'failed'</code> at the same time. With a reducer, every change of state is spelled out in one function you can review, and that function is a pure function you can unit test without rendering anything.</p>
+<p><strong>Two more practical benefits:</strong> <code>dispatch</code> stays <em>the same function</em> on every render, so passing it to a memoised child does not break memoisation the way an inline callback would, and you need no <code>useCallback</code>. And updates are grouped, so a change that touches four fields is one render, not four.</p>
+<p><strong>When it is too much:</strong> a toggle, a form field, a counter. Using a reducer there adds ceremony and no benefit. And for <em>server</em> state, neither hook is the right answer: TanStack Query handles loading, errors, caching and refetching far better than any hand-written reducer.</p>`
 },
 {
   q: "How does the Context API work and what are its performance pitfalls?",
@@ -54,10 +54,10 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');   // fail loudly
   return ctx;
 }</code></pre>
-<p><strong>The main pitfall:</strong> <em>every</em> consumer of a context re-renders whenever the context value changes: <code>React.memo</code> does not help, because context bypasses props. Two consequences:</p>
+<p><strong>The main trap:</strong> <em>every</em> component that reads a context re-renders whenever the context value changes. <code>React.memo</code> does not help, because context goes around props. Two consequences:</p>
 <ol>
-<li><strong>An unmemoised object literal as the value</strong> creates a new reference every render, so all consumers re-render constantly. The <code>useMemo</code> above is not optional.</li>
-<li><strong>Mixing fast-changing and slow-changing values in one context</strong> means a theme consumer re-renders when the cursor position updates. <strong>Split the contexts</strong> by change frequency:</li>
+<li><strong>An object literal as the value, without memoising it,</strong> creates a new reference on every render, so every reader re-renders all the time. The <code>useMemo</code> above is not optional.</li>
+<li><strong>Mixing values that change often with values that rarely change in one context</strong> means a component that only reads the theme re-renders whenever the cursor position updates. <strong>Split the contexts</strong> by how often they change:</li>
 </ol>
 <pre><code>// ✘ one context — everything re-renders when 'user' changes
 &lt;AppContext.Provider value={{ user, theme, locale, cart }}&gt;
@@ -66,8 +66,8 @@ export function useAuth() {
 &lt;ThemeContext.Provider value={theme}&gt;
   &lt;UserContext.Provider value={user}&gt;
     &lt;CartContext.Provider value={cart}&gt;</code></pre>
-<p><strong>A useful advanced pattern:</strong> split <em>state</em> and <em>dispatch</em> into two contexts. Components that only dispatch never re-render when the state changes, because <code>dispatch</code> is stable.</p>
-<p><strong>The honest positioning:</strong> Context is a <em>dependency injection</em> mechanism, not a state manager. It solves prop drilling well; it does not give you selectors, so a consumer cannot subscribe to one field. For frequently-changing shared state, Zustand or Jotai (which support selector-based subscriptions) will re-render far less.</p>`
+<p><strong>A useful advanced pattern:</strong> put <em>state</em> and <em>dispatch</em> in two separate contexts. Components that only dispatch never re-render when the state changes, because <code>dispatch</code> never changes.</p>
+<p><strong>The honest view:</strong> Context is a way of <em>handing values down</em> (dependency injection), not a state manager. It solves prop drilling well, but it has no selectors, so a component cannot subscribe to just one field. For shared state that changes often, Zustand or Jotai (which let you subscribe through selectors) will re-render far less.</p>`
 },
 {
   q: "What are error boundaries and how do you handle errors in React?",
@@ -98,12 +98,12 @@ export function useAuth() {
     &lt;OrderList /&gt;
   &lt;/Layout&gt;
 &lt;/ErrorBoundary&gt;</code></pre>
-<p><strong>What error boundaries do NOT catch</strong>: this is the substance of the question:</p>
+<p><strong>What error boundaries do NOT catch</strong> is the heart of this question:</p>
 <ul>
 <li><strong>Event handlers</strong>: an error in an <code>onClick</code> is a normal JavaScript error. Use try/catch.</li>
 <li><strong>Asynchronous code</strong>: <code>setTimeout</code>, promises, <code>async</code> functions.</li>
 <li><strong>Server-side rendering.</strong></li>
-<li><strong>Errors thrown in the boundary itself.</strong></li>
+<li><strong>Errors thrown inside the boundary itself.</strong></li>
 </ul>
 <pre><code>// Event handlers and async need their own handling
 const handleSubmit = async () =&gt; {
@@ -114,8 +114,8 @@ const handleSubmit = async () =&gt; {
 // Global safety nets for anything that escapes
 window.addEventListener('unhandledrejection', e =&gt; logger.error('unhandled promise', e.reason));
 window.addEventListener('error', e =&gt; logger.error('uncaught', e.error));</code></pre>
-<p><strong>Important behaviour to mention:</strong> since React 16, an error thrown during render that is <em>not</em> caught by a boundary <strong>unmounts the entire component tree</strong>. The user gets a blank white page. That is deliberate, on the reasoning that a corrupted UI is worse than none, and it is exactly why granular boundaries around independent sections matter.</p>
-<p>Note there is still no hook equivalent: boundaries must be class components. <code>react-error-boundary</code> provides a well-tested wrapper with a <code>useErrorBoundary</code> hook for imperatively forwarding async errors into the nearest boundary.</p>`
+<p><strong>Important behaviour to mention:</strong> since React 16, an error thrown during render that is <em>not</em> caught by a boundary <strong>unmounts the whole component tree</strong>, and the user gets a blank white page. That is on purpose, on the idea that a broken UI is worse than none, and it is exactly why smaller boundaries around independent sections matter.</p>
+<p>Note there is still no hook version: boundaries must be class components. <code>react-error-boundary</code> gives you a well-tested wrapper, with a <code>useErrorBoundary</code> hook for passing async errors on to the nearest boundary yourself.</p>`
 },
 {
   q: "How do you handle forms in React at scale?",
@@ -152,18 +152,18 @@ function OrderForm() {
     &lt;/form&gt;
   );
 }</code></pre>
-<p><strong>Why this combination is the current standard:</strong> React Hook Form avoids re-rendering the entire form on every keystroke (a real problem on a 40-field form), and Zod gives you one schema that provides both <em>runtime</em> validation and the <em>TypeScript type</em>, so the form's type and its validation can never drift apart.</p>
-<p><strong>Points worth adding:</strong> validate on <code>blur</code> rather than on every change, so users are not shouted at while typing; always mirror validation on the server, since client validation is UX not security; use <code>aria-invalid</code> and <code>role="alert"</code> so errors are announced by screen readers; and disable the submit button during submission to prevent double posts: paired with an idempotency key on the API, since the button is not a guarantee.</p>`
+<p><strong>Why this pair is the current standard:</strong> React Hook Form avoids re-rendering the whole form on every keystroke (a real problem on a 40-field form), and Zod gives you one schema that provides both <em>runtime</em> validation and the <em>TypeScript type</em>, so the form's type and its validation can never drift apart.</p>
+<p><strong>Points worth adding:</strong> validate on <code>blur</code>, not on every change, so users are not shouted at while they type; always repeat the validation on the server, because client checks are for user experience, not security; use <code>aria-invalid</code> and <code>role="alert"</code> so screen readers announce the errors; and disable the submit button while submitting to stop double posts, together with an idempotency key on the API, since the button alone is no guarantee.</p>`
 },
 {
   q: "What are the React rendering phases and what is concurrent rendering?",
   level: "advanced", tags: ["internals", "performance"],
-  a: `<p><strong>Two phases per update:</strong></p>
+  a: `<p><strong>Each update has two phases:</strong></p>
 <ol>
-<li><strong>Render phase</strong>: React calls your components and builds the new tree, diffing against the old one. This phase is <em>pure</em>: no side effects, and since React 18 it can be <strong>interrupted, paused, resumed or abandoned</strong>.</li>
-<li><strong>Commit phase</strong>: React applies the calculated DOM mutations and runs layout effects. This is synchronous and cannot be interrupted.</li>
+<li><strong>Render phase</strong>: React calls your components and builds the new tree, comparing it with the old one. This phase is <em>pure</em>: no side effects. Since React 18 it can be <strong>interrupted, paused, resumed or thrown away</strong>.</li>
+<li><strong>Commit phase</strong>: React applies the DOM changes it worked out and runs layout effects. This happens in one go and cannot be interrupted.</li>
 </ol>
-<p><strong>Concurrent rendering</strong> means the render phase can yield to the browser, so a long render no longer blocks input. This is what makes the app stay responsive while an expensive list re-filters.</p>
+<p><strong>Concurrent rendering</strong> means the render phase can pause to let the browser do other work, so a long render no longer blocks input. This is what keeps the app responsive while an expensive list is filtered again.</p>
 <pre><code>// useTransition — mark an update as non-urgent
 const [isPending, startTransition] = useTransition();
 
@@ -177,11 +177,11 @@ function onChange(e) {
 // useDeferredValue — the same idea without restructuring the code
 const deferredQuery = useDeferredValue(query);
 const results = useMemo(() =&gt; filter(items, deferredQuery), [items, deferredQuery]);</code></pre>
-<p><strong>Why this matters practically:</strong> without it, typing in a search box that filters 10,000 rows drops characters, because React blocks the main thread rendering the list between keystrokes. With a transition, React abandons the in-progress list render when a new keystroke arrives and starts again. The input stays smooth and only the final list is committed.</p>
-<p><strong>Two consequences of an interruptible render phase</strong> that are worth stating:</p>
+<p><strong>Why this matters in practice:</strong> without it, typing in a search box that filters 10,000 rows drops characters, because React blocks the main thread rendering the list between keystrokes. With a transition, React throws away the half-done list render when a new keystroke arrives, and starts again. The input stays smooth, and only the final list is committed.</p>
+<p><strong>Two consequences of a render phase that can be interrupted</strong> are worth stating:</p>
 <ul>
-<li><strong>Render must be pure.</strong> A component that mutates a variable or performs a side effect during render can now run twice with no commit, which is exactly why <code>StrictMode</code> in development deliberately double-invokes components, to surface those bugs.</li>
-<li><strong>Automatic batching</strong> (React 18) now applies everywhere (including inside promises, timeouts and native event handlers) not just in React event handlers. Multiple <code>setState</code> calls produce one render.</li>
+<li><strong>Render must be pure.</strong> A component that changes a variable or causes a side effect during render can now run twice with no commit. That is exactly why <code>StrictMode</code> in development calls components twice on purpose: to bring those bugs to the surface.</li>
+<li><strong>Automatic batching</strong> (React 18) now works everywhere (including inside promises, timeouts and native event handlers), not just in React event handlers. Several <code>setState</code> calls produce one render.</li>
 </ul>`
 }
 ]);
