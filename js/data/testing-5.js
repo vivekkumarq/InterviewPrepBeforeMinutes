@@ -73,7 +73,7 @@ assertAll(
 //
 // This is why over-mocking is a design smell: a test that verifies which
 // private methods were called fails on every refactor and catches no bugs.</code></pre>
-<p><strong>On coverage, be precise:</strong> "Coverage tells me what is <em>not</em> tested; it says nothing about whether what is tested is tested well. A test with no assertions gives full coverage. I use it to find untested branches in critical code, and I do not chase a percentage target: teams that do end up writing tests for getters."</p>`
+<p><strong>Be precise about coverage:</strong> "Coverage tells me what is <em>not</em> tested; it says nothing about whether the tested code is tested well. A test with no assertions gives full coverage. I use it to find untested branches in important code, and I do not chase a percentage target, because teams that do end up writing tests for getters."</p>`
 },
 {
   q: "How do you test asynchronous, time-dependent and concurrent code?",
@@ -163,6 +163,6 @@ public class SubscriptionService {
 <tr><td>Message consumers</td><td>Testcontainers Kafka + Awaitility on the outcome</td></tr>
 <tr><td>Deep concurrency correctness</td><td>jcstress or a Lincheck-style linearizability test: name it, do not write it live</td></tr>
 </table>
-<p><strong>Something like:</strong> "A passing concurrency test proves nothing about the absence of a race. It only failed to trigger one this time. So I lean on design instead: immutable objects, confining state to one thread, and letting the database enforce the invariant with a constraint or a conditional update. The test is a smoke check on top of a design that does not depend on timing."</p>`
+<p><strong>Something like:</strong> "A passing concurrency test does not prove there is no race. It only failed to trigger one this time. So I rely on the design instead: immutable objects, keeping state inside one thread, and letting the database enforce the rule with a constraint or a conditional update. The test is a quick check on top of a design that does not depend on timing."</p>`
 }
 ]);

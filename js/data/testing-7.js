@@ -100,7 +100,7 @@ appendTopic("testing", [
   q: "Write the tests for this discount function. Which cases do you pick, and why?",
   level: "beginner", hot: true, tags: ["test-design", "boundary-values", "parameterized-tests", "junit5", "must-know"],
   companies: ["Infosys", "TCS", "Wipro", "Accenture", "Amazon", "Microsoft", "Goldman Sachs", "SAP"],
-  a: `<p>"Write tests for this" checks whether you choose cases systematically or just try a couple of values. The two techniques to name are <strong>equivalence partitioning</strong> (group inputs that should behave the same, test one from each group) and <strong>boundary value analysis</strong> (test the edges between groups, where off-by-one bugs live).</p>
+  a: `<p>"Write tests for this" checks whether you pick test cases methodically, or just try a couple of values. The two techniques to name are <strong>equivalence partitioning</strong> (group the inputs that should behave the same, and test one from each group) and <strong>boundary value analysis</strong> (test the edges between groups, where off-by-one bugs live).</p>
 <pre><code>/**
  * Loyalty discount on an order total (in rupees):
  *   total below 500            -&gt; no discount
@@ -110,8 +110,8 @@ appendTopic("testing", [
  *   Negative totals are rejected.
  */
 BigDecimal discount(BigDecimal total, boolean gold)</code></pre>
-<p><strong>Step 1: find the partitions.</strong> Invalid (negative), no discount (0 to 499.99), 5% (500 to 1999.99), 10% uncapped, 10% capped, and each of those for gold and non-gold.</p>
-<p><strong>Step 2: find the boundaries.</strong> 0, 499.99 / 500, 1999.99 / 2000, and where the cap starts to bite: 10% reaches 500 at a total of 5000, and 12% (gold) reaches it at about 4166.67.</p>
+<p><strong>Step 1: find the partitions.</strong> Invalid (negative), no discount (0 to 499.99), 5% (500 to 1999.99), 10% below the cap, 10% at the cap, and each of those for gold and non-gold customers.</p>
+<p><strong>Step 2: find the boundaries.</strong> 0, 499.99 / 500, 1999.99 / 2000, and the point where the cap starts to apply: 10% reaches 500 at a total of 5000, and 12% (gold) reaches it at about 4166.67.</p>
 <pre><code>@ParameterizedTest(name = "total {0}, gold={1} -&gt; discount {2}")
 @CsvSource({
     // total,    gold,  expected
@@ -153,14 +153,14 @@ void nullTotalIsRejected() {
 <tr><td>Invalid input</td><td>-0.01, null</td><td>Silent garbage instead of a clear error</td></tr>
 <tr><td>Rounding</td><td>1999.99, 4999.99</td><td>Half-up vs half-even, scale 2 vs more</td></tr>
 </table>
-<p><strong>Two details that show experience:</strong> <code>isEqualByComparingTo</code> instead of <code>isEqualTo</code> (for BigDecimal, <code>equals</code> treats 25.0 and 25.00 as different), and writing the rounding rule into the test table. Rounding is where most money bugs hide, and the spec above does not even state it, which is worth pointing out: "What rounding mode do you want? I have assumed HALF_EVEN to 2 places."</p>
-<p><strong>A good way to put it:</strong> "Partition the inputs, test one value per partition and both sides of every boundary, add the combinations and invalid inputs, and put them in a parameterized table so each case is one readable line."</p>`
+<p><strong>Two details that show experience:</strong> <code>isEqualByComparingTo</code> instead of <code>isEqualTo</code> (for BigDecimal, <code>equals</code> treats 25.0 and 25.00 as different), and writing the rounding rule into the test table. Rounding is where most money bugs hide, and the spec above does not even state it, which is worth pointing out: "Which rounding mode do you want? I have assumed HALF_EVEN to 2 places."</p>
+<p><strong>A good way to put it:</strong> "Split the inputs into groups, test one value from each group and both sides of every boundary, add the combinations and the invalid inputs, and put them all in a parameterized table, so each case is one readable line."</p>`
 },
 {
   q: "What is property-based testing, and what bugs does it find that example tests miss?",
   level: "advanced", tags: ["property-based-testing", "jqwik", "edge-cases", "test-design"],
   companies: ["Google", "Amazon", "Jane Street", "Goldman Sachs", "Atlassian", "Microsoft"],
-  a: `<p>An example-based test checks one input you thought of: <code>sort([3, 1, 2]) == [1, 2, 3]</code>. The bugs, though, are usually in inputs you did <em>not</em> think of. A <strong>property-based test</strong> states a rule that must hold for <em>every</em> input, and the library generates hundreds of inputs, including nasty edge cases, trying to break it.</p>
+  a: `<p>An example-based test checks one input you thought of: <code>sort([3, 1, 2]) == [1, 2, 3]</code>. But the bugs are usually in inputs you did <em>not</em> think of. A <strong>property-based test</strong> states a rule that must hold for <em>every</em> input, and the library generates hundreds of inputs, including nasty edge cases, to try to break it.</p>
 <pre><code>// jqwik: a JUnit 5 engine for property-based testing
 @Property
 void reversingTwiceGivesTheOriginal(@ForAll List&lt;Integer&gt; list) {
@@ -168,7 +168,7 @@ void reversingTwiceGivesTheOriginal(@ForAll List&lt;Integer&gt; list) {
 }
 // jqwik runs this with 1,000 generated lists by default: empty, one
 // element, duplicates, Integer.MIN_VALUE, very long lists...</code></pre>
-<p><strong>The power is in shrinking.</strong> When a generated input fails, the library simplifies it step by step to the <em>smallest</em> input that still fails, and reports that. You get <code>[0, 0]</code> instead of a 300-element random list.</p>
+<p><strong>The power is in shrinking.</strong> When a generated input fails, the library simplifies it step by step to the <em>smallest</em> input that still fails, and reports that one. You get <code>[0, 0]</code> instead of a random list of 300 items.</p>
 <pre><code>// A real-looking bug: a "safe" average
 static int average(int a, int b) { return (a + b) / 2; }
 
@@ -183,7 +183,7 @@ void averageLiesBetweenItsInputs(@ForAll int a, @ForAll int b) {
 //   Expected avg between 1073741824 and 1073741824 but was -1073741824
 // Integer overflow in a + b. Five hand-written examples would never have tried it.
 // Fix: a + (b - a) / 2 when the signs match, or (a &amp; b) + ((a ^ b) &gt;&gt; 1)</code></pre>
-<p><strong>The hard part is choosing properties.</strong> You rarely know the exact output for a random input, so you test relationships instead:</p>
+<p><strong>The hard part is choosing the properties.</strong> You rarely know the exact output for a random input, so you test relationships instead:</p>
 <table>
 <tr><th>Property pattern</th><th>Example</th></tr>
 <tr><td><strong>Round trip</strong>: undo gives back the input</td><td><code>parse(format(x)) == x</code>; <code>decrypt(encrypt(m)) == m</code>; JSON serialise then deserialise</td></tr>
@@ -208,6 +208,6 @@ void splitSharesAlwaysAddUpToTotal(@ForAll @LongRange(min = 0, max = 10_000_000)
 <tr><td>Data structures and algorithms</td><td>Documenting one exact expected output</td></tr>
 <tr><td>Anything with a clear invariant</td><td>Code whose "property" would be a copy of the implementation</td></tr>
 </table>
-<p><strong>Something like:</strong> "Example tests check the cases I thought of; property tests check a rule against cases I did not think of, and shrink any failure to a minimal example. They find overflow, empty-input and rounding bugs that are nearly invisible otherwise. I use both: examples for readability, properties for the invariants."</p>`
+<p><strong>Something like:</strong> "Example tests check the cases I thought of; property tests check a rule against cases I did not think of, and shrink any failure to a minimal example. They find overflow, empty-input and rounding bugs that are nearly invisible otherwise. I use both: examples for readability, and properties for the rules that must always hold."</p>`
 }
 ]);
