@@ -38,7 +38,7 @@ spec:
 <tr><td>Visible in <code>/proc</code> and crash dumps</td><td>Yes: a real leak risk for secrets</td><td>No</td></tr>
 <tr><td>Best for</td><td>Simple scalars, 12-factor config</td><td>Whole config files, certificates, secrets</td></tr>
 </table>
-<p>A Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone with <code>get secrets</code> RBAC, or read access to etcd, can decode it instantly. Base64 is there so binary data survives YAML, and for no other reason.</p>
+<p>A Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone with <code>get secrets</code> permission in RBAC, or read access to etcd, can decode it instantly. Base64 is only there so binary data survives being put in YAML.</p>
 <table>
 <tr><th>Hardening step</th><th>What it fixes</th></tr>
 <tr><td>Encryption at rest in etcd (<code>EncryptionConfiguration</code>)</td><td>An etcd backup no longer leaks every secret</td></tr>
@@ -73,7 +73,7 @@ spec:
 # Fix 3 — immutable, versioned ConfigMaps (api-config-v2), referenced by name.
 # Best for auditability: you can see exactly which config a rollout used.
 immutable: true      # also reduces API server watch load at scale</code></pre>
-<p><strong>You could say:</strong> "Configuration lives outside the image, so one artefact is promoted through every environment. Non-sensitive values go in a ConfigMap; secrets come from a real secret manager through the External Secrets Operator, because Kubernetes Secrets have no rotation, no versioning and no audit trail of their own. And I mount secrets as files rather than environment variables: env vars end up in crash dumps, child processes and <code>kubectl describe</code> output."</p>`
+<p><strong>You could say:</strong> "Configuration lives outside the image, so the same build is promoted through every environment. Values that are not sensitive go in a ConfigMap. Secrets come from a real secret manager through the External Secrets Operator, because Kubernetes Secrets have no rotation, no versions and no audit trail of their own. And I mount secrets as files rather than environment variables, because env vars end up in crash dumps, child processes and <code>kubectl describe</code> output."</p>`
 },
 {
   q: "How does autoscaling work in Kubernetes: HPA, VPA and Cluster Autoscaler?",
@@ -121,7 +121,7 @@ spec:
     scaleDown:
       stabilizationWindowSeconds: 300               # scale down SLOWLY — avoids flapping
       policies: [{ type: Percent, value: 10, periodSeconds: 60 }]</code></pre>
-<p><strong>The formula HPA uses:</strong> <code>desired = ceil(current × currentMetric / targetMetric)</code>. So with 4 pods at 90% CPU and a 70% target, it scales to <code>ceil(4 × 90/70) = 6</code>. Two consequences worth stating: utilisation is measured against the <strong>request</strong>, so a wrong request value makes the HPA scale on nonsense; and if no request is set, CPU-based HPA does not work at all.</p>
+<p><strong>The formula HPA uses:</strong> <code>desired = ceil(current × currentMetric / targetMetric)</code>. So with 4 pods at 90% CPU and a 70% target, it scales to <code>ceil(4 × 90/70) = 6</code>. Two consequences worth stating: usage is measured against the <strong>request</strong>, so a wrong request value makes the HPA scale on nonsense, and if no request is set, CPU-based HPA does not work at all.</p>
 <table>
 <tr><th>Autoscaler</th><th>Scales</th><th>Watch out for</th></tr>
 <tr><td><strong>HPA</strong></td><td>Replica count</td><td>Needs resource requests; useless for a single-replica stateful workload</td></tr>
@@ -151,6 +151,6 @@ spec:
 <tr><td>New pods slow to serve</td><td>JVM warm-up during a traffic spike</td><td>Longer <code>minReadySeconds</code>, a startup probe, and scale earlier</td></tr>
 <tr><td>Scaling breaks a downstream</td><td>200 pods × 10 connections exhausts the database</td><td>Cap <code>maxReplicas</code> against downstream capacity: autoscaling has to respect the weakest link</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Autoscaling is bounded by whatever you are scaling <em>into</em>. Scaling an API to 200 pods when the database pool tops out at 100 connections just moves the failure, so <code>maxReplicas</code> is a capacity decision about the whole system, not just this deployment. And I scale up fast but down slowly, because being briefly over-provisioned is much cheaper than flapping."</p>`
+<p><strong>A good way to put it:</strong> "Autoscaling is limited by whatever you are scaling <em>into</em>. Scaling an API to 200 pods when the database pool tops out at 100 connections just moves the failure somewhere else, so <code>maxReplicas</code> is a capacity decision about the whole system, not just this deployment. And I scale up fast but down slowly, because being over-provisioned for a while is much cheaper than flapping up and down."</p>`
 }
 ]);

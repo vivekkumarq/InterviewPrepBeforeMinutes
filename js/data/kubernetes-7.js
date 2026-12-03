@@ -69,6 +69,6 @@ kubectl describe node &lt;node&gt;                     # pressure, taints, capac
 <tr><td>CPU throttling shows up as unexplained latency with no errors: check <code>container_cpu_cfs_throttled_seconds</code></td></tr>
 <tr><td>Setting requests equal to limits gives a pod the Guaranteed QoS class, so it is evicted last under node pressure</td></tr>
 </table>
-<p><strong>The habit worth stating:</strong> "I read the events before the logs. <code>describe</code> tells me whether the platform failed to place or pull the pod, or whether the application started and then died, and those are completely different investigations. Starting with the application logs when the real problem is an unbound volume claim wastes the first twenty minutes."</p>`
+<p><strong>The habit worth stating:</strong> "I read the events before the logs. <code>describe</code> tells me whether the platform failed to place or pull the pod, or whether the application started and then died, and those are completely different investigations. Starting with the application logs when the real problem is a volume claim that never got bound wastes the first twenty minutes."</p>`
 }
 ]);

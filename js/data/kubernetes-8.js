@@ -219,13 +219,13 @@ spec:
 <tr><td>PodDisruptionBudget</td><td>A node upgrade can drain all replicas at the same moment</td></tr>
 <tr><td>Topology spread</td><td>All replicas on one node: one node failure is a full outage</td></tr>
 </table>
-<p><strong>The Spring side of it:</strong> <code>management.endpoint.health.probes.enabled=true</code> exposes the <code>/liveness</code> and <code>/readiness</code> groups (on by default when Boot detects Kubernetes), and <code>server.shutdown=graceful</code> with <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code> lets in-flight requests finish within the 45-second grace period.</p>`
+<p><strong>The Spring side of it:</strong> <code>management.endpoint.health.probes.enabled=true</code> turns on the <code>/liveness</code> and <code>/readiness</code> groups (they are on by default when Boot detects Kubernetes). And <code>server.shutdown=graceful</code> with <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code> lets requests already in progress finish within the 45-second grace period.</p>`
 },
 {
   q: "How do you keep a service up while nodes are drained for maintenance? PodDisruptionBudgets explained",
   level: "advanced", tags: ["pdb", "node-drain", "availability", "upgrades"],
   companies: ["Amazon", "Google", "Microsoft", "Red Hat", "Walmart", "Uber", "Atlassian"],
-  a: `<p>Clusters are maintained constantly: node OS patches, Kubernetes upgrades, the cluster autoscaler removing idle nodes, spot instances being reclaimed. Each of those <strong>drains</strong> a node: its pods are evicted and recreated elsewhere. Without guidance, Kubernetes may evict every replica of your service at the same moment.</p>
+  a: `<p>Clusters are maintained all the time: node OS patches, Kubernetes upgrades, the cluster autoscaler removing idle nodes, spot instances being taken back. Each of those <strong>drains</strong> a node: its pods are evicted and recreated somewhere else. Without guidance, Kubernetes may evict every replica of your service at the same moment.</p>
 <pre><code>Service with 3 replicas, spread over nodes A, B and C.
 The platform team upgrades the node pool: drain A, B and C in parallel.
 
@@ -278,6 +278,6 @@ minAvailable: 1          # same deadlock. One replica cannot be highly available
 <tr><td>A correct readiness probe</td><td>The budget counts <em>ready</em> pods; a pod that reports ready too early lets drains go too fast</td></tr>
 <tr><td>Graceful shutdown</td><td>Evicted pods get SIGTERM; in-flight requests need time to finish</td></tr>
 </table>
-<p><strong>Something like:</strong> "A PodDisruptionBudget limits how many of my pods voluntary disruptions like drains and upgrades may take down at once. I use <code>maxUnavailable: 1</code> so it never deadlocks, with enough replicas spread across nodes, because it does nothing for a node that simply dies."</p>`
+<p><strong>Something like:</strong> "A PodDisruptionBudget limits how many of my pods planned disruptions, like drains and upgrades, may take down at once. I use <code>maxUnavailable: 1</code> so it can never get stuck, with enough replicas spread across nodes, because it does nothing for a node that simply dies."</p>`
 }
 ]);
