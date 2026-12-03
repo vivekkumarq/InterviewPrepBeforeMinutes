@@ -58,7 +58,7 @@ int size = Math.min(requested, MAX_PAGE_SIZE);   // e.g. 100</code></pre>
 <tr><td>Return links or a cursor, not just numbers</td><td>The client should not have to build the next URL</td></tr>
 <tr><td>Same envelope for every collection</td><td>Consistency across the API matters more than any single choice</td></tr>
 </table>
-<p><strong>Something like:</strong> "I default to keyset pagination for anything a user scrolls through, because offset pagination has two problems that only appear in production, deep pages get slow, and concurrent inserts make rows appear twice or vanish. I keep offset pagination for admin screens that genuinely need to jump to page 40, and I cap the total-count query or drop it entirely."</p>`
+<p><strong>Something like:</strong> "I default to keyset pagination for anything a user scrolls through, because offset pagination has two problems that only show up in production: deep pages get slow, and rows inserted at the same time make items appear twice or disappear. I keep offset pagination for admin screens that really need to jump to page 40, and I limit the total-count query or drop it altogether."</p>`
 },
 {
   q: "How do you version a REST API without breaking existing clients?",
@@ -71,7 +71,7 @@ int size = Math.min(requested, MAX_PAGE_SIZE);   // e.g. 100</code></pre>
 <tr><td>Custom header</td><td><code>X-API-Version: 1</code></td><td>Clean URLs, but invisible in a browser and easy to omit</td></tr>
 <tr><td>Content negotiation</td><td><code>Accept: application/vnd.acme.v1+json</code></td><td>The most "correct" REST answer; verbose and poorly supported by tooling</td></tr>
 </table>
-<p><strong>The more important question is what actually needs a new version</strong>: most changes do not:</p>
+<p><strong>The more important question is what really needs a new version</strong>, because most changes do not:</p>
 <table>
 <tr><th>Non-breaking (no new version)</th><th>Breaking (new version)</th></tr>
 <tr><td>Adding a new optional field to a response</td><td>Removing or renaming a field</td></tr>
@@ -114,13 +114,13 @@ Link: &lt;https://api.example.com/docs/v2&gt;; rel="successor-version"
 // And instrument it, so you know when removal is safe
 meterRegistry.counter("api.deprecated", "endpoint", "/v1/orders",
                       "client", clientId).increment();</code></pre>
-<p><strong>You could say:</strong> "Every version you keep alive is a branch of code, tests and support you pay for forever. So I try hard to make changes additive and only cut a new version for genuinely breaking ones, and when I do, I set a sunset date, instrument usage per client, and chase the remaining callers directly. An API version with no removal plan is not a version, it is permanent technical debt."</p>`
+<p><strong>You could say:</strong> "Every version you keep alive is a branch of code, tests and support that you pay for forever. So I try hard to make changes that only add things, and only create a new version for changes that really break clients. When I do, I set an end date, measure usage per client, and contact the remaining callers directly. An API version with no plan for removing it is not a version; it is permanent technical debt."</p>`
 },
 {
   q: "How do you make an API idempotent and safe to retry?",
   level: "advanced", hot: true, tags: ["idempotency", "reliability", "design", "rest"],
   companies: ["Amazon", "Flipkart", "Paytm", "PayPal", "Goldman Sachs", "Swiggy", "Walmart", "Optum"],
-  a: `<div class="cx"><b>The problem</b><span>a timeout tells the client nothing. The request may have succeeded</span><b>The fix</b><span>a client-supplied key that makes a repeat a no-op</span></div>
+  a: `<div class="cx"><b>The problem</b><span>a timeout tells the client nothing, because the request may have succeeded</span><b>The fix</b><span>a key sent by the client that turns a repeat into a no-op</span></div>
 <table>
 <tr><th>Method</th><th>Idempotent?</th><th>Safe?</th></tr>
 <tr><td>GET, HEAD</td><td>Yes</td><td>Yes: no side effects</td></tr>
@@ -179,7 +179,7 @@ public ResponseEntity&lt;Payment&gt; pay(@RequestHeader("Idempotency-Key") Strin
 <tr><td>Expire keys (24–48h)</td><td>The table would grow forever otherwise</td></tr>
 <tr><td>Store the key in the <strong>same transaction</strong> as the effect</td><td>Otherwise a crash between them leaves the key recorded and the work undone</td></tr>
 </table>
-<p><strong>The related patterns to name:</strong> a natural idempotency key from the domain (order id + attempt number) avoids the header entirely; a conditional update (<code>UPDATE … WHERE status = 'PENDING'</code>) is idempotent by construction; and on the consumer side of a message queue you need the same mechanism, because every broker that guarantees at-least-once delivery <em>will</em> deliver duplicates.</p>
+<p><strong>Related patterns to name:</strong> a natural idempotency key from the business data (order ID + attempt number) avoids the header altogether; a conditional update (<code>UPDATE … WHERE status = 'PENDING'</code>) is idempotent by design; and when consuming from a message queue you need the same mechanism, because every broker that promises at-least-once delivery <em>will</em> deliver duplicates.</p>
 <p><strong>A good way to put it:</strong> "Retries are not optional in a distributed system. The network will time out and the client will retry. Idempotency is what makes that safe, and the alternative is charging a customer twice."</p>`
 }
 ]);
