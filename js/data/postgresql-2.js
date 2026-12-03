@@ -3,9 +3,9 @@ appendTopic("postgresql", [
   q: "What is the difference between a heap, TOAST and the visibility map?",
   level: "advanced", tags: ["internals", "storage"],
   a: `<ul>
-<li><strong>Heap</strong>: the main table file, an unordered collection of 8 KB pages. Each page holds tuples plus a line pointer array. PostgreSQL has no clustered index, so rows sit wherever there was space.</li>
-<li><strong>TOAST</strong> (The Oversized-Attribute Storage Technique). A tuple must fit in one 8 KB page, so a value larger than about 2 KB is compressed and, if still too large, moved to a side table in chunks. Applies to <code>text</code>, <code>jsonb</code>, <code>bytea</code>, large arrays.</li>
-<li><strong>Visibility map</strong>: one bit per page recording "all tuples on this page are visible to every transaction". Maintained by <code>VACUUM</code>.</li>
+<li><strong>Heap</strong>: the main table file, an unordered set of 8 KB pages. Each page holds tuples plus an array of line pointers. PostgreSQL has no clustered index, so rows sit wherever there was room.</li>
+<li><strong>TOAST</strong> (The Oversized-Attribute Storage Technique): a tuple must fit in one 8 KB page, so a value bigger than about 2 KB is compressed and, if it is still too big, moved to a side table in chunks. This applies to <code>text</code>, <code>jsonb</code>, <code>bytea</code> and large arrays.</li>
+<li><strong>Visibility map</strong>: one bit per page that records "every tuple on this page is visible to every transaction". <code>VACUUM</code> keeps it up to date.</li>
 </ul>
 <pre><code>-- See TOAST in action
 SELECT pg_size_pretty(pg_relation_size('orders'))       AS heap,
@@ -13,11 +13,11 @@ SELECT pg_size_pretty(pg_relation_size('orders'))       AS heap,
 
 -- Control TOAST behaviour per column
 ALTER TABLE documents ALTER COLUMN body SET STORAGE EXTERNAL;  -- store out-of-line, no compression</code></pre>
-<p><strong>Why these matter practically:</strong></p>
+<p><strong>Why these matter in practice:</strong></p>
 <ul>
-<li><strong>TOAST makes <code>SELECT *</code> expensive</strong> on tables with large text or JSONB columns. Every row fetches and decompresses the TOASTed value even if you never read it. Selecting only the columns you need can be an order of magnitude faster.</li>
-<li><strong>The visibility map enables index-only scans.</strong> An index contains the values but not visibility information, so without the map PostgreSQL must check the heap for every row. If autovacuum falls behind, the map goes stale and your index-only scan silently becomes an index scan with heap fetches: visible in <code>EXPLAIN</code> as a high <code>Heap Fetches</code> count.</li>
-<li><strong>HOT updates</strong>: if no indexed column changes and the new tuple fits on the same page, PostgreSQL can update without touching any index. Keeping some free space per page (<code>fillfactor</code>) on frequently updated tables makes this more likely and substantially reduces index bloat.</li>
+<li><strong>TOAST makes <code>SELECT *</code> expensive</strong> on tables with large text or JSONB columns. Every row fetches and decompresses the TOASTed value even if you never use it. Selecting only the columns you need can be ten times faster.</li>
+<li><strong>The visibility map makes index-only scans possible.</strong> An index holds the values but not whether each row is visible, so without the map PostgreSQL must check the table for every row. If autovacuum falls behind, the map goes out of date and your index-only scan quietly turns into an index scan that reads the table. You can see it in <code>EXPLAIN</code> as a high <code>Heap Fetches</code> count.</li>
+<li><strong>HOT updates</strong>: if no indexed column changes and the new tuple fits on the same page, PostgreSQL can update without touching any index. Leaving some free space on each page (<code>fillfactor</code>) of frequently updated tables makes this more likely and cuts index bloat a lot.</li>
 </ul>
 <pre><code>ALTER TABLE session SET (fillfactor = 80);   -- leave room for HOT updates</code></pre>`
 },
@@ -45,9 +45,9 @@ SET maintenance_work_mem = '2GB';              -- speeds up index builds
 SET synchronous_commit = off;                  -- for THIS session only; risks recent commits
 -- Note: UNLOGGED tables skip the WAL entirely, but are truncated on crash
 CREATE UNLOGGED TABLE staging_orders (LIKE orders);</code></pre>
-<p><strong>Why <code>COPY</code> wins:</strong> each <code>INSERT</code> is a separate statement with its own parse, plan, execute and WAL record. <code>COPY</code> streams rows through a single command with far less per-row overhead. From the JDBC side, batching helps but the COPY protocol helps more.</p>
-<p><strong>The pattern I would describe for a real import:</strong> load into an <code>UNLOGGED</code> staging table with <code>COPY</code>, validate and transform there with set-based SQL, then <code>INSERT ... SELECT</code> into the real table inside a transaction, often with <code>ON CONFLICT DO UPDATE</code> for an upsert. That keeps the production table locked for the shortest possible time and gives you a clean place to report rejected rows.</p>
-<p><strong>Do not forget <code>ANALYZE</code></strong> after a large load. Without fresh statistics the planner still believes the table is small and will choose nested loops over hash joins. A very common cause of "the import worked but now everything is slow".</p>`
+<p><strong>Why <code>COPY</code> wins:</strong> each <code>INSERT</code> is a separate statement, with its own parse, plan, execute and WAL record. <code>COPY</code> streams the rows through a single command, with far less work per row. From JDBC, batching helps, but the COPY protocol helps more.</p>
+<p><strong>The approach I would describe for a real import:</strong> load into an <code>UNLOGGED</code> staging table with <code>COPY</code>, check and transform the data there with set-based SQL, then <code>INSERT ... SELECT</code> into the real table inside a transaction, often with <code>ON CONFLICT DO UPDATE</code> for an upsert. That keeps the production table locked for the shortest possible time, and gives you a clean place to report rejected rows.</p>
+<p><strong>Do not forget <code>ANALYZE</code></strong> after a big load. Without fresh statistics, the planner still thinks the table is small and will choose nested loops instead of hash joins. This is a very common cause of "the import worked, but now everything is slow".</p>`
 },
 {
   q: "What are PostgreSQL's locking modes and how do you diagnose lock contention?",
@@ -75,12 +75,12 @@ SELECT relation::regclass, mode, granted, pid FROM pg_locks WHERE NOT granted;
 
 SELECT pg_cancel_backend(pid);       -- polite
 SELECT pg_terminate_backend(pid);    -- forceful</code></pre>
-<p><strong>The failure mode that causes outages:</strong> an <code>ALTER TABLE</code> needs <code>ACCESS EXCLUSIVE</code>. If a long-running <code>SELECT</code> holds <code>ACCESS SHARE</code>, the ALTER waits, and because lock requests queue, <strong>every subsequent query on that table now queues behind the ALTER</strong>, including simple reads that would not have conflicted with the SELECT. A five-second migration takes the table down completely.</p>
+<p><strong>The failure that causes outages:</strong> an <code>ALTER TABLE</code> needs <code>ACCESS EXCLUSIVE</code>. If a long-running <code>SELECT</code> holds <code>ACCESS SHARE</code>, the ALTER waits. And because lock requests form a queue, <strong>every later query on that table now waits behind the ALTER</strong>, including simple reads that would not have clashed with the SELECT. A five-second migration takes the table down completely.</p>
 <pre><code>-- The mitigation: never let a migration wait
 SET lock_timeout = '3s';
 ALTER TABLE orders ADD COLUMN note text;      -- fails fast instead of blocking everything
 -- then retry, ideally in a loop, at a quiet moment</code></pre>
-<p><strong>Also worth naming:</strong> <code>log_lock_waits = on</code> so waits over <code>deadlock_timeout</code> appear in the log; and remember that idle-in-transaction sessions hold their locks indefinitely: set <code>idle_in_transaction_session_timeout</code> so a forgotten open transaction cannot block maintenance forever.</p>`
+<p><strong>Also worth naming:</strong> <code>log_lock_waits = on</code>, so waits longer than <code>deadlock_timeout</code> show up in the log. And remember that sessions left idle inside a transaction hold their locks forever: set <code>idle_in_transaction_session_timeout</code> so a forgotten open transaction cannot block maintenance forever.</p>`
 },
 {
   q: "How does PostgreSQL full-text search work?",
@@ -108,17 +108,17 @@ FROM article, websearch_to_tsquery('english', :input) AS query
 WHERE search_vector @@ query
 ORDER BY rank DESC
 LIMIT 20;</code></pre>
-<p><strong>Details that make this production-ready:</strong> <code>setweight</code> lets a title match outrank a body match; a <code>GENERATED ALWAYS ... STORED</code> column keeps the vector in sync automatically (no triggers to maintain); and <code>websearch_to_tsquery</code> accepts natural user input with quotes and <code>OR</code> rather than requiring the <code>&amp;</code>/<code>|</code> syntax, which <code>to_tsquery</code> would reject with a syntax error.</p>
-<p><strong>Combine with trigrams for fuzzy matching</strong>, since full-text search does not handle typos:</p>
+<p><strong>Details that make this ready for production:</strong> <code>setweight</code> lets a match in the title rank above a match in the body; a <code>GENERATED ALWAYS ... STORED</code> column keeps the vector in sync automatically (no triggers to maintain); and <code>websearch_to_tsquery</code> accepts normal user input with quotes and <code>OR</code>, instead of needing the <code>&amp;</code>/<code>|</code> syntax, which <code>to_tsquery</code> would reject with a syntax error.</p>
+<p><strong>Combine it with trigrams for fuzzy matching</strong>, because full-text search does not handle typos:</p>
 <pre><code>CREATE EXTENSION pg_trgm;
 CREATE INDEX ON article USING gin (title gin_trgm_ops);
 SELECT title FROM article WHERE title % 'postgersql' ORDER BY similarity(title, 'postgersql') DESC;</code></pre>
-<p><strong>When to reach for Elasticsearch instead:</strong> when you need faceted navigation, fine-grained relevance tuning, cross-language analysers, or search volume that would compete with your transactional workload. For a great many applications, PostgreSQL full-text search is genuinely enough, and it removes an entire system from your architecture, with no sync lag and no second source of truth. Saying that shows engineering judgement rather than reflexive tool adoption.</p>`
+<p><strong>When to use Elasticsearch instead:</strong> when you need faceted navigation, fine control over ranking, analysers for many languages, or so much search traffic that it would compete with your normal transactions. For a great many applications, PostgreSQL full-text search really is enough, and it removes a whole system from your architecture: no sync delay, and no second source of truth. Saying that shows engineering judgement, instead of reaching for a tool out of habit.</p>`
 },
 {
   q: "What are advisory locks and LISTEN/NOTIFY?",
   level: "advanced", tags: ["features", "concurrency"],
-  a: `<p><strong>Advisory locks</strong> are application-defined locks that PostgreSQL tracks but attaches no meaning to. You decide what the number represents. They are extremely useful for coordinating application instances without extra infrastructure.</p>
+  a: `<p><strong>Advisory locks</strong> are locks your application defines. PostgreSQL keeps track of them but gives them no meaning: you decide what the number stands for. They are very useful for coordinating application instances without any extra infrastructure.</p>
 <pre><code>-- Session-level: held until explicitly released or the session ends
 SELECT pg_advisory_lock(12345);
 SELECT pg_advisory_unlock(12345);
@@ -128,7 +128,7 @@ SELECT pg_try_advisory_lock(hashtext('nightly-report'));   -- true = I got it
 
 -- Transaction-level: released automatically at commit/rollback. Safer.
 SELECT pg_advisory_xact_lock(hashtext('order:' || :orderId));</code></pre>
-<p><strong>The scheduled-job use case:</strong> with three application replicas, all three would run the nightly job. Wrapping it in <code>pg_try_advisory_lock</code> means exactly one acquires it and the others skip, which is precisely how ShedLock works, without needing Redis or ZooKeeper.</p>
+<p><strong>The scheduled-job case:</strong> with three application replicas, all three would run the nightly job. Wrapping it in <code>pg_try_advisory_lock</code> means exactly one gets the lock and the others skip. That is exactly how ShedLock works, without needing Redis or ZooKeeper.</p>
 <pre><code>-- LISTEN/NOTIFY: lightweight pub/sub inside the database
 LISTEN order_events;
 NOTIFY order_events, '{"orderId": 42, "status": "PAID"}';
@@ -140,8 +140,8 @@ BEGIN
     RETURN NEW;
 END;
 $BODY$ LANGUAGE plpgsql;</code></pre>
-<p><strong>Why NOTIFY is genuinely useful:</strong> it fires only on commit, so subscribers never see a rolled-back change, solving the dual-write problem for in-process notifications. Good for cache invalidation and waking a worker instead of polling every second.</p>
-<p><strong>Its limits, which you should state:</strong> payloads are capped at 8000 bytes, delivery is <strong>at-most-once</strong> with no persistence (a disconnected listener misses everything), and it does not scale to high volume. It is a signalling mechanism, not a message broker: use it to say "something changed, go look", not to carry the data itself.</p>`
+<p><strong>Why NOTIFY is really useful:</strong> it only fires on commit, so listeners never see a change that was rolled back. That solves the dual-write problem for notifications inside your own system. It is good for clearing caches, and for waking a worker instead of polling every second.</p>
+<p><strong>Its limits, which you should state:</strong> messages are limited to 8000 bytes, delivery is <strong>at-most-once</strong> with nothing stored (a listener that is disconnected misses everything), and it does not scale to high volume. It is a signal, not a message broker: use it to say "something changed, go and look", not to carry the data itself.</p>`
 },
 {
   q: "How do you monitor and size a PostgreSQL database in production?",
@@ -180,14 +180,14 @@ SELECT state, count(*) FROM pg_stat_activity GROUP BY state;
 -- watch for many 'idle in transaction' — they hold locks and block vacuum</code></pre>
 <p><strong>What to alert on, and why:</strong></p>
 <ul>
-<li><strong>Replication lag</strong>: stale reads and a data-loss window on failover.</li>
-<li><strong>Transaction ID age above ~1 billion</strong>: approaching wraparound, where PostgreSQL refuses writes to protect data. A genuine outage cause.</li>
-<li><strong>Cache hit ratio dropping</strong>: the working set no longer fits in memory.</li>
-<li><strong>Long-running transactions and idle-in-transaction sessions</strong>: they hold back the vacuum horizon, causing bloat everywhere.</li>
-<li><strong>Connection saturation</strong>: usually means the application pool is misconfigured or transactions are too long.</li>
+<li><strong>Replication lag</strong>: out-of-date reads, and data you could lose on failover.</li>
+<li><strong>Transaction ID age above about 1 billion</strong>: getting close to wraparound, where PostgreSQL refuses writes to protect the data. A real cause of outages.</li>
+<li><strong>The cache hit ratio dropping</strong>: the data you use most no longer fits in memory.</li>
+<li><strong>Long-running transactions and sessions left idle inside a transaction</strong>: they hold vacuum back, causing bloat everywhere.</li>
+<li><strong>Running out of connections</strong>: usually means the application pool is set up wrong or transactions are too long.</li>
 <li><strong>Deadlocks and lock waits</strong> per minute.</li>
 </ul>
-<p>Enable <code>pg_stat_statements</code> everywhere. It is the single most valuable extension for finding which queries actually consume your database's time, ranked by total rather than per-call duration.</p>`
+<p>Turn on <code>pg_stat_statements</code> everywhere. It is the single most valuable extension for finding which queries really use up your database's time, ranked by total time instead of time per call.</p>`
 },
 {
   q: "What is the difference between DELETE, TRUNCATE and partition dropping for large data removal?",
@@ -224,7 +224,7 @@ ALTER TABLE events DETACH PARTITION events_2026_01;   -- keep it for archival fi
 <tr><td>Lock</td><td>Row-level</td><td><code>ACCESS EXCLUSIVE</code></td><td><code>ACCESS EXCLUSIVE</code> briefly</td></tr>
 <tr><td>Fires triggers</td><td>Yes</td><td>No</td><td>No</td></tr>
 </table>
-<p>Data <em>retention</em> is a schema design decision, not an operational afterthought. If a table has a lifecycle (events, logs, audit records, sessions) partition it by time from the beginning, and expiry becomes a <code>DROP TABLE</code> instead of a weekend-long deletion job that bloats the table and lags every replica.</p>
-<p>Note also that after a large <code>DELETE</code> the space is <em>not</em> returned to the operating system: <code>VACUUM</code> only marks it reusable. Reclaiming it requires <code>VACUUM FULL</code> (which takes an exclusive lock) or <code>pg_repack</code> (which does it online).</p>`
+<p>How long data is kept is a schema design decision, not something for operations to sort out later. If a table's rows have a lifespan (events, logs, audit records, sessions), partition it by time from the start. Then removing old data is a <code>DROP TABLE</code>, instead of a weekend-long delete job that bloats the table and makes every replica fall behind.</p>
+<p>Note too that after a big <code>DELETE</code>, the space is <em>not</em> given back to the operating system: <code>VACUUM</code> only marks it as reusable. Getting it back needs <code>VACUUM FULL</code> (which takes an exclusive lock) or <code>pg_repack</code> (which does it while the table stays online).</p>`
 }
 ]);
