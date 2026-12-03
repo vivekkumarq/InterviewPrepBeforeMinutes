@@ -15,30 +15,30 @@ registerSheet("java-basics", [
   { h: "The equality rules", t: "list", items: [
     "<code>==</code> compares <b>references</b> for objects, <b>values</b> for primitives.",
     "<code>equals()</code> compares content, but only if the class overrides it.",
-    "Integer cache covers <b>−128 … 127</b>; outside it <code>==</code> on wrappers is false.",
-    "Mixing a wrapper with a primitive <b>unboxes</b>, so it becomes a value comparison.",
-    "Unboxing a <code>null</code> wrapper throws NPE with no visible dereference.",
-    "Use <code>Objects.equals(a, b)</code>: it is null-safe on both sides."
+    "The Integer cache covers <b>−128 … 127</b>; outside that range, <code>==</code> on wrappers is false.",
+    "Mixing a wrapper with a primitive <b>unboxes</b> it, so it becomes a value comparison.",
+    "Unboxing a <code>null</code> wrapper throws an NPE, with no visible dereference in the code.",
+    "Use <code>Objects.equals(a, b)</code>: it is safe if either side is null."
   ]},
   { h: "String essentials", t: "code", lang: "java", code:
 "String a = \"hi\", b = \"hi\";       // both from the pool -> a == b\nString c = new String(\"hi\");     // new object    -> a != c\nc.intern() == a;                 // true\n\n\"  x  \".strip();                 // Unicode-aware (11+); trim() is ASCII-only\n\"\".isBlank();                    // whitespace-only counts as blank\n\"ab\".repeat(3);                  // \"ababab\"\nString.join(\", \", list);\n\"a,b\".split(\",\", -1);            // -1 keeps trailing empty strings\n\ns += x  // inside a loop is O(n^2) -> use StringBuilder" },
   { h: "Exception hierarchy", t: "list", items: [
-    "<code>Throwable</code> → <code>Error</code> (don't catch) and <code>Exception</code>.",
-    "<b>Checked</b>: compiler forces catch-or-declare (IOException, SQLException).",
+    "<code>Throwable</code> → <code>Error</code> (do not catch these) and <code>Exception</code>.",
+    "<b>Checked</b>: the compiler makes you catch or declare them (IOException, SQLException).",
     "<b>Unchecked</b>: <code>RuntimeException</code>: programming errors.",
-    "Rollback in Spring happens on unchecked only, unless <code>rollbackFor</code> is set.",
-    "<code>finally</code> runs even on return; a <code>return</code> inside it swallows exceptions.",
-    "try-with-resources closes in <b>reverse</b> order and attaches suppressed exceptions."
+    "Spring only rolls back on unchecked exceptions, unless <code>rollbackFor</code> is set.",
+    "<code>finally</code> runs even after a return; a <code>return</code> inside it swallows exceptions.",
+    "try-with-resources closes things in <b>reverse</b> order, and attaches any extra exceptions as suppressed."
   ]},
   { h: "Pass-by-value, always", t: "code", lang: "java", code:
 "void mutate(List<String> l) { l.add(\"x\"); }    // caller SEES this\nvoid reassign(List<String> l) { l = new ArrayList<>(); }  // caller does NOT\n\n// Java copies the reference. You can change what the object CONTAINS,\n// never what the caller's variable POINTS AT. swap() is impossible." },
-  { h: "Say this", t: "quote", text: "Java passes references by value. There is no pass-by-reference. That single sentence explains why mutation is visible to the caller and reassignment is not." }
+  { h: "Say this", t: "quote", text: "Java passes references by value. There is no pass-by-reference. That one sentence explains why changes to an object are seen by the caller, but reassigning the parameter is not." }
 ]);
 
 registerSheet("java-oop", [
   { h: "The four pillars", t: "table", rows: [
     ["Pillar", "Means", "In code"],
-    ["Encapsulation", "Hide state behind behaviour", "private fields + methods that enforce invariants"],
+    ["Encapsulation", "Hide state behind behaviour", "Private fields, plus methods that keep the object's rules true"],
     ["Inheritance", "IS-A reuse", "<code>extends</code>: use sparingly"],
     ["Polymorphism", "One interface, many types", "Overriding + dynamic dispatch"],
     ["Abstraction", "Expose what, hide how", "interface / abstract class"]
@@ -53,19 +53,19 @@ registerSheet("java-oop", [
   ]},
   { h: "equals / hashCode contract", t: "list", items: [
     "Equal objects <b>must</b> have equal hash codes. The reverse is not required.",
-    "Override both, or neither. A HashSet will hold duplicates otherwise.",
-    "Never use a <b>mutable</b> field in <code>hashCode</code>: the entry is stranded in its old bucket.",
-    "<code>equals(MyType)</code> <b>overloads</b>, it does not override. Always write <code>@Override</code>.",
-    "A <code>record</code> generates both correctly for free."
+    "Override both, or neither. Otherwise a HashSet will hold duplicates.",
+    "Never use a field that can <b>change</b> in <code>hashCode</code>: the entry gets stuck in its old bucket.",
+    "<code>equals(MyType)</code> <b>overloads</b> the method; it does not override it. Always write <code>@Override</code>.",
+    "A <code>record</code> generates both correctly, for free."
   ]},
   { h: "SOLID in one line each", t: "table", rows: [
     ["S", "Single responsibility", "One reason to change"],
     ["O", "Open/closed", "Extend without editing"],
-    ["L", "Liskov substitution", "A subtype must be usable as its supertype"],
-    ["I", "Interface segregation", "Many small interfaces beat one fat one"],
+    ["L", "Liskov substitution", "A subtype must work anywhere its supertype is expected"],
+    ["I", "Interface segregation", "Many small interfaces are better than one big one"],
     ["D", "Dependency inversion", "Depend on abstractions, inject them"]
   ]},
-  { h: "Say this", t: "quote", text: "I use inheritance when there is a genuine IS-A relationship and the base class was designed for extension. Otherwise I compose: design for inheritance or prohibit it." }
+  { h: "Say this", t: "quote", text: "I use inheritance when there is a real IS-A relationship and the base class was designed to be extended. Otherwise I use composition: either design a class for inheritance, or forbid it." }
 ]);
 
 registerSheet("java-collections", [
@@ -81,12 +81,12 @@ registerSheet("java-collections", [
     ["Many reads, rare writes", "<code>CopyOnWriteArrayList</code>", "O(1) read"]
   ]},
   { h: "HashMap internals", t: "list", items: [
-    "<code>index = (n − 1) &amp; (h ^ (h >>> 16))</code>: the spread mixes high bits down.",
-    "Table length is a <b>power of two</b>, which is what makes the mask work.",
-    "Default capacity 16, load factor 0.75 → resizes at 12 entries, doubling each time.",
-    "Java 8+: a bucket becomes a <b>red-black tree</b> at 8 entries (table ≥ 64), back to a list at 6.",
-    "Treeifying caps hash-collision DoS at O(log n) instead of O(n).",
-    "Java 7's head-insert resize could form a cycle and spin a CPU at 100%; fixed in 8: still not thread-safe."
+    "<code>index = (n − 1) &amp; (h ^ (h >>> 16))</code>: the extra step mixes the high bits down into the low ones.",
+    "The table length is a <b>power of two</b>, which is what makes the mask work.",
+    "Default capacity 16, load factor 0.75 → it resizes at 12 entries, doubling each time.",
+    "Java 8+: a bucket turns into a <b>red-black tree</b> at 8 entries (when the table has at least 64 slots), and back into a list at 6.",
+    "Turning buckets into trees limits hash-collision attacks to O(log n) instead of O(n).",
+    "Java 7's resize could form a loop and spin a CPU at 100%. Fixed in Java 8, but HashMap is still not thread-safe."
   ]},
   { h: "Null tolerance", t: "table", rows: [
     ["Collection", "Null key", "Null value"],
@@ -106,7 +106,7 @@ registerSheet("java-collections", [
 registerSheet("java-concurrency", [
   { h: "Thread pool sizing", t: "table", rows: [
     ["Workload", "Size", "Why"],
-    ["CPU-bound", "cores + 1", "One spare covers a page fault"],
+    ["CPU-bound", "cores + 1", "One spare thread covers a page fault"],
     ["IO-bound", "cores × (1 + wait/service)", "Threads are mostly blocked"],
     ["Mixed", "Measure", "Separate pools per dependency"]
   ]},
@@ -127,14 +127,14 @@ registerSheet("java-concurrency", [
     "<code>volatile</code> gives <b>visibility</b> and ordering, not atomicity. <code>count++</code> is still a race.",
     "<code>synchronized</code> gives visibility <b>and</b> mutual exclusion.",
     "happens-before: unlock → lock, volatile write → volatile read, thread start → run, run → join.",
-    "Double-checked locking <b>requires</b> <code>volatile</code>, or you can see a partly-built object."
+    "Double-checked locking <b>needs</b> <code>volatile</code>, or another thread can see a half-built object."
   ]},
   { h: "Deadlock: break one condition", t: "list", items: [
-    "Mutual exclusion → immutable or lock-free data.",
-    "Hold and wait → take all locks at once, or none.",
+    "Mutual exclusion → use immutable or lock-free data.",
+    "Hold and wait → take all the locks at once, or none of them.",
     "No pre-emption → <code>tryLock</code> with a timeout, then back off.",
-    "<b>Circular wait → global lock ordering.</b> This is the practical fix.",
-    "Detect with <code>jcmd &lt;pid&gt; Thread.print</code>: symptom is zero throughput at <b>idle</b> CPU."
+    "<b>Circular wait → always lock in the same global order.</b> This is the practical fix.",
+    "Find it with <code>jcmd &lt;pid&gt; Thread.print</code>. The symptom is zero throughput while the CPU is <b>idle</b>."
   ]},
   { h: "Virtual threads (21+)", t: "code", lang: "java", code:
 "try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {\n    ids.forEach(id -> ex.submit(() -> client.fetch(id)));   // blocking is fine\n}\nspring.threads.virtual.enabled=true\n\n// Caveats: synchronized PINS the carrier (prefer ReentrantLock);\n// no help for CPU-bound work; never pool them; downstream pools still cap you." }
@@ -156,18 +156,18 @@ registerSheet("java-8", [
     ["<code>BinaryOperator&lt;T&gt;</code>", "T,T → T", "apply"]
   ]},
   { h: "Optional rules", t: "list", items: [
-    "Return type only, never a field, never a parameter.",
-    "<code>orElse</code> always evaluates its argument; <code>orElseGet</code> is lazy.",
-    "<code>map</code> / <code>flatMap</code> / <code>filter</code> chain and short-circuit on empty.",
-    "<code>orElseThrow(() -> new NotFound(id))</code> is the service-layer idiom.",
+    "Only as a return type; never as a field or a parameter.",
+    "<code>orElse</code> always works out its argument; <code>orElseGet</code> only does when needed.",
+    "<code>map</code> / <code>flatMap</code> / <code>filter</code> chain together, and skip the rest when empty.",
+    "<code>orElseThrow(() -> new NotFound(id))</code> is the usual pattern in the service layer.",
     "Return an <b>empty list</b>, not <code>Optional&lt;List&gt;</code>."
   ]},
   { h: "Parallel streams. The checklist", t: "list", items: [
-    "Large data, CPU-bound, splittable source (ArrayList / array / IntStream.range).",
+    "Lots of data, CPU-heavy work, and a source that splits easily (ArrayList, array, IntStream.range).",
     "Stateless, side-effect-free lambda; associative reduction.",
-    "Uses the <b>shared</b> common ForkJoinPool: blocking IO there starves the whole JVM.",
-    "Below ~10,000 elements the coordination usually costs more than it saves.",
-    "Measure. Otherwise use an executor with its own pool."
+    "Uses the <b>shared</b> common ForkJoinPool: blocking I/O there holds up the whole JVM.",
+    "Below about 10,000 elements, coordinating usually costs more than it saves.",
+    "Measure it. Otherwise, use an executor with its own pool."
   ]}
 ]);
 
@@ -175,8 +175,8 @@ registerSheet("java-versions", [
   { h: "LTS timeline", t: "table", rows: [
     ["Version", "Year", "Headline"],
     ["8", "2014", "Lambdas, streams, Optional, java.time"],
-    ["11", "2018", "<code>var</code>, HttpClient, String utils; EE modules removed"],
-    ["17", "2021", "Records, sealed, text blocks, switch expressions final"],
+    ["11", "2018", "<code>var</code>, HttpClient, String helpers; the Java EE modules removed"],
+    ["17", "2021", "Records, sealed classes, text blocks, and switch expressions made final"],
     ["21", "2023", "<b>Virtual threads</b>, pattern matching for switch, sequenced collections"],
     ["25", "2025", "Scoped values, module imports, compact source files"]
   ]},
@@ -191,21 +191,21 @@ registerSheet("java-versions", [
     ["Scoped values, module import declarations", "25"]
   ]},
   { h: "Upgrading off Java 8", t: "list", items: [
-    "<b>1.</b> Run on the new JDK, still compiling <code>--release 8</code>. Most surprises land here.",
+    "<b>1.</b> Run on the new JDK while still compiling with <code>--release 8</code>. Most surprises turn up here.",
     "<b>2.</b> Upgrade libraries and build plugins (Lombok, ASM, cglib, Mockito, Hibernate).",
-    "<b>3.</b> Bump <code>--release</code> to 17 or 21.",
-    "<b>4.</b> Adopt the new language features.",
-    "Breaks: removed <code>javax.xml.bind</code>/CORBA, strong encapsulation (no <code>--illegal-access</code>), CMS removed, CLDR locale data.",
-    "Tools: <code>jdeps --jdk-internals</code>, <code>jdeprscan</code>, OpenRewrite migration recipes."
+    "<b>3.</b> Raise <code>--release</code> to 17 or 21.",
+    "<b>4.</b> Start using the new language features.",
+    "What breaks: <code>javax.xml.bind</code> and CORBA removed, strong encapsulation (no <code>--illegal-access</code>), CMS removed, CLDR locale data.",
+    "Tools: <code>jdeps --jdk-internals</code>, <code>jdeprscan</code>, and OpenRewrite migration recipes."
   ]},
-  { h: "Preview features", t: "quote", text: "A class file compiled with --enable-preview refuses to load on any other JDK release. String templates previewed in 21 and 22 then were withdrawn: that is why previews never ship to production." }
+  { h: "Preview features", t: "quote", text: "A class file compiled with --enable-preview will not load on any other JDK release. String templates were previewed in 21 and 22 and then withdrawn, which is why preview features never go to production." }
 ]);
 
 registerSheet("jvm", [
   { h: "Runtime memory areas", t: "table", rows: [
     ["Area", "Shared?", "Holds"],
     ["Heap", "Shared", "Objects, arrays, where GC works"],
-    ["Metaspace", "Shared", "Class metadata (native memory, not heap)"],
+    ["Metaspace", "Shared", "Class metadata (native memory, not the heap)"],
     ["JVM stack", "Per thread", "Frames, locals, partial results"],
     ["PC register", "Per thread", "Current instruction"],
     ["Native stack", "Per thread", "JNI frames"],
@@ -224,7 +224,7 @@ registerSheet("jvm", [
   { h: "OOM triage", t: "table", rows: [
     ["Message", "Means"],
     ["Java heap space", "Leak, or genuinely undersized"],
-    ["GC overhead limit exceeded", "98% of time in GC recovering &lt;2%"],
+    ["GC overhead limit exceeded", "98% of the time spent in GC, recovering less than 2% of memory"],
     ["Metaspace", "Classloader leak: redeploys, proxies"],
     ["unable to create native thread", "Thread leak or OS limit"],
     ["Direct buffer memory", "Off-heap NIO buffers not released"]

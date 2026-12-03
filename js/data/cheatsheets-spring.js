@@ -1,9 +1,9 @@
 registerSheet("spring-core", [
   { h: "Annotations by job", t: "table", rows: [
     ["Annotation", "Does"],
-    ["<code>@Component</code>", "Generic bean, picked up by scanning"],
-    ["<code>@Service</code> / <code>@Repository</code>", "Same, but intent-revealing; Repository also translates exceptions"],
-    ["<code>@Configuration</code> + <code>@Bean</code>", "Explicit bean definitions (for third-party types)"],
+    ["<code>@Component</code>", "A general bean, found by component scanning"],
+    ["<code>@Service</code> / <code>@Repository</code>", "The same, but the name shows its purpose; Repository also translates exceptions"],
+    ["<code>@Configuration</code> + <code>@Bean</code>", "Beans defined explicitly (for classes you did not write)"],
     ["<code>@Primary</code>", "Default when several beans match"],
     ["<code>@Qualifier(\"name\")</code>", "Pick one explicitly"],
     ["<code>@Lazy</code>", "Create on first use"],
@@ -13,9 +13,9 @@ registerSheet("spring-core", [
   { h: "The self-invocation trap", t: "code", lang: "java", code:
 "@Service class OrderService {\n    public void all(List<Order> os) {\n        os.forEach(this::one);      // ✗ bypasses the PROXY. No transaction\n    }\n    @Transactional public void one(Order o) { repo.save(o); }\n}\n\n// Same for @Async, @Cacheable, @Retryable, @PreAuthorize.\n// Fix: move the method to another bean (best), inject self, or\n// use TransactionTemplate. private/final methods are never proxied." },
   { h: "Bean lifecycle order", t: "list", items: [
-    "Constructor (dependencies already available with constructor injection)",
+    "Constructor (with constructor injection, dependencies are already available)",
     "<code>@Autowired</code> setters and fields",
-    "<code>@PostConstruct</code>: validation and warm-up belong here",
+    "<code>@PostConstruct</code>: validation and warm-up go here",
     "<code>InitializingBean.afterPropertiesSet</code>, then <code>@Bean(initMethod)</code>",
     "<code>@PreDestroy</code> on shutdown: <b>singletons only</b>, never prototypes"
   ]},
@@ -29,7 +29,7 @@ registerSheet("spring-boot", [
   { h: "Property precedence (high → low)", t: "list", items: [
     "Command-line args <code>--server.port=9090</code>",
     "<code>SPRING_APPLICATION_JSON</code>",
-    "<b>OS environment variables</b>: how containers inject config",
+    "<b>OS environment variables</b>: how containers pass in config",
     "Java system properties <code>-D</code>",
     "<code>application-{profile}.yml</code> outside the jar, then inside",
     "<code>application.yml</code> outside, then inside",
@@ -45,20 +45,20 @@ registerSheet("spring-boot", [
   ]},
   { h: "Actuator endpoints", t: "table", rows: [
     ["Endpoint", "Use"],
-    ["<code>/health/liveness</code>", "Is the process wedged? <b>Must not check dependencies</b>"],
-    ["<code>/health/readiness</code>", "Can it serve traffic? May check the DB"],
+    ["<code>/health/liveness</code>", "Is the process stuck? <b>Must not check dependencies</b>"],
+    ["<code>/health/readiness</code>", "Can it handle traffic? May check the DB"],
     ["<code>/prometheus</code>", "Metrics scrape"],
-    ["<code>/loggers</code>", "<b>Change log levels at runtime</b>: no redeploy"],
+    ["<code>/loggers</code>", "<b>Change log levels while running</b>: no redeploy needed"],
     ["<code>/threaddump</code>, <code>/heapdump</code>", "Diagnostics without shell access"],
     ["<code>/env</code>, <code>/configprops</code>", "Effective config: secure these"]
   ]},
   { h: "Error handling", t: "code", lang: "java", code:
 "@RestControllerAdvice\nclass GlobalExceptionHandler {\n    @ExceptionHandler(OrderNotFoundException.class)\n    ProblemDetail notFound(OrderNotFoundException ex) {\n        var pd = ProblemDetail.forStatusAndDetail(NOT_FOUND, ex.getMessage());\n        pd.setProperty(\"orderId\", ex.getOrderId());\n        return pd;                      // RFC 7807, built in since Boot 3\n    }\n    @ExceptionHandler(Exception.class)\n    ProblemDetail unexpected(Exception ex) {\n        log.error(\"unhandled [{}]\", MDC.get(\"traceId\"), ex);   // detail in the LOG\n        return ProblemDetail.forStatusAndDetail(\n            INTERNAL_SERVER_ERROR, \"An unexpected error occurred\"); // generic to client\n    }\n}" },
   { h: "Production checklist", t: "list", items: [
-    "<code>spring.jpa.open-in-view=false</code>: Boot warns about this and teams ignore it.",
+    "<code>spring.jpa.open-in-view=false</code>: Boot warns about this, and teams ignore the warning.",
     "<code>server.shutdown=graceful</code> plus a preStop delay.",
-    "Actuator on a separate port, never internet-facing.",
-    "Timeouts and bounded pools on <b>every</b> outbound client.",
+    "Actuator on a separate port, never open to the internet.",
+    "Timeouts and size-limited pools on <b>every</b> client that calls out.",
     "<code>-XX:MaxRAMPercentage=75</code>, heap dump on OOM.",
     "Liveness must not check the DB: one hiccup restarts every pod at once."
   ]}
@@ -85,18 +85,18 @@ registerSheet("spring-security", [
   { h: "Token storage", t: "table", rows: [
     ["Where", "XSS", "CSRF", "Verdict"],
     ["<code>localStorage</code>", "<b>High</b>", "None", "How tokens get stolen"],
-    ["JS memory", "Medium", "None", "Good for the short access token"],
+    ["JS memory", "Medium", "None", "Good for the short-lived access token"],
     ["httpOnly+Secure+SameSite cookie", "<b>None</b>", "Mitigated", "<b>Best for the refresh token</b>"]
   ]},
   { h: "Defences", t: "table", rows: [
     ["Attack", "Fix"],
-    ["SQL injection", "Bound parameters; allowlist for dynamic identifiers"],
+    ["SQL injection", "Bound parameters; an allowlist for dynamic names such as columns"],
     ["XSS", "Context-aware output encoding + CSP"],
-    ["CSRF", "Synchroniser token; <code>SameSite</code>. Disabling CSRF is only safe with bearer tokens."],
+    ["CSRF", "Synchroniser token; <code>SameSite</code>. Turning off CSRF is only safe with bearer tokens."],
     ["Clickjacking", "<code>X-Frame-Options: DENY</code>, <code>frame-ancestors 'none'</code>"],
-    ["JWT forgery", "Verify signature, <b>check <code>alg</code></b>, validate exp/iss/aud"]
+    ["JWT forgery", "Check the signature, <b>check <code>alg</code></b>, and validate exp/iss/aud"]
   ]},
-  { h: "Say this", t: "quote", text: "JWTs trade revocability for statelessness. Keep access tokens to 5–15 minutes, rotate refresh tokens with reuse detection, and if you need instant logout ask whether a session would have been simpler." }
+  { h: "Say this", t: "quote", text: "JWTs give up the ability to revoke them in exchange for being stateless. Keep access tokens to 5–15 minutes, rotate refresh tokens with reuse detection, and if you need instant logout, ask whether a session would have been simpler." }
 ]);
 
 registerSheet("jpa-hibernate", [
@@ -132,5 +132,5 @@ registerSheet("jpa-hibernate", [
     ["<code>@OneToMany</code>", "LAZY"],
     ["<code>@ManyToMany</code>", "LAZY"]
   ]},
-  { h: "Say this", t: "quote", text: "Everything is LAZY and each query declares what it needs. Eager fetching moves the decision from the use case to the mapping, which is exactly the wrong place." }
+  { h: "Say this", t: "quote", text: "Everything is LAZY, and each query says what it needs. Eager fetching moves that decision from the use case into the mapping, which is exactly the wrong place." }
 ]);
