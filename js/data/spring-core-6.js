@@ -150,7 +150,7 @@ public class InvoiceService {
         }
     }
 }</code></pre>
-<p><strong>Try to unit test <code>sendOverdueReminders</code>.</strong> You cannot. The test would need a live database, would send real emails, and its result would change depending on what day it runs. The class decides <em>what</em> to do and also <em>which concrete things</em> to do it with, and those two jobs are welded together.</p>
+<p><strong>Try to unit test <code>sendOverdueReminders</code>.</strong> You cannot. The test would need a live database, would send real emails, and its result would change depending on what day it runs. The class decides <em>what</em> to do and also <em>which actual things</em> to do it with, and those two jobs are stuck together.</p>
 <pre><code>// AFTER: the class asks for what it needs. It no longer chooses the implementations.
 @Service
 public class InvoiceService {
@@ -197,14 +197,14 @@ void remindsOnlyOverdueInvoices() {
 <tr><td>Test needs real infrastructure</td><td>Test uses mocks and a fixed clock</td></tr>
 <tr><td>Switching SMTP to an email API means editing this class</td><td>Register a different <code>EmailSender</code> bean; this class does not change</td></tr>
 </table>
-<p><strong>Notice that the "after" class does not depend on Spring at all</strong> apart from the <code>@Service</code> label. Dependency injection is a design technique first. Spring is just the tool that does the wiring in production, so you do not have to write the <code>new</code> calls in a big main method yourself.</p>
-<p><strong>Something like:</strong> "DI means a class declares what it needs instead of building it. That separates what the class does from which implementations it uses, so I can test it with fakes and swap implementations without editing it."</p>`
+<p><strong>Notice that the "after" class does not depend on Spring at all</strong>, apart from the <code>@Service</code> label. Dependency injection is a design technique first. Spring is just the tool that does the wiring in production, so you do not have to write all the <code>new</code> calls in a big main method yourself.</p>
+<p><strong>Something like:</strong> "DI means a class says what it needs instead of building it. That separates what the class does from which implementations it uses, so I can test it with fakes and swap implementations without editing it."</p>`
 },
 {
   q: "Build a pluggable notification sender by injecting every implementation as a List or Map",
   level: "advanced", hot: true, tags: ["dependency-injection", "strategy-pattern", "design", "must-know"],
   companies: ["Amazon", "Flipkart", "Swiggy", "Razorpay", "PhonePe", "Paytm", "SAP"],
-  a: `<p>A common design task: "Users can be notified by email, SMS or push, and we will add WhatsApp next quarter. Design it." The weak answer is a <code>switch</code> on the channel inside one service. The strong answer uses a Spring feature many people do not know: <strong>ask for a collection and Spring injects every bean of that type</strong>.</p>
+  a: `<p>A common design task: "Users can be notified by email, SMS or push, and we will add WhatsApp next quarter. Design it." The weak answer is a <code>switch</code> on the channel inside one service. The strong answer uses a Spring feature many people do not know: <strong>ask for a collection, and Spring injects every bean of that type</strong>.</p>
 <pre><code>public enum Channel { EMAIL, SMS, PUSH }
 
 public interface Notifier {
@@ -262,13 +262,13 @@ public class NotificationService {
 <tr><td><code>ObjectProvider&lt;Notifier&gt;</code></td><td>Lazy access; <code>orderedStream()</code>, or <code>getIfAvailable()</code> when a bean may be missing</td></tr>
 <tr><td>A single <code>Notifier</code></td><td>Startup fails with <code>NoUniqueBeanDefinitionException</code> unless one is <code>@Primary</code></td></tr>
 </table>
-<p><strong>Why key by an enum from the bean itself, not <code>Map&lt;String, Notifier&gt;</code>?</strong> Bean names are derived from class names, so renaming <code>SmsNotifier</code> to <code>TwilioNotifier</code> silently changes the key and breaks every lookup. A <code>channel()</code> method is explicit, type-checked, and the merge function above makes a duplicate a startup error instead of a silent overwrite.</p>
+<p><strong>Why take the key from an enum on the bean itself, and not use <code>Map&lt;String, Notifier&gt;</code>?</strong> Bean names come from class names, so renaming <code>SmsNotifier</code> to <code>TwilioNotifier</code> quietly changes the key and breaks every lookup. A <code>channel()</code> method is explicit and type-checked, and the merge function above turns a duplicate into a startup error instead of a silent overwrite.</p>
 <pre><code>// Turning channels on and off per environment, with no code change:
 @Component
 @ConditionalOnProperty(name = "notify.sms.enabled", havingValue = "true")
 class SmsNotifier implements Notifier { ... }
 // In an environment with the property off, the bean does not exist, the list
 // has two entries, and sendTo(..., SMS, ...) fails with a clear message.</code></pre>
-<p><strong>What to call it in the interview:</strong> this is the <strong>Strategy pattern</strong> plus the Open/Closed principle, with Spring doing the registry for you. The same shape shows up everywhere: payment providers, file parsers by extension, pricing rules by country, and Spring's own <code>HandlerMethodArgumentResolver</code> list.</p>`
+<p><strong>What to call it in the interview:</strong> this is the <strong>Strategy pattern</strong> plus the Open/Closed principle, with Spring building the registry for you. The same shape shows up everywhere: payment providers, file parsers by extension, pricing rules by country, and Spring's own <code>HandlerMethodArgumentResolver</code> list.</p>`
 }
 ]);
