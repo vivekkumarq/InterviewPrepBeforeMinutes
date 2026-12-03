@@ -58,8 +58,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 // 3. WIRING
 http.sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
     .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);</code></pre>
-<p><strong>The details interviewers probe:</strong> extend <code>OncePerRequestFilter</code> so it does not run twice on a forward; <code>STATELESS</code> so no <code>JSESSIONID</code> is created; place the filter <em>before</em> <code>UsernamePasswordAuthenticationFilter</code>; and on a bad token <strong>clear the context and continue</strong> rather than throwing, so the <code>AuthenticationEntryPoint</code> produces a clean JSON 401 instead of an HTML error page.</p>
-<p><strong>What to validate in the token:</strong> signature, <code>exp</code>, <code>iss</code>, <code>aud</code>, and pin the expected algorithm so an attacker cannot supply <code>alg: none</code> or downgrade RS256 to HS256.</p>`
+<p><strong>The details interviewers dig into:</strong> extend <code>OncePerRequestFilter</code>, so the filter does not run twice when a request is forwarded; use <code>STATELESS</code>, so no <code>JSESSIONID</code> is created; place the filter <em>before</em> <code>UsernamePasswordAuthenticationFilter</code>; and when a token is bad, <strong>clear the context and carry on</strong> instead of throwing, so the <code>AuthenticationEntryPoint</code> returns a clean JSON 401 instead of an HTML error page.</p>
+<p><strong>What to check in the token:</strong> the signature, <code>exp</code>, <code>iss</code> and <code>aud</code>, and fix the expected algorithm, so an attacker cannot send <code>alg: none</code> or downgrade RS256 to HS256.</p>`
 },
 {
   q: "How do you implement role-based and permission-based access control together?",
@@ -100,9 +100,9 @@ public Order get(Long orderId) { }
 // URL level for coarse gating
 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 .anyRequest().authenticated()</code></pre>
-<p><strong>Why the indirection is worth it:</strong> when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>. With <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> scattered across forty methods, that is a code change, a review, a release and a regression risk.</p>
+<p><strong>Why the extra step is worth it:</strong> when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>. With <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> spread across forty methods, it becomes a code change, a review, a release and a risk of breaking something.</p>
 <p><strong>The <code>ROLE_</code> prefix trap:</strong> <code>hasRole('ADMIN')</code> automatically looks for the authority <code>ROLE_ADMIN</code>, while <code>hasAuthority('ADMIN')</code> looks for exactly <code>ADMIN</code>. Mixing them up is the single most common Spring Security configuration bug.</p>
-<p><strong>The vulnerability to name:</strong> checking only the role and not <em>ownership</em> is broken object-level authorization, number one in the OWASP API Security Top 10. Return <strong>404 rather than 403</strong> for another user's resource so the API does not confirm the ID exists.</p>`
+<p><strong>The vulnerability to name:</strong> checking only the role and not <em>ownership</em> is broken object-level authorization, number one in the OWASP API Security Top 10. Return <strong>404 rather than 403</strong> for another user's resource, so the API does not confirm that the ID exists.</p>`
 },
 {
   q: "What is the difference between authentication and authorization failures, and which status codes?",
@@ -134,30 +134,30 @@ SecurityFilterChain chain(HttpSecurity http) throws Exception {
                 {"title":"Insufficient permissions","status":403}""");
         })).build();
 }</code></pre>
-<p><strong>Why the defaults are wrong for an API:</strong> without these handlers, Spring Security redirects to a login page or returns an HTML error body, so a JSON client receives a content-type it cannot parse and reports a confusing error. Every REST API needs both handlers.</p>
-<p><strong>The security nuance worth raising:</strong> for a resource that exists but belongs to another user, returning <strong>404</strong> is often better than 403. A 403 confirms the resource exists, which lets an attacker enumerate valid IDs. Use 403 for "you cannot perform this action" and 404 for "this is not yours to know about".</p>
-<p><strong>Always log 403s</strong> with the user, URI and timestamp. A spike in access-denied events is one of the clearest signals of either a broken deployment or an attack in progress.</p>`
+<p><strong>Why the defaults are wrong for an API:</strong> without these handlers, Spring Security redirects to a login page or returns an HTML error body. A JSON client then gets a content type it cannot read, and reports a confusing error. Every REST API needs both handlers.</p>
+<p><strong>The security point worth raising:</strong> for a resource that exists but belongs to another user, returning <strong>404</strong> is often better than 403. A 403 confirms the resource exists, which lets an attacker work out valid IDs. Use 403 for "you cannot do this action" and 404 for "this is none of your business".</p>
+<p><strong>Always log 403s</strong> with the user, URI and time. A jump in access-denied events is one of the clearest signs of either a broken deployment or an attack in progress.</p>`
 },
 {
   q: "How would you secure a REST API end to end, give the full checklist",
   level: "advanced", hot: true, tags: ["security", "checklist"],
   companies: ["Amazon", "Goldman Sachs", "JPMorgan", "Barclays", "Deloitte", "Optum"],
   a: `<ol>
-<li><strong>Transport</strong>: HTTPS only, HSTS with <code>includeSubDomains</code>, redirect HTTP, TLS 1.2+.</li>
-<li><strong>Authentication</strong>: OAuth2/OIDC with short-lived JWTs; <code>client_credentials</code> or mTLS for service-to-service. Verify signature, <code>exp</code>, <code>iss</code>, <code>aud</code>, and pin the algorithm.</li>
-<li><strong>Authorization on every endpoint</strong>: deny by default (<code>anyRequest().authenticated()</code> last), and check <em>ownership</em> not just role.</li>
-<li><strong>Input validation</strong>: bean validation on every DTO, size limits on bodies and arrays, allowlists for enums and sort fields.</li>
-<li><strong>Mass-assignment protection</strong>: bind to an explicit request DTO, never to the entity:
+<li><strong>Transport</strong>: HTTPS only, HSTS with <code>includeSubDomains</code>, redirect HTTP, TLS 1.2 or newer.</li>
+<li><strong>Authentication</strong>: OAuth2/OIDC with short-lived JWTs; <code>client_credentials</code> or mTLS between services. Check the signature, <code>exp</code>, <code>iss</code> and <code>aud</code>, and fix the algorithm.</li>
+<li><strong>Authorization on every endpoint</strong>: deny by default (<code>anyRequest().authenticated()</code> last), and check <em>ownership</em>, not just role.</li>
+<li><strong>Input validation</strong>: bean validation on every DTO, size limits on bodies and arrays, and allowlists for enums and sort fields.</li>
+<li><strong>Protection against mass assignment</strong>: bind to an explicit request DTO, never to the entity:
 <pre><code>public record UpdateUserRequest(String name, String email) { }  // no 'role', no 'id'
 // NOT: public User update(@RequestBody User user)</code></pre></li>
 <li><strong>Rate limiting</strong>: per user and per IP, returning 429 with <code>Retry-After</code>.</li>
-<li><strong>Idempotency</strong> on mutating endpoints so retries cannot double-charge.</li>
-<li><strong>Security headers</strong>: CSP, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, referrer policy.</li>
-<li><strong>CORS</strong>: explicit origin allowlist; never <code>*</code> with credentials.</li>
-<li><strong>Error handling</strong>: no stack traces, no SQL, no class names. Return a correlation ID; log the detail server-side.</li>
-<li><strong>Secrets</strong>: from a secret manager, never in code, config files or environment variables committed to git.</li>
-<li><strong>Dependencies</strong>: OWASP Dependency-Check or Snyk in CI, failing the build on new HIGH/CRITICAL findings.</li>
-<li><strong>Audit logging</strong>: authentication events, access-denied, privilege changes. Never log tokens, passwords or PII.</li>
+<li><strong>Idempotency</strong> on endpoints that change data, so retries cannot charge twice.</li>
+<li><strong>Security headers</strong>: CSP, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, and a referrer policy.</li>
+<li><strong>CORS</strong>: an explicit list of allowed origins; never <code>*</code> together with credentials.</li>
+<li><strong>Error handling</strong>: no stack traces, no SQL, no class names. Return a correlation ID, and log the detail on the server.</li>
+<li><strong>Secrets</strong>: from a secret manager; never in code, config files, or environment files committed to git.</li>
+<li><strong>Dependencies</strong>: OWASP Dependency-Check or Snyk in CI, failing the build on new HIGH or CRITICAL findings.</li>
+<li><strong>Audit logging</strong>: login events, access denied, permission changes. Never log tokens, passwords or personal data.</li>
 </ol>
 <pre><code>http.headers(h -&gt; h
     .contentSecurityPolicy(c -&gt; c.policyDirectives(
@@ -165,7 +165,7 @@ SecurityFilterChain chain(HttpSecurity http) throws Exception {
     .frameOptions(f -&gt; f.deny())
     .httpStrictTransportSecurity(s -&gt; s.includeSubDomains(true).maxAgeInSeconds(31536000))
     .referrerPolicy(r -&gt; r.policy(SAME_ORIGIN)));</code></pre>
-<p><strong>The one people forget:</strong> item 5. Binding a request directly to a JPA entity means a client can send <code>{"role":"ADMIN"}</code> and Jackson will happily set it. An explicit DTO makes privilege escalation structurally impossible rather than relying on a validation rule someone might remove.</p>`
+<p><strong>The one people forget:</strong> item 5. Binding a request straight to a JPA entity means a client can send <code>{"role":"ADMIN"}</code>, and Jackson will happily set it. An explicit DTO makes this kind of privilege escalation impossible by design, instead of relying on a validation rule someone might later remove.</p>`
 },
 {
   q: "How do you test Spring Security configuration?",
@@ -225,11 +225,11 @@ class OrderServiceSecurityTest {
 public @interface WithCustomUser { String id(); String[] authorities() default {}; }</code></pre>
 <p><strong>The three things people forget to test:</strong></p>
 <ol>
-<li><strong><code>@Import(SecurityConfig.class)</code></strong>: <code>@WebMvcTest</code> does <em>not</em> load your security configuration by default, so without it every endpoint appears open and your tests prove nothing.</li>
-<li><strong>The negative case.</strong> Testing that an admin <em>can</em> delete is easy; testing that a normal user <em>cannot</em> is the test that catches the regression.</li>
-<li><strong>Ownership (IDOR).</strong> Authenticated user B requesting user A's resource must fail. This is the most commonly exploited API vulnerability and the least commonly tested.</li>
+<li><strong><code>@Import(SecurityConfig.class)</code></strong>: <code>@WebMvcTest</code> does <em>not</em> load your security configuration by default, so without it every endpoint looks open and your tests prove nothing.</li>
+<li><strong>The negative case.</strong> Testing that an admin <em>can</em> delete is easy; the test that catches regressions is the one checking that a normal user <em>cannot</em>.</li>
+<li><strong>Ownership (IDOR).</strong> Logged-in user B asking for user A's resource must fail. This is the API vulnerability exploited most often, and tested least often.</li>
 </ol>
-<p><code>spring-security-test</code> provides <code>@WithMockUser</code>, <code>@WithAnonymousUser</code>, and the request post-processors <code>csrf()</code>, <code>jwt()</code>, <code>oauth2Login()</code> and <code>user()</code>: worth naming the dependency, since the annotations do nothing without it.</p>`
+<p><code>spring-security-test</code> provides <code>@WithMockUser</code>, <code>@WithAnonymousUser</code>, and the request post-processors <code>csrf()</code>, <code>jwt()</code>, <code>oauth2Login()</code> and <code>user()</code>. Name the dependency, because the annotations do nothing without it.</p>`
 },
 {
   q: "What is the difference between stateless and stateful authentication at scale?",
@@ -266,8 +266,8 @@ public @interface WithCustomUser { String id(); String[] authorities() default {
 <tr><td>Permission changes</td><td>Take effect immediately</td><td>Stale until the token is refreshed</td></tr>
 <tr><td>Token size</td><td>~32-byte cookie</td><td>Several hundred bytes on every request</td></tr>
 </table>
-<p>Statelessness buys you scaling and costs you control. You cannot log a user out, cannot revoke a compromised token, and cannot apply a permission change until the token expires.</p>
-<p><strong>The hybrid that most production systems land on:</strong> a short-lived access token (5–15 minutes) that is verified statelessly, plus a long-lived <em>refresh</em> token that <em>is</em> stored server-side and therefore revocable. You get stateless request handling with a bounded window of exposure, and a real logout, because revoking the refresh token means the access token cannot be renewed.</p>
-<p><strong>For emergency revocation</strong>, add a denylist of <code>jti</code> values in Redis checked on each request. That reintroduces a lookup, but only for the small set of explicitly revoked tokens, and it is the honest answer to "what if a token is stolen?"</p>`
+<p>Going stateless gives you easy scaling and costs you control. You cannot log a user out, cannot revoke a stolen token, and cannot apply a permission change until the token expires.</p>
+<p><strong>The mix that most production systems end up with:</strong> a short-lived access token (5–15 minutes) that is checked without any lookup, plus a long-lived <em>refresh</em> token that <em>is</em> stored on the server and so can be revoked. You get stateless request handling with a limited window of exposure, and a real logout, because once the refresh token is revoked the access token cannot be renewed.</p>
+<p><strong>For emergency revocation</strong>, add a denylist of <code>jti</code> values in Redis that is checked on each request. That brings back a lookup, but only for the small set of tokens you have explicitly revoked, and it is the honest answer to "what if a token is stolen?"</p>`
 }
 ]);
