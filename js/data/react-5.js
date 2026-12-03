@@ -80,7 +80,7 @@ const { register, handleSubmit, formState: { errors } } = useForm&lt;Signup&gt;(
   &lt;input {...register('email')} /&gt;
   {errors.email &amp;&amp; &lt;span&gt;{errors.email.message}&lt;/span&gt;}
 &lt;/form&gt;</code></pre>
-<p><strong>Something like:</strong> "Controlled by default, because it is simpler to reason about and makes derived UI trivial. I switch to uncontrolled (usually via React Hook Form) when a form is large enough that per-keystroke re-renders show up in the profiler. And client validation is always UX only; the server validates independently."</p>`
+<p><strong>Something like:</strong> "Controlled by default, because it is simpler to think about and makes UI that depends on the input easy. I switch to uncontrolled (usually through React Hook Form) when a form is big enough that re-rendering on every keystroke shows up in the profiler. And client-side validation is only ever for user experience; the server always checks again on its own."</p>`
 },
 {
   q: "What are Server Components, and how do they change how you build a React app?",
@@ -162,6 +162,6 @@ function Form() {
 <tr><td>Validate every server action input</td><td>It is a public endpoint, whatever the call site looks like</td></tr>
 <tr><td>Never put a secret in a client component</td><td>It ships to the browser, even if it looks like server code</td></tr>
 </table>
-<p><strong>The honest assessment:</strong> "Server Components genuinely remove the client fetch waterfall and a lot of bundle weight, and for content-heavy pages they are a large win. The cost is a mental model with a real learning curve. The server/client boundary is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, and I would not rewrite a working SPA to get them."</p>`
+<p><strong>The honest view:</strong> "Server Components really do remove the chain of fetches in the browser and a lot of JavaScript, and for pages heavy with content they are a big win. The cost is a new way of thinking that takes real effort to learn. The line between server and client is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, but I would not rewrite a working single-page app just to get them."</p>`
 }
 ]);
