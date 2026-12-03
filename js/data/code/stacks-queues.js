@@ -1,5 +1,5 @@
 registerCode("stacks-queues", {
-intro: `<p>Two structures defined entirely by <em>which end you may touch</em>.</p>
+intro: `<p>Two structures defined entirely by <em>which end you are allowed to touch</em>.</p>
 <table>
 <tr><th></th><th>Stack</th><th>Queue</th></tr>
 <tr><td>Order</td><td>LIFO: last in, first out</td><td>FIFO: first in, first out</td></tr>
@@ -7,15 +7,15 @@ intro: `<p>Two structures defined entirely by <em>which end you may touch</em>.<
 <tr><td>Remove</td><td><code>pop</code></td><td><code>poll</code> / <code>dequeue</code></td></tr>
 <tr><td>Natural fit</td><td>Undo, recursion, matching pairs</td><td>Scheduling, BFS, buffering</td></tr>
 </table>
-<p><strong>In Java use <code>ArrayDeque</code> for both.</strong> Not <code>Stack</code>, which extends <code>Vector</code>, is synchronised, and iterates bottom-up. Not <code>LinkedList</code>, which allocates a node per element and scatters them across memory. In Python, <code>list</code> works as a stack and <code>collections.deque</code> as a queue, never <code>list.pop(0)</code>, which is O(n).</p>
-<p><strong>The monotonic stack</strong> is the pattern worth internalising: keep the stack sorted by popping anything that breaks the order before pushing. Each element enters and leaves once, so the whole pass is O(n) despite the inner loop.</p>`,
+<p><strong>In Java, use <code>ArrayDeque</code> for both.</strong> Not <code>Stack</code>, which extends <code>Vector</code>, is synchronised, and loops from the bottom up. Not <code>LinkedList</code>, which creates a node for every element and scatters them across memory. In Python, use a <code>list</code> as a stack and <code>collections.deque</code> as a queue; never <code>list.pop(0)</code>, which is O(n).</p>
+<p><strong>The monotonic stack</strong> is the pattern worth really absorbing: keep the stack in sorted order by popping anything that breaks the order before you push. Each element goes in once and comes out once, so the whole pass is O(n), even with the inner loop.</p>`,
 questions: [
 {
   slug: "build-a-stack", n: 72, title: "Build Your Own Stack", difficulty: "easy",
   statement: `<p>Implement a stack with push, pop, peek and isEmpty.</p>`,
   approaches: [
     { name: "Array with a top index", time: "O(1) amortised", space: "O(n)", best: true,
-      note: "Contiguous memory, no per-element allocation. Doubling on growth keeps push amortised O(1); growing by a constant would make n pushes O(n²).",
+      note: "Memory in one block, with no new object per element. Doubling the size when it fills up keeps push O(1) on average; growing by a fixed amount would make n pushes O(n²).",
       java: `public class MyStack {
     private int[] data = new int[16];
     private int top = 0;                       // next free slot
@@ -58,7 +58,7 @@ questions: [
     def is_empty(self) -> bool:
         return not self._data` },
     { name: "Linked nodes", time: "O(1) worst case", space: "O(n)",
-      note: "Every push is genuinely O(1) with no resize pause, useful when latency spikes matter more than throughput. The cost is a node allocation per element and poor cache locality.",
+      note: "Every push really is O(1), with no pause to resize, which helps when sudden delays matter more than throughput. The cost is a new node for every element, and poor use of the cache.",
       java: `public class LinkedStack {
     private record Node(int value, Node next) {}
     private Node top;
@@ -90,18 +90,18 @@ questions: [
     def is_empty(self) -> bool:
         return self._top is None` }
   ],
-  note: `<p>Say the amortised argument out loud: doubling copies 1 + 2 + 4 + … + n &lt; 2n elements in total across n pushes, so the average cost per push is constant even though one individual push is O(n).</p>`
+  note: `<p>Say the averaging argument out loud: doubling copies 1 + 2 + 4 + … + n &lt; 2n elements in total across n pushes, so the average cost of a push is constant, even though one particular push is O(n).</p>`
 },
 {
   slug: "queue-from-stacks", n: 73, title: "Queue Using Two Stacks", difficulty: "easy",
   statement: `<p>Implement a FIFO queue using only stack operations.</p>`,
   approaches: [
     { name: "Shift on every operation", time: "O(n) per call", space: "O(n)",
-      note: "Moving everything across on each dequeue works, but repeats the whole transfer every time.",
+      note: "Moving everything across on every dequeue works, but repeats the whole move every time.",
       java: `// Pour in -> out before every poll, then pour back. Correct, O(n) per call.`,
       python: `# Pour in -> out before every poll, then pour back. Correct, O(n) per call.` },
     { name: "Shift only when the out stack is empty", time: "O(1) amortised", space: "O(n)", best: true,
-      note: "The whole trick is the emptiness guard. Reversing once per batch means each element moves exactly twice across its whole lifetime.",
+      note: "The whole trick is the \"only when empty\" check. Reversing once per batch means each element is moved exactly twice in its whole life.",
       java: `public class MyQueue {
     private final Deque<Integer> in = new ArrayDeque<>();
     private final Deque<Integer> out = new ArrayDeque<>();
@@ -145,14 +145,14 @@ questions: [
     def is_empty(self) -> bool:
         return not self._in and not self._out` }
   ],
-  note: `<p>If asked for the reverse, a <strong>stack from two queues</strong>, one side has to be O(n): either push rotates the new element to the front, or pop drains all but the last. There is no amortised trick in that direction.</p>`
+  note: `<p>If asked for the reverse, a <strong>stack from two queues</strong>, one side has to be O(n): either push rotates the new element to the front, or pop empties out everything except the last element. There is no averaging trick in that direction.</p>`
 },
 {
   slug: "valid-parentheses", n: 74, title: "Valid Parentheses", difficulty: "easy",
   statement: `<p>Decide whether a string of brackets is balanced and correctly nested. <code>"([]{})"</code> is valid, <code>"([)]"</code> is not.</p>`,
   approaches: [
     { name: "Stack of expected closers", time: "O(n)", space: "O(n)", best: true,
-      note: "Push the closer you will need; on a closing bracket, check it matches what you pop. Two end conditions matter equally.",
+      note: "Push the closing bracket you will need; on a closing bracket, check it matches what you pop. Two end conditions matter just as much.",
       java: `public static boolean isValid(String s) {
     Deque<Character> stack = new ArrayDeque<>();
     for (char c : s.toCharArray()) {
@@ -179,14 +179,14 @@ questions: [
                 return False
     return not stack` }
   ],
-  note: `<p>Both checks are required and people routinely forget the second: an empty stack on a closer means <em>unbalanced</em>, and a non-empty stack at the end means <em>unclosed</em>. <code>"("</code> alone fails only the second.</p>`
+  note: `<p>Both checks are needed, and people often forget the second: an empty stack when a closing bracket arrives means <em>unbalanced</em>, and a stack that is not empty at the end means <em>something was never closed</em>. <code>"("</code> on its own fails only the second check.</p>`
 },
 {
   slug: "min-stack", n: 75, title: "Min Stack", difficulty: "medium",
   statement: `<p>A stack where push, pop, top and getMin are all O(1).</p>`,
   approaches: [
     { name: "Parallel stack of running minima", time: "O(1)", space: "O(n)", best: true,
-      note: "A single min variable cannot work: popping the current minimum must restore the PREVIOUS one, and a variable has not kept it. A second stack has.",
+      note: "A single min variable cannot work: popping the current minimum must bring back the PREVIOUS one, and a variable has not kept it. A second stack has.",
       java: `public class MinStack {
     private final Deque<Integer> data = new ArrayDeque<>();
     private final Deque<Integer> mins = new ArrayDeque<>();
@@ -219,7 +219,7 @@ questions: [
     def get_min(self) -> int:
         return self._mins[-1]` },
     { name: "Store value and min as a pair", time: "O(1)", space: "O(n)",
-      note: "Same idea in one structure. Push a pair instead of keeping two stacks in lockstep: fewer places to get out of sync.",
+      note: "The same idea in one structure. Push a pair, instead of keeping two stacks in step with each other: fewer places for them to get out of sync.",
       java: `public class MinStack {
     private record Entry(int value, int min) {}
     private final Deque<Entry> stack = new ArrayDeque<>();
@@ -250,7 +250,7 @@ questions: [
     def get_min(self) -> int:
         return self._stack[-1][1]` }
   ],
-  note: `<p>The follow-up is to cut the space: push onto the min stack only when the value is less than or equal to the current minimum, and pop it only when the popped value equals it. The <code>&lt;=</code> is essential: with duplicates of the minimum, <code>&lt;</code> loses one too early.</p>`
+  note: `<p>The follow-up is to save space: push onto the min stack only when the value is less than or equal to the current minimum, and pop from it only when the popped value equals it. The <code>&lt;=</code> is essential: with duplicate minimums, <code>&lt;</code> loses one too early.</p>`
 },
 {
   slug: "next-greater-element", n: 76, title: "Next Greater Element", difficulty: "medium",
@@ -276,7 +276,7 @@ questions: [
                 break
     return res` },
     { name: "Monotonic stack of indices", time: "O(n)", space: "O(n)", best: true,
-      note: "Keep a decreasing stack. When a bigger value arrives, everything it beats is popped and answered at once. Store INDICES: values alone lose the position to write to.",
+      note: "Keep a decreasing stack. When a bigger value arrives, everything it beats is popped and answered at once. Store INDICES, because values alone do not tell you where to write the answer.",
       java: `public static int[] nextGreater(int[] a) {
     int[] res = new int[a.length];
     Arrays.fill(res, -1);
@@ -297,15 +297,15 @@ questions: [
         stack.append(i)
     return res` }
   ],
-  note: `<p>Say the amortised argument: a while inside a for looks quadratic, but each index is pushed once and popped at most once, so total work is bounded by 2n. That is the follow-up every time.</p>
-<p>For the <strong>circular</strong> variant, loop <code>i</code> to <code>2n</code> and index with <code>i % n</code>, pushing only on the first lap.</p>`
+  note: `<p>Give the averaging argument: a while inside a for looks quadratic, but each index is pushed once and popped at most once, so the total work is at most 2n. That is the follow-up every time.</p>
+<p>For the <strong>circular</strong> version, loop <code>i</code> up to <code>2n</code> and use <code>i % n</code> as the index, pushing only on the first time round.</p>`
 },
 {
   slug: "evaluate-postfix", n: 77, title: "Evaluate a Postfix Expression", difficulty: "medium",
   statement: `<p>Evaluate reverse Polish notation: <code>["2","3","+","4","*"]</code> is (2+3)×4 = 20.</p>`,
   approaches: [
     { name: "Stack of operands", time: "O(n)", space: "O(n)", best: true,
-      note: "Push numbers; on an operator pop two and push the result. Postfix needs no brackets and no precedence rules: that is the whole point of it.",
+      note: "Push numbers; on an operator, pop two and push the result. Postfix needs no brackets and no precedence rules, which is the whole point of it.",
       java: `public static int evaluate(String[] tokens) {
     Deque<Integer> stack = new ArrayDeque<>();
     for (String t : tokens) {
@@ -341,14 +341,14 @@ questions: [
             stack.append(int(t))
     return stack.pop()` }
   ],
-  note: `<p>Two traps. The <strong>second</strong> pop is the left operand, so <code>a - b</code> not <code>b - a</code>. And Python's <code>//</code> floors toward negative infinity while most of these problems want truncation toward zero: hence <code>int(a / b)</code>.</p>`
+  note: `<p>Two traps. The <strong>second</strong> pop is the left-hand number, so it is <code>a - b</code>, not <code>b - a</code>. And Python's <code>//</code> rounds down towards negative infinity, while most of these problems want rounding towards zero, hence <code>int(a / b)</code>.</p>`
 },
 {
   slug: "circular-queue", n: 78, title: "Circular Queue (Ring Buffer)", difficulty: "medium",
-  statement: `<p>Implement a fixed-capacity queue on an array that reuses freed slots.</p>`,
+  statement: `<p>Build a fixed-size queue on an array that reuses slots once they are freed.</p>`,
   approaches: [
     { name: "Head index plus a size counter", time: "O(1)", space: "O(n)", best: true,
-      note: "Keeping SIZE rather than a tail index removes the classic ambiguity where head == tail could mean either full or empty.",
+      note: "Keeping a SIZE count instead of a tail index removes the classic confusion where head == tail could mean either full or empty.",
       java: `public class CircularQueue {
     private final int[] buf;
     private int head = 0, size = 0;
@@ -400,19 +400,19 @@ questions: [
     def is_full(self) -> bool:
         return self._size == len(self._buf)` }
   ],
-  note: `<p>This is how real buffers work: audio pipelines, network cards, log ring buffers. The alternative fix for the full/empty ambiguity is to waste one slot so the buffer is never completely filled; the size counter is cleaner.</p>`
+  note: `<p>This is how real buffers work: audio pipelines, network cards, log ring buffers. The other fix for the full/empty confusion is to leave one slot always empty, so the buffer is never completely full; the size counter is cleaner.</p>`
 },
 {
   slug: "sliding-window-maximum", n: 79, title: "Sliding Window Maximum", difficulty: "hard",
   statement: `<p>For every window of size k, report the maximum.</p>`,
   approaches: [
     { name: "Recompute each window", time: "O(n·k)", space: "O(1)",
-      note: "Re-reads the same values k times.",
+      note: "Reads the same values again, k times over.",
       java: `// For each window start, scan k elements for the max. O(n*k).`,
       python: `def max_sliding_window(a: list[int], k: int) -> list[int]:
     return [max(a[i:i + k]) for i in range(len(a) - k + 1)]` },
     { name: "Max-heap with lazy deletion", time: "O(n log k)", space: "O(n)",
-      note: "Accepted, and worth offering if the deque does not come to you. Stale entries are discarded when they surface at the top.",
+      note: "Accepted, and worth offering if the deque idea does not come to you. Entries that have left the window are thrown away when they reach the top.",
       java: `public static int[] maxSlidingWindow(int[] a, int k) {
     PriorityQueue<int[]> heap =
         new PriorityQueue<>((x, y) -> Integer.compare(y[0], x[0]));  // value, index
@@ -437,7 +437,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
             res.append(-heap[0][0])
     return res` },
     { name: "Monotonic deque", time: "O(n)", space: "O(k)", best: true,
-      note: "If an earlier element is smaller than a later one, it is dominated forever. It leaves the window sooner AND is smaller. So it can be discarded permanently, which is what makes this linear.",
+      note: "If an earlier element is smaller than a later one, it can never be the maximum again: it leaves the window sooner AND it is smaller. So it can be thrown away for good, which is what makes this linear.",
       java: `public static int[] maxSlidingWindow(int[] a, int k) {
     int[] res = new int[a.length - k + 1];
     Deque<Integer> dq = new ArrayDeque<>();       // indices, values decreasing
@@ -464,7 +464,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
             res.append(a[dq[0]])
     return res` }
   ],
-  note: `<p>The same two-deque idea answers "longest subarray where max − min ≤ limit": run one decreasing and one increasing deque at once, and shrink from the left while the spread is too wide.</p>`
+  note: `<p>The same two-deque idea answers "longest subarray where max − min ≤ limit": keep one decreasing deque and one increasing deque at the same time, and shrink from the left while the gap is too wide.</p>`
 },
 {
   slug: "largest-rectangle-histogram", n: 80, title: "Largest Rectangle in a Histogram", difficulty: "hard",
@@ -477,7 +477,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
       python: `# For each i, extend left and right while height >= h[i],
 # then area = h[i] * width. O(n^2).` },
     { name: "Monotonic increasing stack", time: "O(n)", space: "O(n)", best: true,
-      note: "Keep bars in increasing order. When a shorter bar arrives, every taller bar popped can extend no further right, so its rectangle is finalised at that moment. The sentinel 0 at the end flushes the stack.",
+      note: "Keep the bars in increasing order. When a shorter bar arrives, every taller bar that gets popped cannot stretch any further right, so its rectangle is final at that moment. The extra 0 at the end empties the stack.",
       java: `public static int largestRectangle(int[] h) {
     Deque<Integer> stack = new ArrayDeque<>();    // indices, heights increasing
     int best = 0;
@@ -504,7 +504,7 @@ def max_sliding_window(a: list[int], k: int) -> list[int]:
         stack.append(i)
     return best` }
   ],
-  note: `<p>The width is <code>i − left − 1</code>, not <code>i − left</code>: the bar below on the stack is strictly outside the rectangle, so it must not be counted. That off-by-one is where nearly every attempt fails.</p>
-<p><strong>Maximal rectangle in a binary matrix</strong> is this routine run once per row, treating each row as a histogram of consecutive 1s above it.</p>`
+  note: `<p>The width is <code>i − left − 1</code>, not <code>i − left</code>: the bar below it on the stack is outside the rectangle, so it must not be counted. That off-by-one is where nearly every attempt fails.</p>
+<p><strong>The biggest rectangle in a matrix of 0s and 1s</strong> is this routine run once per row, treating each row as a histogram of the 1s stacked above it.</p>`
 }
 ]});

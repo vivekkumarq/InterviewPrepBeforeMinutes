@@ -1,5 +1,5 @@
 registerCode("strings", {
-intro: `<p>A string is a sequence of characters, and in both Java and Python it is <strong>immutable</strong>. Every "change" allocates a new one. That single property drives most string interview answers.</p>
+intro: `<p>A string is a sequence of characters, and in both Java and Python it <strong>cannot be changed</strong>. Every "change" creates a new string. That one fact drives most string interview answers.</p>
 <table>
 <tr><th>Fact</th><th>Consequence</th></tr>
 <tr><td>Immutable</td><td>Safe to share and cache; <code>+</code> in a loop is O(n²)</td></tr>
@@ -8,14 +8,14 @@ intro: `<p>A string is a sequence of characters, and in both Java and Python it 
 <tr><td><code>substring</code> is O(n)</td><td>It copies; avoid it inside loops</td></tr>
 <tr><td>Fixed alphabet</td><td><code>int[26]</code> counting is O(1) space, not O(n)</td></tr>
 </table>
-<p><strong>Ask two questions before coding any string problem:</strong> is it case sensitive, and is the alphabet just a–z or full Unicode? Both change the data structure you reach for.</p>`,
+<p><strong>Ask two questions before coding any string problem:</strong> does upper and lower case matter, and is the alphabet just a–z or all of Unicode? Both change which data structure you reach for.</p>`,
 questions: [
 {
   slug: "valid-anagram", n: 32, title: "Valid Anagram", difficulty: "easy",
   statement: `<p>Decide whether two strings are anagrams: same characters, same counts, different order.</p>`,
   approaches: [
     { name: "Sort both", time: "O(n log n)", space: "O(n)",
-      note: "Anagrams sort to the same string. One line, and perfectly acceptable if you say the cost.",
+      note: "Anagrams sort into the same string. One line, and perfectly acceptable if you state the cost.",
       java: `public static boolean isAnagram(String a, String b) {
     if (a.length() != b.length()) return false;
     char[] x = a.toCharArray(), y = b.toCharArray();
@@ -25,7 +25,7 @@ questions: [
       python: `def is_anagram(a: str, b: str) -> bool:
     return sorted(a) == sorted(b)` },
     { name: "Count characters", time: "O(n)", space: "O(1)", best: true,
-      note: "One pass over both strings at once: increment for a, decrement for b. If every counter lands on zero they match. The int[26] is O(1): bounded by the alphabet, not the input.",
+      note: "One pass over both strings at once: add one for each character of a, subtract one for each of b. If every counter ends at zero, they match. The int[26] counts as O(1), because its size depends on the alphabet, not the input.",
       java: `public static boolean isAnagram(String a, String b) {
     if (a.length() != b.length()) return false;    // cheap early exit
     int[] count = new int[26];
@@ -41,14 +41,14 @@ questions: [
 def is_anagram(a: str, b: str) -> bool:
     return len(a) == len(b) and Counter(a) == Counter(b)` }
   ],
-  note: `<p>For Unicode, swap the <code>int[26]</code> for a hash map: an emoji or an accented character would index far outside a 26-slot array and throw.</p>`
+  note: `<p>For Unicode, swap the <code>int[26]</code> for a hash map: an emoji or an accented character would point far outside a 26-slot array, and throw an error.</p>`
 },
 {
   slug: "first-non-repeating", n: 33, title: "First Non-Repeating Character", difficulty: "easy",
   statement: `<p>Return the first character that appears exactly once. <code>"swiss"</code> gives <code>w</code>.</p>`,
   approaches: [
     { name: "Count, then rescan", time: "O(n)", space: "O(1)", best: true,
-      note: "First pass counts, second pass walks the ORIGINAL order and returns the first count of one. Two passes, but both linear.",
+      note: "The first pass counts. The second pass walks the ORIGINAL string in order and returns the first character with a count of one. Two passes, but both linear.",
       java: `public static char firstUnique(String s) {
     int[] count = new int[26];
     for (char c : s.toCharArray()) count[c - 'a']++;
@@ -64,7 +64,7 @@ def first_unique(s: str) -> str:
             return ch
     return "_"` },
     { name: "Insertion-ordered map", time: "O(n)", space: "O(n)",
-      note: "A LinkedHashMap keeps insertion order, so one scan of the map finds the answer. Handy when the alphabet is unbounded.",
+      note: "A LinkedHashMap keeps the order things were added, so one scan of the map finds the answer. Handy when the alphabet has no fixed size.",
       java: `public static char firstUnique(String s) {
     Map<Character, Integer> count = new LinkedHashMap<>();
     for (char c : s.toCharArray()) count.merge(c, 1, Integer::sum);
@@ -81,14 +81,14 @@ def first_unique(s: str) -> str:
             return ch
     return "_"` }
   ],
-  note: `<p>The second pass must walk the <strong>string</strong>, not the counter array: the array is in alphabet order, which is not the order asked for.</p>`
+  note: `<p>The second pass must walk the <strong>string</strong>, not the counter array: the array is in alphabetical order, which is not the order that was asked for.</p>`
 },
 {
   slug: "longest-common-prefix", n: 34, title: "Longest Common Prefix", difficulty: "easy",
   statement: `<p>Find the longest prefix shared by every string in an array. Return an empty string if there is none.</p>`,
   approaches: [
     { name: "Compare column by column", time: "O(n·m)", space: "O(1)", best: true,
-      note: "Walk the first string one character at a time and check that position in every other string. Stop at the first mismatch or the first string that ends.",
+      note: "Walk through the first string one character at a time, and check that position in every other string. Stop at the first mismatch, or as soon as any string ends.",
       java: `public static String longestCommonPrefix(String[] strs) {
     if (strs.length == 0) return "";
     for (int i = 0; i < strs[0].length(); i++) {
@@ -108,7 +108,7 @@ def first_unique(s: str) -> str:
                 return strs[0][:i]
     return strs[0]` },
     { name: "Sort and compare the ends", time: "O(n·m log n)", space: "O(n)",
-      note: "After sorting, only the first and last strings matter. Everything between shares at least their common prefix. Neat, slower, and worth mentioning.",
+      note: "After sorting, only the first and last strings matter, because everything between them shares at least their common prefix. Neat, slower, and worth mentioning.",
       java: `public static String longestCommonPrefix(String[] strs) {
     if (strs.length == 0) return "";
     Arrays.sort(strs);
@@ -127,14 +127,14 @@ def first_unique(s: str) -> str:
         i += 1
     return first[:i]` }
   ],
-  note: `<p>The <code>i == s.length()</code> check comes first for a reason: without it, a string shorter than the prefix throws an index error rather than ending the loop.</p>`
+  note: `<p>The <code>i == s.length()</code> check comes first for a reason: without it, a string shorter than the prefix throws an index error instead of ending the loop.</p>`
 },
 {
   slug: "reverse-words", n: 35, title: "Reverse the Words in a Sentence", difficulty: "medium",
   statement: `<p><code>"the sky  is blue"</code> becomes <code>"blue is sky the"</code>. Collapse extra spaces and trim the ends.</p>`,
   approaches: [
     { name: "Split, reverse, join", time: "O(n)", space: "O(n)", best: true,
-      note: "Splitting on runs of whitespace handles the multiple-space case for free. This is the right answer unless in-place is demanded.",
+      note: "Splitting on runs of whitespace handles multiple spaces for free. This is the right answer unless you are asked to do it in place.",
       java: `public static String reverseWords(String s) {
     String[] parts = s.trim().split("\\\\s+");   // one or more whitespace
     Collections.reverse(Arrays.asList(parts));
@@ -143,7 +143,7 @@ def first_unique(s: str) -> str:
       python: `def reverse_words(s: str) -> str:
     return " ".join(reversed(s.split()))   # split() collapses runs` },
     { name: "Reverse all, then each word", time: "O(n)", space: "O(1)*", best: false,
-      note: "Reverse the whole array of characters, then reverse each word back. *O(1) on a mutable char array, which is what the in-place follow-up gives you.",
+      note: "Reverse the whole array of characters, then reverse each word back again. *O(1) on a character array you are allowed to change, which is what the in-place follow-up gives you.",
       java: `public static void reverseWords(char[] a) {
     reverse(a, 0, a.length - 1);
     int start = 0;
@@ -172,14 +172,14 @@ private static void reverse(char[] a, int i, int j) {
             rev(start, i - 1)
             start = i + 1` }
   ],
-  note: `<p>Ask whether multiple spaces must be preserved. Java's <code>split(" ")</code> keeps empty strings; <code>split("\\\\s+")</code> and Python's bare <code>split()</code> collapse them. That one detail is the whole test.</p>`
+  note: `<p>Ask whether extra spaces must be kept. Java's <code>split(" ")</code> keeps empty strings, while <code>split("\\\\s+")</code> and Python's plain <code>split()</code> merge them. That one detail is the whole test.</p>`
 },
 {
   slug: "roman-to-int", n: 36, title: "Roman Numeral to Number", difficulty: "easy",
   statement: `<p>Convert a Roman numeral to an integer. <code>"MCMXCIV"</code> is 1994.</p>`,
   approaches: [
     { name: "Compare each with its neighbour", time: "O(n)", space: "O(1)", best: true,
-      note: "Add each value, but SUBTRACT it when it is smaller than the one after it, that is exactly what IV and IX mean. No special-case table needed.",
+      note: "Add each value, but SUBTRACT it when it is smaller than the next one, which is exactly what IV and IX mean. No special-case table needed.",
       java: `public static int romanToInt(String s) {
     Map<Character, Integer> v = Map.of('I',1,'V',5,'X',10,'L',50,
                                        'C',100,'D',500,'M',1000);
@@ -202,14 +202,14 @@ private static void reverse(char[] a, int i, int j) {
             total += cur
     return total` }
   ],
-  note: `<p>The subtractive rule generalises: there are only six valid pairs (IV, IX, XL, XC, CD, CM) and all six are covered by "smaller before larger". Hard-coding the six is more code and no more correct.</p>`
+  note: `<p>The subtraction rule covers every case: there are only six valid pairs (IV, IX, XL, XC, CD, CM), and all six follow "smaller before larger". Hard-coding the six is more code, and no more correct.</p>`
 },
 {
   slug: "string-compression", n: 37, title: "String Compression", difficulty: "medium",
   statement: `<p>Compress runs of repeated characters: <code>"aabcccccaaa"</code> becomes <code>"a2b1c5a3"</code>. Return the original if the compressed form is not shorter.</p>`,
   approaches: [
     { name: "Build with a builder", time: "O(n)", space: "O(n)", best: true,
-      note: "Count each run and append. Using a builder rather than += is what keeps it linear.",
+      note: "Count each run of the same character and add it to the result. Using a builder instead of += is what keeps it linear.",
       java: `public static String compress(String s) {
     if (s.isEmpty()) return s;
     StringBuilder sb = new StringBuilder();
@@ -238,20 +238,20 @@ private static void reverse(char[] a, int i, int j) {
     out = "".join(parts)
     return out if len(out) < len(s) else s` }
   ],
-  note: `<p>Looping to <code>i &lt;= length</code> with the bounds check inside flushes the final run without duplicating the append after the loop. Forgetting that last flush is the usual bug.</p>`
+  note: `<p>Looping to <code>i &lt;= length</code>, with the bounds check inside, writes out the last run without repeating the append after the loop. Forgetting that last run is the usual bug.</p>`
 },
 {
   slug: "longest-substring-no-repeat", n: 38, title: "Longest Substring Without Repeating Characters", difficulty: "medium",
   statement: `<p>Find the length of the longest substring with no repeated characters. <code>"abcabcbb"</code> gives 3.</p>`,
   approaches: [
     { name: "Check every substring", time: "O(n³)", space: "O(n)",
-      note: "Generate each substring and test it for duplicates. The baseline, and far too slow.",
+      note: "Build every substring and check it for duplicates. The starting point, and far too slow.",
       java: `// For every (i, j) build the substring and check it with a Set.
 // O(n^2) substrings, each O(n) to verify. Mention it, then improve.`,
       python: `# For every (i, j) build the substring and check it with a set.
 # O(n^2) substrings, each O(n) to verify. Mention it, then improve.` },
     { name: "Sliding window with a set", time: "O(n)", space: "O(min(n,m))",
-      note: "Grow on the right; while the new character is already inside, shrink from the left. Each pointer moves at most n times.",
+      note: "Grow the window on the right; while the new character is already inside it, shrink it from the left. Each pointer moves at most n times.",
       java: `public static int longest(String s) {
     Set<Character> window = new HashSet<>();
     int left = 0, best = 0;
@@ -274,7 +274,7 @@ private static void reverse(char[] a, int i, int j) {
         best = max(best, right - left + 1)
     return best` },
     { name: "Sliding window, jump the left pointer", time: "O(n)", space: "O(min(n,m))", best: true,
-      note: "Remember each character's last index and jump left straight past it, instead of shrinking one step at a time. The max() stops the pointer ever moving backwards.",
+      note: "Remember where each character was last seen, and jump the left side straight past it, instead of shrinking one step at a time. The max() stops the pointer from ever moving backwards.",
       java: `public static int longest(String s) {
     Map<Character, Integer> last = new HashMap<>();
     int left = 0, best = 0;
@@ -297,14 +297,14 @@ private static void reverse(char[] a, int i, int j) {
         best = max(best, right - left + 1)
     return best` }
   ],
-  note: `<p>The <code>Math.max</code> on the left pointer is essential. For <code>"abba"</code>, the stale index of <code>a</code> would otherwise drag the window backwards and inflate the answer.</p>`
+  note: `<p>The <code>Math.max</code> on the left pointer is essential. For <code>"abba"</code>, the out-of-date position of <code>a</code> would otherwise pull the window backwards and give too big an answer.</p>`
 },
 {
   slug: "group-anagrams", n: 39, title: "Group Anagrams", difficulty: "medium",
   statement: `<p>Group words that are anagrams of one another.</p>`,
   approaches: [
     { name: "Sorted word as the key", time: "O(n·k log k)", space: "O(n·k)", best: true,
-      note: "All anagrams share the same sorted form, so it makes a perfect grouping key. k is the word length.",
+      note: "All anagrams sort into the same string, so it makes a perfect key for grouping. k is the length of a word.",
       java: `public static List<List<String>> group(String[] words) {
     Map<String, List<String>> buckets = new HashMap<>();
     for (String w : words) {
@@ -322,7 +322,7 @@ def group(words: list[str]) -> list[list[str]]:
         buckets["".join(sorted(w))].append(w)
     return list(buckets.values())` },
     { name: "Character counts as the key", time: "O(n·k)", space: "O(n·k)",
-      note: "Skips the per-word sort by using a 26-slot count signature instead. Faster when words are long; more code.",
+      note: "Avoids sorting each word by using a count of each of the 26 letters as the key instead. Faster when words are long, but more code.",
       java: `public static List<List<String>> group(String[] words) {
     Map<String, List<String>> buckets = new HashMap<>();
     for (String w : words) {
@@ -344,20 +344,20 @@ def group(words: list[str]) -> list[list[str]]:
         buckets[tuple(count)].append(w)
     return list(buckets.values())` }
   ],
-  note: `<p>Python needs a <code>tuple</code> rather than a list for the key: lists are mutable and therefore unhashable. The same rule bites in Java if you try to key on an <code>int[]</code>, which hashes by identity, not contents.</p>`
+  note: `<p>Python needs a <code>tuple</code> rather than a list as the key: lists can be changed, so they cannot be hashed. The same rule catches people in Java if they use an <code>int[]</code> as a key, because arrays hash by identity, not by contents.</p>`
 },
 {
   slug: "longest-palindromic-substring", n: 40, title: "Longest Palindromic Substring", difficulty: "medium",
   statement: `<p>Find the longest substring that reads the same both ways.</p>`,
   approaches: [
     { name: "Check every substring", time: "O(n³)", space: "O(1)",
-      note: "Every start and end, each verified in O(n).",
+      note: "Every start and end, each checked in O(n).",
       java: `// Two nested loops over (i, j), each substring verified with two pointers.
 // O(n^3). The baseline to state and then beat.`,
       python: `# Two nested loops over (i, j), each substring verified with two pointers.
 # O(n^3). The baseline to state and then beat.` },
     { name: "Expand around every centre", time: "O(n²)", space: "O(1)", best: true,
-      note: "There are 2n−1 centres: each character, and each gap between two. Grow outwards while the ends match. Forgetting the even-length centres is the classic bug.",
+      note: "There are 2n−1 centres: each character, and each gap between two characters. Grow outwards while the two ends match. Forgetting the even-length centres (the gaps) is the classic bug.",
       java: `public static String longestPalindrome(String s) {
     int start = 0, len = 0;
     for (int i = 0; i < s.length(); i++) {
@@ -388,14 +388,14 @@ private static int expand(String s, int l, int r) {
             start = i - (best - 1) // 2
     return s[start:start + length]` }
   ],
-  note: `<p>Manacher's algorithm does this in <strong>O(n)</strong> by reusing mirror information. Nobody expects it under pressure, but naming it shows you know the O(n²) is not the theoretical limit.</p>`
+  note: `<p>Manacher's algorithm does this in <strong>O(n)</strong> by reusing what it learned from the mirror image. Nobody expects it under pressure, but naming it shows you know O(n²) is not the best possible.</p>`
 },
 {
   slug: "minimum-window-substring", n: 41, title: "Minimum Window Substring", difficulty: "hard",
   statement: `<p>Find the shortest substring of s containing every character of t, including duplicates.</p>`,
   approaches: [
     { name: "Sliding window with a need count", time: "O(n+m)", space: "O(m)", best: true,
-      note: "Grow right until the window is valid, then shrink from the left while it STAYS valid, recording the best. The have/need counter avoids rechecking the whole map each step.",
+      note: "Grow to the right until the window contains everything needed, then shrink from the left while it STILL does, recording the best. The have/need counter avoids rechecking the whole map at every step.",
       java: `public static String minWindow(String s, String t) {
     if (t.isEmpty() || s.length() < t.length()) return "";
     Map<Character, Integer> need = new HashMap<>();
@@ -448,15 +448,15 @@ def min_window(s: str, t: str) -> str:
                 formed -= 1
     return "" if best_len == float("inf") else s[best_start:best_start + best_len]` }
   ],
-  note: `<p>Note the direction: most window problems shrink <em>while invalid</em> to stay legal. This one shrinks <em>while valid</em>, because it is minimising. Getting that backwards is the usual failure.</p>
-<p>In Java, compare the boxed counts with <code>.intValue()</code> or <code>.equals()</code>: <code>==</code> on two <code>Integer</code> objects compares references and breaks silently above 127.</p>`
+  note: `<p>Note the direction: most window problems shrink <em>while the window breaks the rule</em>, to stay legal. This one shrinks <em>while the window is still valid</em>, because it is looking for the smallest one. Getting that backwards is the usual failure.</p>
+<p>In Java, compare the boxed counts with <code>.intValue()</code> or <code>.equals()</code>: <code>==</code> on two <code>Integer</code> objects compares references, and quietly breaks above 127.</p>`
 },
 {
   slug: "kmp-pattern-search", n: 42, title: "Find a Pattern in Text (KMP)", difficulty: "hard",
   statement: `<p>Find every position where a pattern occurs in a text, in linear time.</p>`,
   approaches: [
     { name: "Naive sliding comparison", time: "O(n·m)", space: "O(1)",
-      note: "Try the pattern at every offset. Fine in practice for short patterns; degenerate on inputs like aaaa…aaab.",
+      note: "Try the pattern at every position. Fine in practice for short patterns, but very slow on inputs like aaaa…aaab.",
       java: `public static List<Integer> search(String text, String pat) {
     List<Integer> hits = new ArrayList<>();
     for (int i = 0; i + pat.length() <= text.length(); i++) {
@@ -473,7 +473,7 @@ def min_window(s: str, t: str) -> str:
             hits.append(i)
     return hits` },
     { name: "KMP with a failure table", time: "O(n+m)", space: "O(m)", best: true,
-      note: "Precompute, for each prefix, the longest proper prefix that is also a suffix. On a mismatch, jump the pattern forward by that amount instead of restarting. The text pointer never moves backwards.",
+      note: "Work out in advance, for each prefix of the pattern, the longest part at its start that also appears at its end. On a mismatch, jump the pattern forward by that amount instead of starting again. The pointer into the text never goes backwards.",
       java: `private static int[] failure(String p) {
     int[] f = new int[p.length()];
     int len = 0;
@@ -532,6 +532,6 @@ def search(text: str, pat: str) -> list[int]:
                 j = f[j - 1]
     return hits` }
   ],
-  note: `<p>The Z-function solves the same problem and is easier to derive under pressure: run it on <code>pattern + "#" + text</code> and every position where z equals the pattern length is a match.</p>`
+  note: `<p>The Z-function solves the same problem and is easier to work out under pressure: run it on <code>pattern + "#" + text</code>, and every position where z equals the pattern's length is a match.</p>`
 }
 ]});
