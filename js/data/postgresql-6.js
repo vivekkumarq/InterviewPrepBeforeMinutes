@@ -3,7 +3,7 @@ appendTopic("postgresql", [
   q: "How do you use JSONB, full-text search and other Postgres features instead of adding a new datastore?",
   level: "advanced", tags: ["postgresql", "jsonb", "search", "architecture"],
   companies: ["Amazon", "Flipkart", "Optum", "SAP", "Adobe", "Persistent", "Maersk"],
-  a: `<p>Reaching for Elasticsearch, Redis and Mongo alongside Postgres means four systems to back up, monitor and keep in sync. Postgres covers a surprising amount of that, often well enough to defer the decision for years.</p>
+  a: `<p>Adding Elasticsearch, Redis and Mongo next to Postgres means four systems to back up, monitor and keep in sync. Postgres covers a surprising amount of that, often well enough to put the decision off for years.</p>
 <pre><code>-- FULL-TEXT SEARCH, no Elasticsearch required
 ALTER TABLE article ADD COLUMN tsv tsvector
   GENERATED ALWAYS AS (
@@ -49,13 +49,13 @@ NOTIFY cache_invalidate, 'product:42';
 -- ⚠ Fire-and-forget: a disconnected listener misses the message entirely,
 -- and the payload is capped at 8000 bytes. Fine for cache invalidation,
 -- wrong for anything that must not be lost.</code></pre>
-<p><strong>You could say:</strong> "Every additional datastore is a permanent operational commitment, backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured requirement forces it, not in anticipation."</p>`
+<p><strong>You could say:</strong> "Every extra datastore is a permanent commitment to run it: backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured need forces it, not just in case."</p>`
 },
 {
   q: "Explain VACUUM, autovacuum and transaction ID wraparound",
   level: "advanced", hot: true, tags: ["vacuum", "mvcc", "production", "postgresql"],
   companies: ["Amazon", "Optum", "Goldman Sachs", "Barclays", "Maersk", "Walmart", "SAP"],
-  a: `<p>Because MVCC never updates in place, every <code>UPDATE</code> and <code>DELETE</code> leaves a dead tuple. <code>VACUUM</code> is what reclaims them, and if it falls behind, two separate things go wrong.</p>
+  a: `<p>Because MVCC never updates a row where it sits, every <code>UPDATE</code> and <code>DELETE</code> leaves a dead tuple behind. <code>VACUUM</code> is what cleans them up, and if it falls behind, two separate things go wrong.</p>
 <table>
 <tr><th>VACUUM does</th><th>Why it matters</th></tr>
 <tr><td>Marks dead tuple space reusable</td><td>Stops the table growing without bound</td></tr>
@@ -110,6 +110,6 @@ ALTER TABLE orders SET (
   autovacuum_vacuum_cost_limit = 2000,
   fillfactor = 85                             -- leave room for HOT updates
 );</code></pre>
-<p><strong>A good way to put it:</strong> "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound, and it is entirely preventable. I monitor <code>age(datfrozenxid)</code> and the dead-tuple ratio, and the first thing I check when either climbs is whether something is holding a transaction open, because that is nearly always the cause."</p>`
+<p><strong>A good way to put it:</strong> "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound, and it is completely preventable. I monitor <code>age(datfrozenxid)</code> and the share of dead tuples, and when either one climbs, the first thing I check is whether something is holding a transaction open, because that is nearly always the cause."</p>`
 }
 ]);
