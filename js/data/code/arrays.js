@@ -1,5 +1,5 @@
 registerCode("arrays", {
-intro: `<p>An array stores items side by side in one block of memory. That single fact explains everything about it: reading index <code>i</code> is O(1) because the address is just <code>start + i × size</code>, but inserting in the middle is O(n) because everything after it has to shift.</p>
+intro: `<p>An array stores items next to each other in one block of memory. That one fact explains everything about it: reading index <code>i</code> is O(1), because its address is just <code>start + i × size</code>, but inserting in the middle is O(n), because everything after it has to shift along.</p>
 <table>
 <tr><th>Operation</th><th>Cost</th><th>Why</th></tr>
 <tr><td>Read / write by index</td><td>O(1)</td><td>Address arithmetic</td></tr>
@@ -8,7 +8,7 @@ intro: `<p>An array stores items side by side in one block of memory. That singl
 <tr><td>Insert / delete at the end</td><td>O(1) amortised</td><td>Occasional resize</td></tr>
 <tr><td>Insert / delete in the middle</td><td>O(n)</td><td>Shift the rest</td></tr>
 </table>
-<p><strong>The four techniques below solve most array questions.</strong> Recognising which one applies is the skill being tested:</p>
+<p><strong>The four techniques below solve most array questions.</strong> Spotting which one applies is the skill being tested:</p>
 <table>
 <tr><th>Technique</th><th>Use when</th></tr>
 <tr><td><strong>Two pointers</strong></td><td>Sorted input, or comparing from both ends</td></tr>
@@ -22,7 +22,7 @@ questions: [
   statement: `<p>Return the maximum value in an array.</p>`,
   approaches: [
     { name: "Sort and take the last", time: "O(n log n)", space: "O(1)",
-      note: "Correct but wasteful. You paid to order everything when you only wanted one value. It also destroys the caller's array.",
+      note: "Correct, but wasteful. You paid to sort everything when you only wanted one value, and it also scrambles the caller's array.",
       java: `public static int max(int[] a) {
     int[] copy = a.clone();
     Arrays.sort(copy);
@@ -31,7 +31,7 @@ questions: [
       python: `def maximum(a: list[int]) -> int:
     return sorted(a)[-1]` },
     { name: "Single pass", time: "O(n)", space: "O(1)", best: true,
-      note: "Track the best so far. Seed with the first element, not 0: seeding with 0 returns 0 for an all-negative array.",
+      note: "Keep track of the biggest value so far. Start with the first element, not 0: starting with 0 returns 0 for an array where every number is negative.",
       java: `public static int max(int[] a) {
     if (a.length == 0) throw new IllegalArgumentException("empty");
     int best = a[0];
@@ -48,7 +48,7 @@ questions: [
             best = x
     return best` }
   ],
-  note: `<p>Seeding with <code>Integer.MIN_VALUE</code> works too, but seeding with <code>0</code> is the classic bug: it silently returns 0 for <code>[-5, -2, -9]</code>.</p>`
+  note: `<p>Starting with <code>Integer.MIN_VALUE</code> works too, but starting with <code>0</code> is the classic bug: it quietly returns 0 for <code>[-5, -2, -9]</code>.</p>`
 },
 {
   slug: "second-largest", n: 12, title: "Second Largest Number", difficulty: "easy",
@@ -69,7 +69,7 @@ questions: [
         raise ValueError("all equal")
     return uniq[-2]` },
     { name: "One pass, two variables", time: "O(n)", space: "O(1)", best: true,
-      note: "Hold the best and the runner-up. The equality skip is what makes it handle duplicates correctly.",
+      note: "Keep the biggest value and the second biggest. Skipping values equal to the biggest is what makes it handle duplicates correctly.",
       java: `public static int secondLargest(int[] a) {
     long best = Long.MIN_VALUE, second = Long.MIN_VALUE;
     for (int x : a) {
@@ -90,14 +90,14 @@ questions: [
         raise ValueError("all equal")
     return int(second)` }
   ],
-  note: `<p>The <code>x &lt; best</code> guard is the whole question. Without it, a second copy of the maximum overwrites the runner-up and <code>[5, 5, 4]</code> answers 5.</p>`
+  note: `<p>The <code>x &lt; best</code> check is the whole question. Without it, a second copy of the biggest value overwrites the runner-up, and <code>[5, 5, 4]</code> answers 5.</p>`
 },
 {
   slug: "reverse-array", n: 13, title: "Reverse an Array", difficulty: "easy",
   statement: `<p>Reverse the array in place.</p>`,
   approaches: [
     { name: "Copy into a new array", time: "O(n)", space: "O(n)",
-      note: "Simple, but allocates a second array when none is needed.",
+      note: "Simple, but it creates a second array when you do not need one.",
       java: `public static int[] reversed(int[] a) {
     int[] out = new int[a.length];
     for (int i = 0; i < a.length; i++)
@@ -107,7 +107,7 @@ questions: [
       python: `def reversed_copy(a: list[int]) -> list[int]:
     return a[::-1]` },
     { name: "Two pointers, in place", time: "O(n)", space: "O(1)", best: true,
-      note: "Swap from both ends inwards. Stops at the middle, so each element moves exactly once.",
+      note: "Swap from both ends towards the middle. It stops at the middle, so each element moves exactly once.",
       java: `public static void reverse(int[] a) {
     int i = 0, j = a.length - 1;
     while (i < j) {
@@ -128,7 +128,7 @@ questions: [
   statement: `<p>Rotate the array right by k steps. <code>[1,2,3,4,5]</code> with k=2 becomes <code>[4,5,1,2,3]</code>.</p>`,
   approaches: [
     { name: "Extra array", time: "O(n)", space: "O(n)",
-      note: "Place each element at its final index directly. Clear, but doubles memory.",
+      note: "Put each element straight into its final position. Clear, but it uses twice the memory.",
       java: `public static void rotate(int[] a, int k) {
     int n = a.length;
     k %= n;
@@ -141,7 +141,7 @@ questions: [
     k %= n
     a[:] = a[-k:] + a[:-k] if k else a` },
     { name: "Reverse three times", time: "O(n)", space: "O(1)", best: true,
-      note: "Reverse the whole array, then reverse each of the two parts. Elegant, in place, and the answer they are looking for.",
+      note: "Reverse the whole array, then reverse each of the two parts. Neat, done in place, and the answer interviewers are looking for.",
       java: `public static void rotate(int[] a, int k) {
     int n = a.length;
     k %= n;                       // k may exceed n
@@ -168,14 +168,14 @@ private static void reverse(int[] a, int i, int j) {
     rev(0, k - 1)
     rev(k, n - 1)` }
   ],
-  note: `<p><code>k %= n</code> first, always. A k larger than the array walks straight off the end, and it is the input interviewers try.</p>`
+  note: `<p>Always do <code>k %= n</code> first. A k bigger than the array runs straight off the end, and it is exactly the input interviewers try.</p>`
 },
 {
   slug: "remove-duplicates-sorted", n: 15, title: "Remove Duplicates from a Sorted Array", difficulty: "easy",
   statement: `<p>Remove duplicates in place from a sorted array and return the new length. The first k slots must hold the unique values.</p>`,
   approaches: [
     { name: "Read and write pointers", time: "O(n)", space: "O(1)", best: true,
-      note: "One pointer reads every element, a slower one writes only new values. Because the array is sorted, duplicates are always adjacent.",
+      note: "One pointer reads every element, and a slower one writes only new values. Because the array is sorted, duplicates always sit next to each other.",
       java: `public static int removeDuplicates(int[] a) {
     if (a.length == 0) return 0;
     int write = 1;
@@ -193,14 +193,14 @@ private static void reverse(int[] a, int i, int j) {
             write += 1
     return write` }
   ],
-  note: `<p>The read/write pointer pair is the same shape as <em>move zeroes</em> and <em>remove element</em>: one traversal, one compaction. Recognise it once and three problems collapse into one.</p>`
+  note: `<p>The read/write pointer pair has the same shape as <em>move zeroes</em> and <em>remove element</em>: one pass, packing the kept values to the front. Learn it once, and three problems become one.</p>`
 },
 {
   slug: "move-zeroes", n: 16, title: "Move Zeroes to the End", difficulty: "easy",
   statement: `<p>Move every zero to the end while keeping the relative order of the non-zero values. Do it in place.</p>`,
   approaches: [
     { name: "Two passes", time: "O(n)", space: "O(1)",
-      note: "Compact the non-zeros forward, then fill the tail with zeros. Easy to reason about.",
+      note: "Pack the non-zero values to the front, then fill the rest with zeros. Easy to reason about.",
       java: `public static void moveZeroes(int[] a) {
     int write = 0;
     for (int x : a) if (x != 0) a[write++] = x;
@@ -215,7 +215,7 @@ private static void reverse(int[] a, int i, int j) {
     for i in range(write, len(a)):
         a[i] = 0` },
     { name: "One pass, swapping", time: "O(n)", space: "O(1)", best: true,
-      note: "Swap each non-zero into the write slot. Same complexity, but every element is touched once and order is still preserved.",
+      note: "Swap each non-zero value into the write position. Same complexity, but every element is touched once, and the order is still kept.",
       java: `public static void moveZeroes(int[] a) {
     int write = 0;
     for (int read = 0; read < a.length; read++) {
@@ -239,7 +239,7 @@ private static void reverse(int[] a, int i, int j) {
 <p>The most asked array question there is.</p>`,
   approaches: [
     { name: "Check every pair", time: "O(n²)", space: "O(1)",
-      note: "The honest starting point. Say it, state its cost, then improve it: that sequence is what is being graded.",
+      note: "The honest starting point. Say it, state its cost, then improve it: that sequence is what is being marked.",
       java: `public static int[] twoSum(int[] a, int target) {
     for (int i = 0; i < a.length; i++)
         for (int j = i + 1; j < a.length; j++)
@@ -253,7 +253,7 @@ private static void reverse(int[] a, int i, int j) {
                 return [i, j]
     return []` },
     { name: "Hash map, one pass", time: "O(n)", space: "O(n)", best: true,
-      note: "For each value ask whether its complement was already seen. Check BEFORE inserting, or an element pairs with itself.",
+      note: "For each value, ask whether the number it needs has already been seen. Check BEFORE adding it to the map, or an element can pair with itself.",
       java: `public static int[] twoSum(int[] a, int target) {
     Map<Integer, Integer> seen = new HashMap<>();   // value -> index
     for (int i = 0; i < a.length; i++) {
@@ -271,7 +271,7 @@ private static void reverse(int[] a, int i, int j) {
         seen[x] = i
     return []` },
     { name: "Sort and two pointers", time: "O(n log n)", space: "O(n)",
-      note: "Only if the array is already sorted or you may return VALUES rather than indices, sorting destroys the original positions.",
+      note: "Only if the array is already sorted, or you may return VALUES instead of indices, because sorting loses the original positions.",
       java: `public static int[] twoSumSorted(int[] sorted, int target) {
     int i = 0, j = sorted.length - 1;
     while (i < j) {
@@ -293,7 +293,7 @@ private static void reverse(int[] a, int i, int j) {
             j -= 1
     return []` }
   ],
-  note: `<p><strong>Ask whether indices or values are wanted.</strong> If values, sorting is free game and the two-pointer version uses O(1) extra space. If indices, sorting loses them and the hash map wins.</p>`
+  note: `<p><strong>Ask whether they want indices or values.</strong> If values, you are free to sort, and the two-pointer version uses O(1) extra space. If indices, sorting loses them, and the hash map wins.</p>`
 },
 {
   slug: "buy-sell-stock", n: 18, title: "Best Time to Buy and Sell Stock", difficulty: "easy",
@@ -315,7 +315,7 @@ private static void reverse(int[] a, int i, int j) {
             best = max(best, p[j] - p[i])
     return best` },
     { name: "Track the cheapest so far", time: "O(n)", space: "O(1)", best: true,
-      note: "At each day, the best sale today is today's price minus the cheapest price seen before today. One pass, two variables.",
+      note: "On each day, the best sale today is today's price minus the cheapest price seen before today. One pass, two variables.",
       java: `public static int maxProfit(int[] p) {
     int cheapest = Integer.MAX_VALUE, best = 0;
     for (int price : p) {
@@ -331,14 +331,14 @@ private static void reverse(int[] a, int i, int j) {
         best = max(best, price - cheapest)
     return best` }
   ],
-  note: `<p>Updating <code>cheapest</code> before computing the profit is safe: buying and selling on the same day yields 0, which never beats a real profit.</p>`
+  note: `<p>Updating <code>cheapest</code> before working out the profit is safe: buying and selling on the same day gives 0, which never beats a real profit.</p>`
 },
 {
   slug: "maximum-subarray", n: 19, title: "Maximum Subarray Sum", difficulty: "medium",
   statement: `<p>Find the contiguous subarray with the largest sum. <code>[-2,1,-3,4,-1,2,1,-5,4]</code> gives 6, from <code>[4,-1,2,1]</code>.</p>`,
   approaches: [
     { name: "Every subarray", time: "O(n²)", space: "O(1)",
-      note: "Extend each start point and track the running sum.",
+      note: "Try every start point, extend it one element at a time, and keep a running sum.",
       java: `public static int maxSubArray(int[] a) {
     int best = a[0];
     for (int i = 0; i < a.length; i++) {
@@ -359,7 +359,7 @@ private static void reverse(int[] a, int i, int j) {
             best = max(best, total)
     return best` },
     { name: "Kadane's algorithm", time: "O(n)", space: "O(1)", best: true,
-      note: "One decision per element: extend the previous run, or start fresh here. If the running sum has gone negative it can only hurt, so drop it.",
+      note: "One decision per element: add it to the current run, or start a new run here. If the running sum has gone negative, it can only drag things down, so drop it.",
       java: `public static int maxSubArray(int[] a) {
     int current = a[0], best = a[0];
     for (int i = 1; i < a.length; i++) {
@@ -375,14 +375,14 @@ private static void reverse(int[] a, int i, int j) {
         best = max(best, current)
     return best` }
   ],
-  note: `<p><strong>Seed with <code>a[0]</code>, not 0.</strong> An all-negative array like <code>[-3,-1,-2]</code> must return −1; seeding with 0 wrongly returns 0, because it implies an empty subarray is allowed. Ask whether it is.</p>`
+  note: `<p><strong>Start with <code>a[0]</code>, not 0.</strong> An array of only negatives like <code>[-3,-1,-2]</code> must return −1. Starting with 0 wrongly returns 0, because that assumes an empty subarray is allowed. Ask whether it is.</p>`
 },
 {
   slug: "product-except-self", n: 20, title: "Product of Array Except Self", difficulty: "medium",
   statement: `<p>Return an array where each position holds the product of every other element. <strong>Without using division</strong>, in O(n).</p>`,
   approaches: [
     { name: "Divide the total product", time: "O(n)", space: "O(1)",
-      note: "Banned by the problem, and genuinely broken: a single zero makes the total zero, and two zeros break it completely. Worth naming as the trap.",
+      note: "Not allowed by the problem, and really broken anyway: one zero makes the total zero, and two zeros break it completely. Worth naming as the trap.",
       java: `// Fails on zeros, and the question forbids division anyway.
 int total = 1;
 for (int x : a) total *= x;
@@ -393,7 +393,7 @@ for x in a:
     total *= x
 out = [total // x for x in a]` },
     { name: "Prefix and suffix products", time: "O(n)", space: "O(1)*", best: true,
-      note: "Everything to the left times everything to the right. Build left products in one pass, then multiply by right products on the way back. *The output array does not count as extra space.",
+      note: "Everything to the left, times everything to the right. Build the left products in one pass, then multiply in the right products on the way back. *The output array does not count as extra space.",
       java: `public static int[] productExceptSelf(int[] a) {
     int n = a.length;
     int[] out = new int[n];
@@ -420,7 +420,7 @@ out = [total // x for x in a]` },
         right *= a[i]
     return out` }
   ],
-  note: `<p>Handles zeros for free: nothing is ever divided, so a zero simply contributes a zero factor wherever it belongs.</p>`
+  note: `<p>It handles zeros for free: nothing is ever divided, so a zero just adds a zero factor wherever it belongs.</p>`
 },
 {
   slug: "majority-element", n: 21, title: "Majority Element", difficulty: "easy",
@@ -441,7 +441,7 @@ out = [total // x for x in a]` },
 def majority(a: list[int]) -> int:
     return Counter(a).most_common(1)[0][0]` },
     { name: "Boyer–Moore voting", time: "O(n)", space: "O(1)", best: true,
-      note: "Pair each majority element with a different one; they cancel. Since the majority occurs more than half the time, it is what survives.",
+      note: "Pair each majority element with a different one, and let them cancel out. Since the majority appears more than half the time, it is what is left over.",
       java: `public static int majority(int[] a) {
     int candidate = a[0], count = 0;
     for (int x : a) {
@@ -458,14 +458,14 @@ def majority(a: list[int]) -> int:
         count += 1 if x == candidate else -1
     return candidate` }
   ],
-  note: `<p>Boyer–Moore assumes a majority exists. If it might not, add a second pass to verify the candidate really does occur more than n/2 times: interviewers ask this follow-up almost every time.</p>`
+  note: `<p>Boyer–Moore assumes a majority exists. If it might not, add a second pass to check that the candidate really appears more than n/2 times. Interviewers ask this follow-up almost every time.</p>`
 },
 {
   slug: "missing-number", n: 22, title: "Missing Number", difficulty: "easy",
   statement: `<p>An array holds n distinct numbers from the range 0..n. Find the one that is missing.</p>`,
   approaches: [
     { name: "Sum formula", time: "O(n)", space: "O(1)",
-      note: "The sum of 0..n is n(n+1)/2. Subtract the actual sum and the difference is the missing value.",
+      note: "The sum of 0..n is n(n+1)/2. Subtract the sum you actually have, and the difference is the missing number.",
       java: `public static int missing(int[] a) {
     int n = a.length;
     long expected = (long) n * (n + 1) / 2;
@@ -477,7 +477,7 @@ def majority(a: list[int]) -> int:
     n = len(a)
     return n * (n + 1) // 2 - sum(a)` },
     { name: "XOR", time: "O(n)", space: "O(1)", best: true,
-      note: "XOR every index and every value. Pairs cancel, leaving the missing number. Cannot overflow, which the sum version can for large n in Java.",
+      note: "XOR every index and every value together. Matching pairs cancel out, leaving the missing number. It cannot overflow, which the sum version can do for large n in Java.",
       java: `public static int missing(int[] a) {
     int result = a.length;
     for (int i = 0; i < a.length; i++)
@@ -490,14 +490,14 @@ def majority(a: list[int]) -> int:
         result ^= i ^ x
     return result` }
   ],
-  note: `<p>The <code>long</code> in the Java sum version matters: for n near 2 billion, <code>n(n+1)/2</code> overflows an int and silently returns nonsense. XOR sidesteps it entirely.</p>`
+  note: `<p>The <code>long</code> in the Java sum version matters: for n near 2 billion, <code>n(n+1)/2</code> overflows an int and quietly returns nonsense. XOR avoids the problem completely.</p>`
 },
 {
   slug: "sort-colors", n: 23, title: "Sort 0s, 1s and 2s", difficulty: "medium",
   statement: `<p>Sort an array containing only 0, 1 and 2: in a single pass, in place.</p>`,
   approaches: [
     { name: "Count and overwrite", time: "O(n)", space: "O(1)",
-      note: "Count each value, then rewrite the array. Two passes, and it fails if the elements are objects carrying other data.",
+      note: "Count each value, then rewrite the array. Two passes, and it does not work if the elements are objects carrying other data.",
       java: `public static void sortColors(int[] a) {
     int[] count = new int[3];
     for (int x : a) count[x]++;
@@ -515,7 +515,7 @@ def majority(a: list[int]) -> int:
             a[i] = v
             i += 1` },
     { name: "Dutch national flag", time: "O(n)", space: "O(1)", best: true,
-      note: "Three pointers, one pass, real swaps. After swapping from the back, mid does NOT advance. The incoming value has not been examined yet.",
+      note: "Three pointers, one pass, real swaps. After swapping with the back, mid does NOT move forward, because the value that just arrived has not been looked at yet.",
       java: `public static void sortColors(int[] a) {
     int low = 0, mid = 0, high = a.length - 1;
     while (mid <= high) {
@@ -542,14 +542,14 @@ private static void swap(int[] a, int i, int j) {
             a[mid], a[high] = a[high], a[mid]
             high -= 1          # mid stays put` }
   ],
-  note: `<p>That one line, not advancing <code>mid</code> after a swap with <code>high</code>, <em>is</em> the interview question. Advancing it skips an unexamined value and the array comes out subtly wrong.</p>`
+  note: `<p>That one line (not moving <code>mid</code> forward after a swap with <code>high</code>) <em>is</em> the interview question. Moving it skips a value nobody has checked, and the array comes out slightly wrong.</p>`
 },
 {
   slug: "merge-intervals", n: 24, title: "Merge Overlapping Intervals", difficulty: "medium",
   statement: `<p>Merge all overlapping intervals. <code>[[1,3],[2,6],[8,10]]</code> becomes <code>[[1,6],[8,10]]</code>.</p>`,
   approaches: [
     { name: "Sort by start, then sweep", time: "O(n log n)", space: "O(n)", best: true,
-      note: "Once sorted by start, an interval can only overlap the one immediately before it. Extend or append.",
+      note: "Once the intervals are sorted by start, each one can only overlap the one just before it. Either stretch that one, or add a new one.",
       java: `public static int[][] merge(int[][] iv) {
     Arrays.sort(iv, (x, y) -> Integer.compare(x[0], y[0]));
     List<int[]> out = new ArrayList<>();
@@ -572,14 +572,14 @@ private static void swap(int[] a, int i, int j) {
             out.append([start, end])
     return out` }
   ],
-  note: `<p><strong><code>Math.max</code> is not optional.</strong> For <code>[1,10]</code> followed by <code>[2,3]</code>, assigning <code>last[1] = cur[1]</code> shrinks the interval to <code>[1,3]</code> and quietly loses data.</p>`
+  note: `<p><strong><code>Math.max</code> is not optional.</strong> For <code>[1,10]</code> followed by <code>[2,3]</code>, setting <code>last[1] = cur[1]</code> shrinks the interval to <code>[1,3]</code> and quietly loses data.</p>`
 },
 {
   slug: "subarray-sum-k", n: 25, title: "Count Subarrays That Sum to K", difficulty: "medium",
   statement: `<p>Count the contiguous subarrays whose sum equals k. Values may be negative.</p>`,
   approaches: [
     { name: "Every subarray", time: "O(n²)", space: "O(1)",
-      note: "Extend from each start and count hits.",
+      note: "Start at each position, extend to the right, and count every time the sum hits k.",
       java: `public static int count(int[] a, int k) {
     int total = 0;
     for (int i = 0; i < a.length; i++) {
@@ -601,7 +601,7 @@ private static void swap(int[] a, int i, int j) {
                 total += 1
     return total` },
     { name: "Prefix sums in a hash map", time: "O(n)", space: "O(n)", best: true,
-      note: "If the running sum is S and some earlier prefix was S−k, the slice between them sums to k. Seed the map with 0 so a prefix that equals k counts itself.",
+      note: "If the running sum is S and some earlier running sum was S−k, the slice between them adds up to k. Put 0 in the map at the start, so a prefix that equals k on its own is counted.",
       java: `public static int count(int[] a, int k) {
     Map<Long, Integer> seen = new HashMap<>();
     seen.put(0L, 1);                       // the empty prefix
@@ -626,14 +626,14 @@ def count(a: list[int], k: int) -> int:
         seen[running] += 1
     return total` }
   ],
-  note: `<p><strong>Why not a sliding window?</strong> Because negatives are allowed. Growing the window no longer increases the sum monotonically, so "shrink while too big" is unsound. Ask about negatives before choosing: that single question decides the algorithm.</p>`
+  note: `<p><strong>Why not a sliding window?</strong> Because negative numbers are allowed. Growing the window no longer always increases the sum, so "shrink while it is too big" does not work. Ask about negatives before choosing: that one question decides the algorithm.</p>`
 },
 {
   slug: "container-most-water", n: 26, title: "Container With Most Water", difficulty: "medium",
   statement: `<p>Each value is a vertical line's height. Pick two lines that, with the x-axis, hold the most water.</p>`,
   approaches: [
     { name: "Every pair", time: "O(n²)", space: "O(1)",
-      note: "Area is the shorter line times the distance between them.",
+      note: "The area is the shorter line times the distance between the two.",
       java: `public static int maxArea(int[] h) {
     int best = 0;
     for (int i = 0; i < h.length; i++)
@@ -648,7 +648,7 @@ def count(a: list[int], k: int) -> int:
             best = max(best, min(h[i], h[j]) * (j - i))
     return best` },
     { name: "Two pointers from the ends", time: "O(n)", space: "O(1)", best: true,
-      note: "Start at the widest pair and move the SHORTER line inward. Moving the taller one can only lose area: the width shrinks and the height is still capped by the shorter line.",
+      note: "Start with the widest pair, and move the SHORTER line inwards. Moving the taller one can only lose area: the width shrinks, and the height is still limited by the shorter line.",
       java: `public static int maxArea(int[] h) {
     int i = 0, j = h.length - 1, best = 0;
     while (i < j) {
@@ -667,20 +667,20 @@ def count(a: list[int], k: int) -> int:
             j -= 1
     return best` }
   ],
-  note: `<p>That argument, "moving the taller line cannot help", is the proof the interviewer wants. Say it before you write the loop.</p>`
+  note: `<p>That argument ("moving the taller line cannot help") is the proof the interviewer wants. Say it before you write the loop.</p>`
 },
 {
   slug: "three-sum", n: 27, title: "Three Numbers That Sum to Zero (3Sum)", difficulty: "medium",
   statement: `<p>Find all unique triplets that sum to zero. No duplicate triplets in the output.</p>`,
   approaches: [
     { name: "Three nested loops", time: "O(n³)", space: "O(n)",
-      note: "Correct, far too slow, and deduplicating the result is awkward.",
+      note: "Correct, far too slow, and removing duplicates from the result is awkward.",
       java: `// i < j < k over every combination, collecting sums of zero into a Set
 // to remove duplicates. O(n^3) and only worth mentioning as the baseline.`,
       python: `# i < j < k over every combination, collecting sums of zero into a set
 # to remove duplicates. O(n^3) and only worth mentioning as the baseline.` },
     { name: "Sort, then two pointers", time: "O(n²)", space: "O(1)*", best: true,
-      note: "Fix one number, then two-pointer the rest for its negation. Sorting is what makes both the two-pointer scan and duplicate-skipping possible. *Excluding the output.",
+      note: "Fix one number, then use two pointers on the rest to find a pair that adds up to its negative. Sorting is what makes both the two-pointer scan and skipping duplicates possible. *Not counting the output.",
       java: `public static List<List<Integer>> threeSum(int[] a) {
     Arrays.sort(a);
     List<List<Integer>> out = new ArrayList<>();
@@ -734,7 +734,7 @@ def count(a: list[int], k: int) -> int:
   statement: `<p>Given an elevation map, compute how much rain water is trapped between the bars.</p>`,
   approaches: [
     { name: "Scan for max on both sides", time: "O(n²)", space: "O(1)",
-      note: "Water above a bar is min(tallest left, tallest right) − its own height. Rescanning for those maxima each time is quadratic.",
+      note: "The water above a bar is min(tallest on the left, tallest on the right) − its own height. Searching again for those maximums every time is quadratic.",
       java: `public static int trap(int[] h) {
     int total = 0;
     for (int i = 0; i < h.length; i++) {
@@ -753,7 +753,7 @@ def count(a: list[int], k: int) -> int:
         total += min(left, right) - h[i]
     return total` },
     { name: "Precompute both maxima", time: "O(n)", space: "O(n)",
-      note: "Two passes store the running maxima, so each position becomes a lookup. Linear time, at the cost of two arrays.",
+      note: "Two passes store the running maximums, so each position becomes a simple lookup. Linear time, at the cost of two extra arrays.",
       java: `public static int trap(int[] h) {
     int n = h.length;
     if (n == 0) return 0;
@@ -779,7 +779,7 @@ def count(a: list[int], k: int) -> int:
         right[i] = max(right[i + 1], h[i])
     return sum(min(left[i], right[i]) - h[i] for i in range(n))` },
     { name: "Two pointers", time: "O(n)", space: "O(1)", best: true,
-      note: "Work inwards from both ends. Whichever side is shorter is the side whose water level is already known, so it can be settled immediately.",
+      note: "Work inwards from both ends. Whichever side is shorter is the side whose water level is already known, so it can be settled straight away.",
       java: `public static int trap(int[] h) {
     int i = 0, j = h.length - 1, leftMax = 0, rightMax = 0, total = 0;
     while (i < j) {
@@ -809,14 +809,14 @@ def count(a: list[int], k: int) -> int:
             j -= 1
     return total` }
   ],
-  note: `<p>There is also a monotonic-stack solution that fills basin by basin: same O(n), and worth naming if the interviewer asks for another angle.</p>`
+  note: `<p>There is also a monotonic-stack solution that fills the water in one dip at a time: also O(n), and worth naming if the interviewer asks for another approach.</p>`
 },
 {
   slug: "spiral-matrix", n: 29, title: "Spiral Order of a Matrix", difficulty: "medium",
   statement: `<p>Return all elements of a matrix in spiral order: right along the top, down the right, left along the bottom, up the left, then inward.</p>`,
   approaches: [
     { name: "Four boundaries", time: "O(m·n)", space: "O(1)*", best: true,
-      note: "Track top, bottom, left, right and shrink them after each edge. The two extra checks before the reverse passes are what stops a single remaining row or column being emitted twice. *Excluding the output.",
+      note: "Keep track of top, bottom, left and right, and pull each one in after walking its edge. The two extra checks before the backward passes are what stop a single leftover row or column being printed twice. *Not counting the output.",
       java: `public static List<Integer> spiral(int[][] m) {
     List<Integer> out = new ArrayList<>();
     if (m.length == 0) return out;
@@ -856,14 +856,14 @@ def count(a: list[int], k: int) -> int:
             left += 1
     return out` }
   ],
-  note: `<p>Test it on a single row <code>[[1,2,3]]</code> and a single column. Those are the inputs the boundary checks exist for, and the ones interviewers reach for first.</p>`
+  note: `<p>Test it on a single row <code>[[1,2,3]]</code> and on a single column. Those are the inputs the boundary checks exist for, and the first ones interviewers try.</p>`
 },
 {
   slug: "rotate-matrix", n: 30, title: "Rotate a Matrix 90°", difficulty: "medium",
   statement: `<p>Rotate an n×n matrix 90° clockwise, in place.</p>`,
   approaches: [
     { name: "New matrix", time: "O(n²)", space: "O(n²)",
-      note: "Column i becomes row i, reversed. Clear, but the question usually says in place.",
+      note: "Column i becomes row i, reversed. Clear, but the question usually says \"in place\".",
       java: `public static int[][] rotated(int[][] m) {
     int n = m.length;
     int[][] out = new int[n][n];
@@ -875,7 +875,7 @@ def count(a: list[int], k: int) -> int:
       python: `def rotated(m: list[list[int]]) -> list[list[int]]:
     return [list(row) for row in zip(*m[::-1])]` },
     { name: "Transpose, then reverse each row", time: "O(n²)", space: "O(1)", best: true,
-      note: "Two simple steps instead of one confusing index formula. Transpose mirrors across the diagonal; reversing each row completes the clockwise turn.",
+      note: "Two simple steps instead of one confusing index formula. Transposing flips the matrix across its diagonal, and reversing each row then finishes the clockwise turn.",
       java: `public static void rotate(int[][] m) {
     int n = m.length;
     for (int r = 0; r < n; r++)                  // transpose
@@ -897,14 +897,14 @@ def count(a: list[int], k: int) -> int:
     for row in m:
         row.reverse()` }
   ],
-  note: `<p>Starting the inner transpose loop at <code>r + 1</code> is essential: from 0 you swap every pair twice and end up with the original matrix. For anticlockwise, reverse the rows first and then transpose.</p>`
+  note: `<p>Starting the inner transpose loop at <code>r + 1</code> is essential: starting from 0 swaps every pair twice, and you end up with the original matrix. For anticlockwise, reverse the rows first and then transpose.</p>`
 },
 {
   slug: "merge-sorted-arrays", n: 31, title: "Merge Two Sorted Arrays", difficulty: "easy",
   statement: `<p>Merge sorted array b into sorted array a, which has exactly enough trailing space. Do it in place.</p>`,
   approaches: [
     { name: "Concatenate and sort", time: "O((m+n) log(m+n))", space: "O(1)",
-      note: "Throws away the fact that both inputs are already sorted, which is the only interesting property here.",
+      note: "Ignores the fact that both inputs are already sorted, which is the only interesting thing about the problem.",
       java: `public static void merge(int[] a, int m, int[] b, int n) {
     System.arraycopy(b, 0, a, m, n);
     Arrays.sort(a);
@@ -913,7 +913,7 @@ def count(a: list[int], k: int) -> int:
     a[m:] = b[:n]
     a.sort()` },
     { name: "Fill from the back", time: "O(m+n)", space: "O(1)", best: true,
-      note: "Writing forwards would overwrite unread values in a. Writing from the END fills empty space first, so nothing is ever clobbered.",
+      note: "Writing from the front would overwrite values in a that have not been read yet. Writing from the END fills the empty space first, so nothing is ever overwritten.",
       java: `public static void merge(int[] a, int m, int[] b, int n) {
     int i = m - 1, j = n - 1, write = m + n - 1;
     while (j >= 0)                                  // only b can be left over
@@ -930,6 +930,6 @@ def count(a: list[int], k: int) -> int:
             j -= 1
         write -= 1` }
   ],
-  note: `<p>Looping only while <code>j &gt;= 0</code> is correct: anything still left in <code>a</code> is already in its final position. That observation is what the interviewer is checking.</p>`
+  note: `<p>Looping only while <code>j &gt;= 0</code> is correct: anything still left in <code>a</code> is already in its final place. Noticing that is what the interviewer is checking.</p>`
 }
 ]});
