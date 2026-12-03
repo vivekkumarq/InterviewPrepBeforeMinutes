@@ -1,25 +1,25 @@
 registerCode("hashing", {
-intro: `<p>A hash map turns a key into an array index by running it through a hash function. That is why lookup is <strong>O(1) on average</strong>: no searching, just arithmetic and one jump.</p>
+intro: `<p>A hash map turns a key into an array index by running it through a hash function. That is why a lookup is <strong>O(1) on average</strong>: no searching, just a calculation and one jump.</p>
 <table>
 <tr><th>Operation</th><th>Average</th><th>Worst case</th></tr>
 <tr><td>get / put / remove</td><td>O(1)</td><td>O(n), or O(log n) in modern Java</td></tr>
 <tr><td>containsKey</td><td>O(1)</td><td>Same</td></tr>
 <tr><td>Iterate</td><td>O(n)</td><td>Order is not guaranteed</td></tr>
 </table>
-<p><strong>Collisions</strong> (two keys landing in the same bucket) are handled by chaining them in a list. Java 8 converts a bucket to a red-black tree once it holds eight entries, which bounds the worst case at O(log n) instead of O(n).</p>
+<p><strong>Collisions</strong> (two keys landing in the same bucket) are handled by keeping them in a list. Since Java 8, a bucket turns into a red-black tree once it holds eight entries, which limits the worst case to O(log n) instead of O(n).</p>
 <p><strong>Two rules that cause real bugs:</strong></p>
 <table>
 <tr><td>Equal objects must have equal hash codes. Override <code>hashCode</code> whenever you override <code>equals</code>, or lookups silently miss.</td></tr>
 <tr><td>Keys must be <strong>immutable</strong>. Mutate a key after inserting and its hash changes, so it sits in the wrong bucket: unfindable and unremovable.</td></tr>
 </table>
-<p>The pattern to recognise: whenever a question says "have I seen this before", or asks you to turn an O(n²) pair-scan into one pass, the answer is a hash map.</p>`,
+<p>The pattern to spot: whenever a question says "have I seen this before?", or asks you to turn an O(n²) scan of every pair into one pass, the answer is a hash map.</p>`,
 questions: [
 {
   slug: "count-frequencies", n: 43, title: "Count How Often Each Number Appears", difficulty: "easy",
   statement: `<p>Return a map from each value to the number of times it occurs.</p>`,
   approaches: [
     { name: "Map with a merge", time: "O(n)", space: "O(n)", best: true,
-      note: "One pass. Both languages have a built-in that avoids the manual get-or-zero dance.",
+      note: "One pass. Both languages have a built-in that saves you the manual \"get it, or start at zero\" step.",
       java: `public static Map<Integer, Integer> counts(int[] a) {
     Map<Integer, Integer> count = new HashMap<>();
     for (int x : a) count.merge(x, 1, Integer::sum);
@@ -30,7 +30,7 @@ questions: [
 def counts(a: list[int]) -> dict[int, int]:
     return dict(Counter(a))` },
     { name: "Array counting, bounded values", time: "O(n)", space: "O(k)",
-      note: "If the values are small and bounded (digits, letters, ages) an array beats a map outright: no hashing, no boxing, perfect cache locality.",
+      note: "If the values are small and limited (digits, letters, ages), an array beats a map completely: no hashing, no boxing, and the values sit together in memory.",
       java: `public static int[] counts(int[] a, int maxValue) {
     int[] count = new int[maxValue + 1];
     for (int x : a) count[x]++;
@@ -42,7 +42,7 @@ def counts(a: list[int]) -> dict[int, int]:
         count[x] += 1
     return count` }
   ],
-  note: `<p>Ask about the value range. "Bounded 0–100" turns an O(n) map into an O(1)-space array and is exactly the optimisation interviewers are hoping you notice.</p>`
+  note: `<p>Ask about the range of values. "Between 0 and 100" turns an O(n) map into a fixed-size array, and is exactly the optimisation interviewers hope you notice.</p>`
 },
 {
   slug: "contains-duplicate", n: 44, title: "Contains Duplicate", difficulty: "easy",
@@ -63,7 +63,7 @@ def counts(a: list[int]) -> dict[int, int]:
                 return True
     return False` },
     { name: "Sort and check neighbours", time: "O(n log n)", space: "O(1)",
-      note: "Duplicates become adjacent once sorted. Good when memory matters more than time and mutating the input is allowed.",
+      note: "Duplicates end up next to each other once the array is sorted. Good when memory matters more than time, and you are allowed to change the input.",
       java: `public static boolean hasDuplicate(int[] a) {
     Arrays.sort(a);
     for (int i = 1; i < a.length; i++)
@@ -74,7 +74,7 @@ def counts(a: list[int]) -> dict[int, int]:
     a = sorted(a)
     return any(a[i] == a[i - 1] for i in range(1, len(a)))` },
     { name: "Set, exiting early", time: "O(n)", space: "O(n)", best: true,
-      note: "Return the moment an insert fails. On an array that starts with a duplicate this finishes in two steps rather than scanning everything.",
+      note: "Return as soon as an insert fails. On an array that starts with a duplicate, this finishes in two steps instead of scanning everything.",
       java: `public static boolean hasDuplicate(int[] a) {
     Set<Integer> seen = new HashSet<>();
     for (int x : a)
@@ -89,14 +89,14 @@ def counts(a: list[int]) -> dict[int, int]:
         seen.add(x)
     return False` }
   ],
-  note: `<p><code>len(set(a)) != len(a)</code> is the one-liner, but it always builds the whole set. The early-exit loop is strictly better on inputs that duplicate early, and saying so shows you thought past the one-liner.</p>`
+  note: `<p><code>len(set(a)) != len(a)</code> is the one-liner, but it always builds the whole set. The loop that stops early is better on inputs where a duplicate turns up early, and saying so shows you thought beyond the one-liner.</p>`
 },
 {
   slug: "longest-consecutive-sequence", n: 45, title: "Longest Consecutive Sequence", difficulty: "medium",
   statement: `<p>Find the length of the longest run of consecutive integers. <code>[100,4,200,1,3,2]</code> gives 4, from 1,2,3,4. Required in O(n).</p>`,
   approaches: [
     { name: "Sort, then scan", time: "O(n log n)", space: "O(1)",
-      note: "Easy to reason about, but the problem explicitly asks for linear time, so this is the version to beat.",
+      note: "Easy to reason about, but the problem clearly asks for linear time, so this is the version to beat.",
       java: `public static int longest(int[] a) {
     if (a.length == 0) return 0;
     Arrays.sort(a);
@@ -119,7 +119,7 @@ def counts(a: list[int]) -> dict[int, int]:
         best = max(best, run)
     return best` },
     { name: "Set, counting only from run starts", time: "O(n)", space: "O(n)", best: true,
-      note: "Put everything in a set, then only start counting at a value whose predecessor is absent, that is the head of a run. Each element is walked at most once across all runs, so it really is O(n).",
+      note: "Put everything in a set, then only start counting at a value whose previous number is missing, because that is where a run begins. Each element is walked at most once across all runs, so it really is O(n).",
       java: `public static int longest(int[] a) {
     Set<Integer> set = new HashSet<>();
     for (int x : a) set.add(x);
@@ -145,14 +145,14 @@ def counts(a: list[int]) -> dict[int, int]:
         best = max(best, length)
     return best` }
   ],
-  note: `<p>The <code>continue</code> is what makes it linear. Without it, a long run is re-walked from every one of its members and the whole thing degrades to O(n²): while still returning the right answer, which is why it is easy to miss.</p>`
+  note: `<p>The <code>continue</code> is what makes it linear. Without it, a long run is walked again from every one of its members, and the whole thing slows to O(n²) while still giving the right answer, which is why it is easy to miss.</p>`
 },
 {
   slug: "build-a-hash-map", n: 46, title: "Build Your Own Hash Map", difficulty: "medium",
   statement: `<p>Implement a hash map from scratch: <code>put</code>, <code>get</code> and <code>remove</code>, handling collisions and resizing.</p>`,
   approaches: [
     { name: "Buckets with chaining", time: "O(1) average", space: "O(n)", best: true,
-      note: "An array of buckets, each a chain of entries. Hash to a bucket, then walk its short chain. Double the table when the load factor passes 0.75, or the chains grow and lookups drift towards O(n).",
+      note: "An array of buckets, each holding a chain of entries. Hash the key to a bucket, then walk its short chain. Double the table when the load factor goes over 0.75, or the chains grow and lookups drift towards O(n).",
       java: `public class MyHashMap<K, V> {
     private static class Node<K, V> {
         final K key; V value; Node<K, V> next;
@@ -252,7 +252,7 @@ def counts(a: list[int]) -> dict[int, int]:
             for k, v in bucket:
                 self._buckets[self._index(k, len(self._buckets))].append((k, v))` }
   ],
-  note: `<p>Three details interviewers probe for:</p>
+  note: `<p>Three details interviewers check for:</p>
 <table>
 <tr><td><strong>Why a power-of-two capacity?</strong></td><td><code>h &amp; (capacity − 1)</code> replaces a modulo with a single bitwise AND, and gives the same result.</td></tr>
 <tr><td><strong>Why XOR the high bits down?</strong></td><td>Only the low bits survive the mask, so keys differing only high up would all collide.</td></tr>
