@@ -33,7 +33,7 @@ ResponseCookie refresh = ResponseCookie.from("refresh_token", token)
   <defs><marker id="jw9" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Refresh token rotation with reuse detection</strong> is the part that turns a design into a secure one: every refresh issues a <em>new</em> refresh token and invalidates the old one. If an old token is ever presented again, either the client is buggy or the token was stolen, so you revoke the entire token family and force a re-login. Without rotation, a stolen refresh token is valid until it expires and you cannot tell it was stolen.</p>
+<p><strong>Refresh token rotation with reuse detection</strong> is what turns a design into a secure one: every refresh issues a <em>new</em> refresh token and cancels the old one. If an old token ever shows up again, either the client has a bug or the token was stolen, so you revoke the whole family of tokens and make the user log in again. Without rotation, a stolen refresh token stays valid until it expires, and you cannot tell it was stolen.</p>
 <pre><code>// Validation that must not be skipped
 Jwt jwt = decoder.decode(token);
 // - signature verified against the CURRENT public key (JWKS, with kid rotation)
@@ -52,7 +52,7 @@ spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.com
 <tr><td>Symmetric or asymmetric?</td><td>RS256/ES256 for anything multi-service: services verify with the public key and cannot mint tokens.</td></tr>
 <tr><td>Should I use JWTs at all?</td><td>For a single-domain web app, a plain server session with an httpOnly cookie is simpler and revocable. JWTs earn their place for stateless, multi-service and cross-domain APIs.</td></tr>
 </table>
-<p><strong>You could say:</strong> "JWTs trade revocability for statelessness. If I need instant logout, I either keep the access token very short or I keep a small denylist in Redis, at which point I should ask whether a session store would have been simpler all along."</p>`
+<p><strong>You could say:</strong> "JWTs give up the ability to revoke in exchange for being stateless. If I need instant logout, I either keep the access token very short, or keep a small denylist in Redis, and at that point I should ask whether a session store would have been simpler all along."</p>`
 },
 {
   q: "How do you prevent SQL injection, XSS and CSRF in a Spring application?",
@@ -136,7 +136,7 @@ http.cors(c -&gt; c.configurationSource(request -&gt; {
 <tr><td>Sensitive data exposure</td><td>TLS everywhere, HSTS</td><td>Never log tokens, PII or full card numbers</td></tr>
 <tr><td>Vulnerable dependencies</td><td>OWASP dependency-check in CI</td><td>Renovate/Dependabot, weekly rebuilds</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "I would rather rely on the framework's defaults than on my own cleverness, Spring Security escapes, sets security headers and enables CSRF out of the box, so most vulnerabilities come from someone <em>turning that off</em> to make something work. When I disable a protection I document why, and I check that the reason still holds."</p>`
+<p><strong>A good way to put it:</strong> "I would rather rely on the framework's defaults than on my own cleverness. Spring Security escapes output, sets security headers and turns on CSRF out of the box, so most vulnerabilities come from someone <em>switching that off</em> to make something work. When I switch off a protection, I write down why, and I check that the reason still holds."</p>`
 },
 {
   q: "How does method-level security work, and how do you implement multi-tenant authorization?",
@@ -221,6 +221,6 @@ entityManager.unwrap(Session.class)
 
 // Strongest option where the database supports it: PostgreSQL row-level security,
 // so even a hand-written query or a direct psql session cannot cross tenants.</code></pre>
-<p><strong>Something like:</strong> "URL-based rules are too coarse for real business logic, and post-filtering a result set means the data was already loaded. One missed <code>@PostFilter</code> and you have a cross-tenant leak. So I put tenant isolation in the data layer where it cannot be forgotten, and use method security for the business rules on top of it. Then I write a test that asserts tenant A cannot read tenant B's data, because that is the test that actually protects you."</p>`
+<p><strong>Something like:</strong> "URL-based rules are too broad for real business logic, and filtering results afterwards means the data was already loaded. Miss one <code>@PostFilter</code> and you have a leak between tenants. So I put tenant isolation in the data layer, where it cannot be forgotten, and use method security for the business rules on top. Then I write a test that checks tenant A cannot read tenant B's data, because that is the test that really protects you."</p>`
 }
 ]);
