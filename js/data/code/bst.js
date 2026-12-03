@@ -1,20 +1,20 @@
 registerCode("bst", {
-intro: `<p>A binary search tree adds one invariant to a binary tree: <strong>everything in the left subtree is smaller, everything in the right is larger</strong>. That single rule turns an O(n) scan into an O(h) descent, because at every node you discard half the remaining possibilities.</p>
+intro: `<p>A binary search tree adds one rule to a binary tree: <strong>everything in the left subtree is smaller, and everything in the right subtree is larger</strong>. That one rule turns an O(n) scan into an O(h) walk down the tree, because at every node you rule out about half of what is left.</p>
 <table>
 <tr><th>Operation</th><th>Balanced</th><th>Skewed</th></tr>
 <tr><td>Search / insert / delete</td><td>O(log n)</td><td><strong>O(n)</strong></td></tr>
 <tr><td>Minimum / maximum</td><td>O(log n)</td><td>O(n)</td></tr>
 <tr><td>In-order traversal</td><td>O(n), sorted</td><td>O(n), sorted</td></tr>
 </table>
-<p><strong>The skewed case is the catch.</strong> Insert 1,2,3,4,5 in order into a plain BST and you get a linked list. Every operation becomes O(n). Self-balancing trees (AVL, red-black) exist entirely to prevent that, which is why <code>TreeMap</code> is a red-black tree rather than a plain BST.</p>
-<p><strong>The property to remember:</strong> an in-order traversal of a BST is sorted. Validation, k-th smallest, range queries and BST-to-list all fall straight out of it.</p>`,
+<p><strong>The catch is the lopsided tree.</strong> Insert 1, 2, 3, 4, 5 in that order into a plain BST and you get a linked list, so every operation becomes O(n). Self-balancing trees (AVL, red-black) exist only to stop that happening, which is why <code>TreeMap</code> is a red-black tree and not a plain BST.</p>
+<p><strong>The property to remember:</strong> visiting a BST in order (left, node, right) gives the values sorted. Validation, the k-th smallest, range queries and turning a BST into a list all follow straight from that.</p>`,
 questions: [
 {
   slug: "search-bst", n: 147, title: "Search in a BST", difficulty: "easy",
   statement: `<p>Find the node with a given value, or return null.</p>`,
   approaches: [
     { name: "Recursive descent", time: "O(h)", space: "O(h)",
-      note: "Compare, then go left or right. Half the tree is discarded at every step.",
+      note: "Compare, then go left or right. Half the tree is ruled out at every step.",
       java: `public static TreeNode search(TreeNode node, int target) {
     if (node == null || node.val == target) return node;
     return target < node.val ? search(node.left, target)
@@ -25,7 +25,7 @@ questions: [
         return node
     return search(node.left, target) if target < node.val else search(node.right, target)` },
     { name: "Iterative", time: "O(h)", space: "O(1)", best: true,
-      note: "The descent never branches, so no stack is needed at all. Prefer this. It is shorter and cannot overflow on a skewed tree.",
+      note: "The walk down never splits into two paths, so no stack is needed at all. Prefer this one: it is shorter, and it cannot overflow the stack on a lopsided tree.",
       java: `public static TreeNode search(TreeNode root, int target) {
     while (root != null && root.val != target)
         root = target < root.val ? root.left : root.right;
@@ -36,14 +36,14 @@ questions: [
         root = root.left if target < root.val else root.right
     return root` }
   ],
-  note: `<p>O(h), not O(log n). Those are the same only when the tree is balanced, and saying "O(h), which is O(log n) if balanced and O(n) if skewed" is the answer that shows you know the difference.</p>`
+  note: `<p>It is O(h), not O(log n). Those are only the same when the tree is balanced, and saying "O(h), which is O(log n) if balanced and O(n) if lopsided" is the answer that shows you know the difference.</p>`
 },
 {
   slug: "insert-bst", n: 148, title: "Insert Into a BST", difficulty: "medium",
   statement: `<p>Insert a value, keeping the BST property. The new node always becomes a leaf.</p>`,
   approaches: [
     { name: "Recursive", time: "O(h)", space: "O(h)", best: true,
-      note: "Reassigning the returned child is what stitches the new node in, that is why the function returns a node rather than void.",
+      note: "Assigning the returned child back is what links the new node into the tree, which is why the function returns a node instead of void.",
       java: `public static TreeNode insert(TreeNode node, int value) {
     if (node == null) return new TreeNode(value);
     if (value < node.val)      node.left  = insert(node.left, value);
@@ -60,7 +60,7 @@ questions: [
         node.right = insert(node.right, value)
     return node` },
     { name: "Iterative", time: "O(h)", space: "O(1)",
-      note: "Walk down holding the parent, then attach on the correct side.",
+      note: "Walk down while remembering the parent, then attach the new node on the correct side.",
       java: `public static TreeNode insert(TreeNode root, int value) {
     TreeNode fresh = new TreeNode(value);
     if (root == null) return fresh;
@@ -91,14 +91,14 @@ questions: [
         parent.right = fresh
     return root` }
   ],
-  note: `<p><strong>Ask what duplicates should do.</strong> Ignore them, keep a count on the node, or always send them one way: all three are defensible, and the question does not answer itself.</p>`
+  note: `<p><strong>Ask what should happen to duplicates.</strong> Ignore them, keep a count on the node, or always send them the same way: all three are reasonable, and the question does not decide it for you.</p>`
 },
 {
   slug: "delete-bst", n: 149, title: "Delete From a BST", difficulty: "medium",
   statement: `<p>Remove a value while preserving the BST property.</p>`,
   approaches: [
     { name: "Three cases, replacing with the successor", time: "O(h)", space: "O(h)", best: true,
-      note: "A leaf just goes. One child is promoted. Two children is the real case: replace the value with the in-order successor (the smallest in the right subtree) then delete that successor, which by definition has no left child.",
+      note: "A leaf is simply removed. A node with one child is replaced by that child. Two children is the real case: copy in the in-order successor (the smallest value in the right subtree), then delete that successor, which by definition has no left child.",
       java: `public static TreeNode delete(TreeNode node, int target) {
     if (node == null) return null;
 
@@ -136,15 +136,15 @@ questions: [
         node.right = delete(node.right, successor.val)
     return node` }
   ],
-  note: `<p>Why the successor works: it is the next value in sorted order, so putting it here keeps everything on the left smaller and everything on the right larger. The in-order <em>predecessor</em>, largest on the left, works equally well.</p>
-<p>The recursive delete of the successor terminates immediately, because a leftmost node has no left child and therefore hits the one-child case.</p>`
+  note: `<p>Why the successor works: it is the next value in sorted order, so putting it here keeps everything on the left smaller and everything on the right larger. The in-order <em>predecessor</em> (the largest value on the left) works just as well.</p>
+<p>The recursive delete of the successor finishes straight away, because the leftmost node has no left child, so it falls into the one-child case.</p>`
 },
 {
   slug: "validate-bst", n: 150, title: "Is It a Valid BST?", difficulty: "medium",
   statement: `<p>Decide whether a binary tree satisfies the BST property everywhere.</p>`,
   approaches: [
     { name: "Compare with the immediate children", time: "O(n)", space: "O(h)",
-      note: "WRONG, and it is the trap the question exists for. It checks neighbours, not the whole subtree.",
+      note: "WRONG, and it is the trap the question exists for. It only compares each node with its children, not with the whole subtree.",
       java: `// WRONG: only compares each node with its direct children.
 //        10
 //       /  \\
@@ -160,7 +160,7 @@ questions: [
 #         6    20     <- 6 < 15 locally, but 6 is in the RIGHT
 #                        subtree of 10 and 6 < 10. Not a BST.` },
     { name: "Carry a valid range down", time: "O(n)", space: "O(h)", best: true,
-      note: "Every node must fit an open interval that narrows as you descend. Use long bounds, or a node holding Integer.MIN_VALUE breaks the comparison.",
+      note: "Every node must fall inside a range that gets narrower as you go down. Use long bounds, or a node holding Integer.MIN_VALUE breaks the comparison.",
       java: `public static boolean isValid(TreeNode root) {
     return check(root, Long.MIN_VALUE, Long.MAX_VALUE);
 }
@@ -181,7 +181,7 @@ private static boolean check(TreeNode node, long min, long max) {
 
     return check(root, float("-inf"), float("inf"))` },
     { name: "In-order must be strictly increasing", time: "O(n)", space: "O(h)",
-      note: "Traverse in order and check each value exceeds the previous. Uses the defining property directly, and needs only one variable of state.",
+      note: "Visit the nodes in order, and check that each value is bigger than the one before. This uses the defining property directly, and needs only one variable to remember.",
       java: `private static Integer previous = null;
 
 public static boolean isValid(TreeNode node) {
@@ -207,14 +207,14 @@ public static boolean isValid(TreeNode node) {
 
     return walk(root)` }
   ],
-  note: `<p>Note <code>&lt;=</code> not <code>&lt;</code> in both correct versions: duplicates break the strict BST property, and using <code>&lt;</code> silently accepts them.</p>`
+  note: `<p>Note <code>&lt;=</code>, not <code>&lt;</code>, in both correct versions: duplicates break the strict BST rule, and using <code>&lt;</code> quietly lets them through.</p>`
 },
 {
   slug: "kth-smallest-bst", n: 151, title: "K-th Smallest Value in a BST", difficulty: "medium",
   statement: `<p>Return the k-th smallest value.</p>`,
   approaches: [
     { name: "Full in-order, then index", time: "O(n)", space: "O(n)",
-      note: "Collect everything sorted and take position k−1. Simple, but it walks the whole tree even when k is 1.",
+      note: "Collect every value in sorted order and take position k−1. Simple, but it walks the whole tree even when k is 1.",
       java: `public static int kthSmallest(TreeNode root, int k) {
     List<Integer> values = new ArrayList<>();
     inorder(root, values);
@@ -225,7 +225,7 @@ public static boolean isValid(TreeNode node) {
     inorder(root, values)
     return values[k - 1]` },
     { name: "In-order with an early exit", time: "O(h + k)", space: "O(h)", best: true,
-      note: "Stop the moment the count reaches k. The iterative form makes the early exit natural.",
+      note: "Stop as soon as the count reaches k. The iterative version makes stopping early easy.",
       java: `public static int kthSmallest(TreeNode root, int k) {
     Deque<TreeNode> stack = new ArrayDeque<>();
     TreeNode cur = root;
@@ -250,14 +250,14 @@ public static boolean isValid(TreeNode node) {
         cur = cur.right
     raise ValueError("k is larger than the tree")` }
   ],
-  note: `<p><strong>The follow-up:</strong> "what if the tree is modified often and this is queried constantly?" Store a subtree-size count on every node. Then the k-th smallest is an O(h) descent: compare k with the left subtree's size and go one way or the other.</p>`
+  note: `<p><strong>The follow-up:</strong> "what if the tree changes often and this question is asked all the time?" Store the size of each subtree on its node. Then finding the k-th smallest is an O(h) walk down: compare k with the size of the left subtree and go one way or the other.</p>`
 },
 {
   slug: "lca-bst", n: 152, title: "Lowest Common Ancestor in a BST", difficulty: "easy",
   statement: `<p>Find the deepest node that is an ancestor of both given nodes.</p>`,
   approaches: [
     { name: "Walk until the values split", time: "O(h)", space: "O(1)", best: true,
-      note: "If both targets are smaller, go left; both larger, go right. The first node that sits between them is the split point, and therefore the LCA.",
+      note: "If both targets are smaller, go left; if both are larger, go right. The first node that sits between them is where their paths split, and so it is their lowest common ancestor.",
       java: `public static TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {
     while (root != null) {
         if (p.val < root.val && q.val < root.val)      root = root.left;
@@ -276,15 +276,15 @@ public static boolean isValid(TreeNode node) {
             return root
     return None` }
   ],
-  note: `<p>Much simpler than the general binary-tree LCA, which has to search both subtrees. Here the ordering tells you which way to go, so it is a single O(h) descent with no recursion and no extra space.</p>
-<p>A node counts as its own ancestor: <code>LCA(5, 6)</code> is 5 when 6 sits below 5. The <code>else return root</code> branch is what encodes that.</p>`
+  note: `<p>This is much simpler than the general binary-tree version, which has to search both subtrees. Here the ordering tells you which way to go, so it is one O(h) walk down, with no recursion and no extra space.</p>
+<p>A node counts as its own ancestor: <code>LCA(5, 6)</code> is 5 when 6 sits below 5. The <code>else return root</code> branch is what handles that.</p>`
 },
 {
   slug: "sorted-array-to-bst", n: 153, title: "Sorted Array to a Balanced BST", difficulty: "easy",
   statement: `<p>Build a height-balanced BST from a sorted array.</p>`,
   approaches: [
     { name: "Middle element as the root", time: "O(n)", space: "O(log n)", best: true,
-      note: "Take the middle as the root and recurse on each half. Balance comes free because both halves differ in size by at most one.",
+      note: "Take the middle value as the root, then do the same for each half. Balance comes for free, because the two halves differ in size by at most one.",
       java: `public static TreeNode build(int[] sorted) {
     return build(sorted, 0, sorted.length - 1);
 }
@@ -309,7 +309,7 @@ private static TreeNode build(int[] a, int lo, int hi) {
 
     return helper(0, len(sorted_values) - 1)` }
   ],
-  note: `<p>Inserting the values one at a time instead would produce a completely skewed tree. Every value larger than the last, so every node becomes a right child. That contrast is exactly why the question is asked.</p>
-<p>Passing indices rather than slicing keeps it O(n). Slicing the array at each level would copy O(n) per level and make it O(n log n).</p>`
+  note: `<p>Inserting the values one at a time instead would build a completely lopsided tree: every value is bigger than the last, so every node becomes a right child. That contrast is exactly why the question is asked.</p>
+<p>Passing indices instead of slicing keeps it O(n). Slicing the array at each level would copy O(n) values per level, and make it O(n log n).</p>`
 }
 ]});
