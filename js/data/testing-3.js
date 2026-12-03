@@ -37,9 +37,9 @@ class PaymentClientTest {
                 .isInstanceOf(PaymentTimeoutException.class);
     }
 }</code></pre>
-<p><strong>Why WireMock rather than mocking your own client class:</strong> mocking <code>PaymentClient</code> tests nothing about the actual HTTP layer: serialisation, headers, status-code handling, timeouts, retry configuration and error mapping all go untested. WireMock exercises the real client code against a controlled server, so those are covered.</p>
-<p><strong>The scenarios worth testing that people skip:</strong> a 500 followed by success (does the retry work?), a timeout (is the timeout actually configured?), a 429 with <code>Retry-After</code>, a malformed body, and a connection reset. Those are the failures that occur in production, and they are trivial to simulate here and nearly impossible to trigger against a real sandbox.</p>
-<p><strong>Related tools:</strong> <code>MockRestServiceServer</code> (<code>@RestClientTest</code>) is lighter for pure client tests; <strong>MSW</strong> is the frontend equivalent; and <strong>record and playback</strong> mode lets WireMock capture real responses from a sandbox and replay them: useful for getting realistic fixtures without hand-writing JSON.</p>`
+<p><strong>Why WireMock, rather than mocking your own client class:</strong> mocking <code>PaymentClient</code> tests nothing about the real HTTP layer. Serialisation, headers, handling of status codes, timeouts, retry settings and error mapping all go untested. WireMock runs the real client code against a server you control, so all of those are covered.</p>
+<p><strong>The cases worth testing that people skip:</strong> a 500 followed by a success (does the retry work?), a timeout (is the timeout really set?), a 429 with <code>Retry-After</code>, a broken body, and a connection reset. Those are the failures that happen in production, and they are easy to fake here and nearly impossible to trigger against a real sandbox.</p>
+<p><strong>Related tools:</strong> <code>MockRestServiceServer</code> (<code>@RestClientTest</code>) is lighter for pure client tests; <strong>MSW</strong> is the frontend equivalent; and WireMock's <strong>record and playback</strong> mode captures real responses from a sandbox and replays them, which gives you realistic fixtures without writing JSON by hand.</p>`
 },
 {
   q: "How do you organise tests and keep a large suite fast?",
@@ -58,7 +58,7 @@ class PaymentClientTest {
 &lt;/plugin&gt;
 &lt;plugin&gt;&lt;artifactId&gt;maven-failsafe-plugin&lt;/artifactId&gt;   &lt;!-- *IT.java, runs at verify --&gt;
 &lt;/plugin&gt;</code></pre>
-<p><strong>The biggest win in a Spring codebase is context caching.</strong> Spring caches the application context and reuses it across test classes with <em>identical</em> configuration. Every distinct combination of annotations, properties and mocked beans creates a new context, and each one costs seconds.</p>
+<p><strong>The biggest win in a Spring codebase is context caching.</strong> Spring caches the application context and reuses it across test classes with <em>exactly the same</em> configuration. Every different combination of annotations, properties and mocked beans creates a new context, and each one costs seconds.</p>
 <pre><code>// ✘ Three different contexts = three startups
 @SpringBootTest                                       class A { }
 @SpringBootTest @MockitoBean(OrderService.class)      class B { }
@@ -72,25 +72,25 @@ public abstract class IntegrationTestBase {
     static final PostgreSQLContainer&lt;?&gt; DB = new PostgreSQLContainer&lt;&gt;("postgres:16-alpine");
     static { DB.start(); }                            // singleton container, started once
 }</code></pre>
-<p><strong>Other levers, roughly in order of impact:</strong></p>
+<p><strong>Other things to change, roughly in order of impact:</strong></p>
 <ol>
 <li><strong>Fewer <code>@SpringBootTest</code> classes</strong>: prefer plain unit tests and slice tests. Most logic needs no container at all.</li>
-<li><strong>A singleton Testcontainer</strong> shared across the suite rather than one per class, plus <code>withReuse(true)</code> locally.</li>
-<li><strong>Parallel execution</strong>: but only if tests are genuinely independent; shared database state will surface immediately.</li>
-<li><strong>Split the pipeline</strong>: unit tests on every push, integration on merge, full end-to-end nightly.</li>
-<li><strong>Measure</strong>: surefire reports show the slowest classes; usually a handful dominate the total.</li>
+<li><strong>One shared Testcontainer</strong> for the whole suite instead of one per class, plus <code>withReuse(true)</code> when running locally.</li>
+<li><strong>Running tests in parallel</strong>, but only if they really are independent; shared database state will show up straight away.</li>
+<li><strong>Split the pipeline</strong>: unit tests on every push, integration tests on merge, full end-to-end tests nightly.</li>
+<li><strong>Measure</strong>: surefire reports show the slowest classes, and usually a handful of them take most of the time.</li>
 </ol>
-<p><strong>The target:</strong> under ten minutes to first feedback. Past that, people batch commits and stop running tests locally, which defeats the purpose of having them.</p>`
+<p><strong>The target:</strong> first feedback in under ten minutes. Beyond that, people bundle up commits and stop running tests locally, which defeats the point of having them.</p>`
 },
 {
   q: "What is the difference between verification and validation, and what is a test double taxonomy?",
   level: "beginner", tags: ["terminology", "quality"],
   a: `<ul>
 <li><strong>Verification</strong>: "are we building the product <em>right</em>?" Does the code meet its specification? Unit tests, integration tests, static analysis.</li>
-<li><strong>Validation</strong>: "are we building the <em>right</em> product?" Does it solve the user's actual problem? User acceptance testing, usability testing, A/B tests, and talking to users.</li>
+<li><strong>Validation</strong>: "are we building the <em>right</em> product?" Does it solve the user's real problem? User acceptance testing, usability testing, A/B tests, and talking to users.</li>
 </ul>
-<p>A system can be perfectly verified and completely invalid: flawlessly implementing a feature nobody wanted. That distinction is why "all tests pass" is not the same as "this works".</p>
-<p><strong>Test double taxonomy</strong> (Meszaros), from simplest to most capable:</p>
+<p>A system can be perfectly verified and still completely wrong: a flawless version of a feature nobody wanted. That difference is why "all tests pass" is not the same as "this works".</p>
+<p><strong>The kinds of test double</strong> (Meszaros), from simplest to most capable:</p>
 <table>
 <tr><th>Double</th><th>Behaviour</th><th>Example</th></tr>
 <tr><td><strong>Dummy</strong></td><td>Passed but never used</td><td><code>null</code> to satisfy a signature</td></tr>
@@ -107,7 +107,7 @@ class InMemoryOrderRepository implements OrderRepository {
 }
 // The test reads like the real thing, and it exercises real logic
 // instead of your assumptions about what the repository returns.</code></pre>
-<p><strong>The practical guidance:</strong> the distinction that matters day to day is <em>state</em> verification (assert on the result, prefer this) versus <em>behaviour</em> verification (assert on the interaction, use when there is no observable result, like an email being sent). Over-using mocks couples tests to implementation, so a legitimate refactor breaks a hundred tests that were never checking anything real.</p>`
+<p><strong>The practical advice:</strong> the difference that matters day to day is checking <em>state</em> (assert on the result; prefer this) versus checking <em>behaviour</em> (assert on the interaction; use it when there is no result to look at, such as an email being sent). Using too many mocks ties tests to the implementation, so a perfectly good refactor breaks a hundred tests that were never checking anything real.</p>`
 },
 {
   q: "How do you test error handling, retries and resilience patterns?",
@@ -152,14 +152,14 @@ void opensCircuitAfterRepeatedFailures() {
 
 // 3. Timeout — WireMock with a fixed delay proves the timeout is configured
 stubFor(post("/v1/charges").willReturn(aResponse().withFixedDelay(5000)));</code></pre>
-<p>Asserting that transient failures <em>are</em> retried and permanent ones are <em>not</em>. Retrying a card decline eleven times is a real bug. It wastes time, may trip fraud detection, and delays the user's error message. That test is the one that catches a misconfigured <code>retryOn</code> list.</p>
-<p><strong>Why testing resilience configuration matters:</strong> circuit breakers, retries and timeouts are usually configured in YAML and never exercised until a real outage, at which point you discover the timeout was never applied or the breaker threshold was unreachable. A configuration you have never seen fire is a guess.</p>
-<p>For the whole-system version, mention <strong>chaos testing</strong>: deliberately injecting latency and failures (Chaos Monkey, Litmus, or a Toxiproxy sidecar) against a staging environment to verify the behaviour end to end rather than per unit.</p>`
+<p>Check that temporary failures <em>are</em> retried and permanent ones are <em>not</em>. Retrying a card decline eleven times is a real bug: it wastes time, may set off fraud detection, and delays the error the user sees. That test is the one that catches a wrong <code>retryOn</code> list.</p>
+<p><strong>Why testing resilience settings matters:</strong> circuit breakers, retries and timeouts are usually set in YAML and never exercised until a real outage. Then you discover the timeout was never applied, or the breaker's threshold could never be reached. A setting you have never seen work is a guess.</p>
+<p>For the whole-system version, mention <strong>chaos testing</strong>: deliberately adding delays and failures (Chaos Monkey, Litmus, or a Toxiproxy sidecar) in a staging environment, to check the behaviour end to end instead of one unit at a time.</p>`
 },
 {
   q: "What is snapshot testing and approval testing?",
   level: "advanced", tags: ["techniques"],
-  a: `<p><strong>Approval (golden master) testing</strong> compares output against a previously approved file rather than hand-written assertions. It shines where the expected output is large or tedious to assert field by field.</p>
+  a: `<p><strong>Approval (golden master) testing</strong> compares output with a file that was approved earlier, instead of hand-written assertions. It shines when the expected output is large, or tedious to check field by field.</p>
 <pre><code>@Test
 void generatesInvoicePdfContent() {
     String rendered = invoiceRenderer.renderText(sampleInvoice());
@@ -175,24 +175,24 @@ void orderResponseShapeIsStable() throws Exception {
                      .andReturn().getResponse().getContentAsString();
     Approvals.verifyJson(json);          // any field added/removed/renamed fails the test
 }</code></pre>
-<p><strong>Where it is genuinely valuable:</strong></p>
+<p><strong>Where it is really valuable:</strong></p>
 <ul>
-<li><strong>API response contracts</strong>: a snapshot fails the moment a field is renamed or removed, which is exactly the change that silently breaks consumers.</li>
+<li><strong>API response contracts</strong>: a snapshot fails as soon as a field is renamed or removed, which is exactly the change that quietly breaks consumers.</li>
 <li><strong>Generated output</strong>: reports, emails, CSV exports, SQL produced by a query builder.</li>
-<li><strong>Characterisation tests on legacy code</strong>: capture current behaviour before refactoring, without needing to understand it first. This is arguably its best use.</li>
+<li><strong>Characterisation tests on legacy code</strong>: capture what the code does now before refactoring it, without needing to understand it first. This is probably its best use.</li>
 </ul>
-<p><strong>The dangers, which must be stated:</strong></p>
+<p><strong>The dangers, which you must mention:</strong></p>
 <ul>
-<li><strong>Blind approval.</strong> If the workflow is "test failed, run <code>--update-snapshots</code>, commit", the test verifies nothing. The approval step must be a genuine human review, and the diff must appear in the pull request.</li>
-<li><strong>Non-determinism</strong>: timestamps, UUIDs, map ordering and locale-dependent formatting make snapshots flaky. Scrub them: inject a fixed <code>Clock</code>, use deterministic IDs, and normalise before comparing.</li>
-<li><strong>Over-broad snapshots</strong>: snapshotting a whole page means every unrelated change fails the test, and people stop reading the diffs.</li>
+<li><strong>Approving without looking.</strong> If the routine is "test failed, run <code>--update-snapshots</code>, commit", the test checks nothing. Approval must be a real human review, and the diff must show up in the pull request.</li>
+<li><strong>Unpredictable values</strong>: timestamps, UUIDs, map ordering and locale-dependent formatting make snapshots fail at random. Remove them: inject a fixed <code>Clock</code>, use predictable IDs, and normalise before comparing.</li>
+<li><strong>Snapshots that cover too much</strong>: snapshotting a whole page means every unrelated change fails the test, and people stop reading the diffs.</li>
 </ul>
-<p><strong>The balanced position:</strong> "I use it for contract shape and for pinning legacy behaviour before a refactor. I would not use it as a substitute for explicit assertions about business rules. A snapshot tells you something changed, not whether the result is <em>correct</em>."</p>`
+<p><strong>The balanced position:</strong> "I use it for the shape of contracts, and to pin down legacy behaviour before a refactor. I would not use it instead of explicit assertions about business rules. A snapshot tells you something changed, not whether the result is <em>correct</em>."</p>`
 },
 {
   q: "How do you test observability: logs, metrics and traces?",
   level: "advanced", tags: ["observability", "production"],
-  a: `<p>Observability code is production code, and it fails silently. A metric with the wrong tag or a log missing its correlation ID is only discovered during an incident, which is the worst possible time.</p>
+  a: `<p>Observability code is production code, and it fails silently. A metric with the wrong tag, or a log missing its correlation ID, is only noticed during an incident, which is the worst possible time.</p>
 <pre><code>// Metrics — assert the meter exists with the right name and tags
 @Test
 void recordsOrderPlacedMetric() {
@@ -235,7 +235,7 @@ void neverLogsTheCardNumber() {
     service.pay(paymentWith("4111111111111111"));
     assertThat(appender.list).noneMatch(e -&gt; e.getFormattedMessage().contains("4111"));
 }</code></pre>
-<p><strong>What is worth testing, and why:</strong> metric names and tags (a renamed metric silently breaks every dashboard and alert); tag cardinality (an unbounded tag value can take down Prometheus, not just degrade it); correlation IDs propagating into the MDC and into downstream calls; and (the one people never write) that secrets and PII are <em>not</em> logged.</p>
-<p><strong>A good way to put it:</strong> "Dashboards and alerts are consumers of an interface my code publishes. If I would not rename a public API field without a test failing, I should not be able to rename a metric silently either."</p>`
+<p><strong>What is worth testing, and why:</strong> metric names and tags (a renamed metric quietly breaks every dashboard and alert); the number of tag values (a tag with unlimited values can take Prometheus down, not just slow it); correlation IDs reaching the MDC and downstream calls; and (the test people never write) that secrets and personal data are <em>not</em> logged.</p>
+<p><strong>A good way to put it:</strong> "Dashboards and alerts depend on an interface my code publishes. If I could not rename a public API field without a test failing, I should not be able to quietly rename a metric either."</p>`
 }
 ]);
