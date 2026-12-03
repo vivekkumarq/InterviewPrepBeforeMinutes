@@ -2,7 +2,7 @@ appendTopic("spring-boot", [
 {
   q: "How do you write your own Spring Boot starter?",
   level: "advanced", hot: true, tags: ["autoconfiguration"],
-  a: `<p>A starter is two artefacts by convention: <code>acme-spring-boot-starter</code> (just dependencies) and <code>acme-spring-boot-autoconfigure</code> (the configuration). Small libraries often combine them.</p>
+  a: `<p>By convention, a starter is two artefacts: <code>acme-spring-boot-starter</code> (just the dependencies) and <code>acme-spring-boot-autoconfigure</code> (the configuration). Small libraries often combine them into one.</p>
 <pre><code>// 1. Type-safe properties
 @ConfigurationProperties(prefix = "acme.audit")
 @Validated
@@ -30,14 +30,14 @@ src/main/resources/META-INF/spring/
     org.springframework.boot.autoconfigure.AutoConfiguration.imports
 
 com.acme.audit.AuditAutoConfiguration</code></pre>
-<p><strong>The four rules that make a starter well-behaved:</strong></p>
+<p><strong>The four rules that make a starter behave well:</strong></p>
 <ul>
-<li><strong>Always <code>@ConditionalOnMissingBean</code></strong> so an application can replace your bean without excluding your auto-configuration.</li>
-<li><strong>Provide a property to disable it entirely</strong>: <code>@ConditionalOnProperty</code> with <code>matchIfMissing</code>.</li>
-<li><strong>Add <code>spring-boot-configuration-processor</code></strong> so users get IDE autocompletion and documentation for your properties.</li>
+<li><strong>Always use <code>@ConditionalOnMissingBean</code></strong>, so an application can replace your bean without excluding your whole auto-configuration.</li>
+<li><strong>Offer a property that switches it off completely</strong>: <code>@ConditionalOnProperty</code> with <code>matchIfMissing</code>.</li>
+<li><strong>Add <code>spring-boot-configuration-processor</code></strong>, so users get IDE autocompletion and documentation for your properties.</li>
 <li><strong>Name it <code>xxx-spring-boot-starter</code></strong>: <code>spring-boot-starter-xxx</code> is reserved for the Spring team.</li>
 </ul>
-<p>Use <code>@AutoConfigureAfter</code>/<code>@AutoConfigureBefore</code> when your configuration must see another one's beans, and test with <code>ApplicationContextRunner</code>, which lets you assert exactly which beans appear under which properties.</p>`
+<p>Use <code>@AutoConfigureAfter</code>/<code>@AutoConfigureBefore</code> when your configuration needs to see another one's beans, and test with <code>ApplicationContextRunner</code>, which lets you check exactly which beans appear with which properties.</p>`
 },
 {
   q: "How do you test auto-configuration with ApplicationContextRunner?",
@@ -79,8 +79,8 @@ com.acme.audit.AuditAutoConfiguration</code></pre>
                       .isEqualTo(Duration.ofSeconds(10)));
     }
 }</code></pre>
-<p><strong>Why this is the right tool:</strong> each <code>run()</code> builds a tiny context with exactly the configuration under test, in milliseconds. No <code>@SpringBootTest</code>, no database, no web server. It also lets you assert on <em>failure</em>, which is otherwise awkward, and on conditional back-off behaviour that is the whole point of an auto-configuration.</p>
-<p>Variants: <code>WebApplicationContextRunner</code> and <code>ReactiveWebApplicationContextRunner</code> for web-specific conditions. <code>withClassLoader(new FilteredClassLoader(SomeLib.class))</code> simulates a missing dependency to test <code>@ConditionalOnClass</code>.</p>`
+<p><strong>Why this is the right tool:</strong> each <code>run()</code> builds a tiny context with exactly the configuration being tested, in milliseconds. No <code>@SpringBootTest</code>, no database and no web server. It also lets you test <em>failures</em>, which is otherwise awkward, and the "step aside when the user has their own bean" behaviour that is the whole point of an auto-configuration.</p>
+<p>Variants: <code>WebApplicationContextRunner</code> and <code>ReactiveWebApplicationContextRunner</code> for web-specific conditions. <code>withClassLoader(new FilteredClassLoader(SomeLib.class))</code> pretends a dependency is missing, to test <code>@ConditionalOnClass</code>.</p>`
 },
 {
   q: "What is the difference between application.properties, application.yml and profiles-specific files?",
@@ -103,7 +103,7 @@ logging.level.root: WARN
 spring:
   config.activate.on-profile: dev
 logging.level.com.acme: DEBUG</code></pre>
-<p><strong>Loading order:</strong> <code>application.yml</code> is loaded first, then <code>application-{profile}.yml</code> overrides it. Files <em>outside</em> the jar (in <code>./config/</code> or the working directory) override those inside it, which is how you drop a config file next to a jar without rebuilding.</p>
+<p><strong>Loading order:</strong> <code>application.yml</code> is loaded first, then <code>application-{profile}.yml</code> overrides it. Files <em>outside</em> the jar (in <code>./config/</code> or the working directory) override the ones inside it. That is how you drop a config file next to a jar without rebuilding.</p>
 <table>
 <tr><th></th><th>.properties</th><th>.yml</th></tr>
 <tr><td>Nesting</td><td>Flat, repetitive prefixes</td><td>Hierarchical, less repetition</td></tr>
@@ -112,13 +112,13 @@ logging.level.com.acme: DEBUG</code></pre>
 <tr><td>Whitespace sensitive</td><td>No</td><td><strong>Yes</strong>: a real source of bugs</td></tr>
 <tr><td><code>@PropertySource</code></td><td>Supported</td><td><strong>Not supported</strong></td></tr>
 </table>
-<p><strong>Practical guidance:</strong> use YAML for readability, but keep environment-specific <em>secrets</em> out of both, inject them as environment variables from a secret manager. Prefer <code>@ConfigurationProperties</code> over scattered <code>@Value</code> so configuration is validated and typed, and remember that if both a <code>.properties</code> and a <code>.yml</code> exist, <code>.properties</code> wins.</p>
+<p><strong>Practical advice:</strong> use YAML because it is easier to read, but keep secrets for each environment out of both, and pass them in as environment variables from a secret manager. Prefer <code>@ConfigurationProperties</code> over <code>@Value</code> scattered around, so configuration is checked and typed. And remember that if both a <code>.properties</code> and a <code>.yml</code> file exist, <code>.properties</code> wins.</p>
 <p>Spring Boot 2.4+ also supports <code>spring.config.import</code> for pulling in extra files, Vault, Consul or Kubernetes ConfigMaps.</p>`
 },
 {
   q: "How does Spring Boot logging work and how do you configure it?",
   level: "beginner", tags: ["logging", "production"],
-  a: `<p>Spring Boot uses <strong>SLF4J</strong> as the facade and <strong>Logback</strong> as the default implementation, with bridges that route JUL, Log4j and Commons Logging through the same pipeline.</p>
+  a: `<p>Spring Boot uses <strong>SLF4J</strong> as the front-facing API and <strong>Logback</strong> as the default implementation, with bridges that send JUL, Log4j and Commons Logging through the same pipeline.</p>
 <pre><code>logging:
   level:
     root: INFO
@@ -142,11 +142,11 @@ public class OrderService {
 }</code></pre>
 <p><strong>Practices that matter in production:</strong></p>
 <ul>
-<li><strong>Structured JSON logging</strong> (logstash-logback-encoder) so fields are queryable in ELK/Loki rather than parsed from prose.</li>
-<li><strong>MDC for correlation</strong>: put <code>traceId</code>, <code>userId</code> and <code>tenantId</code> in the MDC and include them in the pattern, so one request is traceable across every line. Micrometer Tracing populates these automatically.</li>
-<li><strong>Change levels without a restart</strong>: <code>POST /actuator/loggers/com.acme {"configuredLevel":"DEBUG"}</code>. Invaluable during an incident.</li>
-<li><strong>Never log secrets or PII</strong>: tokens, passwords, card numbers, full request bodies. Watch out for <code>toString()</code> on entities.</li>
-<li><strong>Guard expensive calls</strong>: <code>if (log.isDebugEnabled())</code> only when building the argument is costly; parameterised logging already avoids the common case.</li>
+<li><strong>Structured JSON logging</strong> (logstash-logback-encoder), so you can query fields in ELK/Loki instead of picking them out of sentences.</li>
+<li><strong>MDC for correlation</strong>: put <code>traceId</code>, <code>userId</code> and <code>tenantId</code> in the MDC and include them in the pattern, so you can follow one request across every line. Micrometer Tracing fills these in automatically.</li>
+<li><strong>Change log levels without a restart</strong>: <code>POST /actuator/loggers/com.acme {"configuredLevel":"DEBUG"}</code>. Extremely useful during an incident.</li>
+<li><strong>Never log secrets or personal data</strong>: tokens, passwords, card numbers, full request bodies. Watch out for <code>toString()</code> on entities.</li>
+<li><strong>Guard expensive calls</strong> with <code>if (log.isDebugEnabled())</code>, but only when building the argument is costly; parameterised logging already handles the common case.</li>
 </ul>`
 },
 {
@@ -181,15 +181,15 @@ class PaymentConfig { }</code></pre>
     gateway:
       api-key: \${PAYMENT_API_KEY}          # from the environment, never committed
     allowed-currencies: [INR, USD]</code></pre>
-<p><strong>Why this beats scattered <code>@Value</code>:</strong></p>
+<p><strong>Why this beats <code>@Value</code> scattered around:</strong></p>
 <ul>
-<li><strong>Fails fast at startup</strong>: a missing or invalid property stops the deployment instead of failing at 2am on the first request that reads it.</li>
-<li><strong>Type-safe and immutable</strong> with records; no strings to typo at every usage site.</li>
-<li><strong>Relaxed binding</strong>: kebab-case, camelCase and <code>SCREAMING_SNAKE</code> environment variables all bind, which is what makes container configuration painless.</li>
-<li><strong>Rich conversions</strong>: <code>Duration</code>, <code>DataSize</code>, enums, <code>List</code>, <code>Map</code> and nested objects out of the box.</li>
-<li><strong>IDE autocompletion</strong> via <code>spring-boot-configuration-processor</code>.</li>
+<li><strong>Fails fast at startup</strong>: a missing or invalid property stops the deployment, instead of failing at 2am on the first request that reads it.</li>
+<li><strong>Typed and unchangeable</strong> when you use records; no strings to mistype everywhere they are used.</li>
+<li><strong>Relaxed binding</strong>: kebab-case, camelCase and <code>SCREAMING_SNAKE</code> environment variables all work, which makes configuring containers painless.</li>
+<li><strong>Lots of conversions built in</strong>: <code>Duration</code>, <code>DataSize</code>, enums, <code>List</code>, <code>Map</code> and nested objects out of the box.</li>
+<li><strong>IDE autocompletion</strong> through <code>spring-boot-configuration-processor</code>.</li>
 </ul>
-<p>Constructor binding (automatic for records) makes the properties object genuinely immutable, so nothing can mutate configuration at runtime.</p>`
+<p>Constructor binding (automatic for records) makes the properties object truly immutable, so nothing can change the configuration while the app is running.</p>`
 },
 {
   q: "How do you customise the Jackson ObjectMapper in Spring Boot?",
@@ -220,8 +220,8 @@ public record OrderDto(
         @JsonFormat(shape = STRING, pattern = "yyyy-MM-dd") LocalDate placedOn,
         @JsonIgnore String internalNote,
         @JsonInclude(NON_EMPTY) List&lt;String&gt; tags) { }</code></pre>
-<p><strong>Why customise rather than define your own <code>ObjectMapper</code> bean:</strong> replacing it wholesale discards Spring Boot's carefully assembled configuration, module registration, parameter names, the <code>JavaTimeModule</code>, and consistency with the rest of the framework. <code>Jackson2ObjectMapperBuilderCustomizer</code> layers on top instead.</p>
-<p><strong>Two things that bite in practice:</strong> keeping <code>fail-on-unknown-properties</code> <em>disabled</em> is what lets a producer add a field without breaking every consumer (the tolerant reader principle). And serialising <code>BigDecimal</code> money as a JSON number can lose precision in JavaScript clients: serialise as a string, or send minor units as an integer.</p>`
+<p><strong>Why customise it instead of defining your own <code>ObjectMapper</code> bean:</strong> replacing it completely throws away the configuration Spring Boot has carefully put together: module registration, parameter names, the <code>JavaTimeModule</code>, and consistency with the rest of the framework. <code>Jackson2ObjectMapperBuilderCustomizer</code> adds your changes on top instead.</p>
+<p><strong>Two things that bite in practice:</strong> keeping <code>fail-on-unknown-properties</code> <em>turned off</em> is what lets a producer add a field without breaking every consumer (the tolerant reader rule). And sending <code>BigDecimal</code> money as a JSON number can lose precision in JavaScript clients, so send it as a string, or as an integer in the smallest unit.</p>`
 },
 {
   q: "How do you implement file upload and download in Spring Boot?",
@@ -256,15 +256,15 @@ public ResponseEntity&lt;Resource&gt; download(@PathVariable String id) {
                     ContentDisposition.attachment().filename(doc.name(), UTF_8).toString())
             .body(new InputStreamResource(doc.stream()));             // streamed, not buffered
 }</code></pre>
-<p><strong>The security points that matter, and are the real content of this question:</strong></p>
+<p><strong>The security points that matter, and are the real substance of this question:</strong></p>
 <ul>
-<li><strong>Path traversal</strong>: a filename of <code>../../etc/passwd</code>. Never use the client filename for the stored path; generate your own.</li>
-<li><strong>Content-type spoofing</strong>: the declared type is client-controlled. Sniff the actual bytes.</li>
-<li><strong>Size limits</strong> at the framework <em>and</em> reverse proxy, or an upload becomes a denial of service.</li>
-<li><strong>Do not call <code>getBytes()</code></strong> on a large upload. It loads the whole file into heap. Stream it.</li>
-<li><strong>Serve downloads with <code>Content-Disposition: attachment</code></strong> so an uploaded HTML file cannot execute as stored XSS on your domain.</li>
+<li><strong>Path traversal</strong>: a filename like <code>../../etc/passwd</code>. Never use the client's filename for the stored path; make your own.</li>
+<li><strong>Faked content types</strong>: the client decides what type it declares. Check the actual bytes.</li>
+<li><strong>Size limits</strong> in the framework <em>and</em> the reverse proxy, or an upload becomes a denial of service.</li>
+<li><strong>Do not call <code>getBytes()</code></strong> on a large upload. It loads the whole file into memory. Stream it instead.</li>
+<li><strong>Serve downloads with <code>Content-Disposition: attachment</code></strong>, so an uploaded HTML file cannot run as stored XSS on your domain.</li>
 </ul>
-<p>At scale, prefer <strong>pre-signed URLs</strong> so clients upload directly to S3 and the file never transits your service at all.</p>`
+<p>At scale, prefer <strong>pre-signed URLs</strong>, so clients upload straight to S3 and the file never passes through your service at all.</p>`
 },
 {
   q: "What are the Spring Boot Actuator health indicators and Kubernetes probes?",
@@ -301,9 +301,9 @@ startupProbe:                       # JVM apps boot slowly — prevents restart 
   httpGet: { path: /actuator/health/liveness, port: 9090 }
   failureThreshold: 30
   periodSeconds: 5</code></pre>
-<p><strong>The mistake that causes outages:</strong> including the database in the <strong>liveness</strong> probe. When the database has a brief hiccup, every pod reports unhealthy, Kubernetes restarts all of them at once, and a recoverable blip becomes a full outage: restarting your pod does not fix someone else's database.</p>
-<p>Liveness answers "is this process wedged and beyond recovery?": cheap and local. Readiness answers "should I receive traffic right now?": may check dependencies, because removing a pod from load balancing is safe and reversible.</p>
-<p>Spring Boot also flips readiness to <code>OUT_OF_SERVICE</code> automatically during graceful shutdown, so traffic stops arriving before the application stops accepting it.</p>`
+<p><strong>The mistake that causes outages:</strong> including the database in the <strong>liveness</strong> probe. When the database has a short hiccup, every pod reports unhealthy, Kubernetes restarts all of them at once, and a blip you could have recovered from becomes a full outage. Restarting your pod does not fix someone else's database.</p>
+<p>Liveness answers "is this process stuck beyond recovery?" and should be cheap and local. Readiness answers "should I get traffic right now?" and may check dependencies, because taking a pod out of load balancing is safe and reversible.</p>
+<p>Spring Boot also switches readiness to <code>OUT_OF_SERVICE</code> automatically during graceful shutdown, so traffic stops arriving before the application stops accepting it.</p>`
 },
 {
   q: "How do you expose custom metrics with Micrometer?",
@@ -344,8 +344,8 @@ public Report generate(Long id) { ... }</code></pre>
   endpoints.web.exposure.include: health,info,prometheus
   metrics.tags.application: \${spring.application.name}
   metrics.distribution.percentiles-histogram.http.server.requests: true</code></pre>
-<p><strong>The critical rule about tags:</strong> every distinct tag combination creates a new time series. Tagging with a user ID, order ID, email or full URL path causes <strong>cardinality explosion</strong>. It will take down your Prometheus server, not just make it slow. Tag with bounded values only: status, endpoint template, provider, region.</p>
-<p><strong>What to measure:</strong> business events (orders placed, payments failed), the RED metrics per endpoint (rate, errors, duration), and saturation signals (queue depth, pool usage). Alert on p95/p99 latency and error rate, never on averages, which hide exactly the users having a bad time.</p>`
+<p><strong>The critical rule about tags:</strong> every different combination of tag values creates a new time series. Tagging with a user ID, order ID, email or full URL path causes a <strong>cardinality explosion</strong>. It will take down your Prometheus server, not just slow it down. Only use tags with a small, fixed set of values: status, endpoint template, provider, region.</p>
+<p><strong>What to measure:</strong> business events (orders placed, payments failed), the RED metrics for each endpoint (rate, errors, duration), and signs of saturation (queue depth, pool usage). Alert on p95/p99 latency and error rate, never on averages, which hide exactly the users who are having a bad time.</p>`
 },
 {
   q: "How do you handle CORS, filters and interceptors in Spring Boot?",
@@ -386,7 +386,7 @@ class WebConfig implements WebMvcConfigurer {
         r.addInterceptor(timingInterceptor).addPathPatterns("/api/**");
     }
 }</code></pre>
-<p><strong>The MDC cleanup in a <code>finally</code> block is not optional</strong>: pooled request threads are reused, so a leaked MDC value attaches the previous request's correlation ID (or worse, tenant ID) to the next one.</p>
-<p><strong>CORS ordering trap:</strong> when Spring Security is on the classpath, its filter chain runs before MVC, so <code>@CrossOrigin</code> alone is not enough. The preflight <code>OPTIONS</code> is rejected as unauthenticated. Enable CORS on the security chain (<code>http.cors(...)</code>) with a <code>CorsConfigurationSource</code> bean. That is the classic "works in Postman, fails in the browser" bug.</p>`
+<p><strong>Clearing the MDC in a <code>finally</code> block is not optional</strong>: request threads are pooled and reused, so a leftover MDC value attaches the previous request's correlation ID (or worse, tenant ID) to the next request.</p>
+<p><strong>The CORS ordering trap:</strong> when Spring Security is on the classpath, its filter chain runs before MVC, so <code>@CrossOrigin</code> on its own is not enough: the preflight <code>OPTIONS</code> request is rejected as not logged in. Turn on CORS in the security chain (<code>http.cors(...)</code>) with a <code>CorsConfigurationSource</code> bean. That is the classic "works in Postman, fails in the browser" bug.</p>`
 }
 ]);
