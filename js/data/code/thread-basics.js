@@ -1,5 +1,5 @@
 registerCode("thread-basics", {
-intro: `<p>A thread is an independent path of execution inside one process. Threads share memory, which is what makes them fast to coordinate and dangerous to get wrong.</p>
+intro: `<p>A thread is a separate line of execution inside one process. Threads share memory, which makes them quick to coordinate, and dangerous to get wrong.</p>
 <table>
 <tr><th>Concept</th><th>Java</th><th>Python</th></tr>
 <tr><td>Start one</td><td><code>new Thread(runnable).start()</code></td><td><code>threading.Thread(target=fn).start()</code></td></tr>
@@ -8,15 +8,15 @@ intro: `<p>A thread is an independent path of execution inside one process. Thre
 <tr><td>Cheap threads</td><td><strong>Virtual threads</strong> (21+)</td><td><code>asyncio</code> tasks</td></tr>
 <tr><td>True CPU parallelism</td><td>Yes</td><td><strong>No: the GIL.</strong> Use <code>multiprocessing</code></td></tr>
 </table>
-<p><strong>Python's Global Interpreter Lock</strong> allows only one thread to execute bytecode at a time. Threads still help for I/O, because the lock is released while waiting on the network or disk, but they will not use more than one core for computation. That is the single most important difference between the two languages here, and it decides which tool you reach for.</p>
-<p><strong>Threads are expensive in Java</strong> (roughly 1 MB of stack each) so you pool them. Java 21's virtual threads change that: they start at a few hundred bytes and you create one per task without a pool.</p>`,
+<p><strong>Python's Global Interpreter Lock</strong> lets only one thread run Python code at a time. Threads still help with I/O, because the lock is released while waiting on the network or disk, but they will not use more than one core for calculation. That is the most important difference between the two languages here, and it decides which tool you reach for.</p>
+<p><strong>Threads are expensive in Java</strong> (roughly 1 MB of stack each), so you keep them in a pool. Java 21's virtual threads change that: each starts at a few hundred bytes, and you create one per task with no pool.</p>`,
 questions: [
 {
   slug: "first-threads", n: 157, title: "Your First Threads", difficulty: "easy",
   statement: `<p>Start several threads, have each do some work, and wait for all of them to finish.</p>`,
   approaches: [
     { name: "Raw threads with join", time: "—", space: "O(threads)",
-      note: "Fine for a handful of long-lived threads. Creating one per task does not scale, each carries an OS thread and about a megabyte of stack.",
+      note: "Fine for a handful of threads that live a long time. Creating one per task does not scale, because each one uses an OS thread and about a megabyte of stack.",
       java: `public static void main(String[] args) throws InterruptedException {
     List<Thread> threads = new ArrayList<>();
     for (int i = 0; i < 5; i++) {
@@ -44,7 +44,7 @@ def main() -> None:
         t.join()
     print("all done")` },
     { name: "Virtual threads (Java 21+)", time: "—", space: "~hundreds of bytes each",
-      note: "One virtual thread per task, no pool. When it blocks on I/O the JVM unmounts it from its carrier thread, so blocking stops costing an OS thread.",
+      note: "One virtual thread per task, and no pool. When it waits on I/O, the JVM takes it off its carrier thread, so waiting no longer ties up an OS thread.",
       java: `try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
     for (int i = 0; i < 10_000; i++) {
         int id = i;
@@ -64,15 +64,15 @@ async def main() -> None:
 
 asyncio.run(main())` }
   ],
-  note: `<p><strong>Call <code>start()</code>, never <code>run()</code>.</strong> <code>run()</code> executes the body on the current thread. The code works, produces the right output, and is completely single-threaded. It is the most common beginner bug precisely because nothing looks wrong.</p>
-<p>Name your threads. A dump full of <code>Thread-7</code> tells you nothing when you are debugging a hang at 3am.</p>`
+  note: `<p><strong>Call <code>start()</code>, never <code>run()</code>.</strong> <code>run()</code> runs the code on the current thread. It works, prints the right output, and is completely single-threaded. It is the most common beginner bug exactly because nothing looks wrong.</p>
+<p>Name your threads. A thread dump full of <code>Thread-7</code> tells you nothing when you are debugging a hang at 3am.</p>`
 },
 {
   slug: "thread-pool", n: 158, title: "The Thread Pool", difficulty: "easy",
   statement: `<p>Run many short tasks without creating a thread for each one.</p>`,
   approaches: [
     { name: "Fixed pool", time: "—", space: "O(pool size)", best: true,
-      note: "Reuses a fixed set of threads and queues the rest. Always shut it down: pool threads are non-daemon in Java and will keep the JVM alive forever.",
+      note: "Reuses a fixed set of threads and queues the remaining tasks. Always shut it down: in Java, pool threads are not daemon threads, so they keep the JVM running forever.",
       java: `ExecutorService pool = Executors.newFixedThreadPool(8);
 try {
     List<Future<Integer>> futures = new ArrayList<>();
@@ -94,7 +94,7 @@ with ThreadPoolExecutor(max_workers=8) as pool:        # closes on exit
     for f in futures:
         print(f.result())                              # blocks until ready` },
     { name: "Sizing it deliberately", time: "—", space: "O(pool size)",
-      note: "The right size depends entirely on what the tasks do. Guessing is how you end up with a pool that is simultaneously too big for the database and too small for the CPU.",
+      note: "The right size depends entirely on what the tasks do. Guessing is how you end up with a pool that is too big for the database and too small for the CPU at the same time.",
       java: `int cores = Runtime.getRuntime().availableProcessors();
 
 // CPU-bound: one thread per core. More just adds context switching.
@@ -118,15 +118,15 @@ cpu = ProcessPoolExecutor(max_workers=cores)
 from concurrent.futures import ThreadPoolExecutor
 io = ThreadPoolExecutor(max_workers=32)` }
   ],
-  note: `<p><strong>Use a bounded queue.</strong> <code>Executors.newFixedThreadPool</code> uses an unbounded <code>LinkedBlockingQueue</code>, so under overload it queues until the heap is exhausted rather than pushing back. A bounded queue plus <code>CallerRunsPolicy</code> makes the submitter slow down, which is real backpressure.</p>
-<p>Two shutdown methods: <code>shutdown()</code> stops accepting new work and lets running tasks finish; <code>shutdownNow()</code> interrupts them. Call the first, wait, then the second.</p>`
+  note: `<p><strong>Use a queue with a size limit.</strong> <code>Executors.newFixedThreadPool</code> uses an unlimited <code>LinkedBlockingQueue</code>, so under overload it keeps queueing until the heap runs out, instead of pushing back. A limited queue plus <code>CallerRunsPolicy</code> makes whoever submits work slow down, which is real backpressure.</p>
+<p>There are two shutdown methods: <code>shutdown()</code> stops accepting new work and lets running tasks finish; <code>shutdownNow()</code> interrupts them. Call the first, wait, then call the second.</p>`
 },
 {
   slug: "race-condition", n: 159, title: "Race Condition: Lost Updates", difficulty: "medium",
   statement: `<p>Two threads each increment a shared counter a million times. Why is the total not two million?</p>`,
   approaches: [
     { name: "Unsynchronised counter", time: "—", space: "O(1)",
-      note: "BROKEN. count++ is three operations: read, add, write. Two threads can read the same value, both add one, and both write back the same result. One increment vanishes.",
+      note: "BROKEN. count++ is three steps: read, add, write. Two threads can read the same value, both add one, and both write back the same result, so one increment disappears.",
       java: `class Counter {
     private int count = 0;
 
@@ -144,7 +144,7 @@ io = ThreadPoolExecutor(max_workers=32)` }
     def increment(self) -> None:
         self.count += 1   # also read-modify-write, also not atomic` },
     { name: "volatile alone", time: "—", space: "O(1)",
-      note: "STILL BROKEN, and this is the trap. volatile fixes VISIBILITY (other threads see the latest value) but does nothing for ATOMICITY. The read-add-write can still interleave.",
+      note: "STILL BROKEN, and this is the trap. volatile fixes VISIBILITY (other threads see the latest value), but does nothing for ATOMICITY: the read, add and write of two threads can still interleave.",
       java: `private volatile int count = 0;
 
 public void increment() {
@@ -155,7 +155,7 @@ public void increment() {
       python: `# Python has no volatile. The GIL makes individual bytecodes atomic,
 # but += compiles to several, so the same interleaving happens.` },
     { name: "Atomic or lock", time: "—", space: "O(1)", best: true,
-      note: "An atomic uses a compare-and-swap loop in hardware. No lock, no blocking. A lock is the general answer when several fields must change together.",
+      note: "An atomic uses a compare-and-swap loop in hardware: no lock, no blocking. A lock is the general answer when several fields must change together.",
       java: `// Lock-free, and the right choice for a single counter
 AtomicInteger count = new AtomicInteger();
 count.incrementAndGet();
@@ -194,7 +194,7 @@ class Counter:
 counter = itertools.count()
 next(counter)` }
   ],
-  note: `<p><strong>Why the bug is intermittent:</strong> the interleaving needs both threads inside the same three instructions at once. On one core with light load it may never happen; under production load it happens constantly. That is why "it worked on my machine" is worthless evidence for concurrency.</p>
-<p>Always release a lock in a <code>finally</code> block. An exception inside the critical section otherwise leaves it held forever, and every other thread hangs.</p>`
+  note: `<p><strong>Why the bug only shows up sometimes:</strong> it needs both threads to be inside the same three steps at the same moment. On one core with little load it may never happen; under production load it happens all the time. That is why "it worked on my machine" proves nothing for concurrency.</p>
+<p>Always release a lock in a <code>finally</code> block. Otherwise an exception inside the locked section leaves the lock held forever, and every other thread hangs.</p>`
 }
 ]});
