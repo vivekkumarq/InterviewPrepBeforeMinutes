@@ -3,7 +3,7 @@ appendTopic("system-design", [
   q: "How do you structure the first ten minutes of a system design interview?",
   level: "beginner", hot: true, tags: ["system-design", "framework", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Flipkart", "Adobe", "Walmart", "Goldman Sachs"],
-  a: `<p>The failure mode is jumping straight to boxes and arrows. Design rounds are graded on <em>process</em>, and a visible structure is most of the signal.</p>
+  a: `<p>The usual mistake is jumping straight to boxes and arrows. Design rounds are marked on <em>process</em>, and a clear structure is most of what the interviewer is looking for.</p>
 <table>
 <tr><th>Minutes</th><th>Phase</th><th>What you produce</th></tr>
 <tr><td>0–5</td><td><strong>Requirements</strong></td><td>Functional list, non-functional targets, explicit out-of-scope</td></tr>
@@ -44,13 +44,13 @@ Same-DC RTT    ~0.5 ms     Cross-continent  ~150 ms
 <tr><td>Name the trade-off for every choice</td><td>"SQL, because I need transactions here; I would accept the sharding work later"</td></tr>
 <tr><td>Say what you would monitor</td><td>Very few candidates do, and it reads as production experience</td></tr>
 </table>
-<p><strong>The most common losing move</strong> is designing for a billion users when asked for a million: over-engineering is judged as harshly as under-engineering. Start with one service, one database, one cache. Add a component only when you have named the specific bottleneck that forces it. "I'd begin with a single Postgres; at roughly 10k writes per second I'd expect to shard, and here is the key I'd shard on" is a much stronger answer than opening with a distributed everything.</p>`
+<p><strong>The most common way to lose</strong> is designing for a billion users when asked for a million: over-engineering is judged as harshly as under-engineering. Start with one service, one database and one cache. Add a component only once you have named the specific bottleneck that forces it. "I'd start with a single Postgres; at around 10k writes a second I'd expect to shard, and here is the key I'd shard on" is a much stronger answer than opening with everything distributed.</p>`
 },
 {
   q: "Design a URL shortener, end to end",
   level: "advanced", hot: true, tags: ["system-design", "case-study", "must-know"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Flipkart", "Uber", "Walmart"],
-  a: `<p>The classic opener. It looks trivial and every interesting decision hides in the details.</p>
+  a: `<p>The classic opener. It looks trivial, but every interesting decision is hiding in the details.</p>
 <pre><code>// 1. REQUIREMENTS
 Functional:     shorten(longUrl) -> shortUrl;  GET /{code} -> 301/302 redirect
                 optional: custom alias, expiry, click analytics
@@ -118,13 +118,13 @@ base62 = [a-zA-Z0-9] -> 62 characters
 //                    every region and keep writes in one. Perfect fit.
 // Hot key?           One viral link overwhelms a shard -> the CDN and local
 //                    in-process caches absorb it before it reaches the store.</code></pre>
-<p>The mapping is <em>immutable</em>. That one property removes cache invalidation, makes replicas always correct, and is why this system scales so gracefully compared with anything that supports updates.</p>`
+<p>A short code's target <em>never changes</em>. That one property removes cache invalidation and keeps replicas always correct, and it is why this system scales so smoothly compared with anything that allows updates.</p>`
 },
 {
   q: "How do you make a distributed system resilient: timeouts, retries, circuit breakers and backpressure?",
   level: "advanced", hot: true, tags: ["resilience", "system-design", "microservices", "must-know"],
   companies: ["Amazon", "Netflix", "Uber", "Microsoft", "Goldman Sachs", "Flipkart", "Walmart", "SAP"],
-  a: `<p>Every remote call can be slow, fail, or succeed after you gave up. Resilience is the set of defaults that stop one slow dependency from taking down everything upstream.</p>
+  a: `<p>Every remote call can be slow, can fail, or can succeed after you have given up waiting. Resilience is the set of defaults that stop one slow dependency from bringing down everything that calls it.</p>
 <table>
 <tr><th>Mechanism</th><th>Protects against</th><th>The detail that matters</th></tr>
 <tr><td><strong>Timeout</strong></td><td>A hung dependency exhausting your threads</td><td>Every call needs one. A missing timeout is the single most common outage cause</td></tr>
@@ -183,6 +183,6 @@ gateway 1000ms -> A 800ms -> B 500ms -> C 300ms
 <tr><td>Queue growing without limit</td><td>Bounded queue with an explicit rejection policy</td></tr>
 <tr><td>Recovery overwhelms a restarted service</td><td>Gradual ramp-up, health-check-gated traffic</td></tr>
 </table>
-<p>Degrade, do not fail. A product page that shows the item without live stock is far better than a 500. Decide up front which dependencies are <em>critical</em> (no order without payment) and which are <em>optional</em> (recommendations, reviews), then wire a fallback for every optional one and let the critical ones fail loudly.</p>`
+<p>Degrade; do not fail. A product page that shows the item without live stock is far better than a 500 error. Decide up front which dependencies are <em>critical</em> (no order without payment) and which are <em>optional</em> (recommendations, reviews). Then give every optional one a fallback, and let the critical ones fail loudly.</p>`
 }
 ]);

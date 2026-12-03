@@ -99,13 +99,13 @@ appendTopic("system-design", [
   q: "Design a file storage and sharing service like Google Drive or Dropbox",
   level: "advanced", hot: true, tags: ["storage", "sync", "chunking", "must-know"],
   companies: ["Google", "Microsoft", "Amazon", "Dropbox", "Atlassian", "Flipkart", "Adobe"],
-  a: `<p><strong>Clarify first.</strong> Users upload files from web, desktop and mobile; files sync across a user's devices; files can be shared with other users. Scale: 50 million users, 10 million active daily, average 200 files and 2 GB stored per user. Files up to 10 GB.</p>
+  a: `<p><strong>Clarify first.</strong> Users upload files from the web, desktop and mobile; files sync across all of a user's devices; and files can be shared with other users. Scale: 50 million users, 10 million active each day, and on average 200 files and 2 GB stored per user. Files can be up to 10 GB.</p>
 <pre><code>ESTIMATES
   Storage: 50M users × 2 GB              = 100 PB   (before deduplication)
   Uploads: 10M daily users × 5 files/day = 50M uploads/day ≈ 600/s, peaks ~2,000/s
   Metadata: 50M × 200 files              = 10 billion file records
   -&gt; Bytes and metadata have totally different shapes. Store them separately.</code></pre>
-<p><strong>The key idea: split every file into chunks</strong> (say 4 MB each), identify each chunk by the hash of its content, and store chunks in object storage. A file becomes a list of chunk hashes.</p>
+<p><strong>The key idea: split every file into chunks</strong> (say 4 MB each), name each chunk by the hash of its contents, and keep the chunks in object storage. A file then becomes a list of chunk hashes.</p>
 <pre><code>report.pdf (10 MB)  -&gt;  chunk A (4 MB)  sha256 = 9f2c…
                         chunk B (4 MB)  sha256 = 41ab…
                         chunk C (2 MB)  sha256 = e07d…
@@ -143,15 +143,15 @@ Why chunks win:
 <tr><td>Sharing</td><td>ACL rows: (file or folder, user, role)</td><td>Permissions inherit down the folder tree; check on every access</td></tr>
 <tr><td>Downloads</td><td>Pre-signed URLs, via a CDN for popular shared files</td><td>App servers stay out of the data path</td></tr>
 </table>
-<p><strong>Conflicts:</strong> two devices edit the same file offline. Both upload new versions based on version 3. The server accepts the first as version 4, and the second commit fails its version check. Rather than merging binary files, Dropbox-style systems keep both: the second becomes "report (Asha's conflicted copy).pdf". Simple, and no data is lost.</p>
-<p><strong>Deletes and garbage:</strong> deleting a file only removes the metadata reference. A background job counts references to each chunk and deletes chunks nobody points to, after a delay so that "restore from trash" still works.</p>
-<p><strong>Security notes worth adding:</strong> cross-user dedup can leak whether someone else has a given file (upload it and see if it was "instant"). Many systems dedup only within one user's account for that reason. Encrypt chunks at rest; for end-to-end encryption, dedup across users is impossible by design.</p>`
+<p><strong>Conflicts:</strong> two devices edit the same file while offline, and both upload new versions based on version 3. The server accepts the first as version 4, and the second one fails its version check. Instead of trying to merge binary files, Dropbox-style systems keep both: the second becomes "report (Asha's conflicted copy).pdf". It is simple, and no data is lost.</p>
+<p><strong>Deletes and clean-up:</strong> deleting a file only removes the metadata that points to it. A background job counts how many files point to each chunk, and deletes chunks nothing points to, after a delay so that "restore from trash" still works.</p>
+<p><strong>Security notes worth adding:</strong> sharing chunks between users can reveal whether someone else has a particular file (upload it and see whether the upload was "instant"). For that reason, many systems only share chunks within one user's account. Encrypt chunks at rest; with end-to-end encryption, sharing chunks between users is impossible by design.</p>`
 },
 {
   q: "Design a metrics and monitoring system like Prometheus or Datadog",
   level: "advanced", tags: ["observability", "time-series", "alerting", "storage"],
   companies: ["Datadog", "Uber", "Amazon", "Microsoft", "Atlassian", "Flipkart", "Grafana"],
-  a: `<p><strong>Requirements.</strong> Collect metrics (CPU, request rate, latency, error counts) from 10,000 hosts, each exposing about 1,000 time series, every 10 seconds. Show dashboards over any time range and alert within a minute when something crosses a threshold. Keep full detail for 15 days and summaries for a year.</p>
+  a: `<p><strong>Requirements.</strong> Collect metrics (CPU, request rate, latency, error counts) from 10,000 hosts, each exposing about 1,000 time series, every 10 seconds. Show dashboards over any time range, and alert within a minute when something crosses a threshold. Keep full detail for 15 days and summaries for a year.</p>
 <pre><code>ESTIMATES
   Series:   10,000 hosts × 1,000         = 10 million active time series
   Samples:  10M / 10 s                   = 1 million samples/s written
@@ -174,14 +174,14 @@ rate(http_requests_total{status="500"}[5m])     # errors per second, last 5 minu
 <tr><td><strong>Query</strong></td><td>Fan out to the shards holding the matching series, aggregate, return. Cache recent dashboard queries</td></tr>
 <tr><td><strong>Alerting</strong></td><td>A separate evaluator runs rules every 30 seconds against recent data, with a <code>for: 5m</code> condition to avoid flapping, then routes to on-call with de-duplication and grouping</td></tr>
 </table>
-<p><strong>The biggest real-world problem: cardinality.</strong> Every unique combination of label values is a new series. One developer adds <code>user_id</code> as a label, and 10 million users turns one metric into 10 million series overnight. Memory explodes and queries crawl.</p>
+<p><strong>The biggest real-world problem: cardinality.</strong> Every unique combination of label values is a new series. One developer adds <code>user_id</code> as a label, and with 10 million users, one metric becomes 10 million series overnight. Memory use explodes and queries crawl.</p>
 <pre><code>GOOD labels: small, fixed sets     service, endpoint, status, region, method
 BAD labels:  unbounded values      user_id, order_id, full URL with ids, email
              -&gt; those belong in LOGS or TRACES, not metrics
 
 Defence: per-tenant limits on active series, and reject or drop new
 series above the limit with a clear error.</code></pre>
-<p><strong>Reliability of the monitor itself:</strong> the monitoring system must not share a failure with what it monitors. Run it in a separate cluster, and add a "dead man's switch": an alert that fires constantly, routed to an external service that pages you if it ever <em>stops</em> arriving. Otherwise a dead monitoring system looks exactly like a healthy, quiet night.</p>
-<p><strong>Summary:</strong> "Label-based time series, a queue in front of sharded time-series storage with heavy compression, downsampling for long retention, a separate alert evaluator, and strict cardinality limits, because unbounded labels are what actually break these systems."</p>`
+<p><strong>Keeping the monitor itself reliable:</strong> the monitoring system must not fail together with what it watches. Run it in a separate cluster, and add a "dead man's switch": an alert that fires all the time, sent to an outside service that pages you if it ever <em>stops</em> arriving. Otherwise a dead monitoring system looks exactly like a healthy, quiet night.</p>
+<p><strong>Summary:</strong> "Time series identified by labels, a queue in front of sharded time-series storage with heavy compression, downsampling for long-term storage, a separate alert checker, and strict limits on cardinality, because labels with no limit are what really break these systems."</p>`
 }
 ]);

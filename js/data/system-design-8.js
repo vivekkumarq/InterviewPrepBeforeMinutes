@@ -57,7 +57,7 @@ Scale:          1B/month ≈ 400 pages/s sustained; 500 KB/page ≈ 500 TB/month
 // Storage: raw HTML to object storage (S3) keyed by content hash; metadata
 // (url, fetch time, status, content hash) in a wide-column store.
 // Dedup by content hash means storing one copy of identical pages.</code></pre>
-<p>Politeness is not a feature you bolt on. It dictates the entire queue architecture. Once you say "one worker per host queue", the two-level frontier, the host-based partitioning and the per-host <code>robots.txt</code> cache all follow from it. Starting with "a queue and some workers" and being asked "what stops you DDoSing a site?" is the failure path.</p>`
+<p>Politeness is not a feature you add at the end. It shapes the whole queue design. Once you say "one worker per host queue", the two-level frontier, splitting work by host, and caching <code>robots.txt</code> per host all follow from it. Starting with "a queue and some workers", and then being asked "what stops you DDoSing a site?", is how this question goes wrong.</p>`
 },
 {
   q: "Design a video streaming service like YouTube or Netflix",
@@ -120,7 +120,7 @@ Scale:          read-dominated by orders of magnitude — 1 upload per ~1M views
 // The general principle: at video scale, the design problem is not compute or
 // database — it is moving bytes as close to the user as possible. Everything
 // else is secondary.</code></pre>
-<p><strong>You could say:</strong> "This is really two systems. Upload and transcode is an asynchronous batch pipeline where latency does not matter and cost does. Playback is a CDN problem where latency is everything and the origin should almost never be touched. I would design them separately and connect them with an event." That split, stated early, structures the whole rest of the discussion.</p>`
+<p><strong>You could say:</strong> "This is really two systems. Upload and transcoding is a background batch pipeline, where speed does not matter and cost does. Playback is a CDN problem, where speed is everything and the origin should almost never be touched. I would design them separately and connect them with an event." Saying that split early gives the rest of the discussion its structure.</p>`
 },
 {
   q: "Design a real-time leaderboard for 100 million players",
@@ -168,6 +168,6 @@ game server -> Kafka "score.submitted"
 // Kafka in the middle buys you replay, backpressure, and a rebuild path for
 // Redis. Without it, a Redis failure means reconstructing 100M ranks from
 // the database under load.</code></pre>
-<p><strong>A good way to put it:</strong> "Exact real-time rank for every one of 100 million players is the expensive requirement, not the top-10. I would check whether players below the top few thousand need an exact rank or just a percentile. An approximation from score histograms is orders of magnitude cheaper, and in most products nobody notices." Finding the requirement that can be relaxed is the strongest move available in a design round.</p>`
+<p><strong>A good way to put it:</strong> "The expensive requirement is an exact, live rank for every one of 100 million players, not the top 10. I would check whether players below the top few thousand need an exact rank, or just a percentile. An estimate from score histograms is many times cheaper, and in most products nobody notices." Finding a requirement that can be relaxed is the strongest move you can make in a design round.</p>`
 }
 ]);
