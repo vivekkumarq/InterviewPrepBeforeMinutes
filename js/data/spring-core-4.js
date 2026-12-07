@@ -62,7 +62,7 @@ public void save() throws IOException {
 <tr><td>JDK dynamic proxy</td><td>The bean implements an interface</td><td>Only interface methods are advised</td></tr>
 <tr><td><strong>CGLIB</strong> (Spring Boot default)</td><td>No interface, or <code>proxyTargetClass=true</code></td><td>Class and methods must not be <code>final</code>; needs a non-private constructor</td></tr>
 </table>
-<p>In an interview, the giveaway symptom is the giveaway symptom is "the transaction quietly does nothing". No error, no log, just data that was not rolled back. Being able to say straight away "self-invocation skips the proxy", and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer instead of a memorised one.</p>`
+<p>In an interview, the giveaway symptom is "the transaction quietly does nothing". No error, no log, just data that was not rolled back. Being able to say straight away "self-invocation skips the proxy", and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer instead of a memorised one.</p>`
 },
 {
   q: "Explain bean scopes and what goes wrong when you inject a prototype into a singleton",

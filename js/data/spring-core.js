@@ -86,7 +86,7 @@ public class CacheWarmer {
     @PostConstruct void warm()  { log.info("preloading cache"); }
     @PreDestroy   void flush()  { log.info("flushing to disk"); }
 }</code></pre>
-<p>Step 6 matters because because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet. That is a real production bug and a favourite advanced question.</p>`
+<p>Step 6 matters because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet. That is a real production bug and a favourite advanced question.</p>`
 },
 {
   q: "What is a circular dependency and how do you fix it?",
