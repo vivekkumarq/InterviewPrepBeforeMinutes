@@ -15,7 +15,7 @@ function applyDiscount(order: Order, rate: number): Order {
   return { ...order, total: order.total * (1 - rate) };
 }
 applyDiscount(order, "10");     // ✘ compile error: string is not assignable to number</code></pre>
-<p><strong>The honest limitation:</strong> because types are removed, data coming in from outside is <em>not</em> checked. That includes an API response, <code>JSON.parse</code> and <code>localStorage</code>. Writing <code>const user = await res.json() as User</code> is a promise you make, not a check. Use a runtime validator such as <strong>Zod</strong> where data comes in, and get the type from the schema, so the compile-time type and the real runtime shape can never drift apart.</p>`
+<p>There is an honest limitation: because types are removed, data coming in from outside is <em>not</em> checked. That includes an API response, <code>JSON.parse</code> and <code>localStorage</code>. Writing <code>const user = await res.json() as User</code> is a promise you make, not a check. Use a runtime validator such as <strong>Zod</strong> where data comes in, and get the type from the schema, so the compile-time type and the real runtime shape can never drift apart.</p>`
 },
 {
   q: "What is the difference between interface and type?",
@@ -35,7 +35,7 @@ type Status = 'PENDING' | 'PAID';        // only 'type' can do this
 type Pair = [string, number];
 type Handler = (e: Event) =&gt; void;
 type WithTimestamps&lt;T&gt; = T &amp; { createdAt: Date };</code></pre>
-<p><strong>Practical advice:</strong> use <code>interface</code> for object shapes that others will extend or implement, especially in public APIs, because declaration merging lets users of your code add to your types. Use <code>type</code> for unions, tuples, function types, and mapped and conditional types.</p>
+<p>In practice, use <code>interface</code> for object shapes that others will extend or implement, especially in public APIs, because declaration merging lets users of your code add to your types. Use <code>type</code> for unions, tuples, function types, and mapped and conditional types.</p>
 <p>Beyond that, the difference rarely matters. Pick one convention for the codebase and stick to it. That is a better answer than arguing for one rule everywhere.</p>`
 },
 {
@@ -103,7 +103,7 @@ const LABELS: Record&lt;Status, string&gt; = {
 // Writing your own
 type Nullable&lt;T&gt; = { [K in keyof T]: T[K] | null };
 type DeepPartial&lt;T&gt; = { [K in keyof T]?: T[K] extends object ? DeepPartial&lt;T[K]&gt; : T[K] };</code></pre>
-<p><strong>Why this matters in practice:</strong> when you build types from other types instead of copying them, a change to <code>Order</code> flows through to every DTO automatically. Any place that stops compiling is a place you really did need to update. That one pattern sums up the whole value of TypeScript.</p>`
+<p>This matters in practice: when you build types from other types instead of copying them, a change to <code>Order</code> flows through to every DTO automatically. Any place that stops compiling is a place you really did need to update. That one pattern sums up the whole value of TypeScript.</p>`
 },
 {
   q: "What are union types, discriminated unions and type narrowing?",
@@ -135,7 +135,7 @@ if (Array.isArray(x))
 function isOrder(v: unknown): v is Order {
   return typeof v === 'object' &amp;&amp; v !== null &amp;&amp; 'id' in v &amp;&amp; 'total' in v;
 }</code></pre>
-<p><strong>Why discriminated unions are the most useful pattern in TypeScript:</strong> they make impossible states impossible to write. Compare <code>{ loading: boolean; data?: Order[]; error?: string }</code>, which allows nonsense like "loading and failed at the same time, with data". The union guarantees exactly one shape at a time, and the compiler makes you handle each one.</p>
+<p>Discriminated unions are the most useful pattern in TypeScript, because they make impossible states impossible to write. Compare <code>{ loading: boolean; data?: Order[]; error?: string }</code>, which allows nonsense like "loading and failed at the same time, with data". The union guarantees exactly one shape at a time, and the compiler makes you handle each one.</p>
 <p>The <code>never</code> check finishes the job: when you add a new variant, every switch that does not handle it fails to compile, so a bug that would have appeared at runtime becomes a build error instead.</p>`
 },
 {
@@ -192,7 +192,7 @@ console.log('5');
 
 // Output: 1, 5, 3, 4, 2</code></pre>
 <p>When the current code finishes, the event loop runs <strong>every waiting microtask</strong> before it takes even one macrotask. Promise callbacks are microtasks, and <code>setTimeout</code> is a macrotask, so <code>setTimeout(fn, 0)</code> always runs after every waiting promise callback.</p>
-<p><strong>What this means in practice:</strong> a long loop of ordinary code blocks everything (drawing the page, clicks, timers), because nothing else can run until it finishes. And a chain of microtasks that keeps scheduling more microtasks starves the macrotasks completely and freezes the page. That is why heavy work belongs in a Web Worker, or must be split into pieces with <code>setTimeout</code>/<code>scheduler.yield()</code>.</p>`
+<p>In practice, this means a long loop of ordinary code blocks everything (drawing the page, clicks, timers), because nothing else can run until it finishes. And a chain of microtasks that keeps scheduling more microtasks starves the macrotasks completely and freezes the page. That is why heavy work belongs in a Web Worker, or must be split into pieces with <code>setTimeout</code>/<code>scheduler.yield()</code>.</p>`
 },
 {
   q: "Explain closures with a practical example",
@@ -222,7 +222,7 @@ function debounce(fn, delay = 300) {
 for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);   // 3, 3, 3
 for (let i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);   // 0, 1, 2</code></pre>
 <p><strong>Why the <code>var</code> version prints 3, 3, 3:</strong> <code>var</code> belongs to the whole function, so all three callbacks share the <em>same</em> variable, and it is 3 by the time they run. <code>let</code> belongs to the block, so each loop round gets its own fresh copy.</p>
-<p><strong>Where closures show up in real code:</strong> keeping module data private, React hooks (the setter from <code>useState</code> holds on to its component), event handlers, memo caches, currying, and every callback that uses variables from around it. The related trap, a callback holding on to an old value, is the "stale closure" bug in React.</p>`
+<p>Closures show up all over real code: keeping module data private, React hooks (the setter from <code>useState</code> holds on to its component), event handlers, memo caches, currying, and every callback that uses variables from around it. The related trap, a callback holding on to an old value, is the "stale closure" bug in React.</p>`
 },
 {
   q: "What is the difference between var, let and const?",
@@ -244,7 +244,7 @@ let b = 1;
 const o = { x: 1 };
 o.x = 2;          // ✔ allowed — const freezes the BINDING, not the object
 o = {};           // ✘ TypeError</code></pre>
-<p><strong>Rule of thumb:</strong> use <code>const</code> by default, <code>let</code> when you really need to reassign, and never <code>var</code> in new code. Defaulting to <code>const</code> makes every reassignment stand out in code review, which catches a surprising number of bugs.</p>
+<p>As a rule of thumb, use <code>const</code> by default, <code>let</code> when you really need to reassign, and never <code>var</code> in new code. Defaulting to <code>const</code> makes every reassignment stand out in code review, which catches a surprising number of bugs.</p>
 <p>The <strong>temporal dead zone</strong> is worth naming. <code>let</code> and <code>const</code> <em>are</em> hoisted, but using them before their declaration throws an error instead of quietly giving <code>undefined</code>. That turns a sneaky bug into a clear error.</p>`
 },
 {
@@ -345,7 +345,7 @@ Object.groupBy(orders, o =&gt; o.status);      // ES2024
 array.at(-1);                                // last element
 array.flatMap(o =&gt; o.items);
 structuredClone(obj);                        // real deep clone, handles Dates/Maps</code></pre>
-<p><strong>The difference worth pointing out:</strong> <code>??</code> is not the same as <code>||</code>. <code>||</code> falls back on any falsy value, so <code>count || 10</code> gives 10 when count is <code>0</code>, which is a real bug. <code>??</code> only falls back on <code>null</code> and <code>undefined</code>, which is almost always what you meant.</p>
+<p>Point out a difference: <code>??</code> is not the same as <code>||</code>. <code>||</code> falls back on any falsy value, so <code>count || 10</code> gives 10 when count is <code>0</code>, which is a real bug. <code>??</code> only falls back on <code>null</code> and <code>undefined</code>, which is almost always what you meant.</p>
 <p>Also note that spread only makes a <em>shallow</em> copy, so nested objects are still shared. <code>structuredClone</code> is the modern way to make a deep copy, and it copes with Dates, Maps, Sets and circular references, which <code>JSON.parse(JSON.stringify(x))</code> breaks.</p>`
 },
 {
@@ -404,6 +404,6 @@ function LogTime(target: any, key: string, descriptor: PropertyDescriptor) {
   };
   return descriptor;
 }</code></pre>
-<p><strong>Note:</strong> standard decorators reached Stage 3 at TC39 and TypeScript 5 supports them, but their syntax and behaviour differ from the older experimental ones, and Angular and NestJS still use the older kind. If you come from Java, think of them as annotations plus a little AOP, which is a handy way to explain them.</p>`
+<p>Note that standard decorators reached Stage 3 at TC39 and TypeScript 5 supports them, but their syntax and behaviour differ from the older experimental ones, and Angular and NestJS still use the older kind. If you come from Java, think of them as annotations plus a little AOP, which is a handy way to explain them.</p>`
 }
 ]);

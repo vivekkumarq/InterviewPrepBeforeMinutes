@@ -13,8 +13,8 @@ function OrderList({ orders }) {
   );
 }
 // React works out that only item 3's text changed, and updates one text node.</code></pre>
-<p><strong>Why it matters:</strong> changing the DOM directly is slow, and code that spells out <em>how</em> to update the page step by step is where bugs live. Batching changes and applying only the difference is both faster and much easier to think about.</p>
-<p><strong>An honest point worth adding:</strong> the virtual DOM is not automatically faster than well-written hand-made DOM code. Svelte and SolidJS skip it completely and are faster. Its real value is the <em>way of programming</em> it gives you: you stop thinking about transitions and only describe states.</p>`
+<p>It matters because changing the DOM directly is slow, and code that spells out <em>how</em> to update the page step by step is where bugs live. Batching changes and applying only the difference is both faster and much easier to think about.</p>
+<p>It is honest to add that the virtual DOM is not automatically faster than well-written hand-made DOM code. Svelte and SolidJS skip it completely and are faster. Its real value is the <em>way of programming</em> it gives you: you stop thinking about transitions and only describe states.</p>`
 },
 {
   q: "What are the rules of hooks and why do they exist?",
@@ -34,7 +34,7 @@ function Good({ show }) {
   const [x, setX] = useState(0);
   if (!show) return null;
 }</code></pre>
-<p><strong>Why:</strong> React stores each component's hook state in an <em>ordered list</em>, not by name. It depends completely on hooks being called in the same order on every render. Skip one inside a condition, and every hook after it reads the wrong slot. You silently get another hook's state.</p>
+<p>The reason is that React stores each component's hook state in an <em>ordered list</em>, not by name. It depends completely on hooks being called in the same order on every render. Skip one inside a condition, and every hook after it reads the wrong slot. You silently get another hook's state.</p>
 <p><strong>Custom hooks</strong> are just functions whose names start with <code>use</code> and that call other hooks. They are the way to share stateful logic, replacing the old higher-order component and render-prop patterns:</p>
 <pre><code>function useDebounce(value, delay = 300) {
   const [debounced, setDebounced] = useState(value);
@@ -75,7 +75,7 @@ renderCount.current++;                   // changing .current re-renders nothing
 <tr><td><code>[]</code></td><td>Once after mount (plus cleanup on unmount)</td></tr>
 <tr><td><code>[a, b]</code></td><td>On mount and whenever <code>a</code> or <code>b</code> changes by <code>Object.is</code></td></tr>
 </table>
-<p><strong>The most important modern advice:</strong> <code>useEffect</code> is for <em>keeping in sync with things outside React</em>: subscriptions, timers, DOM APIs, analytics. It is <strong>not</strong> for transforming data (work it out during render), not for reacting to user events (do that in the handler), and more and more not for fetching data either (use a framework loader or TanStack Query, which handle caching, races and errors properly).</p>`
+<p>The most important modern advice is that <code>useEffect</code> is for <em>keeping in sync with things outside React</em>: subscriptions, timers, DOM APIs, analytics. It is <strong>not</strong> for transforming data (work it out during render), not for reacting to user events (do that in the handler), and more and more not for fetching data either (use a framework loader or TanStack Query, which handle caching, races and errors properly).</p>`
 },
 {
   q: "What is the dependency array and what goes wrong with it?",
@@ -105,7 +105,7 @@ useEffect(() =&gt; {
 <li><strong>Missing dependencies → stale closures.</strong> The effect captured old values and quietly keeps using them forever. You cannot see the bug until someone notices a wrong number.</li>
 <li><strong>Dependencies that change every time → infinite loops.</strong> Objects, arrays and functions are created fresh on every render, so a dependency on one is always "different".</li>
 </ul>
-<p><strong>Advice:</strong> never switch off the <code>exhaustive-deps</code> lint rule to "fix" a loop, because that hides the real problem. Instead, remove the need for the dependency: use functional state updates, move the function inside the effect, memoise with <code>useCallback</code>/<code>useMemo</code>, or move the value out of the component completely if it never changes.</p>
+<p>My advice: never switch off the <code>exhaustive-deps</code> lint rule to "fix" a loop, because that hides the real problem. Instead, remove the need for the dependency: use functional state updates, move the function inside the effect, memoise with <code>useCallback</code>/<code>useMemo</code>, or move the value out of the component completely if it never changes.</p>
 <p>Note that React 19's compiler memoises much of this for you, which will reduce (but not remove) the need to manage dependencies by hand.</p>`
 },
 {
@@ -121,7 +121,7 @@ useEffect(() =&gt; {
 
 // ✔ Stable, unique identity
 {items.map(item =&gt; &lt;Row key={item.id} item={item} /&gt;)}</code></pre>
-<p><strong>Why index keys are a real bug, not a matter of style:</strong> insert an item at the top of the list and every index moves along by one. React thinks item 0's <em>content</em> changed, not that a new item appeared, so it reuses the existing DOM node and its component state. What you see is a ticked checkbox, a focused input or a half-finished edit attached to the wrong row. That is a really confusing bug to track down.</p>
+<p>Index keys are a real bug, not a matter of style: insert an item at the top of the list and every index moves along by one. React thinks item 0's <em>content</em> changed, not that a new item appeared, so it reuses the existing DOM node and its component state. What you see is a ticked checkbox, a focused input or a half-finished edit attached to the wrong row. That is a really confusing bug to track down.</p>
 <p><strong>Keys are also a tool:</strong> changing a component's <code>key</code> on purpose makes React unmount it and mount it again, which resets all its state. That is the usual way to reset a form when the selected record changes:</p>
 <pre><code>&lt;EditForm key={selectedId} record={record} /&gt;   // fresh state per record</code></pre>
 <p>Also worth mentioning: keys only need to be unique among <em>siblings</em>, not across the whole app, and they are never passed to the component as a prop.</p>`
@@ -140,7 +140,7 @@ const sorted = useMemo(
   () =&gt; items.slice().sort((a, b) =&gt; b.total - a.total),
   [items]
 );</code></pre>
-<p><strong>The key point most candidates miss:</strong> <code>React.memo</code> does nothing if you pass a new object or function on every render. That is <em>why</em> <code>useCallback</code> and <code>useMemo</code> exist: they keep the same reference from render to render so memoisation can work. They are not mainly about making a calculation faster.</p>
+<p>Most candidates miss this: <code>React.memo</code> does nothing if you pass a new object or function on every render. That is <em>why</em> <code>useCallback</code> and <code>useMemo</code> exist: they keep the same reference from render to render so memoisation can work. They are not mainly about making a calculation faster.</p>
 <pre><code>// React.memo does nothing here — the arrow function is new every render
 &lt;Row item={item} onSelect={(id) =&gt; setSelected(id)} /&gt;</code></pre>
 <p><strong>When to use them:</strong></p>
@@ -149,8 +149,8 @@ const sorted = useMemo(
 <li>A value used as a dependency of an effect, where a new value each time would cause loops.</li>
 <li>A prop passed to a memoised child that renders often.</li>
 </ul>
-<p><strong>When not to:</strong> everywhere, by default. Memoisation is not free: it uses memory, adds a comparison on every render, and clutters the code. Memoising too early often makes an app <em>slower</em>, and always makes it harder to read. Profile with React DevTools first, and memoise the component that actually shows up.</p>
-<p><strong>Worth mentioning:</strong> the React Compiler (React 19) memoises for you, which is expected to make most hand-written <code>useMemo</code>/<code>useCallback</code> unnecessary. Saying so shows you are up to date.</p>`
+<p>Do not memoise everywhere, by default. Memoisation is not free: it uses memory, adds a comparison on every render, and clutters the code. Memoising too early often makes an app <em>slower</em>, and always makes it harder to read. Profile with React DevTools first, and memoise the component that actually shows up.</p>
+<p>It is worth mentioning that the React Compiler (React 19) memoises for you, which is expected to make most hand-written <code>useMemo</code>/<code>useCallback</code> unnecessary. Saying so shows you are up to date.</p>`
 },
 {
   q: "How do you manage state in React: local, context, or a library?",
@@ -192,7 +192,7 @@ function UncontrolledInput() {
 <tr><td>File inputs</td><td>Not possible</td><td>Required</td></tr>
 </table>
 <p><strong>Default to controlled</strong>: it makes the form's state explicit and easy to test. Use uncontrolled when speed matters on a very large form (re-rendering 60 fields on every keystroke is noticeable), or for file inputs, which are always uncontrolled.</p>
-<p><strong>The common bug to mention:</strong> switching between the two gives React's "A component is changing an uncontrolled input to be controlled" warning. It happens when <code>value</code> starts as <code>undefined</code>. Always start it as <code>''</code>, never <code>undefined</code> or <code>null</code>.</p>
+<p>A common bug is worth mentioning: switching between the two gives React's "A component is changing an uncontrolled input to be controlled" warning. It happens when <code>value</code> starts as <code>undefined</code>. Always start it as <code>''</code>, never <code>undefined</code> or <code>null</code>.</p>
 <p>In practice, libraries like React Hook Form use the uncontrolled approach on purpose for speed, while still giving you validation and typed values.</p>`
 },
 {
@@ -242,7 +242,7 @@ function CancelButton({ id }) {
   const [pending, startTransition] = useTransition();
   return &lt;button onClick={() =&gt; startTransition(() =&gt; cancelOrder(id))}&gt;Cancel&lt;/button&gt;;
 }</code></pre>
-<p><strong>What you gain:</strong> less JavaScript sent to the browser (a markdown renderer or date library used only on the server is never sent), no chain of requests between browser and server, and secrets stay on the server. <strong>What you give up:</strong> no state, effects or browser APIs in server components, and a really new way of thinking about where code runs.</p>
+<p>You gain less JavaScript sent to the browser (a markdown renderer or date library used only on the server is never sent), no chain of requests between browser and server, and secrets stay on the server. <strong>What you give up:</strong> no state, effects or browser APIs in server components, and a really new way of thinking about where code runs.</p>
 <p><strong>React 19 additions worth naming:</strong></p>
 <ul>
 <li><strong>Actions</strong>: async functions inside transitions, with pending, error and optimistic state built in; <code>useActionState</code>, <code>useFormStatus</code>, <code>useOptimistic</code>.</li>
@@ -295,7 +295,7 @@ const results = useMemo(() =&gt; filter(items, deferredQuery), [items, deferredQ
 <li><strong>A state library</strong> (Zustand, Redux, Jotai) when many components far apart read and write shared state.</li>
 <li><strong>A server-cache library</strong>: with TanStack Query, any component can call <code>useQuery(['user'])</code> and get the cached value with no prop passing at all.</li>
 </ol>
-<p><strong>The point worth making:</strong> passing a prop down two or three levels is not a problem. It is explicit and easy to follow. Using context or Redux to avoid it swaps clarity for indirection. Fix it when it really hurts, not on principle.</p>`
+<p>It is worth making the point that passing a prop down two or three levels is not a problem. It is explicit and easy to follow. Using context or Redux to avoid it swaps clarity for indirection. Fix it when it really hurts, not on principle.</p>`
 },
 {
   q: "How do you test React components?",
@@ -315,7 +315,7 @@ test('shows an error when the order cannot be cancelled', async () =&gt; {
   expect(await screen.findByRole('alert')).toHaveTextContent(/could not cancel/i);
   expect(screen.getByRole('button', { name: /cancel order/i })).toBeEnabled();
 });</code></pre>
-<p><strong>The React Testing Library idea:</strong> "the more your tests resemble the way your software is used, the more confidence they give you." So:</p>
+<p>React Testing Library is built on one idea: "the more your tests resemble the way your software is used, the more confidence they give you." So:</p>
 <ul>
 <li><strong>Find elements by role, label and text</strong>, not by class name or component internals. This keeps tests working through refactors <em>and</em> doubles as an accessibility check, since an element with no accessible role is one a screen reader cannot find either.</li>
 <li><strong>Never test implementation details</strong>: state variables, method names, whether a hook was called. Test what the user sees and can do.</li>

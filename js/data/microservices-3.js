@@ -49,7 +49,7 @@ SELECT pg_try_advisory_xact_lock(hashtext('nightly-report'));  -- released at co
 @Scheduled(cron = "0 0 2 * * *")
 @SchedulerLock(name = "nightlyReport", lockAtMostFor = "30m", lockAtLeastFor = "5m")
 void nightlyReport() { }</code></pre>
-<p><strong>Where a distributed lock really is needed:</strong> making sure only one instance runs a scheduled job; making calls to an outside resource without transactions happen one at a time; and choosing a leader.</p>
+<p>A distributed lock really is needed for things like making sure only one instance runs a scheduled job; making calls to an outside resource without transactions happen one at a time; and choosing a leader.</p>
 <p><strong>Where it is the wrong tool, which is the more important half of the answer:</strong> most "we need a lock" situations are better solved by the database. If the resource is a database row, an atomic conditional update or optimistic locking gives you correctness with no extra system, no timeouts to tune, and nothing extra to fail:</p>
 <pre><code>-- No distributed lock needed at all
 UPDATE inventory SET stock = stock - :qty
@@ -57,8 +57,8 @@ WHERE sku = :sku AND stock &gt;= :qty;      -- 0 rows updated = insufficient sto
 
 UPDATE order SET status = 'PROCESSING'
 WHERE id = :id AND status = 'PENDING';    -- only one caller can win</code></pre>
-<p><strong>The correctness warning you should raise:</strong> a Redis lock is <em>not</em> a safety guarantee. If the process holding the lock is paused by a long GC, or cut off by a network problem, for longer than the lock's TTL, the lock expires and a second process takes it: now two processes both think they hold it. Martin Kleppmann's critique of Redlock covers this. The fixes are fencing tokens (a number that only ever goes up, which the resource checks), keeping the locked section short, and, most reliably, making the protected operation idempotent, so running it twice does no harm.</p>
-<p><strong>You could say:</strong> "Use a distributed lock for coordination and efficiency, never as the only guarantee of correctness. If correctness depends on it, put the check where the data lives."</p>`
+<p>Raise one correctness warning: a Redis lock is <em>not</em> a safety guarantee. If the process holding the lock is paused by a long GC, or cut off by a network problem, for longer than the lock's TTL, the lock expires and a second process takes it: now two processes both think they hold it. Martin Kleppmann's critique of Redlock covers this. The fixes are fencing tokens (a number that only ever goes up, which the resource checks), keeping the locked section short, and, most reliably, making the protected operation idempotent, so running it twice does no harm.</p>
+<p>You could say: "Use a distributed lock for coordination and efficiency, never as the only guarantee of correctness. If correctness depends on it, put the check where the data lives."</p>`
 },
 {
   q: "How do you design service-level objectives and error budgets?",
@@ -81,7 +81,7 @@ sum(rate(http_server_requests_seconds_bucket{le="0.3"}[30d]))
 # Burn-rate alert: fires when the budget is being consumed too fast,
 # rather than on a fixed error-rate threshold
 (1 - slo_ratio_5m) &gt; 14.4 * (1 - 0.999)     # 2% of a 30-day budget in 1 hour -> page</code></pre>
-<p><strong>Why the error budget is the useful idea:</strong> it turns reliability from an argument into a number. If there is budget left, the team ships features freely. If it is used up, the rule agreed in advance kicks in: feature work pauses and reliability work comes first. That ends the recurring "this refactor or that feature?" debate, because the data decides.</p>
+<p>The error budget is the useful idea, because it turns reliability from an argument into a number. If there is budget left, the team ships features freely. If it is used up, the rule agreed in advance kicks in: feature work pauses and reliability work comes first. That ends the recurring "this refactor or that feature?" debate, because the data decides.</p>
 <p><strong>Practical advice:</strong></p>
 <ul>
 <li><strong>Measure what users experience</strong>: request success and latency at the edge, not CPU or pod restarts.</li>
@@ -117,6 +117,6 @@ sum(rate(http_server_requests_seconds_bucket{le="0.3"}[30d]))
 <li><strong>Can one team own it?</strong> Can one team own it from end to end? (Conway's Law describes what happens anyway: the architecture will match how teams talk, whether you plan it or not.)</li>
 <li><strong>Do changes stay local?</strong> Does a typical feature touch one service, or five?</li>
 </ol>
-<blockquote><p><strong>A good way to put it:</strong> "I would rather start with fewer, larger services and split one when a boundary proves itself: a specific need to scale, a real split in team ownership, or a part that changes at a different pace. Merging two services that were split too early is much harder than splitting one that grew too big, because you have already spread out the data."</p></blockquote>`
+<blockquote><p>You could put it like this: "I would rather start with fewer, larger services and split one when a boundary proves itself: a specific need to scale, a real split in team ownership, or a part that changes at a different pace. Merging two services that were split too early is much harder than splitting one that grew too big, because you have already spread out the data."</p></blockquote>`
 }
 ]);

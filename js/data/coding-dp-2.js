@@ -61,7 +61,7 @@ Map&lt;String, Integer&gt; memo = new HashMap&lt;&gt;();
 String key = i + "," + j + "," + remaining;     // miss one and you return a
                                                  // cached answer for a different
                                                  // subproblem — silently wrong</code></pre>
-<p><strong>Why present it this way:</strong> starting from brute-force recursion means you always have a correct answer to fall back on, and the recurrence is easier to work out top-down than to guess bottom-up. Most interviewers are happy to stop at step 2. But knowing that steps 3 and 4 exist, and saying so, makes it look planned rather than lucky.</p>`
+<p>Present it this way because starting from brute-force recursion means you always have a correct answer to fall back on, and the recurrence is easier to work out top-down than to guess bottom-up. Most interviewers are happy to stop at step 2. But knowing that steps 3 and 4 exist, and saying so, makes it look planned rather than lucky.</p>`
 },
 {
   q: "Partition, subset sum and the DP problems that hide behind them",
@@ -113,6 +113,6 @@ public int findTargetSumWays(int[] nums, int target) {
 }</code></pre>
 <div class="cx"><b>O(n · target)</b><span>pseudo-polynomial: target is a value, not the size of the input</span></div>
 <p>Subset sum is NP-complete. The DP is only fast because <code>target</code> is small. With values up to 10⁹, the table cannot be built. Saying that without being asked shows you understand <em>why</em> the DP works, not just that it does.</p>
-<p><strong>Mention the odd/even shortcut first:</strong> if the total is odd, no equal split can exist, so return straight away. Interviewers notice when you check the cheap impossible case before building a table.</p>`
+<p>Mention the odd/even shortcut first: if the total is odd, no equal split can exist, so return straight away. Interviewers notice when you check the cheap impossible case before building a table.</p>`
 }
 ]);

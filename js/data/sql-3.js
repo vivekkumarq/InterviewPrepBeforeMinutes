@@ -33,8 +33,8 @@ CROSS JOIN LATERAL (
 <tr><td><code>RANK()</code></td><td>1, 2, 2, 4</td><td>Both 90s</td></tr>
 <tr><td><code>DENSE_RANK()</code></td><td>1, 2, 2, 3</td><td>Both 90s</td></tr>
 </table>
-<p><strong>The question behind the question:</strong> the interviewer wants you to <em>ask about ties</em>. If two people share the top salary, is the second highest that same value, or the next different one? Say that out loud before writing any SQL, then pick <code>DENSE_RANK</code> for distinct salary <em>levels</em> and <code>ROW_NUMBER</code> for the second <em>person</em>.</p>
-<p><strong>Edge cases to mention:</strong> a department with only one employee returns no row from the window version, but <code>NULL</code> from the <code>MAX</code> subquery, so decide which one the caller wants. And in PostgreSQL, <code>NULL</code> salaries sort last with <code>DESC</code> by default, so add <code>NULLS LAST</code> explicitly if there are any.</p>
+<p>There is a question behind the question: the interviewer wants you to <em>ask about ties</em>. If two people share the top salary, is the second highest that same value, or the next different one? Say that out loud before writing any SQL, then pick <code>DENSE_RANK</code> for distinct salary <em>levels</em> and <code>ROW_NUMBER</code> for the second <em>person</em>.</p>
+<p>Mention the edge cases: a department with only one employee returns no row from the window version, but <code>NULL</code> from the <code>MAX</code> subquery, so decide which one the caller wants. And in PostgreSQL, <code>NULL</code> salaries sort last with <code>DESC</code> by default, so add <code>NULLS LAST</code> explicitly if there are any.</p>
 <p><strong>Performance:</strong> the window version scans once and sorts inside each partition: O(n log n). The correlated subquery scans again for every row: O(n²), which is fine on 1,000 rows and unusable on 10 million. Say which one you would deploy, and why.</p>`
 },
 {
@@ -75,8 +75,8 @@ WITH RECURSIVE chain AS (
     WHERE c.depth &lt; 20                       -- ALWAYS bound the recursion
 )
 SELECT * FROM chain;</code></pre>
-<p><strong>The self-join idea to explain:</strong> the same table appears twice in the query, and each alias plays a different <em>role</em>: one row as the employee, another as the manager. The join condition links them through the foreign key that points back to the same table.</p>
-<p><strong>The follow-up:</strong> "what about the CEO?" An <code>INNER JOIN</code> quietly drops rows where <code>manager_id IS NULL</code>. Whether that is right depends on the requirement, and spotting it without being asked is what the interviewer is watching for.</p>
+<p>Explain the self-join idea: the same table appears twice in the query, and each alias plays a different <em>role</em>: one row as the employee, another as the manager. The join condition links them through the foreign key that points back to the same table.</p>
+<p>Expect the follow-up: "what about the CEO?" An <code>INNER JOIN</code> quietly drops rows where <code>manager_id IS NULL</code>. Whether that is right depends on the requirement, and spotting it without being asked is what the interviewer is watching for.</p>
 <p><strong>Always limit a recursive CTE</strong> with a maximum depth. A loop in the data (A manages B, B manages A) otherwise runs forever, and hierarchy tables end up with loops more often than you would expect.</p>`
 },
 {
@@ -104,7 +104,7 @@ Index Only Scan using idx_orders_cust_total on orders
 Seq Scan on orders (cost=0.00..41000.00 rows=12 width=16)
   Filter: (customer_id = 42)
   Rows Removed by Filter: 1999988       &lt;-- the smoking gun</code></pre>
-<p><strong>The surprising point interviewers look for:</strong> a sequential scan is <em>not</em> always bad. If a query returns 60% of the table, reading it from start to finish is faster than an index scan that makes 600,000 random page reads. The optimiser decides based on how many rows it expects, so a "wrong" plan is usually a <strong>statistics</strong> problem, not a missing index.</p>
+<p>Interviewers look for a surprising point: a sequential scan is <em>not</em> always bad. If a query returns 60% of the table, reading it from start to finish is faster than an index scan that makes 600,000 random page reads. The optimiser decides based on how many rows it expects, so a "wrong" plan is usually a <strong>statistics</strong> problem, not a missing index.</p>
 <pre><code>-- Fix stale statistics first, before adding indexes
 ANALYZE orders;
 -- Compare estimated vs actual rows in EXPLAIN ANALYZE. A large divergence
@@ -183,7 +183,7 @@ INCR user:42:followers          -- fast, available, converges eventually</code><
 <li><strong>BASE</strong> when staying available and scaling matter more than being exact straight away: view counts, follower counts, recommendations, activity feeds, search indexes, analytics.</li>
 </ul>
 <p><strong>Something like:</strong> "This is not a choice of database; it is a choice for each operation. One e-commerce system needs ACID for the payment and BASE for the 'customers also bought' panel. Modern systems mix several kinds of storage, and PostgreSQL gives you ACID <em>plus</em> JSONB and read replicas, so the two are not as opposed as the acronyms suggest."</p>
-<p><strong>The point about "C":</strong> the C in ACID (constraints hold) is not the C in CAP (linearizability). They are different properties that share a letter, and mixing them up is a common mistake worth showing you avoid.</p>
+<p>Note that the C in ACID (constraints hold) is not the C in CAP (linearizability). They are different properties that share a letter, and mixing them up is a common mistake worth showing you avoid.</p>
 <p><strong>The engineering work with BASE</strong> is making eventual consistency <em>visible and acceptable</em>: a PENDING status the user understands, replication lag that is limited and monitored, and a job that reconciles differences. "Eventually" must have a measured limit, or it is just a hope.</p>`
 },
 {
@@ -220,7 +220,7 @@ UNION ALL SELECT employee_id, 'FEB', feb FROM wide;
 -- PostgreSQL shorthand:
 SELECT employee_id, m.month, m.amount
 FROM wide, LATERAL (VALUES ('JAN', jan), ('FEB', feb)) AS m(month, amount);</code></pre>
-<p><strong>The limitation that is the real answer:</strong> SQL needs to know the result columns when it <em>parses</em> the query, so a truly dynamic pivot (where the columns come from the data) is not possible in plain SQL. Your options are to build the SQL string in application code, use a stored procedure with dynamic SQL, or return the data in long format and pivot it in the application or reporting layer.</p>
+<p>The real answer is a limitation: SQL needs to know the result columns when it <em>parses</em> the query, so a truly dynamic pivot (where the columns come from the data) is not possible in plain SQL. Your options are to build the SQL string in application code, use a stored procedure with dynamic SQL, or return the data in long format and pivot it in the application or reporting layer.</p>
 <pre><code>-- Dynamic pivot requires generating SQL
 DO $BODY$
 DECLARE cols text;

@@ -69,7 +69,7 @@ int minDepth(TreeNode n) {
 // Correct: if one side is null, take the OTHER side's depth.
 // Or use BFS and return at the first leaf, which sidesteps the trap entirely
 // and is faster on a skewed tree.</code></pre>
-<p><strong>When to pick BFS over DFS on a tree:</strong> anything described in terms of levels or "the shallowest": minimum depth, level order, right side view. DFS is the default for anything that combines results from the children upwards. Picking the traversal based on what the question measures, not out of habit, is what interviewers notice.</p>`
+<p>Pick BFS over DFS on a tree for anything described in terms of levels or "the shallowest": minimum depth, level order, right side view. DFS is the default for anything that combines results from the children upwards. Picking the traversal based on what the question measures, not out of habit, is what interviewers notice.</p>`
 },
 {
   q: "How do you build a tree from traversals, and reason about tree DP?",
@@ -132,6 +132,6 @@ int gain(TreeNode n) {                    // MAXIMUM PATH SUM
 //   height, diameter, subtree sums, LCA
 // Some problems need BOTH, which is when you pass a parameter down AND
 // return a value up in the same function.</code></pre>
-<p><strong>The habit that makes tree problems easy:</strong> before writing anything, answer one question: "what does this function return, in one plain sentence, and what does it update on the side?" Nearly every wrong tree solution comes from mixing those two up, and the maximum-path-sum problem exists to test whether you keep them apart.</p>`
+<p>One habit makes tree problems easy: before writing anything, answer one question: "what does this function return, in one plain sentence, and what does it update on the side?" Nearly every wrong tree solution comes from mixing those two up, and the maximum-path-sum problem exists to test whether you keep them apart.</p>`
 }
 ]);

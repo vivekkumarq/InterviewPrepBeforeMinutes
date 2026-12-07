@@ -52,8 +52,8 @@ private void merge(int[] a, int lo, int mid, int hi, int[] buf) {
 <tr><td>Reason</td><td>Two equal <code>int</code>s are indistinguishable, so instability is unobservable. Take the speed and the O(1) space.</td><td>Two equal objects can differ in other fields. Sorting by department then by name must preserve the first sort: that requires stability.</td></tr>
 </table>
 <div class="cx"><b>Comparison lower bound: Ω(n log n)</b><span>any sort that only compares items must tell apart n! possible orders, and log₂(n!) ≈ n log n</span></div>
-<p><strong>How to beat n log n:</strong> stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> themselves as positions, so the lower bound does not apply. The price is that the values must fall in a limited range. That is why radix sort can be O(d·n) without breaking the rule.</p>
-<p><strong>The practical answer to "which would you use?":</strong> the library's sort. It has been tuned for years, handles small arrays, already-sorted runs and cache behaviour, and is almost certainly faster than one you write yourself. Only write your own to answer an interview question, or to sort by an unusual key that a comparator cannot express.</p>`
+<p>To beat n log n, stop comparing. Counting sort, radix sort and bucket sort use the <em>values</em> themselves as positions, so the lower bound does not apply. The price is that the values must fall in a limited range. That is why radix sort can be O(d·n) without breaking the rule.</p>
+<p>If asked "which would you use?", the practical answer is the library's sort. It has been tuned for years, handles small arrays, already-sorted runs and cache behaviour, and is almost certainly faster than one you write yourself. Only write your own to answer an interview question, or to sort by an unusual key that a comparator cannot express.</p>`
 },
 {
   q: "Binary search and its variants: first, last and rotated",
@@ -129,8 +129,8 @@ public int minEatingSpeed(int[] piles, int h) {
 <tr><td>Square root of x</td><td>Binary search on the answer, guard the multiplication with <code>long</code></td></tr>
 <tr><td>Split array / ship packages / Koko</td><td><strong>Binary search on the answer</strong> with a feasibility check</td></tr>
 </table>
-<p><strong>The overflow point is not just theory:</strong> <code>(lo + hi) / 2</code> overflows once the sum goes past <code>Integer.MAX_VALUE</code>. That exact bug sat in Java's own <code>Arrays.binarySearch</code> for nine years before it was found in 2006. Writing <code>lo + (hi - lo) / 2</code> costs nothing and shows you know the history.</p>
-<p><strong>How to spot "binary search on the answer":</strong> the problem asks for a smallest or largest value, the answer lies in a range of numbers, and there is a cheap way to test whether a candidate value works. If "works" only ever switches once as the value grows, you can binary search for it, turning an O(n·range) scan into O(n log range).</p>`
+<p>The overflow point is not just theory: <code>(lo + hi) / 2</code> overflows once the sum goes past <code>Integer.MAX_VALUE</code>. That exact bug sat in Java's own <code>Arrays.binarySearch</code> for nine years before it was found in 2006. Writing <code>lo + (hi - lo) / 2</code> costs nothing and shows you know the history.</p>
+<p>You can spot "binary search on the answer" when the problem asks for a smallest or largest value, the answer lies in a range of numbers, and there is a cheap way to test whether a candidate value works. If "works" only ever switches once as the value grows, you can binary search for it, turning an O(n·range) scan into O(n log range).</p>`
 },
 {
   q: "KMP string matching and the prefix function",
@@ -198,8 +198,8 @@ public int kmpSearch(String text, String pattern) {
 <tr><td>Aho-Corasick</td><td>O(n + total pattern length)</td><td>Thousands of patterns simultaneously: spam and virus scanners</td></tr>
 <tr><td>Z-algorithm</td><td>O(n+m)</td><td>Same guarantees as KMP, often easier to derive under pressure</td></tr>
 </table>
-<p><strong>Where the LPS table is worth more than the search itself:</strong> it directly solves several other problems. Finding the shortest palindrome you can make by adding characters to the front, the smallest repeating piece of a string (<code>n − lps[n−1]</code> divides n), and counting how often a pattern appears. Those come up in interviews more often than KMP itself.</p>
-<p><strong>Be honest about when to use it:</strong> "Java's <code>indexOf</code> uses the simple method, but it is heavily optimised, and for typical short patterns it is faster in practice. I would use KMP when the pattern is long, the text is a stream I cannot read twice, or I need a worst-case guarantee against input designed to be slow."</p>`
+<p>The LPS table is worth more than the search itself, because it directly solves several other problems. Finding the shortest palindrome you can make by adding characters to the front, the smallest repeating piece of a string (<code>n − lps[n−1]</code> divides n), and counting how often a pattern appears. Those come up in interviews more often than KMP itself.</p>
+<p>Be honest about when to use it: "Java's <code>indexOf</code> uses the simple method, but it is heavily optimised, and for typical short patterns it is faster in practice. I would use KMP when the pattern is long, the text is a stream I cannot read twice, or I need a worst-case guarantee against input designed to be slow."</p>`
 },
 {
   q: "Bit manipulation tricks every interviewer expects",
@@ -365,7 +365,7 @@ long power(long base, long exp, long mod) {
     }
     return result;
 }</code></pre>
-<p><strong>The Fisher-Yates detail really does separate candidates:</strong> the random position must be picked from the part that is <em>not yet shuffled</em>, <code>0..i</code>. Picking from the whole array gives n<sup>n</sup> equally likely runs spread over n! possible orders, and since n<sup>n</sup> cannot be divided evenly by n!, some orders must come up more often than others. That argument is the answer, not the code.</p>`
+<p>The Fisher-Yates detail really does separate candidates: the random position must be picked from the part that is <em>not yet shuffled</em>, <code>0..i</code>. Picking from the whole array gives n<sup>n</sup> equally likely runs spread over n! possible orders, and since n<sup>n</sup> cannot be divided evenly by n!, some orders must come up more often than others. That argument is the answer, not the code.</p>`
 },
 {
   q: "How do you analyse time and space complexity, including amortised cost?",
@@ -419,6 +419,6 @@ for (int right = 0; right &lt; n; right++) {
 }
 // Each pointer advances at most n times across the entire run, so total work
 // is 2n. The nested loop is a red herring; count total pointer movement.</code></pre>
-<p><strong>What to say in an interview:</strong> give the complexity of your first solution before you improve it, say which part is the biggest cost ("the sort is O(n log n) and the scan is O(n), so overall it is O(n log n)"), and drop constants and smaller terms without being asked. If a bound is an average or amortised cost rather than the worst case, say so. An interviewer who has to correct you on that has learned something they did not want to.</p>`
+<p>In an interview, give the complexity of your first solution before you improve it, say which part is the biggest cost ("the sort is O(n log n) and the scan is O(n), so overall it is O(n log n)"), and drop constants and smaller terms without being asked. If a bound is an average or amortised cost rather than the worst case, say so. An interviewer who has to correct you on that has learned something they did not want to.</p>`
 }
 ]);

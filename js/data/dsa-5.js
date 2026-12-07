@@ -53,7 +53,7 @@ appendTopic("dsa", [
 <li><strong>Ask for a hint.</strong> It costs less than five silent minutes, and it is what you would do with a colleague.</li>
 <li><strong>Write the brute force.</strong> A working O(n²) beats an unfinished O(n) every time.</li>
 </ul>
-<p><strong>The single most valuable habit:</strong> think out loud the whole time. The interviewer cannot give marks for reasoning they cannot hear. Most of what they are looking for (how you break a problem down, how you handle vague requirements, whether you check your own work) is invisible unless you say it.</p>`
+<p>The most valuable habit is to think out loud the whole time. The interviewer cannot give marks for reasoning they cannot hear. Most of what they are looking for (how you break a problem down, how you handle vague requirements, whether you check your own work) is invisible unless you say it.</p>`
 },
 {
   q: "How do you pick the right data structure for a problem?",
@@ -126,6 +126,6 @@ class RandomizedSet {
     }
     int getRandom() { return values.get(rnd.nextInt(values.size())); }
 }</code></pre>
-<p><strong>How to answer this in an interview:</strong> "I start from the operations, not the data. If the main operation is looking things up by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the biggest or smallest, a heap. Then I check whether one structure can do every operation I need in the time I need. If not, I combine two, which is exactly what an LRU cache is."</p>`
+<p>In an interview you could answer: "I start from the operations, not the data. If the main operation is looking things up by key, that is a hash map. If I need order or ranges, a tree map. If I only ever need the biggest or smallest, a heap. Then I check whether one structure can do every operation I need in the time I need. If not, I combine two, which is exactly what an LRU cache is."</p>`
 }
 ]);

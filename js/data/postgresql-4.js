@@ -44,8 +44,8 @@ SELECT pg_terminate_backend(pid);   -- forceful</code></pre>
 <tr><td>Slow after a data load</td><td>Stale statistics: run <code>ANALYZE</code></td></tr>
 <tr><td>Connections at the limit</td><td>Pool misconfigured, or transactions held too long</td></tr>
 </table>
-<p><strong>The finding that surprises people most often:</strong> <code>idle in transaction</code>. It means the application ran <code>BEGIN</code>, then did something slow: an HTTP call, or just held the connection while rendering a view (which is what <code>open-in-view=true</code> causes). Those sessions hold on to their locks and hold vacuum back, so bloat grows across the whole database. Set <code>idle_in_transaction_session_timeout</code> so they cannot.</p>
-<p><strong>The one that is a real outage:</strong> transaction ID wraparound. Above roughly 1.5 billion, PostgreSQL starts refusing writes to protect the data. It is completely preventable by not letting autovacuum fall behind, and it has taken down large companies.</p>`
+<p>The finding that surprises people most often is <code>idle in transaction</code>. It means the application ran <code>BEGIN</code>, then did something slow: an HTTP call, or just held the connection while rendering a view (which is what <code>open-in-view=true</code> causes). Those sessions hold on to their locks and hold vacuum back, so bloat grows across the whole database. Set <code>idle_in_transaction_session_timeout</code> so they cannot.</p>
+<p>The one that is a real outage is transaction ID wraparound. Above roughly 1.5 billion, PostgreSQL starts refusing writes to protect the data. It is completely preventable by not letting autovacuum fall behind, and it has taken down large companies.</p>`
 },
 {
   q: "What is the difference between UPDATE and DELETE in terms of MVCC and bloat?",
@@ -78,7 +78,7 @@ SELECT relname, n_tup_upd, n_tup_hot_upd,
        round(100.0 * n_tup_hot_upd / nullif(n_tup_upd,0), 1) AS hot_pct
 FROM pg_stat_user_tables ORDER BY n_tup_upd DESC;
 -- A LOW hot_pct on a frequently updated table is a tuning opportunity.</code></pre>
-<p><strong>Practical design advice that follows:</strong> avoid indexing columns that change on every update (an indexed <code>last_seen</code> timestamp on a session table kills HOT updates); move columns that change often into a narrow side table, so the wide row is not rewritten; and prefer one targeted <code>UPDATE</code> over read-modify-write, which causes the same tuple churn plus a race.</p>
+<p>This leads to practical design advice: avoid indexing columns that change on every update (an indexed <code>last_seen</code> timestamp on a session table kills HOT updates); move columns that change often into a narrow side table, so the wide row is not rewritten; and prefer one targeted <code>UPDATE</code> over read-modify-write, which causes the same tuple churn plus a race.</p>
 <p><strong>The <code>DELETE</code> side:</strong> a delete only sets <code>xmax</code>. The row stays until it is vacuumed, and <strong>the space is not given back to the operating system</strong>, only marked as reusable. Getting it back needs <code>VACUUM FULL</code> (exclusive lock) or <code>pg_repack</code> (online). That is why bulk deletes are better replaced by dropping partitions.</p>`
 },
 {
@@ -123,14 +123,14 @@ SELECT indexrelname, indkey FROM pg_index JOIN pg_class ON ...;</code></pre>
 <tr><td>Huge append-only table with naturally ordered data</td><td><strong>BRIN</strong>: tiny index, big win</td></tr>
 <tr><td><code>LIKE '%substring%'</code>, fuzzy matching</td><td><strong>GIN + pg_trgm</strong></td></tr>
 </table>
-<p><strong>The cost to state clearly:</strong> every index must be updated on every <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>, and uses memory that competes with the table for cache. Most importantly, an index on a column that changes often <strong>turns off HOT updates</strong>, which multiplies the extra writing.</p>
-<p><strong>You could say:</strong> "One well-designed composite index usually replaces three single-column ones. I index for the queries we really run, check with <code>EXPLAIN</code>, and from time to time drop the ones <code>pg_stat_user_indexes</code> shows nobody uses. And PostgreSQL does <em>not</em> index foreign keys for you: that is the most common index that really is missing."</p>`
+<p>Be clear about the cost: every index must be updated on every <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>, and uses memory that competes with the table for cache. Most importantly, an index on a column that changes often <strong>turns off HOT updates</strong>, which multiplies the extra writing.</p>
+<p>You could say: "One well-designed composite index usually replaces three single-column ones. I index for the queries we really run, check with <code>EXPLAIN</code>, and from time to time drop the ones <code>pg_stat_user_indexes</code> shows nobody uses. And PostgreSQL does <em>not</em> index foreign keys for you: that is the most common index that really is missing."</p>`
 },
 {
   q: "What is connection pooling and why does PostgreSQL need PgBouncer?",
   level: "advanced", hot: true, tags: ["performance", "production"],
   companies: ["Amazon", "Flipkart", "Walmart", "Optum", "Maersk", "Ericsson"],
-  a: `<p><strong>The root cause:</strong> PostgreSQL uses a <strong>process for each connection</strong>, not a thread. Each one costs several megabytes of memory plus OS scheduling work, so a few hundred connections is already heavy. That is different from MySQL's thread model.</p>
+  a: `<p>The root cause is that PostgreSQL uses a <strong>process for each connection</strong>, not a thread. Each one costs several megabytes of memory plus OS scheduling work, so a few hundred connections is already heavy. That is different from MySQL's thread model.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Application pools and PgBouncer multiplexing onto few backends">
   <rect class="dg-box" x="14" y="18" width="76" height="26" rx="5"/><text class="dg-s" x="52" y="35" text-anchor="middle">Pod 1 (10)</text>
@@ -161,9 +161,9 @@ spring.datasource.hikari:
 pool_mode = transaction          # returns the connection after each TRANSACTION
 max_client_conn = 1000
 default_pool_size = 20</code></pre>
-<p><strong>The surprising sizing rule:</strong> the right pool is small, roughly <code>cores × 2 + effective_spindles</code>, often 10–20, not 100. Once the database is fully busy, more connections add context switching and lock contention, and make <em>everything</em> slower. Waiting in the application's pool is better than thrashing inside the database.</p>
-<p><strong>Why PgBouncer is needed as well:</strong> Hikari only limits <em>one</em> JVM. With 20 pods each holding 20 connections, you have 400 database processes, which PostgreSQL will struggle with however well each pod behaves. PgBouncer is the only place that can enforce a limit across the whole cluster.</p>
-<p><strong>The transaction-mode warning to raise:</strong> because the connection is handed back after each transaction, session-level state does not survive. Server-side prepared statements, <code>SET</code>, advisory locks and <code>LISTEN</code> all behave differently. With Hikari you must set <code>prepareThreshold=0</code> on the JDBC URL, and never rely on session variables. This trap catches teams the first time they put PgBouncer in front of an existing application.</p>`
+<p>Surprisingly, the right pool is small, roughly <code>cores × 2 + effective_spindles</code>, often 10–20, not 100. Once the database is fully busy, more connections add context switching and lock contention, and make <em>everything</em> slower. Waiting in the application's pool is better than thrashing inside the database.</p>
+<p>You need PgBouncer as well, because hikari only limits <em>one</em> JVM. With 20 pods each holding 20 connections, you have 400 database processes, which PostgreSQL will struggle with however well each pod behaves. PgBouncer is the only place that can enforce a limit across the whole cluster.</p>
+<p>Raise one warning about transaction mode: because the connection is handed back after each transaction, session-level state does not survive. Server-side prepared statements, <code>SET</code>, advisory locks and <code>LISTEN</code> all behave differently. With Hikari you must set <code>prepareThreshold=0</code> on the JDBC URL, and never rely on session variables. This trap catches teams the first time they put PgBouncer in front of an existing application.</p>`
 },
 {
   q: "How does PostgreSQL handle JSON versus a normalised schema. When do you choose each?",
@@ -195,9 +195,9 @@ SELECT * FROM product
 WHERE category_id = 5
   AND attributes @&gt; '{"colour":"black"}'        -- GIN-indexed containment
   AND (attributes-&gt;&gt;'size')::int &gt;= 9;</code></pre>
-<p><strong>What you give up inside JSONB:</strong> type checking (a "size" can be <code>9</code>, <code>"9"</code> or <code>"nine"</code>), <code>NOT NULL</code> and <code>CHECK</code> constraints, foreign keys, and per-column statistics. That means the planner's guesses for JSONB filters are much weaker, which gives worse plans.</p>
-<p><strong>The performance trap:</strong> a large JSONB value is compressed and moved out of line (TOASTed). Every <code>SELECT *</code> then fetches and decompresses it, even if you never use it, so selecting only the columns you need can be ten times faster on a wide table.</p>
-<p><strong>A good way to put it:</strong> "JSONB is for data that really is dynamic, not for skipping schema design. If I find myself indexing five keys inside a JSONB column, those should have been columns; I have built an EAV table with extra steps." That last point is what interviewers are listening for, because using JSONB in place of a schema is the common way this goes wrong.</p>`
+<p>Inside JSONB you give up type checking (a "size" can be <code>9</code>, <code>"9"</code> or <code>"nine"</code>), <code>NOT NULL</code> and <code>CHECK</code> constraints, foreign keys, and per-column statistics. That means the planner's guesses for JSONB filters are much weaker, which gives worse plans.</p>
+<p>There is a performance trap: a large JSONB value is compressed and moved out of line (TOASTed). Every <code>SELECT *</code> then fetches and decompresses it, even if you never use it, so selecting only the columns you need can be ten times faster on a wide table.</p>
+<p>You could put it like this: "JSONB is for data that really is dynamic, not for skipping schema design. If I find myself indexing five keys inside a JSONB column, those should have been columns; I have built an EAV table with extra steps." That last point is what interviewers are listening for, because using JSONB in place of a schema is the common way this goes wrong.</p>`
 },
 {
   q: "What are PostgreSQL's transaction isolation levels in practice, and what is SSI?",
@@ -232,6 +232,6 @@ COMMIT;   -- may throw: ERROR: could not serialize access due to read/write depe
            maxAttempts = 3, backoff = @Backoff(delay = 50, multiplier = 2))
 @Transactional(isolation = Isolation.SERIALIZABLE)
 public void assignOnCall(...) { }</code></pre>
-<p><strong>The practical advice:</strong> stay at READ COMMITTED and deal with the specific problem you have, using optimistic locking with a version column or an atomic conditional <code>UPDATE</code>. Use SERIALIZABLE when a real rule across several rows is at stake and the cost of retries is acceptable, which is exactly the doctor case above.</p>`
+<p>In practice, stay at READ COMMITTED and deal with the specific problem you have, using optimistic locking with a version column or an atomic conditional <code>UPDATE</code>. Use SERIALIZABLE when a real rule across several rows is at stake and the cost of retries is acceptable, which is exactly the doctor case above.</p>`
 }
 ]);

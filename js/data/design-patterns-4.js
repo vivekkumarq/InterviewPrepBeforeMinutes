@@ -53,8 +53,8 @@ public class Game {
         return MoveResult.ok(status);
     }
 }</code></pre>
-<p><strong>The patterns, and why each one is there:</strong> <strong>Strategy</strong> for how pieces move (adding a piece is a new class, and no existing file is edited). <strong>Command</strong> for the move history, which makes undo and replay possible. <strong>Observer</strong>, so the UI, a logger and an AI can all react without <code>Game</code> knowing about them. <strong>State</strong> for the game status. And a <strong>Factory</strong> to set up the board.</p>
-<p><strong>The separation to explain:</strong> <code>Board</code> holds the state, <code>Piece</code> holds the movement rules, and <code>Game</code> holds the game rules. That is why "does this move leave my king in check?" belongs in <code>Game</code> and not in <code>Piece</code>: it is a game rule, not a movement rule.</p>
+<p>Each pattern is there for a reason. <strong>Strategy</strong> for how pieces move (adding a piece is a new class, and no existing file is edited). <strong>Command</strong> for the move history, which makes undo and replay possible. <strong>Observer</strong>, so the UI, a logger and an AI can all react without <code>Game</code> knowing about them. <strong>State</strong> for the game status. And a <strong>Factory</strong> to set up the board.</p>
+<p>Explain how the responsibilities are split: <code>Board</code> holds the state, <code>Piece</code> holds the movement rules, and <code>Game</code> holds the game rules. That is why "does this move leave my king in check?" belongs in <code>Game</code> and not in <code>Piece</code>: it is a game rule, not a movement rule.</p>
 <p><strong>Extensions to offer:</strong> castling and en passant need the move history (which the Command stack already gives you), a clock for each player, and an AI opponent that plugs in as another <code>Player</code> implementation. That last one only works because the rules engine does not depend on the UI.</p>`
 },
 {
@@ -182,8 +182,8 @@ public class VendingMachine {
   <defs><marker id="vm1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Why State beats a mess of booleans:</strong> the alternative is <code>if (hasMoney &amp;&amp; !dispensing &amp;&amp; selected != null)</code> repeated in every method. That allows combinations that make no sense, and it gets unreadable. With State, illegal moves are simply never implemented, and adding a <code>MaintenanceState</code> does not touch any existing state class.</p>
-<p><strong>The details interviewers dig into:</strong> store money as whole numbers of the <em>smallest unit</em> (paise or cents), never as <code>double</code>. Giving change is a greedy algorithm that fails for some sets of coins, so mention DP to get it right. And concurrency: a real machine has one user at a time, but a networked one needs an atomic stock decrease, just like an inventory system.</p>`
+<p>State beats a pile of booleans, because the alternative is <code>if (hasMoney &amp;&amp; !dispensing &amp;&amp; selected != null)</code> repeated in every method. That allows combinations that make no sense, and it gets unreadable. With State, illegal moves are simply never implemented, and adding a <code>MaintenanceState</code> does not touch any existing state class.</p>
+<p>Interviewers dig into the details here. Always store money as whole numbers of the <em>smallest unit</em> (paise or cents), never as <code>double</code>. Giving change is a greedy algorithm that fails for some sets of coins, so mention DP to get it right. And concurrency: a real machine has one user at a time, but a networked one needs an atomic stock decrease, just like an inventory system.</p>`
 },
 {
   q: "What is the difference between a Facade and a Mediator?",
@@ -227,9 +227,9 @@ public class OrderMediator {
 }
 // InventoryService does NOT call PaymentService. It notifies the mediator.
 // N components need N connections instead of N×(N−1).</code></pre>
-<p><strong>The question that tells them apart:</strong> are you hiding complexity from an <em>outside caller</em> (Facade), or stopping <em>objects at the same level</em> from referring to each other (Mediator)?</p>
-<p><strong>Where you have met each one:</strong> a Spring <code>@Service</code> that coordinates repositories is a Facade. SLF4J is a Facade over logging libraries (it is in the name). An API gateway is a Facade over microservices. For Mediator: a <strong>saga orchestrator</strong> is exactly this pattern at the scale of distributed systems, and so is a UI dialog controller that coordinates widgets.</p>
-<p><strong>The shared risk to mention:</strong> both pull logic into one place, so both can turn into god objects. A facade that grows past a few operations that belong together should be split. A mediator that knows every rule in the system has just moved the coupling instead of removing it.</p>`
+<p>One question tells them apart: are you hiding complexity from an <em>outside caller</em> (Facade), or stopping <em>objects at the same level</em> from referring to each other (Mediator)?</p>
+<p>You have met both before: a Spring <code>@Service</code> that coordinates repositories is a Facade. SLF4J is a Facade over logging libraries (it is in the name). An API gateway is a Facade over microservices. For Mediator: a <strong>saga orchestrator</strong> is exactly this pattern at the scale of distributed systems, and so is a UI dialog controller that coordinates widgets.</p>
+<p>They share one risk: both pull logic into one place, so both can turn into god objects. A facade that grows past a few operations that belong together should be split. A mediator that knows every rule in the system has just moved the coupling instead of removing it.</p>`
 },
 {
   q: "How do you implement the Observer pattern without memory leaks?",
@@ -242,7 +242,7 @@ public class EventBus {
     // No unregister, or callers forget it -> every listener ever registered
     // stays reachable, along with everything IT references.
 }</code></pre>
-<p><strong>Why it leaks so badly:</strong> a listener is usually an inner class or a lambda that captures <code>this</code>, so the subject indirectly keeps the whole component alive: its fields, its injected services, sometimes a whole part of the UI. In a singleton event bus that lives forever, nothing is ever cleaned up.</p>
+<p>It leaks so badly because a listener is usually an inner class or a lambda that captures <code>this</code>, so the subject indirectly keeps the whole component alive: its fields, its injected services, sometimes a whole part of the UI. In a singleton event bus that lives forever, nothing is ever cleaned up.</p>
 <pre><code>// ✔ 1. Explicit lifecycle — the simplest correct answer
 @Component
 public class OrderListener implements Listener {
@@ -333,6 +333,6 @@ public final class LoggerFactory {
 <li><strong>A hierarchy by logger name</strong>, so setting <code>com.acme</code> configures everything below it, with overrides for single packages.</li>
 <li><strong>Capture the MDC when the event is created</strong>, not when it is written. By the time the background writer runs, the thread has moved on to another request.</li>
 </ul>
-<p><strong>Patterns used:</strong> Strategy (appenders, formatters), Decorator (background writing, filtering), Chain of Responsibility (the hierarchy), Factory + Flyweight (the logger cache), and Facade (the SLF4J API in front of an implementation).</p>`
+<p>The patterns involved are strategy (appenders, formatters), Decorator (background writing, filtering), Chain of Responsibility (the hierarchy), Factory + Flyweight (the logger cache), and Facade (the SLF4J API in front of an implementation).</p>`
 }
 ]);

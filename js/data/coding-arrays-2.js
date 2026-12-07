@@ -53,7 +53,7 @@ for (int right = 0; right &lt; n; right++) {
 }
 // For a MINIMUM window, record inside the while instead — you want the
 // smallest valid window, not the largest.</code></pre>
-<p><strong>The bug to watch for:</strong> <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window pulls <code>left</code> backwards, the window grows when it should not, and the answer comes out too big. Test with <code>"abba"</code>, an input made exactly to catch this.</p>`
+<p>Watch for one bug: <code>if (lastSeen[c] &gt;= left)</code>. Without the <code>&gt;= left</code> check, a character last seen <em>before</em> the current window pulls <code>left</code> backwards, the window grows when it should not, and the answer comes out too big. Test with <code>"abba"</code>, an input made exactly to catch this.</p>`
 },
 {
   q: "Merge intervals, and the interval problems built on it",

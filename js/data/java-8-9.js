@@ -14,12 +14,12 @@ registerFlows("java-8", {
  "steps": [
   {
    "t": "Start with a list",
-   "s": "You have a list of orders and want the total of the paid ones. The old way is a for-loop with an if and a running total.",
+   "s": "You have a list of orders and want the total of the paid ones. The old way is a for-loop with an `if` inside and a running total outside. It works, but the intent is buried in the mechanics.",
    "add": "src"
   },
   {
    "t": "Describe the steps",
-   "s": "With streams you describe *what* you want: `orders.stream().filter(paid).map(total).sum()`. Nothing runs yet. `filter` and `map` are **lazy**.",
+   "s": "With streams you describe *what* you want: `orders.stream().filter(paid).map(total).sum()`. At this point nothing has run. `filter` and `map` are **lazy**: they only record the steps.",
    "add": "f m src-f f-m m-out",
    "note": {
     "f": "lazy",
@@ -29,12 +29,12 @@ registerFlows("java-8", {
   {
    "t": "sum() starts the work",
    "tag": "idea",
-   "s": "Only the last call, `sum()`, is a **terminal** operation. The moment you call it, items start flowing through the pipe.",
+   "s": "Only the last call, `sum()`, is a **terminal** operation. The moment you call it, the stream starts pulling items through the pipeline. Without a terminal operation, the stream does nothing at all.",
    "hot": "out"
   },
   {
    "t": "Paid order passes",
-   "s": "Each order goes through the whole pipeline before the next one starts. A paid order of ₹499 passes the filter, becomes 499, and gets added.",
+   "s": "Each order travels through the whole pipeline before the next one starts. A paid order of ₹499 passes the filter, `map` turns it into 499, and `sum` adds it to the total.",
    "go": [
     [
      "src>f: order #1"
@@ -52,7 +52,7 @@ registerFlows("java-8", {
   },
   {
    "t": "Unpaid order stops early",
-   "s": "An unpaid order is dropped at the filter. `map` never even sees it, which saves work.",
+   "s": "An unpaid order is dropped at the filter, so `map` never sees it. This is why the order of operations matters: filter early and later steps do less work.",
    "go": [
     [
      "src>f: order #2"
@@ -68,7 +68,7 @@ registerFlows("java-8", {
   {
    "t": "Done in one pass",
    "tag": "result",
-   "s": "The list is walked once, there's no temporary list in the middle, and the code reads like the sentence you'd say out loud.",
+   "s": "The list is walked exactly once, and no temporary list is built between the steps. The code also reads like the sentence you would say out loud, which makes it easier to review.",
    "k": "Intermediate operations are lazy; nothing happens until a terminal one like sum, collect or forEach."
   }
  ]

@@ -19,8 +19,8 @@ ORDER BY name;                              -- ORDER BY applies to the WHOLE res
 SELECT id FROM customer
 EXCEPT
 SELECT DISTINCT customer_id FROM orders;</code></pre>
-<p><strong>The performance point:</strong> <code>UNION</code> has to remove duplicates from the whole combined result, which means sorting or hashing everything, and that is often the most expensive part of the query. If the two sets cannot overlap anyway (different tables, different date ranges), <code>UNION ALL</code> is both correct and far faster. Using <code>UNION</code> "just in case" is a very common and costly habit.</p>
-<p><strong>A practical use worth mentioning:</strong> <code>UNION ALL</code> can beat an <code>OR</code> across different columns, because each half can use its own index:</p>
+<p>Performance differs: <code>UNION</code> has to remove duplicates from the whole combined result, which means sorting or hashing everything, and that is often the most expensive part of the query. If the two sets cannot overlap anyway (different tables, different date ranges), <code>UNION ALL</code> is both correct and far faster. Using <code>UNION</code> "just in case" is a very common and costly habit.</p>
+<p>One practical use is worth mentioning: <code>UNION ALL</code> can beat an <code>OR</code> across different columns, because each half can use its own index:</p>
 <pre><code>-- Often a poor plan: the optimiser may not use either index
 SELECT * FROM orders WHERE customer_id = 5 OR reference = 'ORD-9';
 
@@ -89,7 +89,7 @@ WHERE id = (SELECT id FROM job WHERE status = 'PENDING'
             FOR UPDATE SKIP LOCKED)
 RETURNING *;</code></pre>
 <p><strong><code>SKIP LOCKED</code> is worth knowing well</strong>: it turns an ordinary table into a working job queue without any separate message broker. Each worker atomically claims a different row, so ten workers get ten different jobs, instead of nine of them waiting.</p>
-<p><strong>Rules for using locks safely:</strong> keep the transaction short (never make HTTP calls or wait for a user while holding locks); take locks in the <strong>same order</strong> everywhere in the code to avoid deadlocks; set a <code>lock_timeout</code> so a bad case fails fast instead of using up the connection pool; and prefer <strong>optimistic locking</strong> (a version column) when contention is low, since it takes no locks at all.</p>
+<p>To use locks safely, keep the transaction short (never make HTTP calls or wait for a user while holding locks); take locks in the <strong>same order</strong> everywhere in the code to avoid deadlocks; set a <code>lock_timeout</code> so a bad case fails fast instead of using up the connection pool; and prefer <strong>optimistic locking</strong> (a version column) when contention is low, since it takes no locks at all.</p>
 <p>Also worth saying: one atomic statement, <code>UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance &gt;= 100</code>, needs no explicit lock at all, and is usually the best option for simple counters and balances.</p>`
 },
 {
@@ -123,7 +123,7 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY daily_revenue;      -- no read lock durin
 <li><strong>Materialised view</strong>: dashboards and reports over expensive aggregates, where data that is an hour old is perfectly fine. The <code>CONCURRENTLY</code> refresh is essential in production; a plain refresh takes an exclusive lock and blocks readers.</li>
 <li><strong>CTE</strong>: readability inside one query, and recursion for hierarchies.</li>
 </ul>
-<p><strong>Warnings:</strong> views built on views built on views produce plans the optimiser handles badly and nobody can debug. And something has to refresh a materialised view, such as a scheduled job or <code>pg_cron</code>, with monitoring, or it quietly serves month-old data.</p>`
+<p>A warning: views built on views built on views produce plans the optimiser handles badly and nobody can debug. And something has to refresh a materialised view, such as a scheduled job or <code>pg_cron</code>, with monitoring, or it quietly serves month-old data.</p>`
 },
 {
   q: "How do you write an efficient pagination query for a large table?",
@@ -141,10 +141,10 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20;
 
 CREATE INDEX idx_orders_keyset ON orders (created_at DESC, id DESC);</code></pre>
-<p><strong>Why the tuple comparison matters:</strong> <code>(created_at, id) &lt; (:ts, :id)</code> is one row-value comparison that the index can jump to directly. Writing it as <code>created_at &lt; :ts OR (created_at = :ts AND id &lt; :id)</code> means the same thing, but often gives a worse plan, and it is much easier to get wrong. The <code>id</code> tiebreaker is required: without it, rows that share a timestamp get skipped or repeated.</p>
+<p>The tuple comparison matters: <code>(created_at, id) &lt; (:ts, :id)</code> is one row-value comparison that the index can jump to directly. Writing it as <code>created_at &lt; :ts OR (created_at = :ts AND id &lt; :id)</code> means the same thing, but often gives a worse plan, and it is much easier to get wrong. The <code>id</code> tiebreaker is required: without it, rows that share a timestamp get skipped or repeated.</p>
 <pre><code>-- Encode the cursor as an opaque token so you can change the implementation later
 { "content": [...], "nextCursor": "eyJ0cyI6IjIwMjYtMDktMDYiLCJpZCI6OTF9" }</code></pre>
-<p><strong>The other cost of offset pagination:</strong> returning <code>totalElements</code> needs a separate <code>COUNT(*)</code> over the whole filtered set, which on a large table can be slower than fetching the page itself. Options: return a <code>Slice</code> that only says whether there is a next page (fetch <code>limit + 1</code> rows), use an approximate count from statistics, or cache the count.</p>
+<p>Offset pagination has another cost: returning <code>totalElements</code> needs a separate <code>COUNT(*)</code> over the whole filtered set, which on a large table can be slower than fetching the page itself. Options: return a <code>Slice</code> that only says whether there is a next page (fetch <code>limit + 1</code> rows), use an approximate count from statistics, or cache the count.</p>
 <p>Keyset pagination cannot jump to "page 500"; it only moves forward and back. For an infinite-scroll feed or an API, that is exactly right. For an admin screen with numbered pages over a modest table, offset is fine. Choose based on how the data is used, and always limit the page size on the server.</p>`
 },
 {
@@ -210,7 +210,7 @@ SELECT user_id,
 FROM numbered
 GROUP BY user_id, grp
 ORDER BY streak_length DESC;</code></pre>
-<p><strong>The trick, which is the whole answer:</strong> for consecutive dates, <code>date − row_number</code> stays <em>the same</em>. Day 1 minus row 1, day 2 minus row 2 and day 3 minus row 3 all give the same value. A gap breaks the pattern and produces a new value, so grouping by that difference groups each consecutive run together.</p>
+<p>The trick is the whole answer: for consecutive dates, <code>date − row_number</code> stays <em>the same</em>. Day 1 minus row 1, day 2 minus row 2 and day 3 minus row 3 all give the same value. A gap breaks the pattern and produces a new value, so grouping by that difference groups each consecutive run together.</p>
 <pre><code>-- GAPS: find missing ranges using LAG
 SELECT prev_end + 1 AS gap_start,
        activity_date - 1 AS gap_end
@@ -225,7 +225,7 @@ WHERE activity_date - prev_end &gt; 1;
 SELECT prev_num + 1 AS missing_from, num - 1 AS missing_to
 FROM (SELECT num, LAG(num) OVER (ORDER BY num) AS prev_num FROM invoice) t
 WHERE num - prev_num &gt; 1;</code></pre>
-<p><strong>Related problems in the same family:</strong> the longest login streak, consecutive days hitting a target, merging overlapping date ranges, and finding the first free slot. Recognising "this is gaps and islands" is what turns a hard-looking question into a five-line query.</p>`
+<p>Related problems in the same family include the longest login streak, consecutive days hitting a target, merging overlapping date ranges, and finding the first free slot. Recognising "this is gaps and islands" is what turns a hard-looking question into a five-line query.</p>`
 },
 {
   q: "How do you design a schema for a many-to-many relationship with attributes?",
@@ -254,8 +254,8 @@ CREATE TABLE enrollment (
 -- Index BOTH directions — you will query from both sides
 CREATE INDEX ON enrollment (student_id, status);
 CREATE INDEX ON enrollment (course_id, status);</code></pre>
-<p><strong>Why this is almost always the right choice:</strong> relationships pick up details over time. Today it is "student takes course"; in three months someone asks when they enrolled, who approved it, what grade they got, and whether they withdrew. A plain junction table cannot answer any of that without a schema migration and a JPA remodel.</p>
+<p>This is almost always the right choice, because relationships pick up details over time. Today it is "student takes course"; in three months someone asks when they enrolled, who approved it, what grade they got, and whether they withdrew. A plain junction table cannot answer any of that without a schema migration and a JPA remodel.</p>
 <p><strong>The JPA consequence</strong> is worth linking up: this is exactly why <code>@ManyToMany</code> is discouraged. It only maps the bare junction table, gives you nowhere to put extra details, and Hibernate deletes and re-inserts the whole set whenever the collection changes. Modelling it as an entity with two <code>@ManyToOne</code>s gives you full control.</p>
-<p><strong>Design details worth mentioning:</strong> a surrogate primary key (instead of the composite one) makes the row easy to refer to from elsewhere, and simpler in JPA; keep the <code>UNIQUE</code> constraint, so the database still enforces the business rule; index both foreign keys, because you will query from both sides; and remember PostgreSQL does <em>not</em> index foreign keys for you, which is a common cause of slow deletes on the parent table.</p>`
+<p>A few design details are worth mentioning: a surrogate primary key (instead of the composite one) makes the row easy to refer to from elsewhere, and simpler in JPA; keep the <code>UNIQUE</code> constraint, so the database still enforces the business rule; index both foreign keys, because you will query from both sides; and remember PostgreSQL does <em>not</em> index foreign keys for you, which is a common cause of slow deletes on the parent table.</p>`
 }
 ]);

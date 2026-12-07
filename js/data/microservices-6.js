@@ -80,6 +80,6 @@ logging.pattern.level: "%5p [%X{traceId:-},%X{spanId:-}]"
 <tr><td>Sampling too low to find the rare failure</td><td>Tail-based sampling: keep every error and slow trace</td></tr>
 <tr><td>Cardinality explosion in span attributes</td><td>High cardinality is fine on <em>traces</em>, not on metrics</td></tr>
 </table>
-<p><strong>The debugging method to describe:</strong> "Start from the alert, find an example trace from the metric, open the waterfall view, and look for the widest span that is not waiting on a child. That tells you which service and which operation. Then the logs, filtered by that trace ID, tell you why. Without tracing, a request that touches ten services is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
+<p>Describe your debugging method: "Start from the alert, find an example trace from the metric, open the waterfall view, and look for the widest span that is not waiting on a child. That tells you which service and which operation. Then the logs, filtered by that trace ID, tell you why. Without tracing, a request that touches ten services is debugged by asking ten teams, and everyone's dashboard looks fine."</p>`
 }
 ]);

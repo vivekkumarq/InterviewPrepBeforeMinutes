@@ -56,7 +56,7 @@ public class TimingAspect {
 // The full-strength option, which removes every limitation above:
 // AspectJ load-time or compile-time weaving — it rewrites the BYTECODE, so
 // self-invocation, private and final methods are all advised. Heavier setup.</code></pre>
-<p><strong>Why this matters beyond AOP trivia:</strong> <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, <code>@Retryable</code> and <code>@PreAuthorize</code> <em>all</em> work this way. So the self-invocation rule is not an AOP curiosity. It is the reason a transaction quietly does nothing, with no error and no log line, which is one of the most common Spring bugs of all.</p>`
+<p>This matters far beyond AOP trivia: <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, <code>@Retryable</code> and <code>@PreAuthorize</code> <em>all</em> work this way. So the self-invocation rule is not an AOP curiosity. It is the reason a transaction quietly does nothing, with no error and no log line, which is one of the most common Spring bugs of all.</p>`
 },
 {
   q: "How does Spring Boot auto-configuration work under the hood?",
@@ -88,7 +88,7 @@ public class DataSourceAutoConfiguration {
 <tr><td><code>@ConditionalOnResource</code></td><td>A file exists on the classpath</td></tr>
 <tr><td><code>@AutoConfigureAfter/Before</code></td><td>Ordering between auto-configurations</td></tr>
 </table>
-<p><strong>The key ordering rule:</strong> your own configuration is processed <em>first</em>, and auto-configuration last. That is why <code>@ConditionalOnMissingBean</code> works: by the time it is checked, your own <code>@Bean</code> is already registered, so Boot steps aside. "Convention over configuration" really means "step aside the moment the developer says otherwise".</p>
+<p>The key ordering rule is that your own configuration is processed <em>first</em>, and auto-configuration last. That is why <code>@ConditionalOnMissingBean</code> works: by the time it is checked, your own <code>@Bean</code> is already registered, so Boot steps aside. "Convention over configuration" really means "step aside the moment the developer says otherwise".</p>
 <pre><code># See exactly what was applied and why
 java -jar app.jar --debug
 # Positive matches:  DataSourceAutoConfiguration matched:
@@ -102,6 +102,6 @@ java -jar app.jar --debug
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
 spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</code></pre>
 <p><strong>Writing your own starter, briefly:</strong> an <code>@AutoConfiguration</code> class with the right conditions, a <code>@ConfigurationProperties</code> type for its settings, and an entry in <code>AutoConfiguration.imports</code>. By convention there are two artefacts: <code>x-spring-boot-starter</code> (dependencies only) and <code>x-spring-boot-autoconfigure</code> (the code).</p>
-<p><strong>The modern twist:</strong> for native images, Boot 3's AOT processing checks these conditions at <em>build</em> time, which is why a native binary starts in milliseconds: the whole condition-checking phase has already happened.</p>`
+<p>There is a modern twist: for native images, Boot 3's AOT processing checks these conditions at <em>build</em> time, which is why a native binary starts in milliseconds: the whole condition-checking phase has already happened.</p>`
 }
 ]);

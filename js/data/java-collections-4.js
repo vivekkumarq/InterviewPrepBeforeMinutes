@@ -42,7 +42,7 @@ Map&lt;String, User&gt; m = new HashMap&lt;&gt;(expectedSize / 0.75f + 1);
 
 // Why the load factor is 0.75: it is the empirical balance between wasted
 // space (lower) and collision chains (higher).</code></pre>
-<p><strong>The tree detail worth knowing:</strong> it exists to defend against <strong>hash-collision denial-of-service attacks</strong>. An attacker sending thousands of strings that all hash to the same bucket used to turn a map lookup into a slow walk through a long list and stall the server. Turning busy buckets into trees limits the damage to O(log n). It also needs keys to be <code>Comparable</code> to order the tree properly; otherwise it falls back to comparing class names and identity hashes.</p>
+<p>The tree detail is worth knowing: it exists to defend against <strong>hash-collision denial-of-service attacks</strong>. An attacker sending thousands of strings that all hash to the same bucket used to turn a map lookup into a slow walk through a long list and stall the server. Turning busy buckets into trees limits the damage to O(log n). It also needs keys to be <code>Comparable</code> to order the tree properly; otherwise it falls back to comparing class names and identity hashes.</p>
 <table>
 <tr><th>Map</th><th>Ordering</th><th>Null key</th><th>Thread-safe</th><th>Get</th></tr>
 <tr><td><code>HashMap</code></td><td>None</td><td>One allowed</td><td>No</td><td>O(1) average</td></tr>
@@ -51,7 +51,7 @@ Map&lt;String, User&gt; m = new HashMap&lt;&gt;(expectedSize / 0.75f + 1);
 <tr><td><code>ConcurrentHashMap</code></td><td>None</td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>O(1)</td></tr>
 <tr><td><code>Hashtable</code></td><td>None</td><td>No</td><td>Yes (fully synchronised)</td><td>O(1)</td></tr>
 </table>
-<p><strong>You could say:</strong> "The rule that makes all of this work is that keys must <strong>not change</strong>, or at least the fields used in <code>hashCode</code> must never change after the key is added. Change one, and the entry is stuck in its old bucket: still in the map, impossible to find, and never garbage collected."</p>`
+<p>You could say: "The rule that makes all of this work is that keys must <strong>not change</strong>, or at least the fields used in <code>hashCode</code> must never change after the key is added. Change one, and the entry is stuck in its old bucket: still in the map, impossible to find, and never garbage collected."</p>`
 },
 {
   q: "ArrayList vs LinkedList, and why is LinkedList almost never the right answer?",
@@ -109,7 +109,7 @@ nums.remove(1);              // removes the ELEMENT AT INDEX 1 -> the value 2
 nums.remove(Integer.valueOf(1));   // removes the VALUE 1
 // remove(int) and remove(Object) are different overloads. With a List&lt;Integer&gt;
 // this is a genuine and very common bug.</code></pre>
-<p><strong>A good way to put it:</strong> "I use <code>ArrayList</code> unless I have measured a reason not to. <code>LinkedList</code> is the textbook answer for adding at the front, but its extra memory and poor cache use make it slower in practice for almost every realistic size. If I need a deque, I use <code>ArrayDeque</code>, which beats <code>LinkedList</code> at both ends."</p>`
+<p>You could put it like this: "I use <code>ArrayList</code> unless I have measured a reason not to. <code>LinkedList</code> is the textbook answer for adding at the front, but its extra memory and poor cache use make it slower in practice for almost every realistic size. If I need a deque, I use <code>ArrayDeque</code>, which beats <code>LinkedList</code> at both ends."</p>`
 },
 {
   q: "What is fail-fast versus fail-safe iteration, and how do you remove safely?",
@@ -232,6 +232,6 @@ record Money(String currency, long amount) implements Comparable&lt;Money&gt; {
 Set&lt;Money&gt; hash = new HashSet&lt;&gt;(); Set&lt;Money&gt; tree = new TreeSet&lt;&gt;();
 // USD 100 and EUR 100: HashSet keeps both (equals differs),
 // TreeSet keeps ONE (compareTo says they are equal). Same data, different size.</code></pre>
-<p><strong>Two things to mention without being asked:</strong> <code>Collections.sort</code> and <code>List.sort</code> use TimSort, which is <strong>stable</strong>, so sorting one after another works correctly, and you do not always need <code>thenComparing</code> if you sort twice. And <code>Comparator.comparing</code> takes a function that pulls out the key, so it is far less error-prone than writing the subtraction by hand.</p>`
+<p>Mention two things without being asked: <code>Collections.sort</code> and <code>List.sort</code> use TimSort, which is <strong>stable</strong>, so sorting one after another works correctly, and you do not always need <code>thenComparing</code> if you sort twice. And <code>Comparator.comparing</code> takes a function that pulls out the key, so it is far less error-prone than writing the subtraction by hand.</p>`
 }
 ]);

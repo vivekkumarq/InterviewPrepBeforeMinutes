@@ -203,7 +203,7 @@ class PercentSplit implements SplitStrategy {
 <tr><td>Simple state</td><td>One net balance per user instead of pairwise debts</td></tr>
 <tr><td>Algorithm on top</td><td>Greedy settlement with two heaps, O(n log n)</td></tr>
 </table>
-<p><strong>Worth saying honestly:</strong> the greedy approach gives few payments, but not always the proven minimum. Finding the true minimum is NP-hard in general, so greedy is what real apps use.</p>`
+<p>Be honest about one thing: the greedy approach gives few payments, but not always the proven minimum. Finding the true minimum is NP-hard in general, so greedy is what real apps use.</p>`
 },
 {
   q: "Design a movie ticket booking system like BookMyShow (LLD round)",
@@ -289,6 +289,6 @@ WHERE show_id = :showId
 <tr><td>Booking lifecycle</td><td>State pattern / enum transitions: PENDING_PAYMENT → CONFIRMED or EXPIRED</td></tr>
 <tr><td>Pricing</td><td>Per seat type per show; a strategy for weekend or dynamic pricing</td></tr>
 </table>
-<p><strong>What to say at the end:</strong> "The core is a seat for each show, with a hold that runs out. Holds and confirmations are conditional, all-or-nothing updates, so the database handles concurrency. And a payment that arrives after its hold has run out becomes a refund instead of a double booking."</p>`
+<p>At the end, sum it up: "The core is a seat for each show, with a hold that runs out. Holds and confirmations are conditional, all-or-nothing updates, so the database handles concurrency. And a payment that arrives after its hold has run out becomes a refund instead of a double booking."</p>`
 }
 ]);

@@ -94,7 +94,7 @@ try (var scope = new StructuredTaskScope.ShutdownOnSuccess&lt;Quote&gt;()) {
     scope.join();
     return scope.result();           // the first success; the others are cancelled
 }</code></pre>
-<p><strong>Why it works now:</strong> it is built on virtual threads, so starting one per subtask is cheap. With platform threads, the pattern would cost far too much. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code>, and the class file will not load on a different JDK release.</p>
-<p><strong>You could say:</strong> "It brings back the property that makes ordinary code easy to read: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains longer than three or four steps become hard to reason about exactly because that property is gone, and structured concurrency is the direct answer to it."</p>`
+<p>It works now because it is built on virtual threads, so starting one per subtask is cheap. With platform threads, the pattern would cost far too much. It is still a <strong>preview</strong> feature, so it needs <code>--enable-preview</code>, and the class file will not load on a different JDK release.</p>
+<p>You could say: "It brings back the property that makes ordinary code easy to read: a block of code finishes when everything it started has finished. <code>CompletableFuture</code> chains longer than three or four steps become hard to reason about exactly because that property is gone, and structured concurrency is the direct answer to it."</p>`
 }
 ]);

@@ -52,8 +52,8 @@ public class UrlShortenerService {
         return cache.get(code, () -&gt; repository.findLongUrl(code));   // read-through
     }
 }</code></pre>
-<p><strong>Design points to talk through:</strong> the generator is a <strong>Strategy</strong>, because the way codes are made is exactly what changes (counter-based, hash-based, or a custom alias). <code>saveIfAbsent</code> becomes an atomic <code>INSERT ... ON CONFLICT DO NOTHING</code>, so two requests at the same moment cannot claim the same code. The cache is a <strong>Decorator</strong>, so caching can be added or removed without touching the service. And the validator exists because, without it, a URL shortener becomes an open redirect and a way into SSRF attacks.</p>
-<p><strong>The follow-up to expect:</strong> "what about analytics?" Record clicks in the background through an event, never on the redirect's main path, because the redirect must stay fast and must not fail if the analytics store is down.</p>`
+<p>A few design points are worth talking through. First, the generator is a <strong>Strategy</strong>, because the way codes are made is exactly what changes (counter-based, hash-based, or a custom alias). <code>saveIfAbsent</code> becomes an atomic <code>INSERT ... ON CONFLICT DO NOTHING</code>, so two requests at the same moment cannot claim the same code. The cache is a <strong>Decorator</strong>, so caching can be added or removed without touching the service. And the validator exists because, without it, a URL shortener becomes an open redirect and a way into SSRF attacks.</p>
+<p>Expect the follow-up "what about analytics?" Record clicks in the background through an event, never on the redirect's main path, because the redirect must stay fast and must not fail if the analytics store is down.</p>`
 },
 {
   q: "What is the Circuit Breaker pattern implemented from scratch?",
@@ -114,8 +114,8 @@ public class UrlShortenerService {
         }
     }
 }</code></pre>
-<p><strong>The design decisions worth explaining:</strong> the <code>HALF_OPEN</code> state exists so recovery is tested with a <em>few</em> calls instead of the full load, and opening again straight away on a single failure stops a struggling service from being hammered again. The clock is injected so the time-based change can be tested without sleeping. And atomics are used instead of a lock, so the normal path (CLOSED) costs almost nothing, which matters because this wraps every call.</p>
-<p><strong>What a production version adds:</strong> a sliding window of the last N calls instead of a plain counter (so old failures drop out), counting <em>slow</em> calls as failures, metrics for each state, and event listeners for monitoring. That is exactly why you would use <strong>Resilience4j</strong> instead of this, but being able to write it shows you understand what it is doing.</p>`
+<p>Two design decisions are worth explaining. First, the <code>HALF_OPEN</code> state exists so recovery is tested with a <em>few</em> calls instead of the full load, and opening again straight away on a single failure stops a struggling service from being hammered again. The clock is injected so the time-based change can be tested without sleeping. And atomics are used instead of a lock, so the normal path (CLOSED) costs almost nothing, which matters because this wraps every call.</p>
+<p>A production version adds more: a sliding window of the last N calls instead of a plain counter (so old failures drop out), counting <em>slow</em> calls as failures, metrics for each state, and event listeners for monitoring. That is exactly why you would use <strong>Resilience4j</strong> instead of this, but being able to write it shows you understand what it is doing.</p>`
 },
 {
   q: "What is the Object Pool pattern and is it still relevant in Java?",
@@ -135,9 +135,9 @@ config.setLeakDetectionThreshold(60_000);</code></pre>
 <tr><td>Threads</td><td>Strings, collections</td></tr>
 <tr><td>Large direct ByteBuffers</td><td>Anything cheap to construct</td></tr>
 </table>
-<p><strong>Why pooling ordinary objects now does more harm than good:</strong> creating an object in the JVM just moves a pointer forward in a buffer that belongs to the thread. It takes a few nanoseconds and needs no locking. The garbage collector's cost depends on the objects that <em>survive</em>, so short-lived garbage is almost free to clean up. A pool, on the other hand, keeps objects alive long enough to be <strong>moved to the old generation</strong>, where cleaning them up costs far more, so pooling can make GC <em>worse</em>. It also adds locking, and reused objects carry leftover state, which is a real source of bugs.</p>
+<p>Pooling ordinary objects now does more harm than good, because creating an object in the JVM just moves a pointer forward in a buffer that belongs to the thread. It takes a few nanoseconds and needs no locking. The garbage collector's cost depends on the objects that <em>survive</em>, so short-lived garbage is almost free to clean up. A pool, on the other hand, keeps objects alive long enough to be <strong>moved to the old generation</strong>, where cleaning them up costs far more, so pooling can make GC <em>worse</em>. It also adds locking, and reused objects carry leftover state, which is a real source of bugs.</p>
 <p>Pool things that are expensive because of something <em>outside</em> the JVM: a TCP connection, an OS thread, a file handle, native memory. Do not pool things that are just ordinary objects.</p>
-<p><strong>The related trap:</strong> a pooled resource must be reset before it is reused, and always given back in a <code>finally</code> block. Running out of connections because one leaked on an error path is one of the most common production incidents in Java services, which is why Hikari's <code>leakDetectionThreshold</code> is worth turning on.</p>`
+<p>There is a related trap: a pooled resource must be reset before it is reused, and always given back in a <code>finally</code> block. Running out of connections because one leaked on an error path is one of the most common production incidents in Java services, which is why Hikari's <code>leakDetectionThreshold</code> is worth turning on.</p>`
 },
 {
   q: "Design an audit logging system (LLD)",

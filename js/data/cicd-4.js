@@ -64,13 +64,13 @@ jobs:
 <li><strong>Configuration comes from the environment</strong>, not from the image. One image, many environments.</li>
 <li><strong>Quality gates block the merge</strong>, not the deploy. A broken <code>main</code> blocks everyone.</li>
 </ul>
-<p><strong>Say what you would automate last:</strong> the approval for production deployment. Everything up to staging should be fully automatic. The production gate stays manual until the team trusts the test suite and has real canary metrics. Claiming full continuous deployment on day one is the answer that leads to follow-up questions you cannot get through.</p>`
+<p>Say what you would automate last: the approval for production deployment. Everything up to staging should be fully automatic. The production gate stays manual until the team trusts the test suite and has real canary metrics. Claiming full continuous deployment on day one is the answer that leads to follow-up questions you cannot get through.</p>`
 },
 {
   q: "How do you run database migrations safely as part of a deployment?",
   level: "advanced", hot: true, tags: ["database", "deployment"],
   companies: ["Amazon", "Optum", "Maersk", "Goldman Sachs", "SAP", "Walmart", "EPAM"],
-  a: `<p><strong>The limit that shapes everything:</strong> during a rolling deployment, the old and new versions of the app run <em>at the same time</em>, against <em>one</em> database. So every migration must work with both.</p>
+  a: `<p>One limit shapes everything: during a rolling deployment, the old and new versions of the app run <em>at the same time</em>, against <em>one</em> database. So every migration must work with both.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Expand and contract migration across three releases">
   <rect class="dg-fill" x="14" y="34" width="180" height="56" rx="8"/>
@@ -163,7 +163,7 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }   # selfHeal reverts manual drift
     syncOptions: [CreateNamespace=true]</code></pre>
-<p><strong>The repository split that matters:</strong> keep the app's source code and the deployment manifests in <em>separate</em> repos. CI builds the image and opens a PR that bumps the image tag in the manifest repo, and Argo picks up the merge. Otherwise the tag-bump commit starts CI again in a loop, and your deployment history gets buried among app commits.</p>
+<p>One repository split really matters: keep the app's source code and the deployment manifests in <em>separate</em> repos. CI builds the image and opens a PR that bumps the image tag in the manifest repo, and Argo picks up the merge. Otherwise the tag-bump commit starts CI again in a loop, and your deployment history gets buried among app commits.</p>
 <p><strong>Honest limits to raise:</strong> secrets need their own solution (Sealed Secrets, SOPS or External Secrets, because you cannot commit them in plain text). A real emergency fix is slower, because it has to go through git. And <code>selfHeal</code> will undo anyone making a valid manual change during an incident, so teams need a written break-glass procedure.</p>`
 },
 {
@@ -199,6 +199,6 @@ spec:
 <pre><code># Measure before optimising — find the actual slow tests
 ./mvnw test -Dsurefire.reportFormat=plain
 # and track flake rate per test over time; you cannot fix what you cannot rank</code></pre>
-<p><strong>A good way to put it:</strong> "Build time affects the whole team's productivity, so I track it as a number with a budget: under 10 minutes for the PR checks. And I track how often each test is flaky, because 'retry three times' is not a fix. A test that fails now and then is telling you something about the system, and often the flakiness is in the production code, not in the test."</p>`
+<p>You could put it like this: "Build time affects the whole team's productivity, so I track it as a number with a budget: under 10 minutes for the PR checks. And I track how often each test is flaky, because 'retry three times' is not a fix. A test that fails now and then is telling you something about the system, and often the flakiness is in the production code, not in the test."</p>`
 }
 ]);

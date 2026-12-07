@@ -65,6 +65,6 @@ return true;
 // The tell: "shortest number of steps", "can you reach", "in how many moves".
 // Recognising a graph inside a problem that never says "graph" is most of
 // what these questions test.</code></pre>
-<p><strong>Complexity to quote:</strong> BFS and DFS are O(V + E) with an adjacency list, not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS. That last detail decides whether DFS overflows the stack on a big graph.</p>`
+<p>The complexity to quote is that BFS and DFS are O(V + E) with an adjacency list, not O(V) and not O(E), because you touch every node and every edge. Space is O(V) for the visited set and the queue, plus O(V) recursion depth for DFS. That last detail decides whether DFS overflows the stack on a big graph.</p>`
 }
 ]);

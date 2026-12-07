@@ -53,7 +53,7 @@ public void reserve(OrderPlaced event, Acknowledgment ack) {
 <li><strong><code>acks=all</code> + <code>min.insync.replicas=2</code> + an idempotent producer</strong>, so no data is lost.</li>
 <li><strong>A DLT that keeps the original headers</strong> (topic, partition, offset, exception), so a poison message can be diagnosed and replayed.</li>
 </ul>
-<p><strong>The follow-up question they ask:</strong> "What if payment succeeds but inventory fails?" That is a saga. Publish <code>PaymentCompleted</code>, and when you get <code>StockReservationFailed</code>, send a compensating <code>RefundRequested</code>. There is no distributed transaction; you fix things by moving forward with new events.</p>`
+<p>They usually follow up with "What if payment succeeds but inventory fails?" That is a saga. Publish <code>PaymentCompleted</code>, and when you get <code>StockReservationFailed</code>, send a compensating <code>RefundRequested</code>. There is no distributed transaction; you fix things by moving forward with new events.</p>`
 },
 {
   q: "How do you guarantee exactly-once processing when writing to a database?",
@@ -94,8 +94,8 @@ producer.send(outputRecord);
 producer.sendOffsetsToTransaction(offsets, groupMetadata);   // offsets INSIDE the transaction
 producer.commitTransaction();
 # Consumers must set isolation.level=read_committed to skip aborted records.</code></pre>
-<p><strong>The three things that make the database version correct:</strong> the dedupe record and the business change share one transaction; the offset is only committed after that transaction succeeds; and the dedupe table has an expiry that matches the longest redelivery window, or it becomes the biggest table in the database.</p>
-<p><strong>You could say:</strong> "I would say we get <em>effectively-once processing</em>, not exactly-once delivery. Being precise about that matters, because designing as if delivery were exactly-once is how duplicate charges reach production."</p>`
+<p>Three things make the database version correct: the dedupe record and the business change share one transaction; the offset is only committed after that transaction succeeds; and the dedupe table has an expiry that matches the longest redelivery window, or it becomes the biggest table in the database.</p>
+<p>You could say: "I would say we get <em>effectively-once processing</em>, not exactly-once delivery. Being precise about that matters, because designing as if delivery were exactly-once is how duplicate charges reach production."</p>`
 },
 {
   q: "A consumer is lagging badly in production. How do you diagnose and fix it?",
@@ -154,7 +154,7 @@ Then:
   3. One member is elected LEADER and computes the assignment
   4. SyncGroup distributes it
   5. Consumers resume from their last COMMITTED offsets</code></pre>
-<p><strong>Why rebalances hurt:</strong> with the classic (eager) protocol, the <em>whole group</em> stops reading while partitions are reassigned. Every partition pauses, not just the failed one. With frequent rebalances, the group spends more time reassigning than reading.</p>
+<p>Rebalances hurt because with the classic (eager) protocol, the <em>whole group</em> stops reading while partitions are reassigned. Every partition pauses, not just the failed one. With frequent rebalances, the group spends more time reassigning than reading.</p>
 <table>
 <tr><th>Setting</th><th>Purpose</th><th>Typical problem</th></tr>
 <tr><td><code>session.timeout.ms</code></td><td>Heartbeat deadline</td><td>Too low → spurious rebalances on GC pauses</td></tr>
@@ -169,7 +169,7 @@ partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStic
 group.instance.id: billing-pod-0
 # STATIC membership: a rolling restart within session.timeout does NOT trigger
 # a rebalance at all, because the member keeps its identity.</code></pre>
-<p><strong>The production bug this explains:</strong> processing takes longer than <code>max.poll.interval.ms</code>, so the broker throws the consumer out halfway through a batch. The consumer then fails to commit ("Commit cannot be completed since the group has already rebalanced"), the partition goes to someone else, and those messages are <strong>processed again</strong>. The symptoms are duplicate side effects and a group that never settles, and it looks like a Kafka problem when it is really a slow handler.</p>
+<p>This explains a common production bug: processing takes longer than <code>max.poll.interval.ms</code>, so the broker throws the consumer out halfway through a batch. The consumer then fails to commit ("Commit cannot be completed since the group has already rebalanced"), the partition goes to someone else, and those messages are <strong>processed again</strong>. The symptoms are duplicate side effects and a group that never settles, and it looks like a Kafka problem when it is really a slow handler.</p>
 <p><strong>Handle losing a partition cleanly</strong>, so work in progress is committed before the partition is taken away:</p>
 <pre><code>@Component
 class RebalanceListener implements ConsumerAwareRebalanceListener {
@@ -210,6 +210,6 @@ RETURNING *;</code></pre>
 <li><strong>RabbitMQ</strong>: sharing out tasks with rich routing, per-message priority, delayed delivery, or request/reply. It is a smart router.</li>
 <li><strong>Kafka</strong>: event streaming, with many independent consumers of the same data, replay and reprocessing, high volume, and a durable backbone between services. It is a log you read, not a queue you empty.</li>
 </ul>
-<p><strong>The one-line summary:</strong> "Kafka for events, RabbitMQ for tasks, a database table for jobs. And the database is a perfectly good answer that people skip past because it is not exciting."</p>`
+<p>In one line: "Kafka for events, RabbitMQ for tasks, a database table for jobs. And the database is a perfectly good answer that people skip past because it is not exciting."</p>`
 }
 ]);

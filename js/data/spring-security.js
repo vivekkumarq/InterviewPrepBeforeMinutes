@@ -44,7 +44,7 @@ registerTopic("spring-security", [
 <li><code>ExceptionTranslationFilter</code>: turns security exceptions into 401/403</li>
 <li><code>AuthorizationFilter</code>: the last one; it enforces the URL rules</li>
 </ol>
-<p><strong>Why the order matters:</strong> <code>ExceptionTranslationFilter</code> sits <em>before</em> the authorization filter precisely so it can catch <code>AccessDeniedException</code>. Add your own filter with <code>addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)</code>. Put it in the wrong place and it either never runs, or runs before CORS and breaks browsers.</p>`
+<p>The order matters because <code>ExceptionTranslationFilter</code> sits <em>before</em> the authorization filter precisely so it can catch <code>AccessDeniedException</code>. Add your own filter with <code>addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)</code>. Put it in the wrong place and it either never runs, or runs before CORS and breaks browsers.</p>`
 },
 {
   q: "How do you configure Spring Security in a modern Spring Boot 3 application?",
@@ -79,7 +79,7 @@ public class SecurityConfig {
         return c.getAuthenticationManager();
     }
 }</code></pre>
-<p><strong>Points about the modern API:</strong> <code>WebSecurityConfigurerAdapter</code> has been removed; you now declare a <code>SecurityFilterChain</code> bean. Rules are checked <strong>from top to bottom, and the first match wins</strong>, so <code>anyRequest()</code> must come last. And <code>hasRole("ADMIN")</code> automatically looks for the authority <code>ROLE_ADMIN</code>; getting that prefix wrong is the single most common configuration bug.</p>`
+<p>A few points about the modern API: <code>WebSecurityConfigurerAdapter</code> has been removed; you now declare a <code>SecurityFilterChain</code> bean. Rules are checked <strong>from top to bottom, and the first match wins</strong>, so <code>anyRequest()</code> must come last. And <code>hasRole("ADMIN")</code> automatically looks for the authority <code>ROLE_ADMIN</code>; getting that prefix wrong is the single most common configuration bug.</p>`
 },
 {
   q: "How does JWT authentication work? Walk through the flow.",
@@ -146,7 +146,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 <tr><td>XSS</td><td>Mitigated by <code>HttpOnly</code></td><td>Exposed if in <code>localStorage</code></td></tr>
 <tr><td>Mobile/third-party clients</td><td>Awkward</td><td>Natural</td></tr>
 </table>
-<p><strong>Practical advice:</strong> a server-rendered app on one domain → sessions, with Spring Session backed by Redis; they are simpler and can be revoked. A public API with mobile clients and several services → tokens. Many real systems do both: a short JWT for API calls, plus a refresh token stored on the server that can be revoked, which gets back most of the control of sessions.</p>`
+<p>In practice: a server-rendered app on one domain → sessions, with Spring Session backed by Redis; they are simpler and can be revoked. A public API with mobile clients and several services → tokens. Many real systems do both: a short JWT for API calls, plus a refresh token stored on the server that can be revoked, which gets back most of the control of sessions.</p>`
 },
 {
   q: "How does OAuth2 work and what are the grant types?",
@@ -161,7 +161,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 <tr><td>Implicit</td><td>—</td><td><strong>Deprecated</strong>: token in the URL fragment</td></tr>
 <tr><td>Resource Owner Password</td><td>—</td><td><strong>Deprecated</strong>: the client sees the password</td></tr>
 </table>
-<p><strong>The Authorization Code + PKCE flow:</strong> the client sends the user to the auth server with a hashed <code>code_challenge</code> → the user logs in → the auth server sends them back with a short-lived <code>code</code> → the client swaps the code plus the original <code>code_verifier</code> for tokens over a back channel. PKCE stops an attacker who intercepts the redirect from using the code.</p>
+<p>The Authorization Code + PKCE flow works like this: the client sends the user to the auth server with a hashed <code>code_challenge</code> → the user logs in → the auth server sends them back with a short-lived <code>code</code> → the client swaps the code plus the original <code>code_verifier</code> for tokens over a back channel. PKCE stops an attacker who intercepts the redirect from using the code.</p>
 <pre><code>// Resource server — Spring validates the JWT against the issuer's JWK set
 spring.security.oauth2.resourceserver.jwt.issuer-uri: https://keycloak/realms/acme
 
@@ -194,7 +194,7 @@ JwtAuthenticationConverter jwtAuthConverter() {
     });
     return converter;
 }</code></pre>
-<p><strong>Key ideas to name:</strong> <em>realm</em> (a separate tenant with its own users and clients), <em>client</em> (an application), <em>realm roles vs client roles</em>, <em>composite roles</em>, <em>groups</em>, and <em>protocol mappers</em> (which add custom claims, such as a tenant ID, to the token). For multi-tenant SaaS, the two standard designs are a realm per tenant, or a tenant claim plus filtering rows by tenant.</p>`
+<p>A few key ideas to name: <em>realm</em> (a separate tenant with its own users and clients), <em>client</em> (an application), <em>realm roles vs client roles</em>, <em>composite roles</em>, <em>groups</em>, and <em>protocol mappers</em> (which add custom claims, such as a tenant ID, to the token). For multi-tenant SaaS, the two standard designs are a realm per tenant, or a tenant claim plus filtering rows by tenant.</p>`
 },
 {
   q: "What is CSRF and when do you need protection?",
@@ -206,7 +206,7 @@ JwtAuthenticationConverter jwtAuthConverter() {
   &lt;input type="hidden" name="amount" value="10000"/&gt;
 &lt;/form&gt;
 &lt;script&gt;document.forms[0].submit();&lt;/script&gt;</code></pre>
-<p><strong>The defence:</strong> a synchroniser token: a random value the server hands out and then requires in a header or form field. The attacker's site cannot read it (the same-origin policy blocks that), so it cannot fake the request.</p>
+<p>The defence is a synchroniser token: a random value the server hands out and then requires in a header or form field. The attacker's site cannot read it (the same-origin policy blocks that), so it cannot fake the request.</p>
 <p><strong>When you need it:</strong></p>
 <ul>
 <li><strong>Yes</strong>: if you log users in with <strong>cookies</strong> and serve browsers. Any session-based web app.</li>
@@ -277,7 +277,7 @@ public List&lt;Order&gt; findAll() { }                            // filters the
   a: `<p><strong>Keep roles and permissions separate.</strong> Roles are broad job titles; permissions are small, specific abilities. Give permissions to roles, roles to users, and check <em>permissions</em> in code.</p>
 <pre><code>User  ──&lt; UserRole &gt;──  Role  ──&lt; RolePermission &gt;──  Permission
                                                        (orders:read, orders:write, users:delete)</code></pre>
-<p><strong>Why this extra step matters:</strong> when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>, instead of redeploying code that says <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> in forty places.</p>
+<p>This extra step matters because when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>, instead of redeploying code that says <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> in forty places.</p>
 <pre><code>@Service
 class JpaUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) {
@@ -317,7 +317,7 @@ CorsConfigurationSource corsConfigurationSource() {
     return source;
 }
 // then: http.cors(Customizer.withDefaults())</code></pre>
-<p><strong>Points that matter:</strong> CORS is enforced <em>by the browser</em>, not the server, so it does not protect you against scripts, curl or other servers. <code>allowedOrigins("*")</code> together with <code>allowCredentials(true)</code> is rejected by the spec (use <code>allowedOriginPatterns</code> if you really need wildcards). And in Spring Security, CORS must be turned on in the filter chain; otherwise the preflight <code>OPTIONS</code> request is rejected as not logged in before <code>@CrossOrigin</code> ever runs. That is the classic "it works in Postman but not in the browser".</p>`
+<p>A few points matter: CORS is enforced <em>by the browser</em>, not the server, so it does not protect you against scripts, curl or other servers. <code>allowedOrigins("*")</code> together with <code>allowCredentials(true)</code> is rejected by the spec (use <code>allowedOriginPatterns</code> if you really need wildcards). And in Spring Security, CORS must be turned on in the filter chain; otherwise the preflight <code>OPTIONS</code> request is rejected as not logged in before <code>@CrossOrigin</code> ever runs. That is the classic "it works in Postman but not in the browser".</p>`
 },
 {
   q: "What are the OWASP Top 10 risks and how do you defend against them in Spring?",
@@ -365,7 +365,7 @@ CorsConfigurationSource corsConfigurationSource() {
 </svg>
 <figcaption>Centralised issuance, decentralised verification: zero trust inside the mesh.</figcaption>
 </figure>
-<p><strong>The trade-off to admit:</strong> stateless checking scales beautifully, but makes it hard to revoke a token instantly. Short token lifetimes plus a shared denylist in Redis is the usual compromise.</p>`
+<p>Admit the trade-off: stateless checking scales beautifully, but makes it hard to revoke a token instantly. Short token lifetimes plus a shared denylist in Redis is the usual compromise.</p>`
 },
 {
   q: "What is the SecurityContextHolder and how does it work with threads?",
@@ -403,7 +403,7 @@ Optional&lt;User&gt; findByEmail(@Param("email") String email);
 jdbc.query("SELECT * FROM users WHERE email = ?", mapper, email);
 
 // SAFE — jOOQ / Criteria API build parameterised SQL by construction</code></pre>
-<p><strong>What binding does not cover:</strong> table names, column names and the <code>ORDER BY</code> direction cannot be bound. If they come from user input, check them against an explicit allowlist, and never paste them in.</p>
+<p>Binding does not cover everything: table names, column names and the <code>ORDER BY</code> direction cannot be bound. If they come from user input, check them against an explicit allowlist, and never paste them in.</p>
 <p><strong>XSS</strong>: the defence is encoding output for where it appears, not filtering input:</p>
 <ul>
 <li>Thymeleaf escapes by default with <code>th:text</code>; <code>th:utext</code> turns escaping off, so treat every use as something to review.</li>

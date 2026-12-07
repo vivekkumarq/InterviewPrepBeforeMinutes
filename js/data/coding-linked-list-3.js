@@ -219,6 +219,6 @@ new LinkedHashMap&lt;K,V&gt;(capacity, 0.75f, true) {          // true = ACCESS 
 // - Distributed? Redis with maxmemory-policy allkeys-lru; per-node LRU
 //   otherwise means each node caches a different working set.
 // - TTL as well? A second index by expiry, or lazy expiry checked on read.</code></pre>
-<p><strong>A good way to put it:</strong> "Neither structure can do this on its own. A hash map has no order, and a list has no O(1) lookup. Combining them is the point. That pattern, an index plus an ordered structure, is the same one behind a database index over a table's data file."</p>`
+<p>You could put it like this: "Neither structure can do this on its own. A hash map has no order, and a list has no O(1) lookup. Combining them is the point. That pattern, an index plus an ordered structure, is the same one behind a database index over a table's data file."</p>`
 }
 ]);

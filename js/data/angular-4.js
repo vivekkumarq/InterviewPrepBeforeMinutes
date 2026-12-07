@@ -51,7 +51,7 @@ effect(() =&gt; console.log('count is', this.count()));
 
 // Interop with RxJS
 orders = toSignal(this.http.get&lt;Order[]&gt;('/api/orders'), { initialValue: [] });</code></pre>
-<p><strong>A debugging tip that impresses:</strong> "If something is slow, I profile it before changing anything. The change detection profiler in Angular DevTools shows exactly which components are checked and how long each takes. The usual causes are a function call in a template, which runs on every cycle, and a missing <code>track</code> in a list, which throws away and rebuilds every DOM node."</p>`
+<p>A debugging tip that impresses: "If something is slow, I profile it before changing anything. The change detection profiler in Angular DevTools shows exactly which components are checked and how long each takes. The usual causes are a function call in a template, which runs on every cycle, and a missing <code>track</code> in a list, which throws away and rebuilds every DOM node."</p>`
 },
 {
   q: "How do you handle HTTP errors, retries and loading state properly in Angular?",
@@ -150,7 +150,7 @@ export const routes: Routes = [
   { path: 'admin',
     loadComponent: () =&gt; import('./admin/admin.component').then(m =&gt; m.AdminComponent) }
 ];</code></pre>
-<p><strong>Why standalone is better:</strong> each component shows its dependencies right there, instead of hiding them in a shared module that imports forty things. Tree-shaking works properly, so bundles get smaller. Lazy loading works per component instead of per module. And tests no longer need the <code>TestBed.configureTestingModule</code> ceremony.</p>
+<p>Standalone is better because each component shows its dependencies right there, instead of hiding them in a shared module that imports forty things. Tree-shaking works properly, so bundles get smaller. Lazy loading works per component instead of per module. And tests no longer need the <code>TestBed.configureTestingModule</code> ceremony.</p>
 <p><strong>A folder structure that scales</strong> is organised by feature, not by type:</p>
 <pre><code>src/app/
   core/            # singletons: auth, interceptors, error handling — provided once
@@ -173,7 +173,7 @@ export const routes: Routes = [
 <tr><td><code>@ViewChild</code></td><td><code>viewChild()</code> signal query</td></tr>
 <tr><td>Constructor injection</td><td><code>inject()</code>: works in functions, guards and interceptors</td></tr>
 </table>
-<p><strong>The migration answer:</strong> "Standalone components and NgModules work together, so I migrate step by step. <code>ng generate @angular/core:standalone</code> does most of it automatically. New features are standalone from day one, and old modules are converted when someone works on them, not in one big rewrite."</p>`
+<p>On migration, you could say: "Standalone components and NgModules work together, so I migrate step by step. <code>ng generate @angular/core:standalone</code> does most of it automatically. New features are standalone from day one, and old modules are converted when someone works on them, not in one big rewrite."</p>`
 },
 {
   q: "How does Angular's dependency injection hierarchy work?",
@@ -208,7 +208,7 @@ constructor() {
 export const API_URL = new InjectionToken&lt;string&gt;('API_URL', {
   providedIn: 'root', factory: () =&gt; environment.apiUrl
 });</code></pre>
-<p><strong>The classic catch to raise without being asked:</strong> a service with <code>providedIn: 'root'</code> is a true single shared copy, even when it is first used inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own copy. So two lazy features that both list the same service get two copies and two separate caches, which causes "my state resets when I navigate" bugs. Use root for shared state, and route providers only for state that really belongs to one feature.</p>
-<p><strong>Why DI matters in practice:</strong> it makes testing easy (swap any provider for a fake in a test, with no mocking framework needed), and it lets you switch implementations (a fake payment gateway in development, the real one in production) by changing one provider instead of editing every place that uses it.</p>`
+<p>Raise the classic catch without being asked: a service with <code>providedIn: 'root'</code> is a true single shared copy, even when it is first used inside a lazy-loaded route. But a service listed in a <em>lazy route's</em> <code>providers</code> array gets its own copy. So two lazy features that both list the same service get two copies and two separate caches, which causes "my state resets when I navigate" bugs. Use root for shared state, and route providers only for state that really belongs to one feature.</p>
+<p>DI matters in practice because it makes testing easy (swap any provider for a fake in a test, with no mocking framework needed), and it lets you switch implementations (a fake payment gateway in development, the real one in production) by changing one provider instead of editing every place that uses it.</p>`
 }
 ]);

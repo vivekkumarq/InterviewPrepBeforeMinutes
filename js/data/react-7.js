@@ -108,7 +108,7 @@ appendTopic("react", [
 <tr><td><strong>Commit</strong></td><td>The computed changes are applied to the real DOM</td><td><strong>No</strong>: synchronous and atomic</td></tr>
 <tr><td><strong>Effects</strong></td><td><code>useLayoutEffect</code> fires, browser paints, then <code>useEffect</code></td><td>—</td></tr>
 </table>
-<p><strong>Why render must have no side effects:</strong> because it can run twice and be thrown away. That is not a style rule; it is needed for correctness. It is exactly why Strict Mode calls your render twice in development: to expose the components that break the rule.</p>
+<p>Render must have no side effects because it can run twice and be thrown away. That is not a style rule; it is needed for correctness. It is exactly why Strict Mode calls your render twice in development: to expose the components that break the rule.</p>
 <pre><code>// A WORKED EXAMPLE. What does this print, and in what order?
 function Counter() {
     const [n, setN] = useState(0);
@@ -149,7 +149,7 @@ useEffect(() => {
 setCount(c => c + 1);            // 1. functional update - no capture at all
 // 2. add count to the deps, accepting the interval is recreated each tick
 // 3. useRef to hold a value that survives renders</code></pre>
-<p><strong>Where the phases matter in practice:</strong> <code>useLayoutEffect</code> runs before the browser paints, so it is the right place to measure an element and adjust it before anyone sees a flicker, for example a tooltip that must not appear off-screen. Everything else belongs in <code>useEffect</code>, which runs after painting and so never delays it.</p>`
+<p>The phases matter in practice: <code>useLayoutEffect</code> runs before the browser paints, so it is the right place to measure an element and adjust it before anyone sees a flicker, for example a tooltip that must not appear off-screen. Everything else belongs in <code>useEffect</code>, which runs after painting and so never delays it.</p>`
 },
 {
   q: "Show me a component that re-renders too much, and fix it step by step",
@@ -258,6 +258,6 @@ const value = useMemo(() =&gt; ({ user, theme, setTheme }), [user, theme]);
 &lt;UserContext.Provider value={user}&gt;
   &lt;ThemeContext.Provider value={themeValue}&gt;</code></pre>
 <p><strong>Context is a way to deliver values, not a state manager.</strong> It has no selector: any change re-renders every component reading that context, however small the part they actually use. That is fine for a theme or a language, and wrong for anything that updates on every keystroke. That is exactly where a store with selective subscriptions is worth adding.</p>
-<p><strong>You could say:</strong> "I start with <code>useState</code> in the component that owns the state, and only move it when something forces me to. Most 'we need global state' turns out to be server data that belongs in a query cache, plus two or three truly global values that Context handles fine."</p>`
+<p>You could say: "I start with <code>useState</code> in the component that owns the state, and only move it when something forces me to. Most 'we need global state' turns out to be server data that belongs in a query cache, plus two or three truly global values that Context handles fine."</p>`
 }
 ]);

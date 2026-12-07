@@ -41,8 +41,8 @@ Map&lt;String, BigDecimal&gt; payroll = emps.stream()
 Map&lt;String, List&lt;String&gt;&gt; namesSorted = emps.stream().collect(
     groupingBy(Employee::dept, TreeMap::new,
                mapping(Employee::name, toList())));</code></pre>
-<p><strong>The way to explain it:</strong> <code>groupingBy</code> takes a <em>classifier</em>, plus an optional <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every version above just uses a different downstream, and downstreams can be nested as deep as you like. That is how you get multi-level totals without any loops.</p>
-<p><strong>The two follow-ups to be ready for:</strong> "what if two employees have the same salary?" <code>maxBy</code> returns the first one it meets, so add a tie-break comparator if it matters. And "how would you do this without streams?" A <code>HashMap</code> with <code>merge(dept, emp, (a,b) -&gt; a.salary().compareTo(b.salary()) &gt;= 0 ? a : b)</code>. That is worth knowing, because it is often faster and always easy to debug.</p>`
+<p>Explain it like this: <code>groupingBy</code> takes a <em>classifier</em>, plus an optional <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every version above just uses a different downstream, and downstreams can be nested as deep as you like. That is how you get multi-level totals without any loops.</p>
+<p>Be ready for two follow-ups. The first is "what if two employees have the same salary?" <code>maxBy</code> returns the first one it meets, so add a tie-break comparator if it matters. And "how would you do this without streams?" A <code>HashMap</code> with <code>merge(dept, emp, (a,b) -&gt; a.salary().compareTo(b.salary()) &gt;= 0 ? a : b)</code>. That is worth knowing, because it is often faster and always easy to debug.</p>`
 },
 {
   q: "What is the difference between Collection.stream().forEach() and Collection.forEach()?",
@@ -70,8 +70,8 @@ orders.stream()
 // PARALLEL: forEach does not preserve encounter order
 list.parallelStream().forEach(System.out::println);        // interleaved, any order
 list.parallelStream().forEachOrdered(System.out::println); // ordered, but slower</code></pre>
-<p><strong>The performance point:</strong> <code>stream().forEach()</code> with no steps in between is pure overhead. You build a pipeline to do what a for-each loop already does. It is a common code-review comment.</p>
-<p><strong>The less obvious difference:</strong> <code>ArrayList.forEach</code> checks <code>modCount</code> and throws <code>ConcurrentModificationException</code> if the list's structure changes while looping. What the stream version does when the source changes is officially <em>undefined</em>. You might get an exception, a wrong result, or nothing at all. That unpredictability is worth mentioning.</p>
+<p>On performance, <code>stream().forEach()</code> with no steps in between is pure overhead. You build a pipeline to do what a for-each loop already does. It is a common code-review comment.</p>
+<p>There is a less obvious difference: <code>ArrayList.forEach</code> checks <code>modCount</code> and throws <code>ConcurrentModificationException</code> if the list's structure changes while looping. What the stream version does when the source changes is officially <em>undefined</em>. You might get an exception, a wrong result, or nothing at all. That unpredictability is worth mentioning.</p>
 <p><strong>And the design note:</strong> <code>forEach</code> is a terminal operation for <em>side effects</em>. If you are adding things to a collection inside it, you almost certainly want <code>collect()</code> instead, because <code>forEach</code> with a shared, changeable result is a data race in parallel.</p>`
 },
 {
@@ -113,8 +113,8 @@ List&lt;String&gt; deep = List.of(List.of(List.of("x","y")), List.of(List.of("z"
 // Array of arrays
 String[][] grid = {{"a","b"},{"c"}};
 List&lt;String&gt; cells = Arrays.stream(grid).flatMap(Arrays::stream).toList();</code></pre>
-<p><strong>The difference to state clearly:</strong> <code>map</code> is one-to-one: each item becomes exactly one item, so mapping over lists gives you a <code>Stream&lt;List&lt;T&gt;&gt;</code>. <code>flatMap</code> is one-to-many: each item becomes a <em>Stream</em>, and all those streams are joined into one.</p>
-<p><strong>Point out the bigger pattern if you can:</strong> the same idea appears as <code>Optional.flatMap</code> (avoiding <code>Optional&lt;Optional&lt;T&gt;&gt;</code>) and <code>CompletableFuture.thenCompose</code> (avoiding a future inside a future). Making that link shows you understand the idea, not just one API.</p>
+<p>State the difference clearly: <code>map</code> is one-to-one: each item becomes exactly one item, so mapping over lists gives you a <code>Stream&lt;List&lt;T&gt;&gt;</code>. <code>flatMap</code> is one-to-many: each item becomes a <em>Stream</em>, and all those streams are joined into one.</p>
+<p>If you can, point out the bigger pattern: the same idea appears as <code>Optional.flatMap</code> (avoiding <code>Optional&lt;Optional&lt;T&gt;&gt;</code>) and <code>CompletableFuture.thenCompose</code> (avoiding a future inside a future). Making that link shows you understand the idea, not just one API.</p>
 <p><strong>Java 16+ note:</strong> <code>mapMulti</code> creates fewer objects when each item produces only a few results, because it pushes them into a consumer instead of creating a Stream for each item.</p>`
 },
 {
@@ -150,7 +150,7 @@ List&lt;Order&gt; done = orders.stream().map(Order::processed).toList(); // tran
      .findFirst();
 // Proves elements flow through VERTICALLY one at a time, and that the pipeline
 // stops as soon as findFirst is satisfied.</code></pre>
-<p><strong>A good way to put it:</strong> "<code>map</code> comes with a promise; <code>peek</code> comes with a warning. I use peek while investigating, and never leave code that depends on it running."</p>`
+<p>You could put it like this: "<code>map</code> comes with a promise; <code>peek</code> comes with a warning. I use peek while investigating, and never leave code that depends on it running."</p>`
 },
 {
   q: "How do you convert a List to a Map and handle duplicate keys?",
@@ -177,7 +177,7 @@ Map&lt;String, List&lt;Employee&gt;&gt; byDept = emps.stream()
 // ✔ Preserve ordering — toMap returns a HashMap by default
 Map&lt;String, Employee&gt; ordered = emps.stream()
         .collect(toMap(Employee::id, identity(), (a, b) -&gt; a, LinkedHashMap::new));</code></pre>
-<p><strong>The second trap, which fewer people know:</strong> <code>Collectors.toMap</code> throws a <code>NullPointerException</code> if a <em>value</em> is null, unlike <code>HashMap.put</code>, which happily accepts nulls. This is a real surprise when mapping a field that can be null:</p>
+<p>Fewer people know the second trap: <code>Collectors.toMap</code> throws a <code>NullPointerException</code> if a <em>value</em> is null, unlike <code>HashMap.put</code>, which happily accepts nulls. This is a real surprise when mapping a field that can be null:</p>
 <pre><code>// NPE if any employee has a null manager
 emps.stream().collect(toMap(Employee::id, Employee::manager));
 
@@ -185,7 +185,7 @@ emps.stream().collect(toMap(Employee::id, Employee::manager));
 emps.stream().filter(e -&gt; e.manager() != null)
              .collect(toMap(Employee::id, Employee::manager));</code></pre>
 <p><strong>Why <code>toMap</code> throws on duplicates on purpose:</strong> quietly overwriting would hide a data problem. Forcing you to pass a merge function makes the decision clear. It is the same thinking as <code>Optional</code> making "missing" clear.</p>
-<p><strong>A follow-up in interviews:</strong> "flip a map round". <code>map.entrySet().stream().collect(toMap(Entry::getValue, Entry::getKey, (a,b) -&gt; a))</code>. The merge function is required here, because duplicate <em>values</em> become duplicate keys.</p>`
+<p>A common follow-up in interviews is "flip a map round". <code>map.entrySet().stream().collect(toMap(Entry::getValue, Entry::getKey, (a,b) -&gt; a))</code>. The merge function is required here, because duplicate <em>values</em> become duplicate keys.</p>`
 },
 {
   q: "Explain lazy evaluation and short-circuiting in Streams with a measurable example",
@@ -221,7 +221,7 @@ list.stream().filter(x -&gt; x &gt; 100).map(this::expensive).findFirst();   // 
 <li><strong>Laziness</strong>: intermediate operations do nothing until a terminal operation runs, and items flow through the whole pipeline <em>one at a time</em>, not one step at a time.</li>
 <li><strong>Stopping early</strong>: <code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code> and <code>limit</code> stop reading as soon as the answer is known.</li>
 </ul>
-<p><strong>The practical rules that follow:</strong> put the cheapest <code>filter</code> that removes the most items first, so you transform fewer items. And never put <code>sorted()</code> or <code>distinct()</code> before a <code>limit</code> on a large or infinite stream. They are <em>stateful</em> and have to hold everything, so they hang forever on an infinite source.</p>
+<p>A few practical rules follow: put the cheapest <code>filter</code> that removes the most items first, so you transform fewer items. And never put <code>sorted()</code> or <code>distinct()</code> before a <code>limit</code> on a large or infinite stream. They are <em>stateful</em> and have to hold everything, so they hang forever on an infinite source.</p>
 <p><strong>Interview trap:</strong> <code>Stream.iterate(1, n -&gt; n + 1).sorted().limit(5)</code> never finishes. <code>.limit(5).sorted()</code> works fine. Being able to explain why shows you understand stateful versus stateless operations.</p>`
 },
 {
@@ -255,8 +255,8 @@ Range range = emps.stream().collect(teeing(
         minBy(comparing(Employee::salary)),
         maxBy(comparing(Employee::salary)),
         (lo, hi) -&gt; new Range(lo.get().salary(), hi.get().salary())));</code></pre>
-<p><strong>The one that comes up most in reviews:</strong> <code>collectingAndThen</code>. It is how you return an unchangeable result from a collector that builds a changeable one, and how you unwrap the <code>Optional</code> that <code>maxBy</code>/<code>minBy</code> produce inside a <code>groupingBy</code>.</p>
-<p><strong>An honest note on custom collectors:</strong> you rarely need to write a full <code>Collector.of(supplier, accumulator, combiner, finisher)</code>. Combining the ones above covers almost everything. And if you do write one, the combiner must be associative, or parallel results will be quietly wrong.</p>`
+<p>The one that comes up most in reviews is <code>collectingAndThen</code>. It is how you return an unchangeable result from a collector that builds a changeable one, and how you unwrap the <code>Optional</code> that <code>maxBy</code>/<code>minBy</code> produce inside a <code>groupingBy</code>.</p>
+<p>An honest note on custom collectors: you rarely need to write a full <code>Collector.of(supplier, accumulator, combiner, finisher)</code>. Combining the ones above covers almost everything. And if you do write one, the combiner must be associative, or parallel results will be quietly wrong.</p>`
 },
 {
   q: "How does Optional help avoid NullPointerException, and where does it not?",
@@ -334,6 +334,6 @@ pipeline.transform("  hello  ");        // "HELLO!"</code></pre>
 <tr><td>Constructor</td><td><code>ArrayList::new</code></td><td><code>() -&gt; new ArrayList&lt;&gt;()</code></td></tr>
 </table>
 <p><strong>The kind that confuses people</strong> is the unbound instance reference: the object the method is called on becomes the <em>first parameter</em>, so <code>String::length</code> works as a <code>Function&lt;String,Integer&gt;</code>.</p>
-<p><strong>Two design points to add:</strong> <code>@FunctionalInterface</code> is optional, but it makes the compiler check the one-abstract-method rule, so nobody breaks every lambda by adding a second method. And prefer the built-in <code>Function</code>/<code>Predicate</code>/<code>Supplier</code>/<code>Consumer</code> unless a name from your domain really adds meaning, because a custom interface does not work with the JDK's combining methods.</p>`
+<p>Add two design points: <code>@FunctionalInterface</code> is optional, but it makes the compiler check the one-abstract-method rule, so nobody breaks every lambda by adding a second method. And prefer the built-in <code>Function</code>/<code>Predicate</code>/<code>Supplier</code>/<code>Consumer</code> unless a name from your domain really adds meaning, because a custom interface does not work with the JDK's combining methods.</p>`
 }
 ]);

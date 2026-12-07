@@ -23,7 +23,7 @@ type UploadTicket { ticketId: ID!, uploadUrl: String!, expiresAt: DateTime! }</c
 1. mutation requestUploadUrl -&gt; server validates type/size, returns an S3 PUT URL (5 min TTL)
 2. client PUTs the bytes DIRECTLY to S3 — no load on your service
 3. mutation confirmUpload    -&gt; server verifies the object exists, records metadata</code></pre>
-<p><strong>Why pre-signed URLs win:</strong> your GraphQL server never touches the bytes, so it needs no big request limits, no streaming support and no extra memory. Uploads scale with S3, not with how many pods you run. Resumable multipart upload is available. And a slow client on a mobile connection cannot tie up a request thread for two minutes.</p>
+<p>Pre-signed URLs win because your GraphQL server never touches the bytes, so it needs no big request limits, no streaming support and no extra memory. Uploads scale with S3, not with how many pods you run. Resumable multipart upload is available. And a slow client on a mobile connection cannot tie up a request thread for two minutes.</p>
 <p><strong>Security details that matter:</strong> check the content type and size <em>before</em> handing out the URL, and put them in the signed policy so the client cannot upload something else. Give the URL a short expiry. Generate your own object key instead of trusting the filename (path traversal). And check that the object really exists in the confirm step, because a client can ask for a URL and never use it.</p>
 <p><strong>For large <em>responses</em></strong>, mention the <code>@defer</code> and <code>@stream</code> directives. The server sends the fast fields straight away and streams slower or bigger sections afterwards, so one heavy field does not hold up the whole response.</p>`
 },
@@ -59,7 +59,7 @@ return loader.load(order.customerId);
 // ✔ Load first, then combine
 const customer = loader.load(order.customerId);
 return Promise.all([customer, fetchConfig()]).then(([c, cfg]) =&gt; enrich(c, cfg));</code></pre>
-<p><strong>How to check it works:</strong> check query counts in tests. Fetching 100 orders with their customers should run 2 queries. A test that fails when it becomes 101 is the only reliable way to stop this breaking again.</p>`
+<p>To check it works, check query counts in tests. Fetching 100 orders with their customers should run 2 queries. A test that fails when it becomes 101 is the only reliable way to stop this breaking again.</p>`
 },
 {
   q: "How do you design mutations well in GraphQL?",
@@ -96,7 +96,7 @@ type OrderAlreadyShippedError { message: String!, shippedAt: DateTime! }</code><
 <li><strong>Typed errors in the payload, not in the top-level <code>errors</code> array.</strong> This is the most valuable convention. Expected business failures ("already shipped") become part of the schema, so clients handle them in a type-safe way and cannot forget a case. Keep the top-level errors array for things that really are exceptional, like a resolver crashing.</li>
 <li><strong>Name mutations after the business action</strong>: <code>cancelOrder</code>, <code>applyDiscount</code>, not <code>updateOrder</code>. A general update mutation cannot say which changes are allowed, and it pushes the state machine into the client.</li>
 </ol>
-<p><strong>Two more points:</strong> when several mutations appear in one document, they run <strong>one after another</strong> (queries run in parallel). But GraphQL has no idea of transactions: if the second fails, the first is not rolled back, so multi-step operations belong in a single mutation backed by one database transaction. And return the changed entity in the payload, so clients can update their normalised cache without another query.</p>`
+<p>Two more points: when several mutations appear in one document, they run <strong>one after another</strong> (queries run in parallel). But GraphQL has no idea of transactions: if the second fails, the first is not rolled back, so multi-step operations belong in a single mutation backed by one database transaction. And return the changed entity in the payload, so clients can update their normalised cache without another query.</p>`
 },
 {
   q: "How do you migrate an existing REST API to GraphQL incrementally?",
@@ -114,7 +114,7 @@ public Order order(@Argument String id) {
 <li><strong>Move one client screen across at a time</strong>, measuring request count and payload size before and after, so you can prove the benefit instead of just claiming it.</li>
 <li><strong>Keep REST for what it does better</strong>: file upload and download, webhooks, third-party integrations, and anything that gains from HTTP caching and a CDN.</li>
 </ol>
-<p><strong>The design discipline that decides whether this works:</strong> do <em>not</em> copy your REST endpoints into the schema. If <code>Query.getOrderList</code> and <code>Query.getOrderById</code> appear, you have added a layer without adding value. Model the graph the way clients think about the domain, <code>order.customer.orders</code>, and let the resolvers map that onto whatever services sit behind it.</p>
-<p><strong>What to warn about:</strong> a GraphQL layer in front of REST services multiplies calls unless batching is in place, so one client query can turn into fifty HTTP requests to the services behind it. You also need timeouts and circuit breakers for each of those services, so one slow service breaks one field instead of the whole response. That is where the GraphQL-in-front-of-REST pattern either works well or turns into a reliability problem.</p>`
+<p>Whether this works depends on design discipline: do <em>not</em> copy your REST endpoints into the schema. If <code>Query.getOrderList</code> and <code>Query.getOrderById</code> appear, you have added a layer without adding value. Model the graph the way clients think about the domain, <code>order.customer.orders</code>, and let the resolvers map that onto whatever services sit behind it.</p>
+<p>Warn about one thing: a GraphQL layer in front of REST services multiplies calls unless batching is in place, so one client query can turn into fifty HTTP requests to the services behind it. You also need timeouts and circuit breakers for each of those services, so one slow service breaks one field instead of the whole response. That is where the GraphQL-in-front-of-REST pattern either works well or turns into a reliability problem.</p>`
 }
 ]);

@@ -30,8 +30,8 @@ public class OrderService {
 <li><strong>The compiler enforces required dependencies.</strong> You cannot build a half-wired object. With field injection, a missing bean shows up as a <code>NullPointerException</code> the first time it is used.</li>
 <li><strong>It shows design problems.</strong> A constructor with twelve parameters looks obviously wrong and pushes you to refactor. Twelve <code>@Autowired</code> fields look tidy and hide the problem.</li>
 </ol>
-<p><strong>A fifth reason worth adding:</strong> with constructor injection, circular dependencies <strong>fail fast at startup</strong>. Field injection lets Spring get around the cycle by handing out a half-built bean, which works until it does not. Spring Boot 2.6+ rejects circular references by default for exactly this reason.</p>
-<p><strong>When setter injection is fine:</strong> a dependency that really is optional and has a sensible default. Even then, <code>Optional&lt;T&gt;</code> or <code>ObjectProvider&lt;T&gt;</code> in the constructor is usually clearer.</p>`
+<p>There is a fifth reason, too: with constructor injection, circular dependencies <strong>fail fast at startup</strong>. Field injection lets Spring get around the cycle by handing out a half-built bean, which works until it does not. Spring Boot 2.6+ rejects circular references by default for exactly this reason.</p>
+<p>Setter injection is fine for a dependency that really is optional and has a sensible default. Even then, <code>Optional&lt;T&gt;</code> or <code>ObjectProvider&lt;T&gt;</code> in the constructor is usually clearer.</p>`
 },
 {
   q: "What are the different ways to define a bean in Spring?",
@@ -77,7 +77,7 @@ new SpringApplicationBuilder(App.class)
 // 7. XML — legacy, still found in older enterprise codebases
 // &lt;bean id="orderService" class="com.acme.OrderService"/&gt;</code></pre>
 <p>Use stereotype annotations for classes you own, <code>@Bean</code> for classes you do not own (or that need construction logic), and register beans in code only when the <em>set</em> of beans really is dynamic: datasources per tenant, plugins.</p>
-<p><strong>The follow-up to expect:</strong> "what is the difference between <code>@Component</code> and <code>@Bean</code>?" <code>@Component</code> goes on the class and is found by scanning, so you cannot use it for a third-party type you cannot annotate. <code>@Bean</code> is a factory method you control, which also lets you register several beans of the same type with different settings.</p>`
+<p>Expect the follow-up "what is the difference between <code>@Component</code> and <code>@Bean</code>?" <code>@Component</code> goes on the class and is found by scanning, so you cannot use it for a third-party type you cannot annotate. <code>@Bean</code> is a factory method you control, which also lets you register several beans of the same type with different settings.</p>`
 },
 {
   q: "How does Spring resolve a bean when there are multiple implementations of an interface?",
@@ -111,7 +111,7 @@ public class PaymentRouter {
 
     public PaymentRouter(Map&lt;String, PaymentGateway&gt; byName, List&lt;PaymentGateway&gt; all) { }
 }</code></pre>
-<p><strong>The pattern worth showing off:</strong> injecting a <code>List&lt;T&gt;</code> or <code>Map&lt;String,T&gt;</code> of every implementation is how you build a registry of strategies that is easy to extend: adding a gateway means adding a class, without editing any existing file. That is the Open/Closed Principle, done through the container.</p>
+<p>A pattern worth showing off is injecting a <code>List&lt;T&gt;</code> or <code>Map&lt;String,T&gt;</code> of every implementation is how you build a registry of strategies that is easy to extend: adding a gateway means adding a class, without editing any existing file. That is the Open/Closed Principle, done through the container.</p>
 <p><strong>Why a custom qualifier annotation beats <code>@Qualifier("string")</code>:</strong> a typo in a string only fails at startup, and renaming the bean quietly breaks the injection. A custom annotation is checked by the compiler and follows a rename.</p>`
 },
 {
@@ -191,7 +191,7 @@ public class AuditService {
 <tr><td><code>NEVER</code></td><td><strong>Throw</strong></td><td>Run without one</td></tr>
 <tr><td><code>NESTED</code></td><td>Savepoint: partial rollback</td><td>Start one</td></tr>
 </table>
-<p><strong>The trap to raise without being asked:</strong> <code>REQUIRES_NEW</code> uses a <em>second database connection</em> while the first one is paused. With a pool of 10, and 10 outer transactions running at once that each call a <code>REQUIRES_NEW</code> method, the outer transactions hold all 10 connections, and all 10 inner ones wait for a connection that will never be freed. It is a deadlock you caused yourself. Size the pool with this in mind, or avoid nesting.</p>
+<p>Raise this trap without being asked: <code>REQUIRES_NEW</code> uses a <em>second database connection</em> while the first one is paused. With a pool of 10, and 10 outer transactions running at once that each call a <code>REQUIRES_NEW</code> method, the outer transactions hold all 10 connections, and all 10 inner ones wait for a connection that will never be freed. It is a deadlock you caused yourself. Size the pool with this in mind, or avoid nesting.</p>
 <p><strong>And the classic:</strong> because this works through a proxy, calling <code>this.record(...)</code> from inside <code>OrderService</code> would skip the proxy completely and run in T1, whatever the annotation says.</p>`
 },
 {
@@ -217,7 +217,7 @@ public class BadConfig {
         return new JdbcOrderRepository(dataSource());   // ✘ a PLAIN Java call
     }                                                    //   -> a SECOND HikariDataSource
 }                                                        //   -> two connection pools</code></pre>
-<p><strong>How the proxy works:</strong> Spring makes a CGLIB subclass of a <code>@Configuration</code> class and intercepts every <code>@Bean</code> method. When one bean method calls another, it checks the singleton registry first and returns the existing instance instead of running the method again. In lite mode there is no proxy, so <code>dataSource()</code> is an ordinary method call that builds a new object every time.</p>
+<p>The proxy works like this: Spring makes a CGLIB subclass of a <code>@Configuration</code> class and intercepts every <code>@Bean</code> method. When one bean method calls another, it checks the singleton registry first and returns the existing instance instead of running the method again. In lite mode there is no proxy, so <code>dataSource()</code> is an ordinary method call that builds a new object every time.</p>
 <pre><code>@Configuration(proxyBeanMethods = false)     // opt out of the proxy deliberately
 public class FastConfig {
     @Bean DataSource dataSource() { return new HikariDataSource(); }
@@ -267,7 +267,7 @@ public class TimingBeanPostProcessor implements BeanPostProcessor, Ordered {
 <li><code>AnnotationAwareAspectJAutoProxyCreator</code>: creates every AOP proxy, so <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Async</code> all go through here.</li>
 <li><code>ConfigurationPropertiesBindingPostProcessor</code>: fills in <code>@ConfigurationProperties</code>.</li>
 </ul>
-<p><strong>The trap you must mention:</strong> a <code>BeanPostProcessor</code> is itself a bean, and it must exist <em>before</em> the beans it processes. So anything it depends on is created very early (before the other post-processors are registered), and so is <strong>not</strong> post-processed itself. Spring logs a warning: <em>"is not eligible for getting processed by all BeanPostProcessors"</em>. In practice, that bean will not be proxied, so <code>@Transactional</code> on it quietly does nothing.</p>
+<p>You must mention one trap: a <code>BeanPostProcessor</code> is itself a bean, and it must exist <em>before</em> the beans it processes. So anything it depends on is created very early (before the other post-processors are registered), and so is <strong>not</strong> post-processed itself. Spring logs a warning: <em>"is not eligible for getting processed by all BeanPostProcessors"</em>. In practice, that bean will not be proxied, so <code>@Transactional</code> on it quietly does nothing.</p>
 <p>Keep <code>BeanPostProcessor</code>s free of dependencies, or inject lazily through <code>ObjectProvider</code>. And prefer plain AOP (<code>@Aspect</code>) when it can do what you need, because a post-processor is a much lower-level tool.</p>`
 },
 {
@@ -311,6 +311,6 @@ java -Dspring.profiles.active=prod -jar app.jar
 java -jar app.jar --spring.profiles.active=prod   # command line wins</code></pre>
 <p><strong>Order of priority for properties (highest first)</strong>, which is the part interviewers dig into: command-line arguments → <code>SPRING_APPLICATION_JSON</code> → OS environment variables → profile-specific YAML → <code>application.yml</code> → defaults. Environment variables winning over files is exactly what makes twelve-factor configuration in containers work.</p>
 <p><strong>Relaxed binding</strong> means <code>app.retry-max</code>, <code>app.retryMax</code> and <code>APP_RETRYMAX</code> all fill the same property, which is why a Kubernetes environment variable can override a YAML key without any translation.</p>
-<p><strong>Advice worth giving:</strong> keep profiles few, and shaped like environments (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature switches creates so many combinations that nobody can follow the configuration; use real feature flags for that. And never put secrets in any profile file; pass them in from the environment.</p>`
+<p>My advice is to keep profiles few, and shaped like environments (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature switches creates so many combinations that nobody can follow the configuration; use real feature flags for that. And never put secrets in any profile file; pass them in from the environment.</p>`
 }
 ]);

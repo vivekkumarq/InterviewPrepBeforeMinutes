@@ -143,7 +143,7 @@ Map&lt;String, List&lt;String&gt;&gt; groups = Arrays.stream(words)
     .collect(Collectors.groupingBy(w -&gt; {
         char[] c = w.toCharArray(); Arrays.sort(c); return new String(c);
     }));</code></pre>
-<p><strong>Related questions that use the same trick:</strong> "find all anagrams of a pattern in a text" (a sliding window with the count array), "is this string a rearranged palindrome?" (at most one letter with an odd count), and "the fewest characters to change so two strings are anagrams" (half the total of the differences between the counts).</p>`
+<p>Related questions use the same trick: "find all anagrams of a pattern in a text" (a sliding window with the count array), "is this string a rearranged palindrome?" (at most one letter with an odd count), and "the fewest characters to change so two strings are anagrams" (half the total of the differences between the counts).</p>`
 },
 {
   q: "Reverse an integer safely, and check for Armstrong and perfect numbers",
@@ -203,6 +203,6 @@ static boolean isPerfect(int n) {
 <tr><td>Armstrong</td><td><code>sum += digit^k</code></td><td>k is the digit count, not always 3</td></tr>
 <tr><td>Perfect number</td><td>(divisor loop instead)</td><td>Loop to √n, add divisor pairs, do not count n itself</td></tr>
 </table>
-<p><strong>The one thing to say:</strong> "I check for overflow before the multiply, because once an int has wrapped around I can no longer detect it."</p>`
+<p>The one thing to say is "I check for overflow before the multiply, because once an int has wrapped around I can no longer detect it."</p>`
 }
 ]);

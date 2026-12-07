@@ -171,7 +171,7 @@ record Rect(double w, double h) implements Shape {
 <tr><td>Unnamed patterns <code>_</code></td><td>22</td><td>Variables you had to name but never used</td></tr>
 <tr><td>Text blocks</td><td>15</td><td>Quote-plus-newline concatenation</td></tr>
 </table>
-<p><strong>The design idea underneath:</strong> this style is called <em>data-oriented programming</em>. Data is plain records, the list of kinds is closed with <code>sealed</code>, and behaviour lives in switches that cover every case. It fits best when the set of kinds is fixed and the operations keep growing. When new kinds keep arriving from other teams (plugins), classic polymorphism with an open interface is still the better choice.</p>`
+<p>The design idea underneath is simple: this style is called <em>data-oriented programming</em>. Data is plain records, the list of kinds is closed with <code>sealed</code>, and behaviour lives in switches that cover every case. It fits best when the set of kinds is fixed and the operations keep growing. When new kinds keep arriving from other teams (plugins), classic polymorphism with an open interface is still the better choice.</p>`
 },
 {
   q: "What arrived in Java 22 to 25, and what is worth using today?",
@@ -218,6 +218,6 @@ List.of(1, 2, 3, 4, 5).stream()
     .toList();                            // [[1, 2, 3], [2, 3, 4], [3, 4, 5]]</code></pre>
 <p><strong>Still in preview in 25, so know them but do not ship them:</strong> structured concurrency (treating a group of subtasks as one unit that succeeds or fails together) and primitive types in patterns.</p>
 <p><strong>Removed or locked down along the way:</strong> the Security Manager is permanently switched off (24), and the 32-bit x86 port is gone (25). If an old library calls <code>System.setSecurityManager</code>, it now throws.</p>
-<p><strong>A good one-line answer:</strong> "For everyday code: unnamed variables, gatherers and flexible constructors. For services: virtual threads are now safe with synchronized code, and scoped values replace ThreadLocal for request context. That pinning fix alone is a reason to move from 21 to 25."</p>`
+<p>A good one-line answer: "For everyday code: unnamed variables, gatherers and flexible constructors. For services: virtual threads are now safe with synchronized code, and scoped values replace ThreadLocal for request context. That pinning fix alone is a reason to move from 21 to 25."</p>`
 }
 ]);

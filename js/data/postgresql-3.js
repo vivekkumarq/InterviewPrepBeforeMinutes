@@ -26,8 +26,8 @@ CREATE TABLE orders (id uuid PRIMARY KEY DEFAULT uuidv7(), ...);</code></pre>
 <li><strong>UUIDv7</strong>: when IDs must be created by the client, or by several services without coordinating, or when the ID appears in a public URL and you do not want sequential IDs telling competitors how many orders you get.</li>
 <li><strong>UUIDv4</strong>: only when being impossible to guess really matters more than write speed (a password-reset token, a share link), and then it is often better as a <em>separate</em> column, not the primary key.</li>
 </ul>
-<p><strong>The mix worth mentioning:</strong> a <code>bigint</code> primary key for internal joins, plus a separate indexed <code>uuid</code> public ID shown in APIs. You get compact joins and an outside ID that cannot be counted through. Many mature systems end up with this pattern.</p>
-<p><strong>The JPA angle:</strong> <code>GenerationType.IDENTITY</code> turns off JDBC insert batching completely, so a sequence with a pooled <code>allocationSize</code> is faster for bulk work, whichever key type you choose.</p>`
+<p>A mix is often best: a <code>bigint</code> primary key for internal joins, plus a separate indexed <code>uuid</code> public ID shown in APIs. You get compact joins and an outside ID that cannot be counted through. Many mature systems end up with this pattern.</p>
+<p>There is a JPA angle too: <code>GenerationType.IDENTITY</code> turns off JDBC insert batching completely, so a sequence with a pooled <code>allocationSize</code> is faster for bulk work, whichever key type you choose.</p>`
 },
 {
   q: "What are database constraints and why enforce them at the database level?",
@@ -101,9 +101,9 @@ CREATE MATERIALIZED VIEW metrics_hourly AS
 SELECT date_trunc('hour', recorded_at) AS hour, device_id, metric,
        avg(value), min(value), max(value), count(*)
 FROM metrics GROUP BY 1, 2, 3;</code></pre>
-<p><strong>The design principles for time-series data:</strong> partition by time (removing old data becomes an instant <code>DROP TABLE</code>, instead of an hours-long <code>DELETE</code> that bloats the table); index on <code>(entity, time DESC)</code>, because queries are almost always "this device, this time window"; and <strong>downsample hard</strong>: nobody asks for per-second data from eight months ago, so keep raw data for days and hourly summaries for years.</p>
+<p>For time-series data, a few principles apply: partition by time (removing old data becomes an instant <code>DROP TABLE</code>, instead of an hours-long <code>DELETE</code> that bloats the table); index on <code>(entity, time DESC)</code>, because queries are almost always "this device, this time window"; and <strong>downsample hard</strong>: nobody asks for per-second data from eight months ago, so keep raw data for days and hourly summaries for years.</p>
 <p><strong>BRIN indexes deserve a mention</strong>, because they suit this shape perfectly. Rows arrive roughly in timestamp order, so BRIN only stores a min and max for each range of blocks. It is a tiny fraction of the size of a B-tree, and still allows fast range scans. But this only works when the physical order of rows follows the column, which is exactly true for append-only time-series and false for most other tables.</p>
-<p><strong>When to use TimescaleDB:</strong> it adds automatic partition management, continuous aggregates that refresh bit by bit, built-in compression (often 90% or more), and time functions like <code>time_bucket_gapfill</code>. It is a PostgreSQL extension, so you keep SQL, joins and transactions. That is usually a better deal than adopting a separate time-series database.</p>`
+<p>Use TimescaleDB when you want what it adds automatic partition management, continuous aggregates that refresh bit by bit, built-in compression (often 90% or more), and time functions like <code>time_bucket_gapfill</code>. It is a PostgreSQL extension, so you keep SQL, joins and transactions. That is usually a better deal than adopting a separate time-series database.</p>`
 },
 {
   q: "What are common PostgreSQL data modelling mistakes?",
@@ -121,6 +121,6 @@ FROM metrics GROUP BY 1, 2, 3;</code></pre>
 <li><strong>Enums as PostgreSQL <code>ENUM</code> types.</strong> Adding a value is easy; <em>removing</em> one or changing the order means recreating the type. A <code>text</code> column with a <code>CHECK</code>, or a lookup table, is more flexible.</li>
 <li><strong>Storing files in the database.</strong> Large binary files bloat backups, replication and the buffer cache. Keep them in object storage and store the key.</li>
 </ul>
-<blockquote><p><strong>The one that matters most in real operations:</strong> <code>timestamptz</code>. A system built on timestamps without time zones produces reports that differ depending on which server made them. The bug only shows up when you add a second region or cross a daylight-saving change, and by then the historical data is already ambiguous.</p></blockquote>`
+<blockquote><p>The one that matters most in real operations is <code>timestamptz</code>. A system built on timestamps without time zones produces reports that differ depending on which server made them. The bug only shows up when you add a second region or cross a daylight-saving change, and by then the historical data is already ambiguous.</p></blockquote>`
 }
 ]);

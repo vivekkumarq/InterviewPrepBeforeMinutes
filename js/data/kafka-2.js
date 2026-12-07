@@ -68,7 +68,7 @@ public void handle(PaymentCompletedEvent event, Acknowledgment ack) {
     ledgerService.credit(event.accountId(), event.amount());   // the actual side effect
     ack.acknowledge();
 }</code></pre>
-<p><strong>Why the transaction boundary matters:</strong> if the dedupe insert and the business effect are in separate transactions, a crash between them either applies the effect twice or skips it forever. They must commit together.</p>
+<p>The transaction boundary matters: if the dedupe insert and the business effect are in separate transactions, a crash between them either applies the effect twice or skips it forever. They must commit together.</p>
 <p><strong>Alternatives that avoid a dedupe table completely, and are often better:</strong></p>
 <pre><code>// 1. Naturally idempotent operation — absolute state, not a delta
 UPDATE orders SET status = 'SHIPPED' WHERE id = ?;        // safe to repeat
@@ -80,8 +80,8 @@ WHERE id = ? AND status = 'PENDING';
 
 // 3. Business unique constraint
 ALTER TABLE ledger_entry ADD CONSTRAINT uq_entry UNIQUE (account_id, payment_reference);</code></pre>
-<p><strong>The operational detail people forget:</strong> the <code>processed_events</code> table grows forever. Give it an expiry that matches the longest time a message could be redelivered (a few days) plus a scheduled cleanup, or it becomes the biggest table in the database, and its index slows down every message you read.</p>
-<p><strong>A good way to put it:</strong> "Kafka gives at-least-once delivery; the consumer turns that into effectively-once <em>processing</em>. Exactly-once from start to finish across an outside system does not exist. Idempotency is the engineering answer."</p>`
+<p>One operational detail is easy to forget: the <code>processed_events</code> table grows forever. Give it an expiry that matches the longest time a message could be redelivered (a few days) plus a scheduled cleanup, or it becomes the biggest table in the database, and its index slows down every message you read.</p>
+<p>You could put it like this: "Kafka gives at-least-once delivery; the consumer turns that into effectively-once <em>processing</em>. Exactly-once from start to finish across an outside system does not exist. Idempotency is the engineering answer."</p>`
 },
 {
   q: "How do you migrate or reprocess data with Kafka?",
@@ -107,7 +107,7 @@ spring.kafka.consumer.auto-offset-reset: earliest</code></pre>
 <li><strong>Recovering from an outage caused by a poison message</strong>: fix the handler, then replay from the DLT topic instead of the main topic.</li>
 <li><strong>A schema migration</strong>: write to both the old topic and a v2 topic, backfill v2 from v1, move consumers over, then retire v1.</li>
 </ul>
-<p><strong>The critical requirement:</strong> replay only works if consumers are <strong>idempotent</strong>. Replaying a million payment events through a consumer that is not idempotent charges every customer again. Say this: it is the difference between knowing the command and understanding the practice.</p>
+<p>There is one hard requirement: replay only works if consumers are <strong>idempotent</strong>. Replaying a million payment events through a consumer that is not idempotent charges every customer again. Say this: it is the difference between knowing the command and understanding the practice.</p>
 <p>Also think about the knock-on effects: a replay creates a big burst of load on the systems downstream. Slow down the reprocessing consumer, and run it as a separate consumer group with lower concurrency, so it does not starve live traffic.</p>`
 },
 {
@@ -137,8 +137,8 @@ spring.kafka.consumer.auto-offset-reset: earliest</code></pre>
 <li><strong>Strangler-fig migrations</strong>: stream an old database into Kafka so new services can use the data without the old system knowing.</li>
 <li><strong>Feeding data into a search index or data warehouse</strong>, without making that your service's job.</li>
 </ul>
-<p><strong>What you get for free:</strong> running across several machines, offset tracking, safe restarts, schema handling with the registry, dead-letter queues, and Single Message Transforms for light reshaping. That is a lot of code you would otherwise have to write, test and run yourself.</p>
-<p><strong>When not to use it:</strong> if the transformation is real business logic rather than plumbing, a Kafka Streams app or a normal consumer is clearer. Connect is for moving data, not for business rules.</p>`
+<p>You get a lot for free: running across several machines, offset tracking, safe restarts, schema handling with the registry, dead-letter queues, and Single Message Transforms for light reshaping. That is a lot of code you would otherwise have to write, test and run yourself.</p>
+<p>Do not use it if the transformation is real business logic rather than plumbing, a Kafka Streams app or a normal consumer is clearer. Connect is for moving data, not for business rules.</p>`
 },
 {
   q: "How do you secure a Kafka cluster?",
@@ -188,7 +188,7 @@ replication.factor: 3
 min.insync.replicas: 2
 unclean.leader.election.enable: false     # NEVER promote an out-of-sync replica</code></pre>
 <p><strong>Why <code>unclean.leader.election</code> must stay false:</strong> setting it to true lets a replica that is behind become leader when no ISR member is available. The cluster stays writable, but every message the old leader had and this replica lacked is <strong>quietly lost</strong>. It trades durability for availability, and you cannot see the loss. The default is false for good reason.</p>
-<p><strong>What to monitor:</strong> <code>UnderReplicatedPartitions</code> and <code>OfflinePartitionsCount</code> should both be 0, and <code>ActiveControllerCount</code> should be exactly 1 across the cluster. Replicas repeatedly dropping out of and rejoining the ISR point to a struggling broker or network, and usually come before a real incident.</p>
-<p><strong>Also worth mentioning:</strong> rack awareness (<code>broker.rack</code>) spreads the copies across availability zones, so losing one zone cannot take out every copy of a partition. Without it, a replication factor of 3 does not protect you from the failure that actually happens.</p>`
+<p>Keep an eye on a few metrics. <code>UnderReplicatedPartitions</code> and <code>OfflinePartitionsCount</code> should both be 0, and <code>ActiveControllerCount</code> should be exactly 1 across the cluster. Replicas repeatedly dropping out of and rejoining the ISR point to a struggling broker or network, and usually come before a real incident.</p>
+<p>It is also worth mentioning that rack awareness (<code>broker.rack</code>) spreads the copies across availability zones, so losing one zone cannot take out every copy of a partition. Without it, a replication factor of 3 does not protect you from the failure that actually happens.</p>`
 }
 ]);

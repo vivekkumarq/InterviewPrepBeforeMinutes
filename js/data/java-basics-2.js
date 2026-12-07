@@ -11,7 +11,7 @@ appendTopic("java-basics", [
 <tr><td>Comparison</td><td><code>==</code> compares value</td><td><code>==</code> compares identity</td></tr>
 </table>
 <p>The eight primitives and their sizes in bits: <code>byte</code> (8), <code>short</code> (16), <code>int</code> (32), <code>long</code> (64), <code>float</code> (32), <code>double</code> (64), <code>char</code> (16, unsigned), and <code>boolean</code> (depends on the JVM, usually one byte in arrays).</p>
-<p><strong>Why primitives still matter:</strong> an <code>int[1_000_000]</code> is 4 MB of memory in one block. An <code>Integer[1_000_000]</code> is roughly 20 MB of pointers plus separate objects on the heap, and it uses the CPU cache far worse. That is why <code>IntStream</code> exists, and why boxing in a busy loop is a real performance problem.</p>
+<p>Primitives still matter, because an <code>int[1_000_000]</code> is 4 MB of memory in one block. An <code>Integer[1_000_000]</code> is roughly 20 MB of pointers plus separate objects on the heap, and it uses the CPU cache far worse. That is why <code>IntStream</code> exists, and why boxing in a busy loop is a real performance problem.</p>
 <p>Project Valhalla's value types aim to close this gap by letting you define types that behave like primitives. Worth mentioning as the direction Java is heading.</p>`
 },
 {
@@ -58,7 +58,7 @@ BigDecimal share = total.divide(new BigDecimal("3"), 2, RoundingMode.HALF_UP);
 // Compare with compareTo, not equals — equals also compares SCALE
 new BigDecimal("1.0").equals(new BigDecimal("1.00"));      // false!
 new BigDecimal("1.0").compareTo(new BigDecimal("1.00"));   // 0 — equal</code></pre>
-<p><strong>The alternative worth naming:</strong> storing money as a <code>long</code> of the smallest unit (paise, cents) is fast and exact, and it is what many payment systems do. <code>BigDecimal</code> is the right default when you need any precision you like and clear rounding rules.</p>`
+<p>The alternative worth naming is storing money as a <code>long</code> of the smallest unit (paise, cents) is fast and exact, and it is what many payment systems do. <code>BigDecimal</code> is the right default when you need any precision you like and clear rounding rules.</p>`
 },
 {
   q: "What is the difference between an interface constant, enum and static final field?",
@@ -123,7 +123,7 @@ String describe(Object o) {
         default                     -> "other";
     };
 }</code></pre>
-<p><strong>Why the expression form is better:</strong> there is no accidental fall-through. It must cover every case (for an enum or sealed type the compiler <em>requires</em> every case, so adding a constant breaks the build instead of quietly landing in <code>default</code>). And it returns a value, so the variable can be <code>final</code>.</p>
+<p>The expression form is better because there is no accidental fall-through. It must cover every case (for an enum or sealed type the compiler <em>requires</em> every case, so adding a constant breaks the build instead of quietly landing in <code>default</code>). And it returns a value, so the variable can be <code>final</code>.</p>
 <p>Switch works on <code>byte</code>, <code>short</code>, <code>char</code>, <code>int</code>, their wrappers, <code>String</code> and enums, and since Java 21 on any type using patterns. A <code>String</code> switch compiles to a <code>hashCode</code> lookup plus an equals check, so it is O(1), not a chain of comparisons.</p>`
 },
 {
@@ -174,7 +174,7 @@ try {
 <li><strong>Safe as map keys</strong>: the hash cannot change, so the entry never gets lost.</li>
 <li><strong>Easier to reason about</strong>: once you have checked the value, it stays valid. Callers do not need to make defensive copies, and there are no bugs where a change in one place breaks something far away.</li>
 </ol>
-<p><strong>The cost:</strong> every "change" creates a new object. That is why <code>StringBuilder</code> exists for repeated joining, and why <code>java.time</code> operations return new objects.</p>
+<p>The cost is that every "change" creates a new object. That is why <code>StringBuilder</code> exists for repeated joining, and why <code>java.time</code> operations return new objects.</p>
 <pre><code>LocalDate d = LocalDate.of(2026, 9, 6);
 d.plusDays(1);              // result DISCARDED — a common bug
 d = d.plusDays(1);          // correct
@@ -204,8 +204,8 @@ Arrays.deepToString(x)      // [[a], [b]]
 Arrays.hashCode(a) / Arrays.deepHashCode(x)
 Arrays.compare(a, b)        // Java 9 — lexicographic ordering
 Arrays.mismatch(a, b)       // Java 9 — index of first difference, or -1</code></pre>
-<p><strong>Why arrays behave this way:</strong> arrays are objects, but they do not override <code>equals</code>, <code>hashCode</code> or <code>toString</code>, so they use <code>Object</code>'s versions, which are based on identity. Printing an array directly gives you <code>[I@1b6d3586</code>: the type code and the identity hash.</p>
-<p><strong>What this means in practice:</strong> never use an array as a <code>HashMap</code> key, or put arrays in a <code>HashSet</code> expecting them to be compared by contents. Use <code>List.of(...)</code> or a record, or wrap the array. This also catches people out when comparing <code>byte[]</code> hashes or tokens. Use <code>Arrays.equals</code>, or <code>MessageDigest.isEqual</code> to compare secrets in constant time.</p>`
+<p>Arrays behave this way because arrays are objects, but they do not override <code>equals</code>, <code>hashCode</code> or <code>toString</code>, so they use <code>Object</code>'s versions, which are based on identity. Printing an array directly gives you <code>[I@1b6d3586</code>: the type code and the identity hash.</p>
+<p>In practice, never use an array as a <code>HashMap</code> key, or put arrays in a <code>HashSet</code> expecting them to be compared by contents. Use <code>List.of(...)</code> or a record, or wrap the array. This also catches people out when comparing <code>byte[]</code> hashes or tokens. Use <code>Arrays.equals</code>, or <code>MessageDigest.isEqual</code> to compare secrets in constant time.</p>`
 },
 {
   q: "What are annotations and how do you write a custom one?",
@@ -250,7 +250,7 @@ Object result = m.invoke(instance, order);
 for (Field f : clazz.getDeclaredFields()) {
     if (f.isAnnotationPresent(Inject.class)) { ... }
 }</code></pre>
-<p><strong>Where it is essential:</strong> every framework you use. Spring's dependency injection, JPA/Hibernate entity mapping, Jackson serialisation, JUnit finding tests, mocking libraries and ORMs are all built on it. They have to work with classes that did not exist when they were compiled.</p>
+<p>It sits underneath every framework you use. Spring's dependency injection, JPA/Hibernate entity mapping, Jackson serialisation, JUnit finding tests, mocking libraries and ORMs are all built on it. They have to work with classes that did not exist when they were compiled.</p>
 <p><strong>The costs, which is what the question is really about:</strong></p>
 <ul>
 <li><strong>Performance</strong>: calling through reflection is slower than a direct call, and it stops JIT optimisations like inlining. Frameworks soften this by caching <code>Method</code> objects, or by generating bytecode instead.</li>

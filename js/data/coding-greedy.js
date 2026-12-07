@@ -48,7 +48,7 @@ public int maxMeetings(int[][] meetings) {
 <li>If it holds up, give a one-line <em>exchange argument</em>: "any best solution can be changed to include my greedy choice without getting worse."</li>
 <li>If it breaks, switch to DP, and say what the greedy failure told you about the state you now need.</li>
 </ol>
-<p><strong>A good way to put it:</strong> "Greedy is faster and simpler when it works, but it works less often than it seems. I would rather spend thirty seconds looking for a counter-example than write a fast wrong answer. A greedy solution that is quietly wrong is worse than a correct O(n²) DP, because nothing about it looks wrong."</p>`
+<p>You could put it like this: "Greedy is faster and simpler when it works, but it works less often than it seems. I would rather spend thirty seconds looking for a counter-example than write a fast wrong answer. A greedy solution that is quietly wrong is worse than a correct O(n²) DP, because nothing about it looks wrong."</p>`
 },
 {
   q: "Meeting rooms, merge intervals and the interval pattern",
@@ -179,7 +179,7 @@ public int[] topKFrequentLinear(int[] nums, int k) {
 <tr><td>Task scheduler</td><td>Max-heap by remaining count</td><td>Always run the most frequent available task</td></tr>
 </table>
 <p><strong>Why a min-heap for the k <em>largest</em>?</strong> Say this before they ask. The heap holds the best k so far. Its root is the <em>weakest</em> of those, so it is exactly the one to throw out when something better comes along. A max-heap would put the strongest at the root, which is the one item you never want to remove.</p>
-<p><strong>You could say:</strong> "Sorting is O(n log n) and gives more than the question asked for. The heap is O(n log k), and it is the only version that works when the data is a stream too big to hold in memory, which is why it is what I would actually use. Bucket sort is O(n), but it assumes the counts have an upper limit, so it fits this problem but not the general one."</p>`
+<p>You could say: "Sorting is O(n log n) and gives more than the question asked for. The heap is O(n log k), and it is the only version that works when the data is a stream too big to hold in memory, which is why it is what I would actually use. Bucket sort is O(n), but it assumes the counts have an upper limit, so it fits this problem but not the general one."</p>`
 },
 {
   q: "Jump game, gas station and candy: greedy on arrays",
@@ -235,7 +235,7 @@ public int canCompleteCircuit(int[] gas, int[] cost) {
     }
     return total &gt;= 0 ? start : -1;
 }</code></pre>
-<p><strong>The two facts that make gas station a one-pass greedy:</strong> if the total gas is at least the total cost, a solution <em>must</em> exist. And if you run out of fuel between <code>start</code> and <code>i</code>, no station in that range can be a valid start either, because each of them would have even less fuel at that point. Those two facts shrink an O(n²) search to O(n), and stating them is the answer.</p>
+<p>Two facts make gas station a one-pass greedy: if the total gas is at least the total cost, a solution <em>must</em> exist. And if you run out of fuel between <code>start</code> and <code>i</code>, no station in that range can be a valid start either, because each of them would have even less fuel at that point. Those two facts shrink an O(n²) search to O(n), and stating them is the answer.</p>
 <pre><code>// CANDY — each child gets at least 1; a higher rating than a neighbour
 // means strictly more candy. Two passes, because the constraint is bidirectional.
 public int candy(int[] ratings) {
@@ -262,7 +262,7 @@ public int candy(int[] ratings) {
 <tr><td>Partition labels</td><td>Extend the partition to the last occurrence of every character seen</td></tr>
 <tr><td>Task scheduler</td><td>Schedule the most frequent task first, fill idle slots</td></tr>
 </table>
-<p><strong>The pattern behind candy:</strong> whenever a rule applies in both directions, one pass cannot satisfy it. You sweep once each way and combine the two with a max. The same shape shows up in trapping rain water and product-except-self, which is worth naming, because it turns three problems into one technique.</p>`
+<p>There is a pattern behind candy: whenever a rule applies in both directions, one pass cannot satisfy it. You sweep once each way and combine the two with a max. The same shape shows up in trapping rain water and product-except-self, which is worth naming, because it turns three problems into one technique.</p>`
 },
 {
   q: "Huffman coding and building an optimal merge",
@@ -315,7 +315,7 @@ public void assignCodes(Node n, String code, Map&lt;Character, String&gt; out) {
   <text class="dg-s" x="16" y="160">no code is a prefix of another, so the stream decodes with no delimiters</text>
 </svg>
 </figure>
-<p><strong>Why merging the two rarest symbols is always best:</strong> in any best prefix-code tree, the two least common symbols must be at the deepest level and be siblings. If they were not, swapping them with whatever is deeper would lower the total cost. So merging them first never rules out the best answer. That exchange argument is the whole proof, and it is the answer to "how do you know greedy is right here?"</p>
+<p>Merging the two rarest symbols is always best, because in any best prefix-code tree, the two least common symbols must be at the deepest level and be siblings. If they were not, swapping them with whatever is deeper would lower the total cost. So merging them first never rules out the best answer. That exchange argument is the whole proof, and it is the answer to "how do you know greedy is right here?"</p>
 <table>
 <tr><th>Property</th><th>Consequence</th></tr>
 <tr><td><strong>Prefix-free</strong></td><td>No code is a prefix of another, so decoding needs no separators</td></tr>
@@ -335,7 +335,7 @@ public int minCostToConnect(int[] ropes) {
     }
     return cost;
 }</code></pre>
-<p><strong>Where it is used:</strong> Huffman coding is inside DEFLATE, so it is in every gzip file, every PNG and every JAR. JPEG uses it for the values left after the DCT step. Knowing that the algorithm you just wrote runs on nearly every file you download makes the answer much more interesting than the tree alone.</p>`
+<p>It is used everywhere: Huffman coding is inside DEFLATE, so it is in every gzip file, every PNG and every JAR. JPEG uses it for the values left after the DCT step. Knowing that the algorithm you just wrote runs on nearly every file you download makes the answer much more interesting than the tree alone.</p>`
 },
 {
   q: "Task scheduler and partition labels: greedy with counting",
@@ -402,6 +402,6 @@ public List&lt;Integer&gt; partitionLabels(String s) {
 <tr><td>Minimum number of platforms</td><td>Sweep line over arrivals and departures</td></tr>
 <tr><td>Rearrange so no two adjacent are equal</td><td>Fill even indices first with the most frequent, then the odd ones</td></tr>
 </table>
-<p><strong>The alternative worth mentioning for task scheduler:</strong> simulate it with a max-heap. Keep taking up to n+1 different tasks, lower their counts, and push back the ones that are left. It is O(n log 26) and much easier to think through under pressure. The counting formula is faster and shorter, but if you cannot work out the frame formula on the spot, the simulation is a correct answer you can definitely write.</p>`
+<p>For task scheduler, an alternative is worth mentioning: simulate it with a max-heap. Keep taking up to n+1 different tasks, lower their counts, and push back the ones that are left. It is O(n log 26) and much easier to think through under pressure. The counting formula is faster and shorter, but if you cannot work out the frame formula on the spot, the simulation is a correct answer you can definitely write.</p>`
 }
 ]);

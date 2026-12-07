@@ -184,8 +184,8 @@ enum UserErrorCode { OUT_OF_STOCK  QUANTITY_TOO_HIGH  VARIANT_NOT_FOUND }</code>
 <tr><td>IDs</td><td>Opaque <code>ID</code> strings</td><td>Lets you change the backing key later without a schema change</td></tr>
 <tr><td>Naming</td><td>Domain words (<code>addToCart</code>), not table names</td><td>The schema is a product API, not a view of the database</td></tr>
 </table>
-<p><strong>What to design against:</strong> a query like <code>categories { products(first: 100) { reviews(first: 100) { author { orders { ... } } } } }</code> can ask for millions of objects. Cap <code>first</code> at a maximum, limit query depth, and give list fields a cost, so the server can reject a query before running it.</p>
-<p><strong>You could say:</strong> "Design the schema from what the screens need, not from the database tables. Adding things is free in GraphQL, but removing them is expensive. So start small, make fields nullable where they might fail, and add fields as clients ask for them."</p>`
+<p>Design against queries like a query like <code>categories { products(first: 100) { reviews(first: 100) { author { orders { ... } } } } }</code> can ask for millions of objects. Cap <code>first</code> at a maximum, limit query depth, and give list fields a cost, so the server can reject a query before running it.</p>
+<p>You could say: "Design the schema from what the screens need, not from the database tables. Adding things is free in GraphQL, but removing them is expensive. So start small, make fields nullable where they might fail, and add fields as clients ask for them."</p>`
 },
 {
   q: "What are persisted queries, and why do production GraphQL APIs use them?",
@@ -213,7 +213,7 @@ GET /graphql?extensions={"persistedQuery":{"version":1,"sha256Hash":"ecf4edb4…
   3. Uploads the manifest to the GraphQL server (or gateway) before release
   4. In production, the server runs ONLY hashes it has in the manifest.
      Anything else -&gt; rejected before parsing.</code></pre>
-<p><strong>Why the allow-list matters for security:</strong> depth limits and cost analysis try to guess whether an unknown query is dangerous. An allow-list removes the question: the only queries that can run are the ones in your own apps, and each one was reviewed and load-tested. Introspection abuse, batch attacks and deeply nested queries simply fail.</p>
+<p>The allow-list matters for security, because depth limits and cost analysis try to guess whether an unknown query is dangerous. An allow-list removes the question: the only queries that can run are the ones in your own apps, and each one was reviewed and load-tested. Introspection abuse, batch attacks and deeply nested queries simply fail.</p>
 <table>
 <tr><th>Trade-off</th><th>Detail</th></tr>
 <tr><td>Deploy coupling</td><td>A new app version's queries must be registered <em>before</em> that version is released, and old versions' queries kept until those apps are gone</td></tr>

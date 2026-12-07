@@ -322,9 +322,9 @@ try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
     }
 }
 // Spring Boot 3.2+: spring.threads.virtual.enabled=true</code></pre>
-<p><strong>Why they matter:</strong> when a virtual thread blocks on I/O, the JVM <em>takes it off</em> its carrier thread, and the carrier goes off to run other work. You get the scalability of reactive programming while keeping simple, blocking, step-by-step code that is easy to debug and has real stack traces.</p>
+<p>They matter because when a virtual thread blocks on I/O, the JVM <em>takes it off</em> its carrier thread, and the carrier goes off to run other work. You get the scalability of reactive programming while keeping simple, blocking, step-by-step code that is easy to debug and has real stack traces.</p>
 <p><strong>They help</strong> with work that waits on I/O and has lots of concurrency (typical microservices calling databases and other services). <strong>They do not help</strong> CPU-heavy work, because you still cannot go beyond your number of cores.</p>
-<p><strong>Warnings to mention:</strong> pinning. A virtual thread inside a <code>synchronized</code> block, holding a lock while it does blocking I/O, cannot be taken off its carrier (mostly fixed in Java 24, but use <code>ReentrantLock</code> to be safe). And thread pools become a bad idea, because virtual threads are meant to be created one per task, not pooled.</p>`
+<p>Mention one warning: watch out for pinning. A virtual thread inside a <code>synchronized</code> block, holding a lock while it does blocking I/O, cannot be taken off its carrier (mostly fixed in Java 24, but use <code>ReentrantLock</code> to be safe). And thread pools become a bad idea, because virtual threads are meant to be created one per task, not pooled.</p>`
 },
 {
   q: "How would you implement a thread-safe singleton?",
@@ -355,8 +355,8 @@ public class ConfigService {
         return instance;
     }
 }</code></pre>
-<p><strong>Why volatile is required in #3:</strong> <code>new</code> is three steps: set aside memory, run the constructor, assign the reference. Without volatile, steps 2 and 3 can be swapped, so another thread can see a non-null reference to a half-built object. The memory barrier stops that.</p>
-<p><strong>In practice with Spring:</strong> just declare a <code>@Component</code>. Spring beans are singletons managed by the container, and they are easy to test and mock, unlike a static singleton, which is global changeable state and a nightmare to test.</p>`
+<p>Why is volatile needed in #3? Because <code>new</code> is three steps: set aside memory, run the constructor, assign the reference. Without volatile, steps 2 and 3 can be swapped, so another thread can see a non-null reference to a half-built object. The memory barrier stops that.</p>
+<p>With Spring, you can just declare a <code>@Component</code>. Spring beans are singletons managed by the container, and they are easy to test and mock, unlike a static singleton, which is global changeable state and a nightmare to test.</p>`
 },
 {
   q: "What is ThreadLocal and what is its danger?",
@@ -376,7 +376,7 @@ TransactionSynchronizationManager;   // Spring's current transaction/connection<
 } finally {
     context.remove();   // NON-NEGOTIABLE in a pooled environment
 }</code></pre>
-<p><strong>Also note:</strong> ThreadLocals are not passed to child threads (<code>InheritableThreadLocal</code> does that, with its own leak risks), and they disappear across async boundaries. That is one of the real difficulties of reactive code, and it is why Java 21 added <code>ScopedValue</code> as a safer replacement that cannot be changed and cleans itself up automatically.</p>`
+<p>Note also that threadLocals are not passed to child threads (<code>InheritableThreadLocal</code> does that, with its own leak risks), and they disappear across async boundaries. That is one of the real difficulties of reactive code, and it is why Java 21 added <code>ScopedValue</code> as a safer replacement that cannot be changed and cleans itself up automatically.</p>`
 },
 {
   q: "What is the ForkJoinPool and work stealing?",

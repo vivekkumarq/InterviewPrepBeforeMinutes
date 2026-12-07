@@ -269,6 +269,6 @@ public class NotificationService {
 class SmsNotifier implements Notifier { ... }
 // In an environment with the property off, the bean does not exist, the list
 // has two entries, and sendTo(..., SMS, ...) fails with a clear message.</code></pre>
-<p><strong>What to call it in the interview:</strong> this is the <strong>Strategy pattern</strong> plus the Open/Closed principle, with Spring building the registry for you. The same shape shows up everywhere: payment providers, file parsers by extension, pricing rules by country, and Spring's own <code>HandlerMethodArgumentResolver</code> list.</p>`
+<p>In the interview, name it: this is the <strong>Strategy pattern</strong> plus the Open/Closed principle, with Spring building the registry for you. The same shape shows up everywhere: payment providers, file parsers by extension, pricing rules by country, and Spring's own <code>HandlerMethodArgumentResolver</code> list.</p>`
 }
 ]);

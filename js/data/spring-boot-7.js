@@ -192,8 +192,8 @@ resilience4j:
 <tr><td>Time budget</td><td>3 attempts × 2s timeout + waits is over 6 seconds. That must be less than <em>your</em> caller's timeout, or your retries are wasted work</td></tr>
 <tr><td>Circuit breaker</td><td>When the dependency is clearly down, stop calling it for a while. Fail fast and give it room to recover</td></tr>
 </table>
-<p><strong>Worth mentioning:</strong> Spring Framework 7 (Spring Boot 4) adds <code>@Retryable</code> and <code>@ConcurrencyLimit</code> to the core framework, so simple retries no longer need an extra library. Resilience4j is still the usual choice when you also want a circuit breaker and bulkheads. And if the rest of the service is reactive, <code>WebClient</code> does all of the above without blocking.</p>
-<p><strong>You could say:</strong> "Every outgoing call gets a connect timeout and a read timeout, errors are mapped by their cause, retries happen only for idempotent calls on temporary failures, with backoff, and there is a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
+<p>It is worth mentioning that Spring Framework 7 (Spring Boot 4) adds <code>@Retryable</code> and <code>@ConcurrencyLimit</code> to the core framework, so simple retries no longer need an extra library. Resilience4j is still the usual choice when you also want a circuit breaker and bulkheads. And if the rest of the service is reactive, <code>WebClient</code> does all of the above without blocking.</p>
+<p>You could say: "Every outgoing call gets a connect timeout and a read timeout, errors are mapped by their cause, retries happen only for idempotent calls on temporary failures, with backoff, and there is a circuit breaker with a fallback, so one slow dependency cannot take my service down with it."</p>`
 },
 {
   q: "Your Spring Boot app will not start. Read these errors and fix each one",
@@ -238,6 +238,6 @@ but 2 were found:
 <tr><td>"single bean, but 2"</td><td><code>@Primary</code> or <code>@Qualifier</code></td></tr>
 <tr><td><code>NoSuchMethodError</code> / <code>ClassNotFoundException</code></td><td>Mixed library versions: run <code>mvn dependency:tree</code> and let the Boot BOM manage versions</td></tr>
 </table>
-<p><strong>The habit to describe:</strong> "I read the failure analysis block first, not the top of the stack trace. For anything about which beans exist, I run with <code>--debug</code> and read the conditions report."</p>`
+<p>The habit worth describing is this: "I read the failure analysis block first, not the top of the stack trace. For anything about which beans exist, I run with <code>--debug</code> and read the conditions report."</p>`
 }
 ]);

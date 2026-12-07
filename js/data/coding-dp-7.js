@@ -15,13 +15,13 @@ registerFlows("coding-dp", {
  "steps": [
   {
    "t": "The rule",
-   "s": "You can climb 1 or 2 steps at a time. Ways to reach step 5 = ways(4) + ways(3).",
+   "s": "You can climb 1 or 2 steps at a time, and you want the number of ways to reach step 5. Your last move came either from step 4 or from step 3. So ways(5) = ways(4) + ways(3).",
    "add": "f5 f4 f3 f5-f4 f5-f3"
   },
   {
    "t": "Plain recursion repeats work",
    "tag": "problem",
-   "s": "ways(4) also needs ways(3). So ways(3) is computed twice, and the repeats multiply as n grows: O(2ⁿ).",
+   "s": "Plain recursion repeats work. ways(5) needs ways(3), and ways(4) also needs ways(3), so it is worked out twice. The repeats multiply as n grows, giving about O(2ⁿ) calls. For n = 50 that is far too slow.",
    "go": [
     [
      "f4>f3b: again!"
@@ -37,7 +37,7 @@ registerFlows("coding-dp", {
   {
    "t": "Write answers down",
    "tag": "fix",
-   "s": "Store each answer the first time you compute it. Next time, just read it. That's **memoisation**.",
+   "s": "Write each answer down the first time you work it out. The next time someone asks for ways(3), read it from the notebook instead of recomputing it. That is **memoisation**, and it brings the cost down to O(n).",
    "hide": "f3b",
    "go": [
     [
@@ -54,7 +54,7 @@ registerFlows("coding-dp", {
   {
    "t": "Or build from the bottom",
    "tag": "idea",
-   "s": "Start at ways(1)=1 and ways(2)=2 and fill upward with a loop. Same answers, no recursion. That's **tabulation**.",
+   "s": "You can also build from the bottom. Start with ways(1) = 1 and ways(2) = 2, then fill upwards with a simple loop. Same answers, no recursion, and no risk of a stack overflow. That is **tabulation**.",
    "note": {
     "memo": "1, 2, 3, 5, 8"
    }
@@ -62,7 +62,7 @@ registerFlows("coding-dp", {
   {
    "t": "Spotting DP",
    "tag": "result",
-   "s": "If a problem asks *how many ways* or *the best total*, and smaller versions of it repeat, it's dynamic programming.",
+   "s": "If a problem asks *how many ways* or *the best total*, and the same smaller problems keep coming up, it is dynamic programming. Write the recursive rule first, then add the notebook.",
    "k": "DP is recursion plus a notebook."
   }
  ]

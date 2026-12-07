@@ -146,7 +146,7 @@ static &lt;T&gt; List&lt;T&gt; orEmpty(Future&lt;List&lt;T&gt;&gt; f, long ms) {
 <tr><td>Backend for Frontend</td><td>One service shaped around the page, which does the fan-out close to the data</td></tr>
 <tr><td>Local read models</td><td>Keep a copy of the data you need, updated from events, so the read needs no call at all</td></tr>
 </table>
-<p><strong>What to measure first:</strong> a distributed trace of a slow request. It shows at a glance whether calls run one after another that could run in parallel, and which single dependency causes the slow tail. Guessing without a trace usually speeds up the wrong call.</p>
+<p>Measure first. Start with a distributed trace of a slow request. It shows at a glance whether calls run one after another that could run in parallel, and which single dependency causes the slow tail. Guessing without a trace usually speeds up the wrong call.</p>
 <p><strong>Something like:</strong> "Run independent calls in parallel, give optional ones a time limit and a fallback, pass a deadline budget down, cache stable data, and make fewer calls with batching or a read model. Calling many services turns their p99 into your median, so the slow tail is what you design for."</p>`
 },
 {
@@ -188,7 +188,7 @@ void on(CustomerUpdated e) {
 }
 // Shipping now reads its own table: fast, and unaffected by Customer outages.
 // The Customer service still OWNS the data; Shipping's copy is read-only.</code></pre>
-<p><strong>The detail that decides what is correct:</strong> for an order, you often do not want the <em>current</em> address at all. You want the address <strong>at the time the order was placed</strong>. Copy it into the order when the order is created. That is not duplication; it is a fact about the past, and it removes the dependency completely.</p>
-<p><strong>You could say:</strong> "Never share tables between services, because that ties their schemas together. If I need the data rarely and it must be up to date, I call the owner's API. If I need it often, or must keep working when the owner is down, I copy the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
+<p>One detail decides what is correct here: for an order, you often do not want the <em>current</em> address at all. You want the address <strong>at the time the order was placed</strong>. Copy it into the order when the order is created. That is not duplication; it is a fact about the past, and it removes the dependency completely.</p>
+<p>You could say: "Never share tables between services, because that ties their schemas together. If I need the data rarely and it must be up to date, I call the owner's API. If I need it often, or must keep working when the owner is down, I copy the few fields I need from its events. And if what I really need is a snapshot, I copy it at the moment it matters."</p>`
 }
 ]);

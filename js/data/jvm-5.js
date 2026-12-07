@@ -105,7 +105,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 # Sizing
 -Xms4g -Xmx4g                      # equal: avoids resize pauses on a server
 -XX:MaxRAMPercentage=75            # in a container, prefer this to fixed sizes</code></pre>
-<p><strong>The generational idea behind all of them:</strong> most objects die young. So the heap is split: new objects go into Eden, survivors get copied a few times, and only long-lived ones are promoted to the old generation. Minor collections only touch the young generation and are cheap. The expensive work is the old generation, and that is exactly what G1 and ZGC do while the app keeps running.</p>
+<p>All of them build on the same generational idea: most objects die young. So the heap is split: new objects go into Eden, survivors get copied a few times, and only long-lived ones are promoted to the old generation. Minor collections only touch the young generation and are cheap. The expensive work is the old generation, and that is exactly what G1 and ZGC do while the app keeps running.</p>
 <table>
 <tr><th>Symptom</th><th>Likely cause</th></tr>
 <tr><td>Frequent minor GCs</td><td>Young gen too small, or a very high allocation rate</td></tr>
@@ -114,7 +114,7 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof
 <tr><td>Humongous allocations in the log</td><td>Objects over half a region: increase <code>G1HeapRegionSize</code> or fix the allocation</td></tr>
 <tr><td>p99 latency spikes matching GC pauses</td><td>Move to ZGC, or reduce allocation</td></tr>
 </table>
-<p><strong>You could say:</strong> "Start with G1 and the default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em>: reusing large buffers, avoiding boxing in busy loops, and streaming data instead of building big lists in memory. Changing collector flags without measuring is how people make things slower while believing they made them faster."</p>`
+<p>In an interview you could say: "Start with G1 and the default settings, turn on GC logging, and only tune what the log proves is a problem. The most effective GC tuning is almost always <em>allocating less</em>: reusing large buffers, avoiding boxing in busy loops, and streaming data instead of building big lists in memory. Changing collector flags without measuring is how people make things slower while believing they made them faster."</p>`
 },
 {
   q: "What happens when a Java class is loaded, and what is the delegation model?",
@@ -168,6 +168,6 @@ class Singleton {
 <tr><td><code>LinkageError</code> / <code>NoSuchMethodError</code></td><td>Compiled against one version, running against another</td></tr>
 <tr><td><code>ClassCastException</code> on the same class name</td><td>Loaded by two different classloaders: class identity is (name + loader)</td></tr>
 </table>
-<p><strong>Where custom class loaders show up:</strong> application servers keep each deployed app separate, so two wars can use different versions of a library. OSGi and the module system do the same in finer detail. And hot reload works by throwing away a class loader and creating a new one. The class loader leak that causes a <code>Metaspace</code> OOM after many redeploys is exactly this: one strong reference from outside keeps the old loader alive forever, and with it every class it loaded.</p>`
+<p>Custom class loaders show up in a few places. application servers keep each deployed app separate, so two wars can use different versions of a library. OSGi and the module system do the same in finer detail. And hot reload works by throwing away a class loader and creating a new one. The class loader leak that causes a <code>Metaspace</code> OOM after many redeploys is exactly this: one strong reference from outside keeps the old loader alive forever, and with it every class it loaded.</p>`
 }
 ]);

@@ -46,7 +46,7 @@ SET synchronous_commit = off;                  -- for THIS session only; risks r
 -- Note: UNLOGGED tables skip the WAL entirely, but are truncated on crash
 CREATE UNLOGGED TABLE staging_orders (LIKE orders);</code></pre>
 <p><strong>Why <code>COPY</code> wins:</strong> each <code>INSERT</code> is a separate statement, with its own parse, plan, execute and WAL record. <code>COPY</code> streams the rows through a single command, with far less work per row. From JDBC, batching helps, but the COPY protocol helps more.</p>
-<p><strong>The approach I would describe for a real import:</strong> load into an <code>UNLOGGED</code> staging table with <code>COPY</code>, check and transform the data there with set-based SQL, then <code>INSERT ... SELECT</code> into the real table inside a transaction, often with <code>ON CONFLICT DO UPDATE</code> for an upsert. That keeps the production table locked for the shortest possible time, and gives you a clean place to report rejected rows.</p>
+<p>For a real import, I would load into an <code>UNLOGGED</code> staging table with <code>COPY</code>, check and transform the data there with set-based SQL, then <code>INSERT ... SELECT</code> into the real table inside a transaction, often with <code>ON CONFLICT DO UPDATE</code> for an upsert. That keeps the production table locked for the shortest possible time, and gives you a clean place to report rejected rows.</p>
 <p><strong>Do not forget <code>ANALYZE</code></strong> after a big load. Without fresh statistics, the planner still thinks the table is small and will choose nested loops instead of hash joins. This is a very common cause of "the import worked, but now everything is slow".</p>`
 },
 {
@@ -75,12 +75,12 @@ SELECT relation::regclass, mode, granted, pid FROM pg_locks WHERE NOT granted;
 
 SELECT pg_cancel_backend(pid);       -- polite
 SELECT pg_terminate_backend(pid);    -- forceful</code></pre>
-<p><strong>The failure that causes outages:</strong> an <code>ALTER TABLE</code> needs <code>ACCESS EXCLUSIVE</code>. If a long-running <code>SELECT</code> holds <code>ACCESS SHARE</code>, the ALTER waits. And because lock requests form a queue, <strong>every later query on that table now waits behind the ALTER</strong>, including simple reads that would not have clashed with the SELECT. A five-second migration takes the table down completely.</p>
+<p>This is the failure that causes outages: an <code>ALTER TABLE</code> needs <code>ACCESS EXCLUSIVE</code>. If a long-running <code>SELECT</code> holds <code>ACCESS SHARE</code>, the ALTER waits. And because lock requests form a queue, <strong>every later query on that table now waits behind the ALTER</strong>, including simple reads that would not have clashed with the SELECT. A five-second migration takes the table down completely.</p>
 <pre><code>-- The mitigation: never let a migration wait
 SET lock_timeout = '3s';
 ALTER TABLE orders ADD COLUMN note text;      -- fails fast instead of blocking everything
 -- then retry, ideally in a loop, at a quiet moment</code></pre>
-<p><strong>Also worth naming:</strong> <code>log_lock_waits = on</code>, so waits longer than <code>deadlock_timeout</code> show up in the log. And remember that sessions left idle inside a transaction hold their locks forever: set <code>idle_in_transaction_session_timeout</code> so a forgotten open transaction cannot block maintenance forever.</p>`
+<p>Also turn on <code>log_lock_waits = on</code>, so waits longer than <code>deadlock_timeout</code> show up in the log. And remember that sessions left idle inside a transaction hold their locks forever: set <code>idle_in_transaction_session_timeout</code> so a forgotten open transaction cannot block maintenance forever.</p>`
 },
 {
   q: "How does PostgreSQL full-text search work?",
@@ -113,7 +113,7 @@ LIMIT 20;</code></pre>
 <pre><code>CREATE EXTENSION pg_trgm;
 CREATE INDEX ON article USING gin (title gin_trgm_ops);
 SELECT title FROM article WHERE title % 'postgersql' ORDER BY similarity(title, 'postgersql') DESC;</code></pre>
-<p><strong>When to use Elasticsearch instead:</strong> when you need faceted navigation, fine control over ranking, analysers for many languages, or so much search traffic that it would compete with your normal transactions. For a great many applications, PostgreSQL full-text search really is enough, and it removes a whole system from your architecture: no sync delay, and no second source of truth. Saying that shows engineering judgement, instead of reaching for a tool out of habit.</p>`
+<p>Use Elasticsearch instead when you need faceted navigation, fine control over ranking, analysers for many languages, or so much search traffic that it would compete with your normal transactions. For a great many applications, PostgreSQL full-text search really is enough, and it removes a whole system from your architecture: no sync delay, and no second source of truth. Saying that shows engineering judgement, instead of reaching for a tool out of habit.</p>`
 },
 {
   q: "What are advisory locks and LISTEN/NOTIFY?",
@@ -128,7 +128,7 @@ SELECT pg_try_advisory_lock(hashtext('nightly-report'));   -- true = I got it
 
 -- Transaction-level: released automatically at commit/rollback. Safer.
 SELECT pg_advisory_xact_lock(hashtext('order:' || :orderId));</code></pre>
-<p><strong>The scheduled-job case:</strong> with three application replicas, all three would run the nightly job. Wrapping it in <code>pg_try_advisory_lock</code> means exactly one gets the lock and the others skip. That is exactly how ShedLock works, without needing Redis or ZooKeeper.</p>
+<p>Think about scheduled jobs: with three application replicas, all three would run the nightly job. Wrapping it in <code>pg_try_advisory_lock</code> means exactly one gets the lock and the others skip. That is exactly how ShedLock works, without needing Redis or ZooKeeper.</p>
 <pre><code>-- LISTEN/NOTIFY: lightweight pub/sub inside the database
 LISTEN order_events;
 NOTIFY order_events, '{"orderId": 42, "status": "PAID"}';
@@ -140,7 +140,7 @@ BEGIN
     RETURN NEW;
 END;
 $BODY$ LANGUAGE plpgsql;</code></pre>
-<p><strong>Why NOTIFY is really useful:</strong> it only fires on commit, so listeners never see a change that was rolled back. That solves the dual-write problem for notifications inside your own system. It is good for clearing caches, and for waking a worker instead of polling every second.</p>
+<p>NOTIFY is really useful, because it only fires on commit, so listeners never see a change that was rolled back. That solves the dual-write problem for notifications inside your own system. It is good for clearing caches, and for waking a worker instead of polling every second.</p>
 <p><strong>Its limits, which you should state:</strong> messages are limited to 8000 bytes, delivery is <strong>at-most-once</strong> with nothing stored (a listener that is disconnected misses everything), and it does not scale to high volume. It is a signal, not a message broker: use it to say "something changed, go and look", not to carry the data itself.</p>`
 },
 {

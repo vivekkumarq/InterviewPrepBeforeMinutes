@@ -48,7 +48,7 @@ docker exec -it app sh                # shell into a running container
 docker logs -f app                    # follow logs
 docker stop app &amp;&amp; docker rm app
 docker system prune -a                # reclaim disk</code></pre>
-<p><strong>The key consequence:</strong> the writable layer is thrown away with the container. Anything you want to keep (a database's data, uploaded files) must go in a <strong>volume</strong>. Containers are meant to be thrown away and replaced, and that is exactly what makes orchestration possible.</p>`
+<p>The key consequence is that the writable layer is thrown away with the container. Anything you want to keep (a database's data, uploaded files) must go in a <strong>volume</strong>. Containers are meant to be thrown away and replaced, and that is exactly what makes orchestration possible.</p>`
 },
 {
   q: "How do Docker image layers and caching work?",
@@ -63,7 +63,7 @@ COPY pom.xml .
 RUN mvn dependency:go-offline -B      # cached layer
 COPY src ./src                        # only this invalidates on a code change
 RUN mvn package -o -DskipTests</code></pre>
-<p><strong>The ordering rule:</strong> put the instructions that change least first (base image, system packages, dependency lists), and the ones that change most (your source code) last.</p>
+<p>The ordering rule is to put the instructions that change least first (base image, system packages, dependency lists), and the ones that change most (your source code) last.</p>
 <p><strong>Layers only add, which surprises people:</strong> deleting a file in a later layer does not make the image smaller. The file still exists in the earlier layer and can be pulled out. Never <code>COPY</code> a secret and then <code>RUN rm</code> it, because it is still in the image history.</p>
 <pre><code># Combine related commands so the cleanup happens in the SAME layer
 RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl \\
@@ -97,7 +97,7 @@ EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0"
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- localhost:8080/actuator/health || exit 1
 ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
-<p><strong>The difference is huge:</strong> a single-stage Maven image is about 800 MB. This one is around 200 MB, and a distroless or JRE-slim version is smaller still. Smaller images mean faster downloads, faster autoscaling, lower registry costs and far less for an attacker to work with.</p>
+<p>The difference is huge: a single-stage Maven image is about 800 MB. This one is around 200 MB, and a distroless or JRE-slim version is smaller still. Smaller images mean faster downloads, faster autoscaling, lower registry costs and far less for an attacker to work with.</p>
 <p><strong>Going further:</strong> Spring Boot layered jars (<code>java -Djarmode=layertools -jar app.jar extract</code>) split the dependencies from your own classes, so a change to your code only pushes a few megabytes. <code>gcr.io/distroless/java21</code> removes the shell and package manager completely. And <code>jlink</code> or GraalVM native images shrink it even more.</p>`
 },
 {
@@ -116,7 +116,7 @@ docker run myapp --spring.profiles.active=dev     -&gt; java -jar app.jar --spri
 <p><strong>Always use the exec form</strong> (a JSON array), not the shell form:</p>
 <pre><code>ENTRYPOINT ["java", "-jar", "app.jar"]    ✔ PID 1 is java — receives SIGTERM directly
 ENTRYPOINT java -jar app.jar              ✘ PID 1 is /bin/sh — SIGTERM never reaches java</code></pre>
-<p><strong>Why that matters:</strong> with the shell form, the JVM never gets the shutdown signal, so graceful shutdown does not run. Docker or Kubernetes then kills it after the grace period, and requests in progress are dropped on every deploy. This is a real production bug that people often miss, and a great detail to bring up.</p>`
+<p>That matters because with the shell form, the JVM never gets the shutdown signal, so graceful shutdown does not run. Docker or Kubernetes then kills it after the grace period, and requests in progress are dropped on every deploy. This is a real production bug that people often miss, and a great detail to bring up.</p>`
 },
 {
   q: "How does Docker networking work?",
@@ -161,7 +161,7 @@ docker volume inspect pgdata
 docker run --rm -v pgdata:/data -v $(pwd):/backup alpine \\
   tar czf /backup/pgdata.tar.gz -C /data .</code></pre>
 <p><strong>Named volumes vs bind mounts:</strong> named volumes are managed by Docker, work the same on Linux, Mac and Windows, can use volume drivers (NFS, cloud storage), and are the right choice for data. Bind mounts depend on paths and permissions on the host: great for development, fragile in production.</p>
-<p><strong>The bigger principle:</strong> containers should be <em>stateless</em>. In Kubernetes, workloads with state need a <code>StatefulSet</code> with <code>PersistentVolumeClaim</code>s, and most teams use a managed database service instead of running it in a container. That is worth saying, because "would you run PostgreSQL in Docker in production?" is a common follow-up.</p>`
+<p>The bigger principle is that containers should be <em>stateless</em>. In Kubernetes, workloads with state need a <code>StatefulSet</code> with <code>PersistentVolumeClaim</code>s, and most teams use a managed database service instead of running it in a container. That is worth saying, because "would you run PostgreSQL in Docker in production?" is a common follow-up.</p>`
 },
 {
   q: "How do you write a production-ready Dockerfile? What are the best practices?",
@@ -222,8 +222,8 @@ volumes:
 <pre><code>docker compose up -d --build
 docker compose logs -f api
 docker compose down -v          # -v also removes volumes</code></pre>
-<p><strong>Where it fits:</strong> local development, integration testing in CI, and demos. <strong>Where it does not:</strong> production at scale. It cannot spread containers across several machines, has no rolling updates, does not restart failed things across hosts, and does not autoscale. That is what Kubernetes is for.</p>
-<p><strong>The detail worth raising:</strong> <code>depends_on</code> on its own only waits for the container to <em>start</em>, not to be ready. Combine it with a healthcheck and <code>condition: service_healthy</code>, or your app starts before the database accepts connections. That is a very common cause of flaky CI.</p>`
+<p>It fits local development, integration testing in CI, and demos. <strong>Where it does not:</strong> production at scale. It cannot spread containers across several machines, has no rolling updates, does not restart failed things across hosts, and does not autoscale. That is what Kubernetes is for.</p>
+<p>One detail is worth raising: <code>depends_on</code> on its own only waits for the container to <em>start</em>, not to be ready. Combine it with a healthcheck and <code>condition: service_healthy</code>, or your app starts before the database accepts connections. That is a very common cause of flaky CI.</p>`
 },
 {
   q: "How do you debug a container that keeps crashing?",
@@ -319,6 +319,6 @@ docker pull ghcr.io/acme/api@sha256:9f2c...    # immutable, by digest</code></pr
 <li><strong>Deploy by digest</strong> in production, so nothing can change under you. A tag can be pointed at another image, but a digest cannot.</li>
 <li><strong>Set retention rules</strong>: untagged and old images cost real money in ECR and GCR.</li>
 </ul>
-<p><strong>Also worth mentioning:</strong> logging in to the registry from Kubernetes with <code>imagePullSecrets</code>, signing images with admission rules so only signed images run, and a pull-through cache or a copy in each region, to make downloads faster and cut network costs during a big rollout.</p>`
+<p>It is also worth mentioning logging in to the registry from Kubernetes with <code>imagePullSecrets</code>, signing images with admission rules so only signed images run, and a pull-through cache or a copy in each region, to make downloads faster and cut network costs during a big rollout.</p>`
 }
 ]);

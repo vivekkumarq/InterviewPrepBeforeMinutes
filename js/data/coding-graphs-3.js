@@ -31,7 +31,7 @@ while (!pq.isEmpty()) {
 // The stale-entry guard replaces a decrease-key operation the JDK heap lacks.
 // Without it the algorithm still terminates but does redundant work — and if
 // you also "mark visited on push" instead of on pop, it becomes WRONG.</code></pre>
-<p><strong>Why Dijkstra breaks on negative edges:</strong> it assumes that once a node is taken off the queue, its distance is final and nothing later can improve it. A negative edge breaks exactly that assumption. Bellman-Ford assumes nothing like that: it relaxes every edge V−1 times, and if any edge can still be relaxed on pass V, that proves there is a negative cycle.</p>
+<p>Dijkstra breaks on negative edges because it assumes that once a node is taken off the queue, its distance is final and nothing later can improve it. A negative edge breaks exactly that assumption. Bellman-Ford assumes nothing like that: it relaxes every edge V−1 times, and if any edge can still be relaxed on pass V, that proves there is a negative cycle.</p>
 <pre><code>// TOPOLOGICAL SORT — Kahn's algorithm, and cycle detection for free
 int[] indeg = new int[n];
 for (int u = 0; u &lt; n; u++) for (int v : adj.get(u)) indeg[v]++;
@@ -51,7 +51,7 @@ if (order.size() != n) throw new IllegalStateException("cycle — no valid order
 // DIRECTED:   three colours. WHITE unvisited, GREY on the current stack,
 //             BLACK done. An edge to a GREY node is a BACK EDGE -> cycle.
 //             A "visited" boolean alone is wrong: it flags cross edges too.</code></pre>
-<p><strong>The one-line decision:</strong> no weights → BFS. Weights that are never negative → Dijkstra. Negative weights → Bellman-Ford. Every pair of nodes on a small, dense graph → Floyd-Warshall. Weights of only 0 and 1 → 0-1 BFS with a deque, the version almost nobody mentions, and one that always goes down well.</p>`
+<p>In one line: no weights → BFS. Weights that are never negative → Dijkstra. Negative weights → Bellman-Ford. Every pair of nodes on a small, dense graph → Floyd-Warshall. Weights of only 0 and 1 → 0-1 BFS with a deque, the version almost nobody mentions, and one that always goes down well.</p>`
 },
 {
   q: "Union-Find (Disjoint Set Union) and where it beats DFS",
@@ -173,6 +173,6 @@ while (!q.isEmpty()) {
 // Backtracking:  mark, recurse, UNMARK        -> "does some path spell WORD"
 // Forget the unmark in word search and a cell used by a failed branch stays
 // blocked for every later branch. Silently wrong, no crash.</code></pre>
-<p><strong>A warning about DFS depth:</strong> a 1000×1000 grid that is all land recurses a million calls deep and throws <code>StackOverflowError</code>. BFS with your own queue has no such limit. Saying that without being asked shows real production experience, not just puzzle practice.</p>`
+<p>A warning about DFS depth: a 1000×1000 grid that is all land recurses a million calls deep and throws <code>StackOverflowError</code>. BFS with your own queue has no such limit. Saying that without being asked shows real production experience, not just puzzle practice.</p>`
 }
 ]);

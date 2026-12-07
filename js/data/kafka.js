@@ -13,7 +13,7 @@ registerTopic("kafka", [
 <tr><td>Routing</td><td>Rich (exchanges, bindings)</td><td>Simple: topic and partition only</td></tr>
 <tr><td>Consumer state</td><td>Broker tracks it</td><td><strong>Consumer</strong> tracks the offset</td></tr>
 </table>
-<p><strong>The key change in thinking:</strong> Kafka is a log you read, not a queue you empty. That is what makes replay, many independent consumers and event sourcing possible, and it is why the broker stays simple and fast.</p>`
+<p>The big change in thinking is that Kafka is a log you read, not a queue you empty. That is what makes replay, many independent consumers and event sourcing possible, and it is why the broker stays simple and fast.</p>`
 },
 {
   q: "Explain topics, partitions, offsets and brokers",
@@ -51,7 +51,7 @@ registerTopic("kafka", [
 <li><strong>Offset</strong>: a number that keeps going up, identifying a record <em>within</em> a partition. Consumers commit offsets to record how far they have got.</li>
 <li><strong>Replication factor</strong>: how many copies of each partition exist. 3 is standard in production.</li>
 </ul>
-<p><strong>The most important consequence:</strong> order is guaranteed <em>only within a partition</em>, never across a whole topic. If you need events in order per customer, use the customer ID as the message key, so all their events land in the same partition.</p>`
+<p>The most important consequence is that order is guaranteed <em>only within a partition</em>, never across a whole topic. If you need events in order per customer, use the customer ID as the message key, so all their events land in the same partition.</p>`
 },
 {
   q: "How does a consumer group work and what triggers a rebalance?",
@@ -64,13 +64,13 @@ registerTopic("kafka", [
 <li>Different groups are independent: each one gets every message.</li>
 </ul>
 <p><strong>A rebalance</strong> hands the partitions out again. It is triggered when a consumer joins, leaves or is thought to be dead, when partitions are added, or when a new topic matches a subscribed pattern.</p>
-<p><strong>Why rebalances hurt:</strong> with the classic protocol, the whole group stops reading while partitions are reassigned. Frequent rebalances mean constant pauses.</p>
+<p>Rebalances hurt because with the classic protocol, the whole group stops reading while partitions are reassigned. Frequent rebalances mean constant pauses.</p>
 <pre><code>// The three timeouts that cause most unexplained rebalances
 session.timeout.ms: 45000          # broker declares the consumer dead if no heartbeat
 heartbeat.interval.ms: 3000        # background heartbeat thread, ~1/3 of session timeout
 max.poll.interval.ms: 300000       # MAX TIME BETWEEN poll() CALLS
 max.poll.records: 500              # reduce this if processing is slow</code></pre>
-<blockquote><p><strong>The classic production bug:</strong> processing a batch takes longer than <code>max.poll.interval.ms</code>, so the broker decides the consumer is dead and rebalances. The consumer then fails to commit, the partition goes to someone else, and the messages are processed again. The symptoms are duplicate processing and a group that never settles down. Fix it by lowering <code>max.poll.records</code>, raising the interval, or moving slow work off the polling thread.</p></blockquote>
+<blockquote><p>This explains a classic production bug: processing a batch takes longer than <code>max.poll.interval.ms</code>, so the broker decides the consumer is dead and rebalances. The consumer then fails to commit, the partition goes to someone else, and the messages are processed again. The symptoms are duplicate processing and a group that never settles down. Fix it by lowering <code>max.poll.records</code>, raising the interval, or moving slow work off the polling thread.</p></blockquote>
 <p>Mention <strong>cooperative incremental rebalancing</strong> (<code>CooperativeStickyAssignor</code>, the default since 3.x), where only the partitions being moved pause, not the whole group. And <strong>static group membership</strong> (<code>group.instance.id</code>), which avoids a rebalance during a rolling restart.</p>`
 },
 {
@@ -137,7 +137,7 @@ min.insync.replicas = 2
 acks = all
 // Tolerates ONE broker failure with no data loss and no write outage.
 // Setting min.insync.replicas = 3 here means any single failure stops writes.</code></pre>
-<p><strong>The trap:</strong> <code>acks=all</code> with <code>min.insync.replicas=1</code> gives you no real guarantee. "All" can mean "just the leader" if the others have dropped out of the ISR. You must think about the two settings together.</p>
+<p>Here is the trap: <code>acks=all</code> with <code>min.insync.replicas=1</code> gives you no real guarantee. "All" can mean "just the leader" if the others have dropped out of the ISR. You must think about the two settings together.</p>
 <p>Also mention <code>unclean.leader.election.enable=false</code> (the default): never promote a replica that is behind to be the leader, because that quietly throws away committed messages.</p>`
 },
 {
@@ -200,13 +200,13 @@ public void consume(OrderEvent e) { ... }</code></pre>
 {
   q: "What is the transactional outbox pattern and why do you need it?",
   level: "advanced", hot: true, tags: ["patterns", "consistency"],
-  a: `<p><strong>The dual-write problem:</strong> you must save to the database <em>and</em> publish to Kafka. These are two separate systems with no shared transaction, so a crash between the two leaves them out of step: the order exists but nobody was told, or the event was sent for an order that was rolled back.</p>
+  a: `<p>The underlying problem is a dual write: you must save to the database <em>and</em> publish to Kafka. These are two separate systems with no shared transaction, so a crash between the two leaves them out of step: the order exists but nobody was told, or the event was sent for an order that was rolled back.</p>
 <pre><code>@Transactional
 public void placeOrder(Order o) {
     orderRepo.save(o);                        // committed
     kafkaTemplate.send("orders", event);      // crash here = event lost
 }                                             // or: DB rollback after send = phantom event</code></pre>
-<p><strong>The outbox pattern:</strong> write the event to an <code>outbox</code> table <em>in the same database transaction</em> as the business change. A separate process then publishes the events from that table.</p>
+<p>The fix is the outbox pattern: write the event to an <code>outbox</code> table <em>in the same database transaction</em> as the business change. A separate process then publishes the events from that table.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="Transactional outbox pattern">
   <rect class="dg-box" x="10" y="50" width="100" height="44" rx="8"/><text class="dg-s" x="60" y="77" text-anchor="middle">Service</text>
@@ -244,15 +244,15 @@ public void publishOutbox() {
 {
   q: "How do you choose the number of partitions?",
   level: "advanced", tags: ["design", "capacity"],
-  a: `<p><strong>The formula:</strong> <code>partitions = max(target_throughput / producer_throughput_per_partition, target_throughput / consumer_throughput_per_partition)</code>. In practice you start from the consumer side, because that is usually the bottleneck.</p>
+  a: `<p>A rough formula is <code>partitions = max(target_throughput / producer_throughput_per_partition, target_throughput / consumer_throughput_per_partition)</code>. In practice you start from the consumer side, because that is usually the bottleneck.</p>
 <p><strong>Things to consider:</strong></p>
 <ul>
 <li><strong>The parallelism ceiling</strong>: a consumer group can never have more active consumers than partitions. If you expect to scale to 12 pods, you need at least 12 partitions.</li>
 <li><strong>How many different keys there are</strong>: partitions only help if your keys spread across them. A million events all keyed by one tenant ID land on one partition no matter what.</li>
 <li><strong>Ordering needs</strong>: more partitions means weaker ordering across the topic.</li>
 </ul>
-<p><strong>The cost of too many partitions:</strong> more open files and memory on each broker, longer leader elections and rebalances after a failure, more end-to-end latency (each partition adds replication work), and more producer memory for batching. Problems start at thousands per broker.</p>
-<p><strong>The critical limit:</strong> you can <em>increase</em> partitions but never decrease them, and increasing them <strong>breaks the link between keys and partitions</strong>: existing keys hash to different partitions, so ordering is lost for keys that are mid-flow. Create a few more than you need when designing (a common starting point is 2–3× the number of consumers you expect, rounded up), instead of planning to grow later.</p>`
+<p>Too many partitions cost you more open files and memory on each broker, longer leader elections and rebalances after a failure, more end-to-end latency (each partition adds replication work), and more producer memory for batching. Problems start at thousands per broker.</p>
+<p>One limit is critical: you can <em>increase</em> partitions but never decrease them, and increasing them <strong>breaks the link between keys and partitions</strong>: existing keys hash to different partitions, so ordering is lost for keys that are mid-flow. Create a few more than you need when designing (a common starting point is 2–3× the number of consumers you expect, rounded up), instead of planning to grow later.</p>`
 },
 {
   q: "What is log compaction and when would you use it?",
@@ -273,7 +273,7 @@ After compaction:                            (k3,v4) (k2,v5) (k1,null)
 <li>Kafka Streams state store changelogs: this is how a stateful stream app gets its state back after a restart.</li>
 <li>Any topic a new consumer must read from the start to build a full picture, without replaying years of history.</li>
 </ul>
-<p><strong>Requirements and warnings:</strong> messages must have keys (null keys cannot be compacted). The <em>active</em> segment is never compacted, so the newest data always has duplicates. And compaction guarantees the latest value survives, but does not guarantee there is <em>only</em> one copy at any moment. Use <code>compact,delete</code> together when you want both the latest value kept and a limit on age.</p>`
+<p>There are requirements and warnings: messages must have keys (null keys cannot be compacted). The <em>active</em> segment is never compacted, so the newest data always has duplicates. And compaction guarantees the latest value survives, but does not guarantee there is <em>only</em> one copy at any moment. Use <code>compact,delete</code> together when you want both the latest value kept and a limit on age.</p>`
 },
 {
   q: "How do you produce and consume messages in Spring Boot?",
@@ -323,7 +323,7 @@ public class OrderEventListener {
         ack.acknowledge();
     }
 }</code></pre>
-<p><strong>Two details worth pointing out:</strong> <code>ErrorHandlingDeserializer</code> stops a single bad ("poison") message from trapping the consumer in an endless loop, which is a very real production failure. And <code>concurrency</code> creates that many consumer threads, but they still cannot be more than the number of partitions.</p>`
+<p>Two details are worth pointing out. <code>ErrorHandlingDeserializer</code> stops a single bad ("poison") message from trapping the consumer in an endless loop, which is a very real production failure. And <code>concurrency</code> creates that many consumer threads, but they still cannot be more than the number of partitions.</p>`
 },
 {
   q: "What is Kafka Streams and how does it differ from a plain consumer?",
@@ -350,7 +350,7 @@ orders
 <tr><td>Fault tolerance</td><td>You handle it</td><td>State restored from the changelog automatically</td></tr>
 <tr><td>Exactly-once</td><td>Manual</td><td><code>processing.guarantee=exactly_once_v2</code></td></tr>
 </table>
-<p><strong>The core ideas:</strong> a <code>KStream</code> is a stream of records where every event matters, like a log that only grows. A <code>KTable</code> is a stream of changes where only the latest value per key matters, like a table that is kept up to date. Understanding how a stream and a table are two views of the same data is what the question is really testing.</p>
+<p>The core ideas are simple: a <code>KStream</code> is a stream of records where every event matters, like a log that only grows. A <code>KTable</code> is a stream of changes where only the latest value per key matters, like a table that is kept up to date. Understanding how a stream and a table are two views of the same data is what the question is really testing.</p>
 <p>Compare it briefly with Flink (a separate cluster, with richer windowing and handling of event time, better for very large jobs with lots of state). Kafka Streams wins on simplicity to run, because it is just a jar inside your Spring Boot app.</p>`
 },
 {
@@ -373,7 +373,7 @@ orders
     { "name": "currency", "type": ["null","string"], "default": null }   // safe addition
   ]
 }</code></pre>
-<p><strong>Rules that keep you safe:</strong> always give new fields a default. Never rename a field (add a new one and phase out the old one). Never change a field's type. Never remove a required field. If you really must break compatibility, publish to a new topic (<code>orders.v2</code>) and move consumers over, instead of breaking the existing one.</p>
+<p>A few rules keep you safe: always give new fields a default. Never rename a field (add a new one and phase out the old one). Never change a field's type. Never remove a required field. If you really must break compatibility, publish to a new topic (<code>orders.v2</code>) and move consumers over, instead of breaking the existing one.</p>
 <p>If you use JSON without a registry, as many teams do, you need the same discipline by hand, plus <code>@JsonIgnoreProperties(ignoreUnknown = true)</code> on every consumer, so a new field does not crash it.</p>`
 },
 {
@@ -410,7 +410,7 @@ orders
 <li><strong>Much faster failover and startup</strong>: the metadata is a log the controllers already hold, not a tree to rebuild.</li>
 <li><strong>Scales to millions of partitions.</strong></li>
 </ul>
-<p><strong>Where it stands:</strong> ready for production since Kafka 3.3, the default for new clusters, and ZooKeeper support was <strong>removed in Kafka 4.0</strong>. Any new deployment should use KRaft. Knowing this shows you are up to date: many candidates still describe ZooKeeper as required.</p>`
+<p>As for where it stands, it has been ready for production since Kafka 3.3, the default for new clusters, and ZooKeeper support was <strong>removed in Kafka 4.0</strong>. Any new deployment should use KRaft. Knowing this shows you are up to date: many candidates still describe ZooKeeper as required.</p>`
 },
 {
   q: "Kafka vs RabbitMQ. When would you choose each?",

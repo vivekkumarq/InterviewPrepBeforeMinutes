@@ -63,7 +63,7 @@ assert a == b;                        // true</code></pre></li>
 <li><strong>The same values on every read within the transaction.</strong></li>
 </ul>
 <p><strong>When does a flush happen?</strong> Before a JPQL or native query that might read changed data, on commit, or when you call <code>flush()</code>. <code>FlushModeType.COMMIT</code> delays it further.</p>
-<blockquote><p><strong>The danger:</strong> the context holds on to every entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects plus their snapshots, and your memory blows up. For bulk work, use <code>StatelessSession</code>, process in pages with a regular <code>flush()</code> + <code>clear()</code>, or write bulk JPQL or native updates.</p></blockquote>`
+<blockquote><p>There is a danger: the context holds on to every entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects plus their snapshots, and your memory blows up. For bulk work, use <code>StatelessSession</code>, process in pages with a regular <code>flush()</code> + <code>clear()</code>, or write bulk JPQL or native updates.</p></blockquote>`
 },
 {
   q: "What is the N+1 select problem and how do you fix it?",
@@ -89,8 +89,8 @@ List&lt;Order&gt; findByStatus(Status status);
 // 4. DTO projection — fetch only what you need, no entities at all
 @Query("SELECT new com.acme.OrderSummary(o.id, o.total, c.name) FROM Order o JOIN o.customer c")
 List&lt;OrderSummary&gt; summaries();</code></pre>
-<p><strong>Warnings worth raising:</strong> you cannot <code>JOIN FETCH</code> two collections in one query, because it multiplies the rows together (<code>MultipleBagFetchException</code>). Fetch one, and use <code>@BatchSize</code> for the second. Also, <code>JOIN FETCH</code> with <code>Pageable</code> makes Hibernate do the paging <em>in memory</em>, with only a warning in the logs. Use an entity graph or two separate queries instead.</p>
-<p><strong>How to catch it:</strong> turn on <code>spring.jpa.show-sql</code> in tests, or better, check the number of queries with <strong>datasource-proxy</strong>, so a regression fails the build.</p>`
+<p>Raise a couple of warnings: you cannot <code>JOIN FETCH</code> two collections in one query, because it multiplies the rows together (<code>MultipleBagFetchException</code>). Fetch one, and use <code>@BatchSize</code> for the second. Also, <code>JOIN FETCH</code> with <code>Pageable</code> makes Hibernate do the paging <em>in memory</em>, with only a warning in the logs. Use an entity graph or two separate queries instead.</p>
+<p>To catch it, turn on <code>spring.jpa.show-sql</code> in tests, or better, check the number of queries with <strong>datasource-proxy</strong>, so a regression fails the build.</p>`
 },
 {
   q: "FetchType.LAZY vs EAGER. Which and why?",
@@ -105,9 +105,9 @@ List&lt;OrderSummary&gt; summaries();</code></pre>
 <pre><code>@ManyToOne(fetch = FetchType.LAZY)     // ALWAYS write this — the default is wrong
 @JoinColumn(name = "customer_id")
 private Customer customer;</code></pre>
-<p><strong>Why EAGER is almost always wrong:</strong> it applies to <em>every</em> query, everywhere, forever. One eager <code>@ManyToOne</code> on an entity that itself has an eager association creates a chain of joins that loads half the database for a query that needed one column. It also makes N+1 impossible to fix in one place, because you cannot make an eager association lazy for just one query.</p>
-<p><strong>The right approach:</strong> mark everything LAZY, then load eagerly <em>for each use case</em> with <code>JOIN FETCH</code> or an entity graph. What to fetch is a decision for the query, not for the mapping.</p>
-<p><strong>The consequence to be ready for:</strong> <code>LazyInitializationException</code>, when you touch a lazy association after the session has closed. The fix is to load what you need inside the transaction and return a DTO. It is <em>not</em> <code>spring.jpa.open-in-view=true</code>, which is on by default and should be switched off: it holds a database connection for the whole request, and hides N+1 problems until production.</p>`
+<p>EAGER is almost always wrong because it applies to <em>every</em> query, everywhere, forever. One eager <code>@ManyToOne</code> on an entity that itself has an eager association creates a chain of joins that loads half the database for a query that needed one column. It also makes N+1 impossible to fix in one place, because you cannot make an eager association lazy for just one query.</p>
+<p>The right approach is to mark everything LAZY, then load eagerly <em>for each use case</em> with <code>JOIN FETCH</code> or an entity graph. What to fetch is a decision for the query, not for the mapping.</p>
+<p>Be ready for the consequence: <code>LazyInitializationException</code>, when you touch a lazy association after the session has closed. The fix is to load what you need inside the transaction and return a DTO. It is <em>not</em> <code>spring.jpa.open-in-view=true</code>, which is on by default and should be switched off: it holds a database connection for the whole request, and hides N+1 problems until production.</p>`
 },
 {
   q: "What is the difference between save(), persist(), merge() and saveAndFlush()?",
@@ -150,7 +150,7 @@ private List&lt;OrderLine&gt; lines = new ArrayList&lt;&gt;();
 public void addLine(OrderLine l) { lines.add(l); l.setOrder(this); }
 public void removeLine(OrderLine l) { lines.remove(l); l.setOrder(null); }</code></pre>
 <p><strong><code>CascadeType.REMOVE</code> versus <code>orphanRemoval</code>:</strong> REMOVE only fires when the <em>parent</em> is deleted. <code>orphanRemoval = true</code> also deletes a child the moment it is taken out of the collection. That is what makes <code>order.getLines().clear()</code> really delete the rows.</p>
-<p><strong>Design rule:</strong> only cascade along real <em>composition</em> (an order owns its lines). Never cascade REMOVE towards a shared entity: cascading from <code>Order</code> to <code>Customer</code> would delete the customer when an order is cancelled. That mistake reaches production more often than you would think.</p>`
+<p>As a design rule, only cascade along real <em>composition</em> (an order owns its lines). Never cascade REMOVE towards a shared entity: cascading from <code>Order</code> to <code>Customer</code> would delete the customer when an order is cancelled. That mistake reaches production more often than you would think.</p>`
 },
 {
   q: "How do you map relationships: @OneToMany, @ManyToOne, @ManyToMany?",
@@ -264,8 +264,8 @@ spring.jpa.properties.hibernate.cache.region.factory_class: jcache</code></pre>
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "country")
 public class Country { ... }</code></pre>
 <p><strong>Concurrency strategies:</strong> <code>READ_ONLY</code> (for reference data that never changes; the safest and fastest), <code>NONSTRICT_READ_WRITE</code>, <code>READ_WRITE</code> (soft locks), and <code>TRANSACTIONAL</code> (needs a JTA cache provider).</p>
-<p><strong>When it is worth it:</strong> small, stable reference data that is read often, like countries, currencies, product categories and tariff plans. <strong>When it is not:</strong> entities that change often, anything written by another application or by native bulk SQL (which goes around the cache and leaves it out of date), and heavily linked data where a well-shaped query would serve you better.</p>
-<p><strong>The honest senior view:</strong> when several instances of the app are running, caching at the entity level often creates more consistency problems than it solves. An explicit application cache (Redis or Caffeine) around a service method gives you clearer expiry, invalidation and monitoring. Say that: it shows you have run this in production, not just read about it.</p>`
+<p>It is worth it for small, stable reference data that is read often, like countries, currencies, product categories and tariff plans. <strong>When it is not:</strong> entities that change often, anything written by another application or by native bulk SQL (which goes around the cache and leaves it out of date), and heavily linked data where a well-shaped query would serve you better.</p>
+<p>Honestly, when several instances of the app are running, caching at the entity level often creates more consistency problems than it solves. An explicit application cache (Redis or Caffeine) around a service method gives you clearer expiry, invalidation and monitoring. Say that: it shows you have run this in production, not just read about it.</p>`
 },
 {
   q: "JPQL vs Criteria API vs native query vs Specifications. When to use each?",
@@ -379,7 +379,7 @@ public abstract class Auditable {
     @LastModifiedDate private Instant updatedAt;
     @CreatedBy private String createdBy;
 }</code></pre>
-<p><strong>Practical advice:</strong> use <code>SINGLE_TABLE</code> for a few subclasses with only a few fields of their own, and <code>JOINED</code> when the subclasses differ a lot and data integrity matters. And be honest that deep entity inheritance is often a modelling mistake: composition with an enum to say which kind it is is often simpler than a class hierarchy.</p>`
+<p>In practice, use <code>SINGLE_TABLE</code> for a few subclasses with only a few fields of their own, and <code>JOINED</code> when the subclasses differ a lot and data integrity matters. And be honest that deep entity inheritance is often a modelling mistake: composition with an enum to say which kind it is is often simpler than a class hierarchy.</p>`
 },
 {
   q: "How do you write equals() and hashCode() for a JPA entity?",
@@ -408,7 +408,7 @@ public class Order {
     return id != null &amp;&amp; id.equals(other.id);   // null id is never equal to anything
 }
 @Override public int hashCode() { return getClass().hashCode(); }   // constant, stable</code></pre>
-<p><strong>Two traps to name:</strong> use <code>Hibernate.getClass()</code> instead of <code>getClass()</code>, because a lazy proxy is a subclass. And never put Lombok's <code>@Data</code> or <code>@EqualsAndHashCode</code> on an entity: it includes every field, which triggers lazy loading, and can loop forever across a two-way association. The same goes for <code>@ToString</code>.</p>`
+<p>Name two traps: use <code>Hibernate.getClass()</code> instead of <code>getClass()</code>, because a lazy proxy is a subclass. And never put Lombok's <code>@Data</code> or <code>@EqualsAndHashCode</code> on an entity: it includes every field, which triggers lazy loading, and can loop forever across a two-way association. The same goes for <code>@ToString</code>.</p>`
 },
 {
   q: "How do you debug and optimise slow JPA queries?",
@@ -427,6 +427,6 @@ Better in real systems: <strong>datasource-proxy</strong> or <strong>p6spy</stro
 <li><strong>Look at the connection pool</strong>: if Hikari's metrics show threads waiting for a connection, the pool is the bottleneck, not the query. Long transactions holding on to connections are the usual cause (see <code>open-in-view</code>).</li>
 <li><strong>Consider dropping down to SQL.</strong> For reports and totals, a well-written native query or jOOQ beats fighting JPQL.</li>
 </ol>
-<blockquote><p><strong>You could say:</strong> "Most JPA performance problems are not the database being slow. They are the application asking the wrong number of questions."</p></blockquote>`
+<blockquote><p>You could say: "Most JPA performance problems are not the database being slow. They are the application asking the wrong number of questions."</p></blockquote>`
 }
 ]);

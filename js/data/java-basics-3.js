@@ -60,12 +60,12 @@ Set&lt;Employee&gt; set = new HashSet&lt;&gt;();
 set.add(new Employee(1));
 set.add(new Employee(1));
 set.size();                       // 2 — logical duplicates in a Set</code></pre>
-<p><strong>Why:</strong> <code>HashMap</code> finds the bucket from <code>hashCode()</code> <em>before</em> it ever calls <code>equals()</code>. Two equal objects with different hashes land in different buckets, so <code>equals</code> is never even asked. The entry is there, but you can never reach it, which in a long-lived cache is a real memory leak.</p>
+<p>The reason is that <code>HashMap</code> finds the bucket from <code>hashCode()</code> <em>before</em> it ever calls <code>equals()</code>. Two equal objects with different hashes land in different buckets, so <code>equals</code> is never even asked. The entry is there, but you can never reach it, which in a long-lived cache is a real memory leak.</p>
 <pre><code>// Correct
 @Override public int hashCode() { return Objects.hash(id); }
 // Or just use a record, which generates both correctly
 public record Employee(int id, String name) { }</code></pre>
-<p><strong>The follow-ups they ask:</strong> "Can two unequal objects have the same hashCode?" Yes, that is an allowed collision; the contract only works one way. "Can two equal objects have different hashCodes?" No, that breaks the contract and causes exactly the bug above.</p>`
+<p>They usually follow up with "Can two unequal objects have the same hashCode?" Yes, that is an allowed collision; the contract only works one way. "Can two equal objects have different hashCodes?" No, that breaks the contract and causes exactly the bug above.</p>`
 },
 {
   q: "Why is Java not 100% object oriented?",
@@ -77,9 +77,9 @@ x.toString();          // ✘ does not compile — primitives have no methods
 
 Integer y = 5;         // wrapper IS an object
 y.toString();          // ✔</code></pre>
-<p><strong>Why the language kept them:</strong> speed. An <code>int[1_000_000]</code> is 4 MB in one block of memory. An <code>Integer[1_000_000]</code> is roughly 20 MB of pointers plus a million objects on the heap, and it uses the CPU cache far worse. Making everything an object would have made Java useless for number crunching in 1995.</p>
+<p>The language kept them for speed. An <code>int[1_000_000]</code> is 4 MB in one block of memory. An <code>Integer[1_000_000]</code> is roughly 20 MB of pointers plus a million objects on the heap, and it uses the CPU cache far worse. Making everything an object would have made Java useless for number crunching in 1995.</p>
 <p><strong>Other points people raise:</strong> <code>static</code> members belong to a class, not an object, and operators like <code>+</code> are not method calls. But primitives are the answer the interviewer wants.</p>
-<p><strong>A modern footnote worth adding:</strong> <strong>Project Valhalla</strong> is working on value classes that behave like primitives while being real types, which would mostly close this gap. Mentioning it shows you follow where the language is going.</p>`
+<p>There is a modern footnote worth adding: <strong>Project Valhalla</strong> is working on value classes that behave like primitives while being real types, which would mostly close this gap. Mentioning it shows you follow where the language is going.</p>`
 },
 {
   q: "Explain the output of this integer caching and ternary puzzle",
@@ -180,7 +180,7 @@ for (var e : chm.entrySet()) chm.put("c", 3);  // safe — weakly consistent</co
 <tr><td>On modification</td><td>Throws <code>ConcurrentModificationException</code></td><td>Continues; may not see the newest data</td></tr>
 <tr><td>Memory</td><td>No copy</td><td>May copy the whole array</td></tr>
 </table>
-<p><strong>The detail interviewers reward:</strong> fail-fast is a <em>best effort</em>, not a promise. Removing the second-to-last item does not throw, because <code>hasNext()</code> returns false and the loop just ends. So never rely on CME to catch a bug. It is a debugging aid, not a guarantee.</p>`
+<p>Interviewers reward this detail: fail-fast is a <em>best effort</em>, not a promise. Removing the second-to-last item does not throw, because <code>hasNext()</code> returns false and the loop just ends. So never rely on CME to catch a bug. It is a debugging aid, not a guarantee.</p>`
 },
 {
   q: "Explain the difference between an abstract class with all abstract methods and an interface",
@@ -203,7 +203,7 @@ for (var e : chm.entrySet()) chm.put("c", 3);  // safe — weakly consistent</co
 }
 
 interface Drawable { void draw(); }         // a capability any type can adopt</code></pre>
-<p><strong>The design answer:</strong> an abstract class says "is-a", with shared state and a controlled way of being constructed. An interface describes a <em>capability</em> that unrelated class families can take on. A <code>Circle</code> <em>is a</em> <code>Shape</code>, but it is also <code>Drawable</code>, <code>Serializable</code> and <code>Comparable</code>, and only interfaces let you say all four.</p>
+<p>The design answer is that an abstract class says "is-a", with shared state and a controlled way of being constructed. An interface describes a <em>capability</em> that unrelated class families can take on. A <code>Circle</code> <em>is a</em> <code>Shape</code>, but it is also <code>Drawable</code>, <code>Serializable</code> and <code>Comparable</code>, and only interfaces let you say all four.</p>
 <p><strong>Since Java 8</strong>, interfaces have had <code>default</code> and <code>static</code> methods, and <code>private</code> methods since Java 9, so the answer "interfaces cannot have code in them" is out of date. The rule that still holds completely is that <strong>interfaces cannot hold instance state</strong>, which is exactly why the diamond problem can still be settled.</p>`
 },
 {
@@ -236,7 +236,7 @@ new Child();</code></pre>
 5 child print value=0        &lt;-- NOT 42!
 6 child instance
 7 child constructor value=42</code></pre>
-<p><strong>The order:</strong> static blocks run once when the class is set up, parent before child. Then, for each new object: the parent's instance initialisers, then the parent's constructor, then the child's instance and field initialisers, then the child's constructor.</p>
+<p>The order is: static blocks run once when the class is set up, parent before child. Then, for each new object: the parent's instance initialisers, then the parent's constructor, then the child's instance and field initialisers, then the child's constructor.</p>
 <p><strong>The bug this shows</strong> is the important part: calling a <strong>method that can be overridden from a constructor</strong>. <code>print()</code> goes to <code>Child.print()</code>, but <code>Child</code>'s fields have not been set yet, so <code>value</code> is still <code>0</code>. This is why Effective Java says never call an overridable method from a constructor. It is a favourite senior-level question, because the code looks completely reasonable.</p>`
 },
 {
@@ -262,14 +262,14 @@ try (Resource r = new Resource()) {
         System.out.println("suppressed: " + s.getMessage());   // "close failed"
     }
 }</code></pre>
-<p><strong>Why this matters:</strong> with a hand-written <code>finally { r.close(); }</code>, an exception thrown by <code>close()</code> <em>replaces</em> the original one, so you lose the real cause and end up debugging the wrong problem. try-with-resources keeps the original exception and attaches the close failure to it as suppressed.</p>
-<p><strong>Two more details worth knowing:</strong> since Java 9, you can put an existing <code>final</code> or effectively-final variable straight into the resource list (<code>try (existingResource) { }</code>). And the resource only needs to implement <code>AutoCloseable</code>. <code>Closeable</code> is the narrower version, made for <code>IOException</code>.</p>`
+<p>This matters because with a hand-written <code>finally { r.close(); }</code>, an exception thrown by <code>close()</code> <em>replaces</em> the original one, so you lose the real cause and end up debugging the wrong problem. try-with-resources keeps the original exception and attaches the close failure to it as suppressed.</p>
+<p>Two more details are worth knowing: since Java 9, you can put an existing <code>final</code> or effectively-final variable straight into the resource list (<code>try (existingResource) { }</code>). And the resource only needs to implement <code>AutoCloseable</code>. <code>Closeable</code> is the narrower version, made for <code>IOException</code>.</p>`
 },
 {
   q: "What is the difference between Comparable and Comparator with a real sorting requirement?",
   level: "beginner", hot: true, tags: ["sorting", "collections"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Publicis Sapient"],
-  a: `<p><strong>The scenario they give you:</strong> sort employees by department (A to Z), then by salary (highest first), then by name, and also support a separate "sort by joining date" somewhere else.</p>
+  a: `<p>They usually give you a scenario: sort employees by department (A to Z), then by salary (highest first), then by name, and also support a separate "sort by joining date" somewhere else.</p>
 <pre><code>// Comparable — the ONE natural ordering, baked into the class
 record Employee(String name, String dept, BigDecimal salary, LocalDate joined)
         implements Comparable&lt;Employee&gt; {
@@ -292,7 +292,7 @@ list.sort(Comparator.comparing(Employee::joined));    // a different ordering en
 <tr><td>Modifies the class</td><td>Yes</td><td>No</td></tr>
 <tr><td>Count</td><td>One</td><td>Unlimited</td></tr>
 </table>
-<p><strong>The follow-up:</strong> "What if you cannot change the class?" Then <code>Comparator</code> is your only option, which is exactly why it exists, for third-party and JDK types.</p>
-<p><strong>The contract trap:</strong> never write <code>compare</code> as <code>a.value - b.value</code>. It overflows for large values and can break transitivity. Use <code>Integer.compare(a, b)</code>. A comparator that gives inconsistent results makes TimSort throw <code>IllegalArgumentException: Comparison method violates its general contract!</code>, usually only on large inputs in production.</p>`
+<p>Expect the follow-up: "What if you cannot change the class?" Then <code>Comparator</code> is your only option, which is exactly why it exists, for third-party and JDK types.</p>
+<p>Watch out for the contract trap: never write <code>compare</code> as <code>a.value - b.value</code>. It overflows for large values and can break transitivity. Use <code>Integer.compare(a, b)</code>. A comparator that gives inconsistent results makes TimSort throw <code>IllegalArgumentException: Comparison method violates its general contract!</code>, usually only on large inputs in production.</p>`
 }
 ]);

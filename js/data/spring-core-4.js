@@ -15,7 +15,7 @@ public class OrderService {
     @Transactional
     public void processOne(Order o) { repo.save(o); }
 }</code></pre>
-<p><strong>The cause:</strong> Spring's <code>@Transactional</code> works through a <strong>proxy</strong>. Callers get the proxy, and the proxy opens the transaction before passing the call on to your object. A call from <em>inside</em> the object goes straight to <code>this</code>: the proxy is never involved, so there is no transaction, no rollback and no propagation.</p>
+<p>The cause is that Spring's <code>@Transactional</code> works through a <strong>proxy</strong>. Callers get the proxy, and the proxy opens the transaction before passing the call on to your object. A call from <em>inside</em> the object goes straight to <code>this</code>: the proxy is never involved, so there is no transaction, no rollback and no propagation.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="External call passing through the proxy versus internal self invocation bypassing it">
   <rect class="dg-box" x="16" y="30" width="90" height="34" rx="6"/><text class="dg-s" x="61" y="52" text-anchor="middle">caller</text>
@@ -62,7 +62,7 @@ public void save() throws IOException {
 <tr><td>JDK dynamic proxy</td><td>The bean implements an interface</td><td>Only interface methods are advised</td></tr>
 <tr><td><strong>CGLIB</strong> (Spring Boot default)</td><td>No interface, or <code>proxyTargetClass=true</code></td><td>Class and methods must not be <code>final</code>; needs a non-private constructor</td></tr>
 </table>
-<p><strong>How to recognise it in an interview:</strong> the giveaway symptom is "the transaction quietly does nothing". No error, no log, just data that was not rolled back. Being able to say straight away "self-invocation skips the proxy", and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer instead of a memorised one.</p>`
+<p>In an interview, the giveaway symptom is "the transaction quietly does nothing". No error, no log, just data that was not rolled back. Being able to say straight away "self-invocation skips the proxy", and to name the same trap for <code>@Async</code> and <code>@Cacheable</code>, is what makes this a strong answer instead of a memorised one.</p>`
 },
 {
   q: "Explain bean scopes and what goes wrong when you inject a prototype into a singleton",
@@ -133,7 +133,7 @@ public class Connection {
 <tr><td><code>@Bean(initMethod=…)</code></td><td>Last of the init hooks</td></tr>
 <tr><td><code>@PreDestroy</code></td><td>On graceful shutdown: <strong>singletons only</strong></td></tr>
 </table>
-<p><strong>You could say:</strong> "Singleton beans should be <em>stateless</em>. Almost every scope-related bug in Spring comes from putting changing request data into a singleton. It works in testing with one user, and gets corrupted when many users arrive at once. If I need per-request state, I pass it as a method parameter, which is simpler and faster than any scoped proxy."</p>`
+<p>You could say: "Singleton beans should be <em>stateless</em>. Almost every scope-related bug in Spring comes from putting changing request data into a singleton. It works in testing with one user, and gets corrupted when many users arrive at once. If I need per-request state, I pass it as a method parameter, which is simpler and faster than any scoped proxy."</p>`
 },
 {
   q: "How does Spring resolve ambiguity when multiple beans of the same type exist?",
@@ -190,6 +190,6 @@ public class PaymentRouter {
 
 @Bean @ConditionalOnMissingBean          // Boot: back off if the user defined their own
 @Bean @ConditionalOnProperty(name = "feature.sms.enabled", havingValue = "true")</code></pre>
-<p><strong>A good way to put it:</strong> "I prefer constructor injection with an explicit <code>@Qualifier</code>, or a custom qualifier annotation, over <code>@Primary</code>, because <code>@Primary</code> hides <em>which</em> implementation a class actually got, and that is exactly what you want to see when debugging. Where the choice depends on data, not on code, I inject the whole <code>Map</code> and pick by key instead of writing a switch."</p>`
+<p>You could put it like this: "I prefer constructor injection with an explicit <code>@Qualifier</code>, or a custom qualifier annotation, over <code>@Primary</code>, because <code>@Primary</code> hides <em>which</em> implementation a class actually got, and that is exactly what you want to see when debugging. Where the choice depends on data, not on code, I inject the whole <code>Map</code> and pick by key instead of writing a switch."</p>`
 }
 ]);

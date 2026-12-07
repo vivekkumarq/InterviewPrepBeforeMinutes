@@ -46,7 +46,7 @@ s.codePoints().count();          // 1
 
 // So "reverse a string" with charAt breaks emoji, and a per-char loop
 // double-counts them. Mention it; you rarely have to handle it.</code></pre>
-<p><strong>What the interviewer is checking:</strong> not whether you can count vowels, but whether you handle empty input, ignore upper and lower case, and use <code>\\s+</code> instead of a single space. Saying "let me check the empty and spaces-only cases" before you are asked is the whole point.</p>`
+<p>The interviewer is checking not whether you can count vowels, but whether you handle empty input, ignore upper and lower case, and use <code>\\s+</code> instead of a single space. Saying "let me check the empty and spaces-only cases" before you are asked is the whole point.</p>`
 },
 {
   q: "Print the common star and number patterns",
@@ -102,6 +102,6 @@ for (int i = 1; i &lt;= n; i++) {
 StringBuilder sb = new StringBuilder();
 for (int i = 1; i &lt;= n; i++) sb.append("*".repeat(i)).append('\\n');
 System.out.print(sb);</code></pre>
-<p><strong>Why these are still asked:</strong> they are not testing algorithms. They test whether you can turn a shape into two nested loops and work out the index maths without trial and error. Say the formula out loud before writing the loop, and the whole question takes thirty seconds.</p>`
+<p>These are still asked because they are not testing algorithms. They test whether you can turn a shape into two nested loops and work out the index maths without trial and error. Say the formula out loud before writing the loop, and the whole question takes thirty seconds.</p>`
 }
 ]);

@@ -28,7 +28,7 @@ SpringApplication app = new SpringApplication(Application.class);
 app.setApplicationStartup(new BufferingApplicationStartup(2048));
 app.run(args);
 // then GET /actuator/startup — a ranked breakdown of every step</code></pre>
-<p><strong>The two ordering facts that answer follow-up questions:</strong> auto-configuration is applied <em>last</em>, which is why <code>@ConditionalOnMissingBean</code> lets your own beans win. And AOP proxies are created in the last part of step 5, which is why <code>@Transactional</code> does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet.</p>`
+<p>Two ordering facts answer most follow-up questions: auto-configuration is applied <em>last</em>, which is why <code>@ConditionalOnMissingBean</code> lets your own beans win. And AOP proxies are created in the last part of step 5, which is why <code>@Transactional</code> does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet.</p>`
 },
 {
   q: "How do you handle a 404 and other errors for both REST and MVC in one application?",
@@ -73,8 +73,8 @@ server.error:
   include-stacktrace: never
   include-message: never
   include-binding-errors: never</code></pre>
-<p><strong>The detail that makes this question tricky:</strong> by default Spring Boot does <em>not</em> throw <code>NoHandlerFoundException</code>. It forwards to <code>/error</code>, so a <code>@ControllerAdvice</code> never sees it. You must turn on <code>throw-exception-if-no-handler-found</code> <em>and</em> turn off the default resource mapping, because otherwise the static resource handler matches every unknown path first.</p>
-<p><strong>For an app that mixes MVC pages and REST:</strong> use two advices with a limited scope: <code>@ControllerAdvice(annotations = RestController.class)</code> returning <code>ProblemDetail</code>, and a separate one for <code>@Controller</code> returning a view name. Otherwise your HTML pages start returning JSON error bodies.</p>
+<p>One detail makes this question tricky: by default Spring Boot does <em>not</em> throw <code>NoHandlerFoundException</code>. It forwards to <code>/error</code>, so a <code>@ControllerAdvice</code> never sees it. You must turn on <code>throw-exception-if-no-handler-found</code> <em>and</em> turn off the default resource mapping, because otherwise the static resource handler matches every unknown path first.</p>
+<p>For an app that mixes MVC pages and REST, use two advices with a limited scope: <code>@ControllerAdvice(annotations = RestController.class)</code> returning <code>ProblemDetail</code>, and a separate one for <code>@Controller</code> returning a view name. Otherwise your HTML pages start returning JSON error bodies.</p>
 <p><strong>Always return a correlation ID</strong>, and log the full stack trace on the server. Support can then find the exact request, without the client ever seeing a class name or a piece of SQL.</p>`
 },
 {
@@ -114,8 +114,8 @@ public class OrderApiController {
 </svg>
 </figure>
 <p><strong>How <code>@ResponseBody</code> really works:</strong> it tells the <code>DispatcherServlet</code> to skip finding a view, and to hand the return value to an <code>HttpMessageConverter</code> instead. Spring picks the converter through content negotiation: <code>MappingJackson2HttpMessageConverter</code> for <code>application/json</code>, and others for XML, protobuf or plain text.</p>
-<p><strong>The classic bug this explains:</strong> forget <code>@ResponseBody</code> on a <code>@Controller</code> method that returns a DTO, and Spring treats the returned object's <code>toString()</code> as a <em>view name</em>. You get a confusing "Circular view path" or template-not-found error instead of JSON.</p>
-<p><strong>Related pairs worth mentioning:</strong> <code>@RequestBody</code> is the incoming side (turn the request body into an object), and <code>ResponseEntity&lt;T&gt;</code> is what you return when you need to control the status code and headers, not just the body.</p>`
+<p>This explains a classic bug: forget <code>@ResponseBody</code> on a <code>@Controller</code> method that returns a DTO, and Spring treats the returned object's <code>toString()</code> as a <em>view name</em>. You get a confusing "Circular view path" or template-not-found error instead of JSON.</p>
+<p>Related pairs worth mentioning: <code>@RequestBody</code> is the incoming side (turn the request body into an object), and <code>ResponseEntity&lt;T&gt;</code> is what you return when you need to control the status code and headers, not just the body.</p>`
 },
 {
   q: "How do you implement retry and circuit breaking in a Spring Boot service?",
@@ -204,7 +204,7 @@ SecurityFilterChain actuatorChain(HttpSecurity http) throws Exception {
 <tr><td><code>/mappings</code></td><td>Full inventory of your API surface</td></tr>
 </table>
 <p><strong>Only <code>health</code> and <code>info</code> are exposed over HTTP by default.</strong> Everything else has to be switched on. That is a sensible default, which people then override with <code>include: "*"</code> during development and forget to change back.</p>
-<p><strong>The three-layer answer:</strong> a separate management port that is not reachable from the internet; login and an OPS role on everything except the probe endpoints; and an explicit exclude list, so a future Spring Boot upgrade that adds a new endpoint does not quietly expose it.</p>
+<p>Answer in three layers: a separate management port that is not reachable from the internet; login and an OPS role on everything except the probe endpoints; and an explicit exclude list, so a future Spring Boot upgrade that adds a new endpoint does not quietly expose it.</p>
 <p><strong>A custom health indicator</strong> worth showing:</p>
 <pre><code>@Component
 class KafkaHealth implements HealthIndicator {
@@ -225,7 +225,7 @@ spring:
   cloud.config.uri: http://config-server:8888
 
 # application.yml — loaded SECOND, and can use values fetched above</code></pre>
-<p><strong>The modern answer, which is what interviewers are checking for:</strong> the bootstrap context was <strong>deprecated in Spring Cloud 2020.0</strong> and replaced by <code>spring.config.import</code>. There is now one context and one way of loading.</p>
+<p>Interviewers are checking for the modern answer: the bootstrap context was <strong>deprecated in Spring Cloud 2020.0</strong> and replaced by <code>spring.config.import</code>. There is now one context and one way of loading.</p>
 <pre><code># application.yml — no bootstrap file needed
 spring:
   application.name: order-service
@@ -233,7 +233,7 @@ spring:
     - "optional:configserver:http://config-server:8888"
     - "optional:vault://secret/order-service"
     - "optional:file:./config/local.yml"</code></pre>
-<p><strong>Why the change is better:</strong> two contexts meant two <code>Environment</code>s, confusing priority rules, and beans that strangely could not see properties depending on which context they ended up in. One context with an explicit import order removes that whole kind of confusion.</p>
+<p>The change is better because two contexts meant two <code>Environment</code>s, confusing priority rules, and beans that strangely could not see properties depending on which context they ended up in. One context with an explicit import order removes that whole kind of confusion.</p>
 <p><strong>The <code>optional:</code> prefix matters:</strong> without it, the application <em>fails to start</em> if the config server cannot be reached. With it, startup carries on using local defaults, which is usually what you want for resilience, although for production secrets you may want the hard failure on purpose.</p>
 <p><strong>If you see <code>bootstrap.yml</code> in a codebase</strong>, it means either an older Spring Cloud version, or <code>spring.cloud.bootstrap.enabled=true</code> set for backwards compatibility. Moving it to <code>spring.config.import</code> is usually a small, worthwhile change.</p>`
 },
@@ -330,6 +330,6 @@ class PaymentIT extends IntegrationTestBase { }        // same context, instant 
 <li><strong>Roll back instead of recreating</strong>: <code>@Transactional</code> on the test rolls back automatically, so there is no cleanup between tests.</li>
 <li><strong>Most tests should need no Spring at all</strong>: plain unit tests on business logic run in milliseconds.</li>
 </ol>
-<p><strong>The number to quote:</strong> a suite with 40 different context configurations spends several minutes just starting up. Bringing that down to two or three configurations usually cuts the total build time by more than half. It is a change with no risk and an immediate payoff.</p>`
+<p>A number worth quoting: a suite with 40 different context configurations spends several minutes just starting up. Bringing that down to two or three configurations usually cuts the total build time by more than half. It is a change with no risk and an immediate payoff.</p>`
 }
 ]);

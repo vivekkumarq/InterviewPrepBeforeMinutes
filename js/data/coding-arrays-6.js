@@ -14,7 +14,7 @@ registerFlows("coding-arrays", {
  "steps": [
   {
    "t": "The problem",
-   "s": "Find two numbers that add up to 9. The slow way checks every pair: O(n²).",
+   "s": "You need two numbers in `[2, 7, 11, 15]` that add up to 9. The slow way tries every pair, which is O(n²) and gets painful on large inputs. The trick is to remember what you have already seen.",
    "add": "arr",
    "note": {
     "arr": "target 9"
@@ -22,7 +22,7 @@ registerFlows("coding-arrays", {
   },
   {
    "t": "Look at 2",
-   "s": "For each number, ask: have I already seen the number that would complete it? 9 - 2 = 7. Not seen yet, so remember 2.",
+   "s": "Take each number and ask one question: have I already seen the number that would complete it? For 2, you need 9 - 2 = 7. You have not seen 7 yet, so you store 2 in the map with its index and move on.",
    "go": [
     [
      "arr>loop: 2"
@@ -38,7 +38,7 @@ registerFlows("coding-arrays", {
   {
    "t": "Look at 7",
    "tag": "idea",
-   "s": "9 - 7 = 2. Is 2 in the map? Yes, at index 0.",
+   "s": "Now take 7. You need 9 - 7 = 2, and the map says 2 was seen at index 0. That is the pair. You found it with a single lookup instead of scanning the list again.",
    "go": [
     [
      "arr>loop: 7"
@@ -57,7 +57,7 @@ registerFlows("coding-arrays", {
   {
    "t": "Done",
    "tag": "result",
-   "s": "Return `[0, 1]`. One pass, O(n) time, paying O(n) memory for the map.",
+   "s": "Return `[0, 1]`. You walked the list once, so the time is O(n), and you paid O(n) extra memory for the map. In an interview, say that trade-off out loud: memory for speed.",
    "go": [
     [
      "loop>ans: [0, 1]"

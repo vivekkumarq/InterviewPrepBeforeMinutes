@@ -141,6 +141,6 @@ spring.jpa.properties.hibernate.order_updates=true
 // And note: GenerationType.IDENTITY DISABLES JDBC batching entirely, because
 // Hibernate must round-trip for each generated id. Use a SEQUENCE with a
 // pooled optimiser instead. That detail is what a senior answer contains.</code></pre>
-<p><strong>You could say:</strong> "The persistence context is a unit of work, not just a cache. It holds changes until later, guarantees one object per row within a transaction, and writes everything at flush. Almost every Hibernate surprise (updates nobody asked for, lazy-loading exceptions, memory growing in batch jobs) comes from forgetting one of those three things."</p>`
+<p>You could say: "The persistence context is a unit of work, not just a cache. It holds changes until later, guarantees one object per row within a transaction, and writes everything at flush. Almost every Hibernate surprise (updates nobody asked for, lazy-loading exceptions, memory growing in batch jobs) comes from forgetting one of those three things."</p>`
 }
 ]);

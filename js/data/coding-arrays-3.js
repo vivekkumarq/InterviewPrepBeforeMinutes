@@ -60,7 +60,7 @@ for (int i = 0; i &lt; n; i++) {
 //
 // Always ask: "can the values be negative?" It is one sentence and it changes
 // the entire solution.</code></pre>
-<p><strong>Complexity to state:</strong> O(n) time. Each pointer moves across the array at most once, so the total work is at most 2n, even though there is a loop inside a loop. O(k) space for the count map, or O(1) if the alphabet is fixed.</p>`
+<p>The complexity is O(n) time. Each pointer moves across the array at most once, so the total work is at most 2n, even though there is a loop inside a loop. O(k) space for the count map, or O(1) if the alphabet is fixed.</p>`
 },
 {
   q: "Binary search beyond sorted arrays: search on the answer",

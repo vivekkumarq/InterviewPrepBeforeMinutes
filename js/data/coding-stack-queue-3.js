@@ -47,7 +47,7 @@ public int[] nextGreater(int[] a) {
 <tr><td>Sum of subarray minimums</td><td>Increasing: count how many subarrays each element dominates</td></tr>
 <tr><td>Remove K digits / smallest subsequence</td><td>Increasing: pop bigger digits while budget remains</td></tr>
 </table>
-<p><strong>The complexity argument to say out loud:</strong> "There is a while loop inside a for loop, so it looks quadratic. But every position is pushed once and popped at most once, so the total work over the whole run is at most 2n. That is amortised O(n)." Interviewers ask exactly this as the follow-up.</p>`
+<p>Say the complexity argument out loud: "There is a while loop inside a for loop, so it looks quadratic. But every position is pushed once and popped at most once, so the total work over the whole run is at most 2n. That is amortised O(n)." Interviewers ask exactly this as the follow-up.</p>`
 },
 {
   q: "Sliding window maximum. Why a deque and not a heap?",
@@ -87,7 +87,7 @@ public int[] maxSlidingWindow(int[] a, int k) {
 // ArrayDeque, not LinkedList: same O(1) ends, contiguous memory, no node
 // allocation per element. And not java.util.Stack, which is synchronised
 // and extends Vector.</code></pre>
-<p><strong>If you only manage the heap version:</strong> say "this is O(n log k). There is an O(n) monotonic-deque solution, because any item that is smaller than a later one in the window can never win." Giving the reason earns most of the credit.</p>`
+<p>If you only manage the heap version, say "this is O(n log k). There is an O(n) monotonic-deque solution, because any item that is smaller than a later one in the window can never win." Giving the reason earns most of the credit.</p>`
 },
 {
   q: "How do you implement a stack, a queue and a min-stack from scratch?",

@@ -106,6 +106,6 @@ public CompletableFuture&lt;String&gt; answer(String q) { ... }
 // And validate what comes back before it reaches a user or a database:
 var parsed = chat.prompt().user(q)
     .call().entity(OrderSummary.class);     // structured output, schema-checked</code></pre>
-<p><strong>You could say:</strong> "The model is a network call whose answer is a matter of probability. Everything I already know about calling an unreliable outside service applies: timeouts, budgets, circuit breakers, caching, and never trusting the response. What is really new is that the <em>input</em> can be crafted by an attacker to change the model's behaviour, so retrieved content must never be treated as instructions."</p>`
+<p>You could say: "The model is a network call whose answer is a matter of probability. Everything I already know about calling an unreliable outside service applies: timeouts, budgets, circuit breakers, caching, and never trusting the response. What is really new is that the <em>input</em> can be crafted by an attacker to change the model's behaviour, so retrieved content must never be treated as instructions."</p>`
 }
 ]);

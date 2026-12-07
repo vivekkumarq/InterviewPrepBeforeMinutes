@@ -21,7 +21,7 @@ appendTopic("docker", [
 <pre><code># Deploy by digest in production — a tag can be repointed, a digest cannot
 image: ghcr.io/acme/api@sha256:9f2c1e4d...
 docker pull ghcr.io/acme/api@sha256:9f2c...</code></pre>
-<p><strong>Why this matters in practice:</strong> naming things by their content is what makes layer caching and sharing work. A registry stores each layer once, however many images use it, and a pull only downloads the layers the machine does not already have. It is also why reordering Dockerfile instructions changes how the cache behaves: a layer's digest depends on its content <em>and</em> on the layer below it.</p>
+<p>This matters in practice: naming things by their content is what makes layer caching and sharing work. A registry stores each layer once, however many images use it, and a pull only downloads the layers the machine does not already have. It is also why reordering Dockerfile instructions changes how the cache behaves: a layer's digest depends on its content <em>and</em> on the layer below it.</p>
 <p>Multi-platform builds are worth mentioning too, since Apple Silicon made them normal. <code>docker buildx build --platform linux/amd64,linux/arm64 --push</code> produces one tag that contains both, and each machine automatically pulls the manifest for its own processor type.</p>`
 },
 {
@@ -57,9 +57,9 @@ docker pull ghcr.io/acme/api@sha256:9f2c...</code></pre>
 
 volumes:
   pgdata:</code></pre>
-<p><strong>The detail that fixes most flaky local setups:</strong> <code>depends_on</code> on its own only waits for the container to <em>start</em>, not for PostgreSQL to accept connections. Pairing it with a healthcheck and <code>condition: service_healthy</code> is what makes the app start reliably. Otherwise it races the database and fails on the first run after every <code>docker compose down</code>.</p>
+<p>One detail fixes most flaky local setups: <code>depends_on</code> on its own only waits for the container to <em>start</em>, not for PostgreSQL to accept connections. Pairing it with a healthcheck and <code>condition: service_healthy</code> is what makes the app start reliably. Otherwise it races the database and fails on the first run after every <code>docker compose down</code>.</p>
 <p><strong>Other practical points:</strong> the <code>docker-entrypoint-initdb.d</code> scripts only run when the data volume is <em>empty</em>, so changing them needs <code>docker compose down -v</code>. Expose the port so you can connect with a local SQL client. And turn off persistence for Redis in development, so an old cached value never causes a confusing bug.</p>
-<p><strong>For production, say it plainly:</strong> a managed database service is almost always the right choice. Running PostgreSQL in a container means you own backups, point-in-time recovery, failover, storage speed and version upgrades yourself. Local development and CI (through Testcontainers) are exactly where databases in containers shine.</p>`
+<p>For production, say it plainly: a managed database service is almost always the right choice. Running PostgreSQL in a container means you own backups, point-in-time recovery, failover, storage speed and version upgrades yourself. Local development and CI (through Testcontainers) are exactly where databases in containers shine.</p>`
 },
 {
   q: "What are Docker health checks and restart policies?",
@@ -79,8 +79,8 @@ docker run --restart=no              myapp   # default
 docker run --restart=on-failure:5    myapp   # only on non-zero exit, max 5 attempts
 docker run --restart=unless-stopped  myapp   # restart always, except after a manual stop
 docker run --restart=always          myapp   # restart even after a manual stop, and on daemon start</code></pre>
-<p><strong>An important difference:</strong> when a Docker health check marks a container <code>unhealthy</code>, Docker does <strong>not</strong> restart it. Plain Docker only reports the status. Swarm and orchestrators act on it. In Kubernetes you use liveness and readiness probes instead, and the Dockerfile <code>HEALTHCHECK</code> is mostly ignored.</p>
-<p><strong>The design rule that applies to both:</strong> a health check must be cheap, local and not depend on anything else. Checking the database inside a liveness check means a short database hiccup marks every container unhealthy at once, and restarting them does not fix someone else's database. An incident you could have recovered from turns into an outage.</p>`
+<p>There is an important difference: when a Docker health check marks a container <code>unhealthy</code>, Docker does <strong>not</strong> restart it. Plain Docker only reports the status. Swarm and orchestrators act on it. In Kubernetes you use liveness and readiness probes instead, and the Dockerfile <code>HEALTHCHECK</code> is mostly ignored.</p>
+<p>The same design rule applies to both: a health check must be cheap, local and not depend on anything else. Checking the database inside a liveness check means a short database hiccup marks every container unhealthy at once, and restarting them does not fix someone else's database. An incident you could have recovered from turns into an outage.</p>`
 },
 {
   q: "How do you handle time zones, locales and the JVM inside containers?",
@@ -121,7 +121,7 @@ DateTimeFormatter.ISO_INSTANT.format(instant);      // explicit formatter
 docker stack deploy -c docker-compose.yml myapp     # the same file you use locally
 docker service scale myapp_api=5
 docker service update --image myapp:1.4.3 myapp_api  # rolling update</code></pre>
-<p><strong>The honest view:</strong> Swarm's real advantage is that it is much simpler. The same Compose file that runs on your laptop deploys to a cluster, and you can learn it in an afternoon. For a small team running a few services on a few VMs, it gives most of what they actually need.</p>
+<p>Honestly, swarm's real advantage is that it is much simpler. The same Compose file that runs on your laptop deploys to a cluster, and you can learn it in an afternoon. For a small team running a few services on a few VMs, it gives most of what they actually need.</p>
 <p><strong>But the industry has decided.</strong> Kubernetes won, so the tools, the people you can hire, the documentation, the operators and the cloud integrations all point one way. Choosing Swarm today means solving problems on your own that Kubernetes already has well-known answers for.</p>
 <p><strong>What I would actually recommend</strong> if Kubernetes feels like too much: a managed container platform such as AWS ECS or Fargate, Google Cloud Run, Azure Container Apps or Fly.io. These give you deployment, scaling and networking without running a control plane yourself. That is usually the right middle ground, and saying so shows you weigh the cost of running things instead of reaching for the most powerful tool by default.</p>`
 },

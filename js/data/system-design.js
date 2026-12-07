@@ -12,7 +12,7 @@ registerTopic("system-design", [
 <li><strong>Deep dive (10 min).</strong> The interviewer will pick one part. Be ready to go deep on sharding, the caching strategy, or a specific algorithm.</li>
 <li><strong>Find the bottlenecks and scale (5 min).</strong> Single points of failure, hot partitions, cache stampedes, and what breaks at 10× the load.</li>
 </ol>
-<blockquote><p><strong>What really scores points:</strong> stating trade-offs out loud ("I would use eventual consistency here because…"), leading the conversation, and admitting what you do not know. There is no single correct design, only well-justified reasoning.</p></blockquote>`
+<blockquote><p>What really scores points is stating trade-offs out loud ("I would use eventual consistency here because…"), leading the conversation, and admitting what you do not know. There is no single correct design, only well-justified reasoning.</p></blockquote>`
 },
 {
   q: "What numbers should you memorise for capacity estimation?",
@@ -66,7 +66,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
   <text class="dg-s" x="280" y="158" text-anchor="middle">partitions are not optional — you only choose C or A</text>
 </svg>
 </figure>
-<p><strong>The common misunderstanding:</strong> CAP is not "pick two". Partitions <em>will</em> happen, so P is not optional; the real choice is C or A <em>while a partition is happening</em>.</p>
+<p>People often misread CAP. It is not "pick two". Partitions <em>will</em> happen, so P is not optional; the real choice is C or A <em>while a partition is happening</em>.</p>
 <p><strong>PACELC</strong> extends it and is the more useful model: <em>if there is a <strong>P</strong>artition, choose <strong>A</strong> or <strong>C</strong>; <strong>E</strong>lse (normal running), choose <strong>L</strong>atency or <strong>C</strong>onsistency.</em> This captures the everyday trade-off: even when the network is healthy, waiting for a quorum costs time.</p>
 <ul>
 <li>PostgreSQL with synchronous replication: PC/EC.</li>
@@ -78,7 +78,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
 {
   q: "How does caching work and what are the caching strategies?",
   level: "advanced", hot: true, tags: ["caching", "performance"],
-  a: `<p><strong>Where to cache:</strong> browser → CDN → API gateway → application (local, such as Caffeine) → distributed (Redis) → the database's buffer pool. Each layer is cheaper and faster than the one below it.</p>
+  a: `<p>You can cache at every layer: browser → CDN → API gateway → application (local, such as Caffeine) → distributed (Redis) → the database's buffer pool. Each layer is cheaper and faster than the one below it.</p>
 <table>
 <tr><th>Strategy</th><th>Read</th><th>Write</th><th>Use when</th></tr>
 <tr><td><strong>Cache-aside</strong> (lazy loading)</td><td>App checks cache, on miss reads DB and populates</td><td>Write DB, invalidate cache</td><td>The default: most read-heavy workloads</td></tr>
@@ -130,7 +130,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
 <li><strong>By directory</strong>: a lookup service maps each key to a shard. Flexible, but the directory becomes a bottleneck and a single point of failure.</li>
 <li><strong>By region or tenant</strong>: natural for multi-tenant SaaS and for rules about where data must be stored.</li>
 </ul>
-<p><strong>What sharding costs you:</strong> joins and transactions across shards become the application's problem, unique constraints span shards, rebalancing is a whole operation, and every query must carry the shard key. Say this clearly. It is why "just shard it" is the wrong first answer.</p>`
+<p>Sharding costs you a lot: joins and transactions across shards become the application's problem, unique constraints span shards, rebalancing is a whole operation, and every query must carry the shard key. Say this clearly. It is why "just shard it" is the wrong first answer.</p>`
 },
 {
   q: "SQL vs NoSQL. How do you choose?",
@@ -151,7 +151,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
 <li><strong>Graph</strong> (Neo4j): following relationships: social graphs, fraud rings, recommendations.</li>
 <li><strong>Search</strong> (Elasticsearch): full-text and faceted search.</li>
 </ul>
-<blockquote><p><strong>You could say:</strong> "Default to PostgreSQL. It does JSONB, full-text search, arrays and geospatial, scales further than most people assume, and gives you the transactions and the freedom to run any query that you will need. Move a specific workload to a specialised store when you have a measured reason, and expect to end up using several kinds of store, rather than picking one for everything."</p></blockquote>`
+<blockquote><p>You could say: "Default to PostgreSQL. It does JSONB, full-text search, arrays and geospatial, scales further than most people assume, and gives you the transactions and the freedom to run any query that you will need. Move a specific workload to a specialised store when you have a measured reason, and expect to end up using several kinds of store, rather than picking one for everything."</p></blockquote>`
 },
 {
   q: "Design a URL shortener (like bit.ly)",
@@ -194,7 +194,7 @@ if tokens &lt; 1 then return 0 end
 redis.call('HSET', KEYS[1], 'tokens', tokens - 1, 'ts', now)
 redis.call('EXPIRE', KEYS[1], ttl)
 return 1</code></pre>
-<p><strong>Design points:</strong> the counter must be shared (Redis), or each of N instances allows the full quota; use a Lua script or Redis atomic operations to avoid a check-then-act race; return <code>429</code> with <code>Retry-After</code> and <code>X-RateLimit-*</code> headers; and decide what happens when it fails: if Redis is down, do you let traffic through (stay available) or block it (stay protected)? For most APIs, let it through and raise an alert.</p>
+<p>A few design points matter: the counter must be shared (Redis), or each of N instances allows the full quota; use a Lua script or Redis atomic operations to avoid a check-then-act race; return <code>429</code> with <code>Retry-After</code> and <code>X-RateLimit-*</code> headers; and decide what happens when it fails: if Redis is down, do you let traffic through (stay available) or block it (stay protected)? For most APIs, let it through and raise an alert.</p>
 <p>At very high scale, add a <strong>local first-level limiter</strong> on each instance with a share of the quota, so you avoid a trip to Redis on every request, and sync from time to time. That gives up a little accuracy for a big cut in latency.</p>`
 },
 {
@@ -253,7 +253,7 @@ return 1</code></pre>
 </svg>
 </figure>
 <p><strong>Virtual nodes</strong> solve the remaining problem: with only a few physical nodes, the ring is split unevenly and the load is lopsided. Each physical node is placed at 100–200 points on the ring. That evens out the spread, and after a failure the load moves across <em>all</em> remaining nodes instead of landing on one neighbour.</p>
-<p><strong>Where it is used:</strong> Cassandra and DynamoDB partitioning, client-side sharding for Memcached and Redis, choosing a CDN edge, and load balancers with sticky routing. Mention <strong>rendezvous hashing</strong> and <strong>jump consistent hash</strong> as simpler modern alternatives.</p>`
+<p>It is used in Cassandra and DynamoDB partitioning, client-side sharding for Memcached and Redis, choosing a CDN edge, and load balancers with sticky routing. Mention <strong>rendezvous hashing</strong> and <strong>jump consistent hash</strong> as simpler modern alternatives.</p>`
 },
 {
   q: "How do you design for high availability?",
@@ -274,7 +274,7 @@ return 1</code></pre>
 <li><strong>Avoid shared weak points</strong>: the classic mistake is redundant instances that all depend on one database, one config service or one certificate.</li>
 <li><strong>Plan for dependencies failing</strong>: timeouts, retries with jitter, fallbacks, and a cache that can serve slightly old data during an outage.</li>
 </ol>
-<p><strong>Also:</strong> availability multiplies along a chain of synchronous calls: five services at 99.9% each give 99.5% overall. Cutting synchronous dependencies is often the availability work that pays off most, more than adding replicas.</p>
+<p>Also, availability multiplies along a chain of synchronous calls: five services at 99.9% each give 99.5% overall. Cutting synchronous dependencies is often the availability work that pays off most, more than adding replicas.</p>
 <p>Finish with the operational side: health checks that mean something, canary deploys with automatic rollback, runbooks, and chaos testing to prove the theory.</p>`
 },
 {
@@ -290,7 +290,7 @@ return 1</code></pre>
 <tr><td>Cost curve</td><td>Superlinear at the high end</td><td>Roughly linear</td></tr>
 </table>
 <p><strong>Horizontal scaling needs stateless servers.</strong> If a server keeps session data in memory, requests have to stick to that server, which breaks scaling and failover. Move the state to Redis or a database, and the application layer becomes easy to scale. This is why twelve-factor apps insist on it.</p>
-<p><strong>Practical advice:</strong> scale up first. It costs no engineering time, and modern hardware is huge. Scale out when you hit the ceiling, need fault tolerance, or need to scale parts separately. The database is usually the part that is hardest to scale out, which is why read replicas and caching come before sharding.</p>`
+<p>My practical advice: scale up first. It costs no engineering time, and modern hardware is huge. Scale out when you hit the ceiling, need fault tolerance, or need to scale parts separately. The database is usually the part that is hardest to scale out, which is why read replicas and caching come before sharding.</p>`
 },
 {
   q: "How would you design a notification system?",

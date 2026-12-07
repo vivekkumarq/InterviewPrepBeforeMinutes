@@ -33,7 +33,7 @@ registerTopic("cicd", [
 <li><strong>Deploy to production</strong>: canary or blue-green, rolling back automatically if the metrics get worse.</li>
 <li><strong>Check after deploying</strong>: synthetic checks, watching the error rate, and a message saying what shipped.</li>
 </ol>
-<p><strong>Principles to mention with the list:</strong> <em>build once, deploy many times</em>. The same artefact moves through every environment and is never rebuilt for each one, or you are not testing what you ship. Fail fast by running cheap checks first. Get first feedback in under ten minutes. And keep everything as code in the repository, reviewed like application code.</p>`
+<p>Along with the list, mention one principle: <em>build once, deploy many times</em>. The same artefact moves through every environment and is never rebuilt for each one, or you are not testing what you ship. Fail fast by running cheap checks first. Get first feedback in under ten minutes. And keep everything as code in the repository, reviewed like application code.</p>`
 },
 {
   q: "Write a GitHub Actions workflow for a Spring Boot service",
@@ -174,13 +174,13 @@ deploy-prod:
 <tr><td><strong>GitLab Flow</strong></td><td>GitHub Flow + environment branches (staging, production)</td><td>When deploys are gated per environment</td></tr>
 <tr><td><strong>Git Flow</strong></td><td>develop, feature, release, hotfix, main</td><td>Versioned software with parallel supported releases. <strong>Overkill for a web service</strong></td></tr>
 </table>
-<p><strong>My answer:</strong> trunk-based development, with short-lived branches and pull requests. The reasons:</p>
+<p>My answer is trunk-based development, with short-lived branches and pull requests. The reasons:</p>
 <ul>
 <li><strong>Long-lived branches are the problem</strong>. A branch that lives for two weeks means a painful merge and problems found late, which is exactly what CI exists to prevent.</li>
 <li><strong>Feature flags separate deploying from releasing</strong>, so unfinished work can be merged safely and switched on later, for chosen groups of users.</li>
 <li>Git Flow's release branches make sense when you must support version 2.3 and 3.1 at the same time. For a service where only one version is ever live, the extra ceremony gains nothing and slows everything down.</li>
 </ul>
-<p><strong>Practices that go with it:</strong> a protected main branch that needs reviews and green CI, squash merges for a clean history, conventional commits so changelogs and version numbers can be generated, and small PRs (under about 400 lines), because review quality falls apart beyond that.</p>`
+<p>Practices that go with it include a protected main branch that needs reviews and green CI, squash merges for a clean history, conventional commits so changelogs and version numbers can be generated, and small PRs (under about 400 lines), because review quality falls apart beyond that.</p>`
 },
 {
   q: "How do you manage secrets in a CI/CD pipeline?",
@@ -240,8 +240,8 @@ terminationGracePeriodSeconds: 45      # must exceed the app's shutdown timeout<
   deletion_protection     = var.environment == "prod"
   tags = { Service = "orders", ManagedBy = "terraform" }
 }</code></pre>
-<p><strong>Why it matters:</strong> environments can be rebuilt and are identical. Every change is reviewed in a pull request and recorded in git history. Disaster recovery becomes <code>terraform apply</code>. And you can spot when reality has drifted from the files. Clicking in a console produces infrastructure that nobody can recreate, and nobody can explain six months later.</p>
-<p><strong>Practices worth mentioning:</strong> store state remotely with locking (S3 + DynamoDB), so two engineers cannot corrupt it. Keep separate state for each environment. Post the <code>terraform plan</code> output on the pull request for review. Use modules to reuse code. Use policy as code (OPA, Sentinel, tfsec) to enforce rules like "no public S3 buckets" automatically. And never change resources by hand, because the next apply will undo your change.</p>`
+<p>It matters because environments can be rebuilt and are identical. Every change is reviewed in a pull request and recorded in git history. Disaster recovery becomes <code>terraform apply</code>. And you can spot when reality has drifted from the files. Clicking in a console produces infrastructure that nobody can recreate, and nobody can explain six months later.</p>
+<p>A few practices are worth mentioning: store state remotely with locking (S3 + DynamoDB), so two engineers cannot corrupt it. Keep separate state for each environment. Post the <code>terraform plan</code> output on the pull request for review. Use modules to reuse code. Use policy as code (OPA, Sentinel, tfsec) to enforce rules like "no public S3 buckets" automatically. And never change resources by hand, because the next apply will undo your change.</p>`
 },
 {
   q: "How do you handle database migrations in a CI/CD pipeline?",
@@ -399,7 +399,7 @@ spec:
   endpoints.web.exposure.include: health,prometheus,info
   metrics.tags: { application: \${spring.application.name} }
   tracing.sampling.probability: 0.1</code></pre>
-<p><strong>What to alert on:</strong> things users feel (how fast you are using up your SLO, error rate, latency), not causes like CPU. Every alert should be something you can act on, and should have a runbook. An alert nobody acts on teaches people to ignore alerts, which is worse than having none.</p>
+<p>Alert on things users feel (how fast you are using up your SLO, error rate, latency), not causes like CPU. Every alert should be something you can act on, and should have a runbook. An alert nobody acts on teaches people to ignore alerts, which is worse than having none.</p>
 <p><strong>Link it back to deployments:</strong> mark deploys on your dashboards, so a change in a metric lines up visibly with a release. That one habit cuts the time to diagnose incidents more than almost anything else, because "what changed?" is the first question in every incident.</p>`
 }
 ]);

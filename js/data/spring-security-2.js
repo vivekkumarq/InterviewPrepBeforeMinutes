@@ -78,7 +78,7 @@ public class ApiKeyAuthenticationProvider implements AuthenticationProvider {
     }
     public boolean supports(Class&lt;?&gt; type) { return ApiKeyAuthenticationToken.class.isAssignableFrom(type); }
 }</code></pre>
-<p><strong>The security detail interviewers look for:</strong> <code>UsernameNotFoundException</code> is turned into <code>BadCredentialsException</code> on purpose, so the response cannot tell "no such user" apart from "wrong password". Otherwise the login endpoint lets attackers find out which usernames exist. For the same reason, still run the password encoder when the user does not exist, or the difference in timing gives away the same information.</p>`
+<p>Interviewers look for a security detail: <code>UsernameNotFoundException</code> is turned into <code>BadCredentialsException</code> on purpose, so the response cannot tell "no such user" apart from "wrong password". Otherwise the login endpoint lets attackers find out which usernames exist. For the same reason, still run the password encoder when the user does not exist, or the difference in timing gives away the same information.</p>`
 },
 {
   q: "How do you prevent common attacks: brute force, session fixation, clickjacking?",
@@ -120,7 +120,7 @@ PasswordEncoder passwordEncoder() {
 }
 // Stored value looks like:  {bcrypt}$2a$10$N9qo8uLOickgx2ZMRZoMy...
 //                           {argon2}$argon2id$v=19$m=16384,t=2,p=1$...</code></pre>
-<p><strong>Why the prefix matters:</strong> it lets one application check hashes made by <em>different</em> algorithms at the same time. That is what makes a migration possible without forcing every user to reset their password.</p>
+<p>The prefix matters because it lets one application check hashes made by <em>different</em> algorithms at the same time. That is what makes a migration possible without forcing every user to reset their password.</p>
 <pre><code>@Bean
 PasswordEncoder passwordEncoder() {
     String idForEncode = "argon2";                    // new passwords use Argon2
@@ -142,7 +142,7 @@ public void onLogin(AuthenticationSuccessEvent e) {
     }
 }</code></pre>
 <p><strong>Spring Security also supports this out of the box</strong> through <code>UserDetailsPasswordService</code>, which is called automatically after a successful login when <code>encoder.upgradeEncoding(hash)</code> returns true. That is a cleaner hook than an event listener.</p>
-<p><strong>Points to finish with:</strong> Argon2id is the current OWASP recommendation; bcrypt is still perfectly fine with a cost factor of around 10–12, tuned so hashing takes about 250 ms on your hardware. Never store the raw password anywhere, including logs, and never use <code>NoOpPasswordEncoder</code> outside a test.</p>`
+<p>Finish with a few points: Argon2id is the current OWASP recommendation; bcrypt is still perfectly fine with a cost factor of around 10–12, tuned so hashing takes about 250 ms on your hardware. Never store the raw password anywhere, including logs, and never use <code>NoOpPasswordEncoder</code> outside a test.</p>`
 },
 {
   q: "What is the difference between authorization at the URL level and method level?",
@@ -191,8 +191,8 @@ public Order get(Long orderId) { ... }</code></pre>
 <li><strong>Passing the user's token along</strong>: when acting <em>for a user</em>, forward the user's token (or exchange it), so services further down can apply user-level authorization and the audit trail stays complete.</li>
 <li><strong>Network policy</strong>: Kubernetes <code>NetworkPolicy</code>, so only the services that should talk to each other can even open a connection.</li>
 </ol>
-<p><strong>The principle to state:</strong> <strong>zero trust</strong>. The network is not a security boundary. Every service checks the caller's identity itself, instead of assuming "it came from inside the cluster, so it is fine". Otherwise one compromised pod can reach everything.</p>
-<p><strong>Practical details:</strong> cache tokens until shortly before they expire, instead of fetching one for every request; pass the trace and tenant context along too; and never put one long-lived shared secret in an environment variable across many services, because that is the pattern that turns one leak into a total compromise.</p>`
+<p>The principle is <strong>zero trust</strong>. The network is not a security boundary. Every service checks the caller's identity itself, instead of assuming "it came from inside the cluster, so it is fine". Otherwise one compromised pod can reach everything.</p>
+<p>A few practical details: cache tokens until shortly before they expire, instead of fetching one for every request; pass the trace and tenant context along too; and never put one long-lived shared secret in an environment variable across many services, because that is the pattern that turns one leak into a total compromise.</p>`
 },
 {
   q: "What are the security considerations for a REST API's error responses and logging?",
@@ -217,7 +217,7 @@ ProblemDetail unexpected(Exception ex) {
     pd.setProperty("traceId", traceId);                         // correlation for support
     return pd;
 }</code></pre>
-<p><strong>Also turn off in production:</strong> <code>server.error.include-stacktrace=never</code> and <code>include-message=never</code>, and secure or turn off <code>/actuator/env</code>, <code>/configprops</code>, <code>/heapdump</code> and <code>/threaddump</code>: <code>/env</code> on its own will happily print your database password.</p>
+<p>Also turn these off in production: <code>server.error.include-stacktrace=never</code> and <code>include-message=never</code>, and secure or turn off <code>/actuator/env</code>, <code>/configprops</code>, <code>/heapdump</code> and <code>/threaddump</code>: <code>/env</code> on its own will happily print your database password.</p>
 <p><strong>Logging rules:</strong></p>
 <ul>
 <li><strong>Never log</strong> passwords, tokens, API keys, full card numbers, OTPs, session IDs, or full request bodies on login endpoints.</li>

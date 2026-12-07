@@ -11,7 +11,7 @@ registerFlows("coding-linked-list", {
  "steps": [
   {
    "t": "Start",
-   "s": "The list is 1 → 2 → 3 → null. Keep three pointers: `prev` (starts as null), `curr` and `next`.",
+   "s": "The list is 1 → 2 → 3 → null, and you want 3 → 2 → 1 → null without making a new list. Keep three pointers: `prev` starts as null, `curr` starts at the head, and `next` is a temporary.",
    "add": "n1 n2 n3 nil n1-n2 n2-n3 n3-nil",
    "note": {
     "n1": "curr"
@@ -19,7 +19,7 @@ registerFlows("coding-linked-list", {
   },
   {
    "t": "Flip the first arrow",
-   "s": "Save `next = curr.next` so you don't lose the rest. Then point 1 back at `prev`, which is null.",
+   "s": "First save `next = curr.next`, or you would lose the rest of the list. Then point node 1 back at `prev`, which is null. Node 1 is now the tail of the reversed part.",
    "cut": "n1-n2",
    "note": {
     "n1": "→ null",
@@ -28,7 +28,7 @@ registerFlows("coding-linked-list", {
   },
   {
    "t": "Step forward",
-   "s": "Move `prev` to 1 and `curr` to 2. Point 2 back at 1.",
+   "s": "Move forward: `prev` becomes 1 and `curr` becomes 2. Save 2's next, then point 2 back at 1. The reversed part is now 2 → 1.",
    "cut": "n2-n3",
    "add": "n1-n2",
    "go": [
@@ -43,7 +43,7 @@ registerFlows("coding-linked-list", {
   },
   {
    "t": "Last node",
-   "s": "Same again for 3: point it at 2. `curr` becomes null and the loop ends.",
+   "s": "Do the same for 3 and point it at 2. Now `curr` becomes null, which means you have run off the end of the original list, so the loop stops.",
    "cut": "n3-nil",
    "add": "n2-n3",
    "go": [
@@ -58,7 +58,7 @@ registerFlows("coding-linked-list", {
   {
    "t": "Return prev",
    "tag": "result",
-   "s": "`prev` is now 3, the new head: 3 → 2 → 1 → null. O(n) time, O(1) space.",
+   "s": "Return `prev`, which is node 3, the new head: 3 → 2 → 1 → null. You visited each node once and used only three pointers, so it is O(n) time and O(1) space.",
    "k": "Always save next before you change curr.next, or the rest of the list is lost."
   }
  ]

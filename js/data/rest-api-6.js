@@ -152,7 +152,7 @@ Content-Type: application/problem+json
 // Spring Boot 3 can produce this format for you:
 //   spring.mvc.problemdetails.enabled=true, or return ProblemDetail from
 //   an @ExceptionHandler</code></pre>
-<p><strong>How to present this in an interview:</strong> go through the list by how serious each problem is, not line by line. Start with what can cause damage (a GET that deletes data, leaked stack traces), then correctness (status codes), then scaling (pagination), then consistency (naming). It shows you know which problems really matter.</p>`
+<p>In an interview, go through the list by how serious each problem is, not line by line. Start with what can cause damage (a GET that deletes data, leaked stack traces), then correctness (status codes), then scaling (pagination), then consistency (naming). It shows you know which problems really matter.</p>`
 },
 {
   q: "Two users edit the same record at once. Prevent the lost update with ETag and If-Match",
@@ -217,6 +217,6 @@ ResponseEntity&lt;CustomerDto&gt; put(@PathVariable long id,
 <tr><td>409 Conflict</td><td>A business-level conflict (name taken). Not the right code for a version mismatch</td></tr>
 </table>
 <p><strong>Alternatives, and when they fit:</strong> PATCH with only the changed fields makes the problem smaller (Ravi would only send the address), but does not remove it when two people edit the same field. Pessimistic locking ("Ravi is editing this record") suits long editing sessions in internal tools, but the locks need to expire. For most APIs, an ETag plus <code>@Version</code> is the cheapest correct answer.</p>
-<p><strong>A good way to put it:</strong> "Optimistic concurrency over HTTP: return an ETag built from the version column, require If-Match on writes, answer 412 when it is out of date, and let <code>@Version</code> catch the race between the check and the write."</p>`
+<p>You could put it like this: "Optimistic concurrency over HTTP: return an ETag built from the version column, require If-Match on writes, answer 412 when it is out of date, and let <code>@Version</code> catch the race between the check and the write."</p>`
 }
 ]);

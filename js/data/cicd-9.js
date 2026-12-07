@@ -12,7 +12,7 @@ registerFlows("cicd", {
  "steps": [
   {
    "t": "Push a change",
-   "s": "You push a branch. The CI server picks it up within seconds.",
+   "s": "You push a branch to the shared repository. Within seconds the CI server notices the new commit and starts a pipeline for it. Nobody has to remember to run anything by hand.",
    "go": [
     [
      "dev>ci: push"
@@ -21,7 +21,7 @@ registerFlows("cicd", {
   },
   {
    "t": "Build and test",
-   "s": "CI compiles the code and runs the tests. Fast checks run first, so a typo fails in one minute, not twenty.",
+   "s": "CI compiles the code and runs the tests on a clean machine, not on your laptop. Fast checks such as linting and unit tests run first, so a typo fails in one minute instead of twenty. Slower integration tests run after.",
    "go": [
     [
      "ci>tests: run tests"
@@ -31,7 +31,7 @@ registerFlows("cicd", {
   {
    "t": "A test fails",
    "tag": "problem",
-   "s": "One test breaks. The pipeline stops and tells you. Nothing broken gets any further.",
+   "s": "One test breaks, so the pipeline stops and reports the failure back to you. Nothing broken goes any further: no image is built and nothing is deployed. That is the whole point of the gate.",
    "go": [
     [
      "tests>dev!: 1 failed"
@@ -40,7 +40,7 @@ registerFlows("cicd", {
   },
   {
    "t": "Fix and go green",
-   "s": "You fix it and push again. All green, so CI builds an image once and tags it with the commit id.",
+   "s": "You fix the code and push again. This time everything passes, so CI builds a Docker image once and tags it with the commit id. That tag means you can always trace exactly which code is running.",
    "go": [
     [
      "dev>ci: push fix"
@@ -59,7 +59,7 @@ registerFlows("cicd", {
   {
    "t": "Deploy the same image",
    "tag": "result",
-   "s": "The exact image that passed the tests is deployed, first to staging and then to production. You never rebuild for production.",
+   "s": "The exact image that passed the tests is deployed, first to staging and then to production. You never rebuild for production, because a rebuild could pull a different library version. What you tested is what you ship.",
    "go": [
     [
      "reg>prod: deploy a1b2c3"

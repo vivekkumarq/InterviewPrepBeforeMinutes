@@ -39,7 +39,7 @@ mvn io.confluent:kafka-schema-registry-maven-plugin:test-compatibility</code></p
 <tr><td>Plain JSON, no registry</td><td>Easy on day one, and the source of the outage on day 400</td></tr>
 </table>
 <p>You cannot make a breaking change in place. Publish to a <strong>new topic</strong> (<code>orders.v2</code>), run both for one retention period, move the consumers over, then retire v1. It is the same expand-then-contract approach as a database migration.</p>
-<p><strong>The consumer habit that saves you:</strong> accept unknown fields and unknown enum values. A consumer that throws on an enum value it has not seen before turns a "safe" change that only adds something into an outage. That is the most common way schema changes still hurt teams that did everything else right.</p>`
+<p>One consumer habit saves you here: accept unknown fields and unknown enum values. A consumer that throws on an enum value it has not seen before turns a "safe" change that only adds something into an outage. That is the most common way schema changes still hurt teams that did everything else right.</p>`
 },
 {
   q: "How do Kafka Streams and event-driven patterns differ from a plain consumer?",
@@ -88,7 +88,7 @@ b.stream("orders", Consumed.with(Serdes.String(), orderSerde))
 // same key, or records for one key land on different instances and never meet.
 // If they do not match, repartition first — Streams inserts a topic to do it,
 // which is a real cost worth knowing about.</code></pre>
-<p><strong>When to use it:</strong> stream processing that keeps state, totals over time windows, joining two streams, removing duplicates, or building a materialised view. For "read a message and write to the database", a plain <code>@KafkaListener</code> is simpler and easier to debug, and it is what most services really need.</p>
-<p><strong>The alternative to name:</strong> <strong>change data capture</strong> with Debezium reads the database's write-ahead log and publishes row changes as events, with no application code at all. It is often the better answer to "get our data into Kafka", and it works well with the transactional outbox pattern.</p>`
+<p>Use it for stream processing that keeps state, totals over time windows, joining two streams, removing duplicates, or building a materialised view. For "read a message and write to the database", a plain <code>@KafkaListener</code> is simpler and easier to debug, and it is what most services really need.</p>
+<p>The alternative worth naming is <strong>change data capture</strong> with Debezium reads the database's write-ahead log and publishes row changes as events, with no application code at all. It is often the better answer to "get our data into Kafka", and it works well with the transactional outbox pattern.</p>`
 }
 ]);

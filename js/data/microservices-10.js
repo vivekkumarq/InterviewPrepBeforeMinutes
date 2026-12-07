@@ -11,12 +11,12 @@ registerFlows("microservices", {
  "steps": [
   {
    "t": "Three services, three databases",
-   "s": "Booking a trip touches flights, hotels and payments. Each is its own service with its own database, so there's no single transaction across all three.",
+   "s": "Booking a trip touches flights, hotels and payments. Each is its own service with its own database, so there is no single transaction that can cover all three. If one step fails, you cannot just roll everything back.",
    "add": "o f h p"
   },
   {
    "t": "Book step by step",
-   "s": "The trip service books the flight, then the hotel. Each step commits on its own.",
+   "s": "The trip service books the flight, then the hotel. Each step commits in its own service straight away. The trip is now half-booked, and that is expected.",
    "go": [
     [
      "o>f: hold seat"
@@ -39,7 +39,7 @@ registerFlows("microservices", {
   {
    "t": "Payment fails",
    "tag": "problem",
-   "s": "The card is declined. The flight and hotel are already booked, and you can't roll them back with a database rollback.",
+   "s": "The card is declined. The flight seat and hotel room are already held in two other databases, and a database rollback in the payment service cannot reach them.",
    "go": [
     [
      "o>p: charge ₹42,000"
@@ -55,7 +55,7 @@ registerFlows("microservices", {
   {
    "t": "Undo with compensations",
    "tag": "fix",
-   "s": "A **saga** runs a compensating step for everything that already succeeded: release the room, then release the seat.",
+   "s": "A **saga** runs a compensating step for each step that already succeeded, in reverse order: release the room, then release the seat. A compensation is a new action that undoes the effect, not a rollback.",
    "go": [
     [
      "o>h: release room"
@@ -72,7 +72,7 @@ registerFlows("microservices", {
   {
    "t": "Consistent in the end",
    "tag": "result",
-   "s": "For a few seconds the data looked half-done, but it ends up correct. That's **eventual consistency**, and it's the normal deal in microservices.",
+   "s": "For a few seconds the data looked half-done, but it ends up correct. That is **eventual consistency**, and it is the normal deal in microservices. Make every step and every undo safe to run twice, because retries will happen.",
    "k": "Every step in a saga needs an undo, and both should be safe to run twice."
   }
  ]

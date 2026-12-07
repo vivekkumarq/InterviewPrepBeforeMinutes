@@ -73,7 +73,7 @@ assertAll(
 //
 // This is why over-mocking is a design smell: a test that verifies which
 // private methods were called fails on every refactor and catches no bugs.</code></pre>
-<p><strong>Be precise about coverage:</strong> "Coverage tells me what is <em>not</em> tested; it says nothing about whether the tested code is tested well. A test with no assertions gives full coverage. I use it to find untested branches in important code, and I do not chase a percentage target, because teams that do end up writing tests for getters."</p>`
+<p>Be precise about coverage: "Coverage tells me what is <em>not</em> tested; it says nothing about whether the tested code is tested well. A test with no assertions gives full coverage. I use it to find untested branches in important code, and I do not chase a percentage target, because teams that do end up writing tests for getters."</p>`
 },
 {
   q: "How do you test asynchronous, time-dependent and concurrent code?",

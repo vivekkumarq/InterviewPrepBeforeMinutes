@@ -159,7 +159,7 @@ ORDER BY 1, 2;
 -- Then divide each row by its cohort's month-0 count (a window function:
 -- FIRST_VALUE(active_users) OVER (PARTITION BY cohort_month ORDER BY month_number)),
 -- and pivot month_number into columns in the dashboard tool.</code></pre>
-<p><strong>A note on dialects:</strong> this is PostgreSQL. MySQL uses <code>DATE_FORMAT(d, '%Y-%m-01')</code> instead of <code>date_trunc</code>, and <code>DATE_ADD(d, INTERVAL 1 MONTH)</code>; BigQuery uses <code>DATE_TRUNC(d, MONTH)</code>. Say which one you are writing, and the interviewer will not mind the differences.</p>`
+<p>A note on dialects: this is PostgreSQL. MySQL uses <code>DATE_FORMAT(d, '%Y-%m-01')</code> instead of <code>date_trunc</code>, and <code>DATE_ADD(d, INTERVAL 1 MONTH)</code>; BigQuery uses <code>DATE_TRUNC(d, MONTH)</code>. Say which one you are writing, and the interviewer will not mind the differences.</p>`
 },
 {
   q: "Why does NOT IN return no rows? The NULL traps that break correct-looking SQL",
@@ -177,7 +177,7 @@ ORDER BY 1, 2;
 SELECT name FROM customers
 WHERE id NOT IN (SELECT customer_id FROM orders);
 -- Returns: NOTHING.</code></pre>
-<p><strong>Why:</strong> <code>2 NOT IN (1, NULL)</code> means <code>2 &lt;&gt; 1 AND 2 &lt;&gt; NULL</code>. The second part is UNKNOWN, and TRUE AND UNKNOWN is UNKNOWN. So the condition is never TRUE for any row: one NULL in the subquery empties the whole result.</p>
+<p>The reason is that <code>2 NOT IN (1, NULL)</code> means <code>2 &lt;&gt; 1 AND 2 &lt;&gt; NULL</code>. The second part is UNKNOWN, and TRUE AND UNKNOWN is UNKNOWN. So the condition is never TRUE for any row: one NULL in the subquery empties the whole result.</p>
 <pre><code>-- FIX 1: NOT EXISTS (NULL-safe, and usually just as fast or faster)
 SELECT c.name FROM customers c
 WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
@@ -209,7 +209,7 @@ ORDER BY last_login DESC NULLS LAST;         -- say it explicitly (PostgreSQL, O
 CREATE UNIQUE INDEX ON users (email) NULLS NOT DISTINCT;
 
 -- GROUP BY and DISTINCT, by contrast, treat all NULLs as ONE group.</code></pre>
-<p><strong>The fix at the design level:</strong> make columns <code>NOT NULL</code> wherever a missing value makes no sense, and use a real default (0, an empty string, a status like <code>'UNKNOWN'</code>) where that means something. Every nullable column is a place where these traps can go off.</p>
+<p>At the design level, the fix is to make columns <code>NOT NULL</code> wherever a missing value makes no sense, and use a real default (0, an empty string, a status like <code>'UNKNOWN'</code>) where that means something. Every nullable column is a place where these traps can go off.</p>
 <p><strong>Something like:</strong> "NULL means unknown, so any comparison with it is unknown, and WHERE drops unknowns. That is why NOT IN with a NULL returns nothing. I use NOT EXISTS for anti-joins, IS NULL or IS DISTINCT FROM for comparisons, and NOT NULL constraints wherever I can."</p>`
 }
 ]);

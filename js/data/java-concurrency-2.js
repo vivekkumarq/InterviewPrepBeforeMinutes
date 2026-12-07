@@ -38,7 +38,7 @@ class Padded {
 // Fix 2: @Contended (JDK internal; needs -XX:-RestrictContended)
 @jdk.internal.vm.annotation.Contended
 volatile long counter;</code></pre>
-<p><strong>Where it matters in practice:</strong> this is exactly why <code>LongAdder</code> exists. Instead of one counter that every thread fights over, it keeps an array of <code>Cell</code>s, each padded with <code>@Contended</code>, so different threads add to different cache lines and only <code>sum()</code> combines them. When lots of threads write at once, it is far faster than <code>AtomicLong</code>.</p>
+<p>In practice, this is exactly why <code>LongAdder</code> exists. Instead of one counter that every thread fights over, it keeps an array of <code>Cell</code>s, each padded with <code>@Contended</code>, so different threads add to different cache lines and only <code>sum()</code> combines them. When lots of threads write at once, it is far faster than <code>AtomicLong</code>.</p>
 <pre><code>// Prefer this for hot metrics counters
 LongAdder requests = new LongAdder();
 requests.increment();      // striped, no shared cache line
@@ -74,7 +74,7 @@ public ThreadPoolTaskExecutor orderExecutor(MeterRegistry registry) {
 <li><code>CallerRunsPolicy</code>: the thread that submitted the task runs it itself, which naturally slows producers down. <strong>The best default for backpressure.</strong></li>
 <li><code>DiscardPolicy</code> / <code>DiscardOldestPolicy</code>: quietly throw work away. Only acceptable for tasks that really are optional, like metrics.</li>
 </ul>
-<p><strong>What to say beyond the formula:</strong> the formula is a starting point. The real answer comes from measuring queue depth, task latency and the number of rejections under load. Use separate pools for different kinds of work (fast API calls versus slow reports), so one cannot starve the other. That is the bulkhead pattern. And on Java 21, for work that waits on I/O, virtual threads remove most of this tuning completely.</p>`
+<p>Go beyond the formula: the formula is a starting point. The real answer comes from measuring queue depth, task latency and the number of rejections under load. Use separate pools for different kinds of work (fast API calls versus slow reports), so one cannot starve the other. That is the bulkhead pattern. And on Java 21, for work that waits on I/O, virtual threads remove most of this tuning completely.</p>`
 },
 {
   q: "What is the difference between synchronized and ReentrantReadWriteLock and StampedLock?",
@@ -110,8 +110,8 @@ public double distanceFromOrigin() {
 <tr><td>Condition support</td><td>wait/notify</td><td>Yes</td><td>No</td></tr>
 <tr><td>Complexity</td><td>Lowest</td><td>Medium</td><td>Highest: easy to misuse</td></tr>
 </table>
-<p><strong>When each one pays off:</strong> a <code>ReadWriteLock</code> only wins when reads far outnumber writes <em>and</em> the locked section is long enough to make up for its extra cost. For a short read, it is slower than plain <code>synchronized</code>. <code>StampedLock</code> is faster still, but it is not reentrant, does not support conditions, and pins virtual threads, so it belongs only in busy code paths you have carefully measured.</p>
-<p><strong>The practical default:</strong> an unchangeable object published through a <code>volatile</code> reference beats all three. Readers need no lock at all, and a "write" is just one reference assignment.</p>`
+<p>Each one pays off in different cases: a <code>ReadWriteLock</code> only wins when reads far outnumber writes <em>and</em> the locked section is long enough to make up for its extra cost. For a short read, it is slower than plain <code>synchronized</code>. <code>StampedLock</code> is faster still, but it is not reentrant, does not support conditions, and pins virtual threads, so it belongs only in busy code paths you have carefully measured.</p>
+<p>The practical default is an unchangeable object published through a <code>volatile</code> reference beats all three. Readers need no lock at all, and a "write" is just one reference assignment.</p>`
 },
 {
   q: "How do you write a correct producer-consumer with graceful shutdown?",
@@ -156,7 +156,7 @@ public double distanceFromOrigin() {
         if (!workers.awaitTermination(30, TimeUnit.SECONDS)) workers.shutdownNow();
     }
 }</code></pre>
-<p><strong>The details that make this correct:</strong> a <em>size-limited</em> queue, so a slow consumer pushes back instead of causing an out-of-memory error. A <strong>poison pill</strong> that each worker puts back, so all of them stop after finishing the queue, instead of <code>shutdownNow()</code> throwing queued work away. Exception handling for each task, so one bad message does not kill a worker for good. Setting the interrupt flag again. And a shutdown that waits before forcing things.</p>
+<p>A few details make this correct: a <em>size-limited</em> queue, so a slow consumer pushes back instead of causing an out-of-memory error. A <strong>poison pill</strong> that each worker puts back, so all of them stop after finishing the queue, instead of <code>shutdownNow()</code> throwing queued work away. Exception handling for each task, so one bad message does not kill a worker for good. Setting the interrupt flag again. And a shutdown that waits before forcing things.</p>
 <p>In Spring, the same setup is a <code>ThreadPoolTaskExecutor</code> with <code>setWaitForTasksToCompleteOnShutdown(true)</code>, tied to the context closing. Worth mentioning, so you do not look like you are reinventing infrastructure.</p>`
 },
 {
@@ -172,13 +172,13 @@ public double distanceFromOrigin() {
 <tr><td>Non-thread-safe object in a singleton</td><td>Corrupt output under load</td><td><code>SimpleDateFormat</code>, <code>StringBuilder</code>, <code>Matcher</code> as instance fields of a bean</td></tr>
 <tr><td>Unbounded queue</td><td><code>OutOfMemoryError</code> under load</td><td>Heap dump shows a huge queue; review executor construction</td></tr>
 </table>
-<p><strong>The classic Spring bug worth pointing out:</strong> a <code>@Service</code> is a singleton shared by every request thread. An instance field holding request data, or a <code>SimpleDateFormat</code>, is a data race that only shows up under concurrent load, which is why it passes every test and fails in production.</p>
+<p>Point out the classic Spring bug: a <code>@Service</code> is a singleton shared by every request thread. An instance field holding request data, or a <code>SimpleDateFormat</code>, is a data race that only shows up under concurrent load, which is why it passes every test and fails in production.</p>
 <pre><code>@Service
 public class ReportService {
     private final SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");  // ✘ NOT thread-safe
     private final DateTimeFormatter fmt = DateTimeFormatter.ISO_DATE;          // ✔ immutable
 }</code></pre>
-<p><strong>Tools:</strong> <code>jstack</code>/<code>jcmd Thread.print</code> for deadlocks and contention, JFR for profiling locks and memory use, and for tests, <strong>jcstress</strong> to check behaviour at the memory-model level, or a simple <code>CountDownLatch</code> to start N threads at the same moment and check the rule afterwards.</p>`
+<p>Useful tools include <code>jstack</code>/<code>jcmd Thread.print</code> for deadlocks and contention, JFR for profiling locks and memory use, and for tests, <strong>jcstress</strong> to check behaviour at the memory-model level, or a simple <code>CountDownLatch</code> to start N threads at the same moment and check the rule afterwards.</p>`
 },
 {
   q: "How do you test concurrent code?",
@@ -217,7 +217,7 @@ void counterIsAtomicUnderContention() throws Exception {
 <li><strong>Always use a timeout</strong> on <code>await</code>, so a deadlock fails the build instead of hanging CI forever.</li>
 <li><strong>Never use <code>Thread.sleep</code></strong> to coordinate threads: use latches, <code>Phaser</code>, or Awaitility.</li>
 </ul>
-<p><strong>Be honest about the limits:</strong> passing tests do not prove code is thread-safe. They only prove the bug did not show up in that run, on that machine. For really critical lock-free code, mention <strong>jcstress</strong>, which works through the possible interleavings in a structured way, and say that the stronger guarantee comes from design (immutability, keeping data to one thread), not from testing.</p>`
+<p>Be honest about the limits: passing tests do not prove code is thread-safe. They only prove the bug did not show up in that run, on that machine. For really critical lock-free code, mention <strong>jcstress</strong>, which works through the possible interleavings in a structured way, and say that the stronger guarantee comes from design (immutability, keeping data to one thread), not from testing.</p>`
 },
 {
   q: "What is a memory barrier and what do acquire/release semantics mean?",
@@ -237,8 +237,8 @@ if (ready) {                        // VOLATILE read = acquire fence
 }
 // Without volatile on 'ready', thread B may see ready == true but stale 'data',
 // because the two writes can be reordered or cached independently.</code></pre>
-<p><strong>Why this is the engine behind everything else:</strong> the happens-before rules in the JMM are the abstract promise, and barriers are how the JVM keeps that promise on a particular CPU. A <code>synchronized</code> block is an acquire on the way in and a release on the way out, which is exactly why it gives you visibility as well as mutual exclusion.</p>
-<p><strong>The modern API:</strong> <code>VarHandle</code> (Java 9+) lets you ask for these directly with <code>getAcquire</code>, <code>setRelease</code>, <code>getVolatile</code>, <code>compareAndSet</code> and <code>fullFence()</code>. You can ask for the weakest ordering that is still correct, which is faster than full volatile behaviour. It replaced the unsafe internal <code>Unsafe</code> API for this job.</p>`
+<p>This is the engine behind everything else: the happens-before rules in the JMM are the abstract promise, and barriers are how the JVM keeps that promise on a particular CPU. A <code>synchronized</code> block is an acquire on the way in and a release on the way out, which is exactly why it gives you visibility as well as mutual exclusion.</p>
+<p>There is a modern API for this. <code>VarHandle</code> (Java 9+) lets you ask for these directly with <code>getAcquire</code>, <code>setRelease</code>, <code>getVolatile</code>, <code>compareAndSet</code> and <code>fullFence()</code>. You can ask for the weakest ordering that is still correct, which is faster than full volatile behaviour. It replaced the unsafe internal <code>Unsafe</code> API for this job.</p>`
 },
 {
   q: "What is the difference between Executor, ExecutorService and ScheduledExecutorService?",
@@ -258,8 +258,8 @@ boolean awaitTermination(long, TimeUnit);
 schedule(task, 5, SECONDS);                                 // once, after a delay
 scheduleAtFixedRate(task, 0, 10, SECONDS);                  // every 10s from START times
 scheduleWithFixedDelay(task, 0, 10, SECONDS);               // 10s AFTER each finishes</code></pre>
-<p><strong>The difference that gets asked about:</strong> <code>scheduleAtFixedRate</code> measures from the start of each run, so if a run takes longer than the period, runs pile up and go back to back. <code>scheduleWithFixedDelay</code> always leaves the full gap between the end of one run and the start of the next. For anything that talks to a database or an API, <strong>fixed delay is almost always what you want</strong>, because fixed rate turns a slow service into a pile-up.</p>
-<p><strong>The trap:</strong> if a task in a <code>ScheduledExecutorService</code> throws an uncaught exception, <strong>every future run is quietly cancelled</strong>. Wrap the body in try/catch, or one night the job will simply stop running and nobody will notice.</p>
+<p>The difference interviewers ask about is this: <code>scheduleAtFixedRate</code> measures from the start of each run, so if a run takes longer than the period, runs pile up and go back to back. <code>scheduleWithFixedDelay</code> always leaves the full gap between the end of one run and the start of the next. For anything that talks to a database or an API, <strong>fixed delay is almost always what you want</strong>, because fixed rate turns a slow service into a pile-up.</p>
+<p>Watch out for one trap: if a task in a <code>ScheduledExecutorService</code> throws an uncaught exception, <strong>every future run is quietly cancelled</strong>. Wrap the body in try/catch, or one night the job will simply stop running and nobody will notice.</p>
 <pre><code>scheduler.scheduleWithFixedDelay(() -&gt; {
     try { syncOrders(); }
     catch (Exception e) { log.error("sync failed", e); }   // MUST catch, or scheduling dies
@@ -283,7 +283,7 @@ scheduleWithFixedDelay(task, 0, 10, SECONDS);               // 10s AFTER each fi
         return instance;
     }
 }</code></pre>
-<p><strong>Why the second check exists:</strong> two threads can both pass the first check. Only one gets the lock, and the other must check again, or it would create a second instance.</p>
+<p>The second check exists because two threads can both pass the first check. Only one gets the lock, and the other must check again, or it would create a second instance.</p>
 <p><strong>Why <code>volatile</code> is not optional.</strong> This is the real question. <code>instance = new Singleton()</code> is not atomic. It is three steps:</p>
 <ol>
 <li>Set aside memory.</li>
@@ -291,7 +291,7 @@ scheduleWithFixedDelay(task, 0, 10, SECONDS);               // 10s AFTER each fi
 <li>Assign the reference to <code>instance</code>.</li>
 </ol>
 <p>The JIT is allowed to swap steps 2 and 3, because a single thread cannot tell the difference. Another thread can then see a <strong>non-null reference to a half-built object</strong>, pass the first check, and use an object whose fields still have default values. <code>volatile</code> adds a release barrier that forbids that swap. This is exactly why the pattern was broken in Java versions before the memory model was fixed in Java 5.</p>
-<p><strong>What to actually use:</strong> the holder-class idiom (initialization on demand) is simpler, lazy, and needs no synchronisation at all, because the JVM guarantees that setting up a class is thread-safe:</p>
+<p>In practice, use something simpler: the holder-class idiom (initialization on demand) is simpler, lazy, and needs no synchronisation at all, because the JVM guarantees that setting up a class is thread-safe:</p>
 <pre><code>private static class Holder { static final Singleton INSTANCE = new Singleton(); }
 public static Singleton getInstance() { return Holder.INSTANCE; }</code></pre>
 <p>And in a Spring application, just declare a <code>@Component</code>: the container's singleton is easy to test and mock, unlike a static one.</p>`

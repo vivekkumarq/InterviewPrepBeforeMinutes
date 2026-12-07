@@ -58,8 +58,8 @@ docker run --rm -v pgdata:/var/lib/postgresql/data postgres:16
 <tr><td><code>docker commit</code></td><td>Container → image. Works, but it is a snapshot nobody can reproduce: use a Dockerfile.</td></tr>
 <tr><td><code>docker system prune -a</code></td><td>Reclaims everything unused: careful, it removes volumes with <code>--volumes</code></td></tr>
 </table>
-<p><strong>The layer-caching consequence that matters most:</strong> changing any instruction throws away that layer <em>and every layer after it</em>. So copy your dependency list and download dependencies before you copy the source code. A one-line code change then rebuilds only the last layer, instead of downloading every dependency again.</p>
-<p><strong>The difference between a container and a VM, if asked:</strong> containers share the host's kernel and are kept apart with namespaces (what a process can see) and cgroups (how much it can use). A VM runs its own kernel on a hypervisor. That is why a container starts in milliseconds and a VM in tens of seconds. It is also why a container is a weaker security wall, because a hole in the kernel affects everything on the host.</p>`
+<p>Layer caching has one consequence that matters most: changing any instruction throws away that layer <em>and every layer after it</em>. So copy your dependency list and download dependencies before you copy the source code. A one-line code change then rebuilds only the last layer, instead of downloading every dependency again.</p>
+<p>If asked how a container differs from a VM: containers share the host's kernel and are kept apart with namespaces (what a process can see) and cgroups (how much it can use). A VM runs its own kernel on a hypervisor. That is why a container starts in milliseconds and a VM in tens of seconds. It is also why a container is a weaker security wall, because a hole in the kernel affects everything on the host.</p>`
 },
 {
   q: "How do you keep image builds fast in CI, and what is BuildKit?",
@@ -139,6 +139,6 @@ COPY --from=extract spring-boot-loader/    ./
 COPY --from=extract snapshot-dependencies/ ./
 COPY --from=extract application/           ./     # only THIS changes per build
 ENTRYPOINT ["java","org.springframework.boot.loader.launch.JarLauncher"]</code></pre>
-<p><strong>The point about measuring:</strong> "I would time the build first and find which step takes the longest. Usually it is downloading dependencies, and the fix is the order of instructions plus a cache mount, not a bigger runner. Build time affects the whole team's productivity, so I treat it as something with a budget, not something that is allowed to keep growing."</p>`
+<p>Measure first: "I would time the build first and find which step takes the longest. Usually it is downloading dependencies, and the fix is the order of instructions plus a cache mount, not a bigger runner. Build time affects the whole team's productivity, so I treat it as something with a budget, not something that is allowed to keep growing."</p>`
 }
 ]);

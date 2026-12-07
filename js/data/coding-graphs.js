@@ -145,7 +145,7 @@ private boolean hasCycle(int u, List&lt;List&lt;Integer&gt;&gt; adj, int[] state
 <tr><td>Parallel scheduling</td><td>Natural, each BFS level can run concurrently</td><td>No</td></tr>
 </table>
 <p>In an <em>undirected</em> graph, a neighbour you have already visited that is not your parent means there is a cycle. Two states plus a parent check is enough. Using the three-colour directed algorithm on an undirected graph wrongly reports a cycle on <em>every</em> edge, because both <code>u → v</code> and <code>v → u</code> exist.</p>
-<p><strong>Where you have really used this:</strong> Maven and Gradle working out the order to build modules, a CI pipeline ordering its stages, Spring wiring beans (and reporting a circular dependency error, which is exactly this cycle check), and ordering database migrations. Naming one makes the answer concrete.</p>`
+<p>You have really used this in Maven and Gradle working out the order to build modules, a CI pipeline ordering its stages, Spring wiring beans (and reporting a circular dependency error, which is exactly this cycle check), and ordering database migrations. Naming one makes the answer concrete.</p>`
 },
 {
   q: "Dijkstra's algorithm: shortest path in a weighted graph",
@@ -214,8 +214,8 @@ public int networkDelayTime(int[][] times, int n, int k) {
 <tr><td>Weights are only 0 and 1</td><td><strong>0-1 BFS</strong> with a deque</td><td>O(V+E)</td></tr>
 <tr><td>Known target, good heuristic</td><td>A*: Dijkstra plus an estimate</td><td>Much faster in practice</td></tr>
 </table>
-<p><strong>Why negative weights break it:</strong> Dijkstra treats a node as final the moment it is taken off the queue, assuming no later path can be shorter. A negative edge breaks that assumption: a longer route can still lower the total. It does not just slow down, it gives wrong answers, which is why Bellman-Ford exists.</p>
-<p><strong>Two implementation notes to offer:</strong> Java's <code>PriorityQueue</code> cannot lower a key in place, so the standard trick is to push a second entry and skip out-of-date ones with <code>if (d &gt; dist[u]) continue</code>. And with a Fibonacci heap the bound improves to O(E + V log V). That is better on paper but slower in practice, which is worth saying because it shows you know the difference between a bound and a benchmark.</p>`
+<p>Negative weights break it because dijkstra treats a node as final the moment it is taken off the queue, assuming no later path can be shorter. A negative edge breaks that assumption: a longer route can still lower the total. It does not just slow down, it gives wrong answers, which is why Bellman-Ford exists.</p>
+<p>Offer two implementation notes: Java's <code>PriorityQueue</code> cannot lower a key in place, so the standard trick is to push a second entry and skip out-of-date ones with <code>if (d &gt; dist[u]) continue</code>. And with a Fibonacci heap the bound improves to O(E + V log V). That is better on paper but slower in practice, which is worth saying because it shows you know the difference between a bound and a benchmark.</p>`
 },
 {
   q: "Union-Find (disjoint set union) with path compression",
@@ -296,7 +296,7 @@ public int minimumCost(int n, int[][] edges) {   // edges = {u, v, weight}
     return uf.count() == 1 ? total : -1;         // -1 = the graph is disconnected
 }</code></pre>
 <p><strong>Union-Find vs DFS for connectivity:</strong> DFS needs the whole graph up front and answers one question per walk. Union-Find handles edges that <em>arrive over time</em>, and answers "are these two connected?" almost instantly at any moment. Being able to add edges one by one is why it wins for streaming problems, and also why it cannot handle directed cycles or shortest paths.</p>
-<p><strong>The honest note on complexity:</strong> α(n) is the inverse Ackermann function. It stays below 5 for any input that could fit in the universe, so treating it as constant is fine. But you need <em>both</em> tricks: path compression alone, or union by rank alone, only gives O(log n), not α(n).</p>`
+<p>An honest note on complexity: α(n) is the inverse Ackermann function. It stays below 5 for any input that could fit in the universe, so treating it as constant is fine. But you need <em>both</em> tricks: path compression alone, or union by rank alone, only gives O(log n), not α(n).</p>`
 },
 {
   q: "Clone a graph and detect a cycle in an undirected graph",
@@ -366,7 +366,7 @@ private boolean dfs(int u, int parent, List&lt;List&lt;Integer&gt;&gt; adj, bool
 <tr><td><strong>Directed</strong>, BFS</td><td>Kahn's: fewer than V nodes emitted</td></tr>
 <tr><td>Linked list</td><td>Floyd's tortoise and hare</td></tr>
 </table>
-<p><strong>Where cloning a graph is real work:</strong> deep-copying objects that point back at each other, which is exactly what Java serialisation, Jackson's cycle handling and detaching JPA entities have to solve. The identity map here is the same idea <code>ObjectOutputStream</code> uses inside to avoid writing the same object twice.</p>`
+<p>Cloning a graph is real work when deep-copying objects that point back at each other, which is exactly what Java serialisation, Jackson's cycle handling and detaching JPA entities have to solve. The identity map here is the same idea <code>ObjectOutputStream</code> uses inside to avoid writing the same object twice.</p>`
 },
 {
   q: "Word ladder and shortest path in an unweighted graph",
@@ -404,7 +404,7 @@ public int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
     }
     return 0;
 }</code></pre>
-<p><strong>Why generate neighbours instead of comparing every pair:</strong> checking all N² pairs of words for a one-letter difference grows with the square of the dictionary size. Generating the L×26 possible one-letter changes and checking whether each is in the set grows with the <em>word length</em> instead. That is a huge win once the dictionary is big. Picking the cheaper way to find neighbours is the real insight here.</p>
+<p>Why generate neighbours instead of comparing every pair? Because checking all N² pairs of words for a one-letter difference grows with the square of the dictionary size. Generating the L×26 possible one-letter changes and checking whether each is in the set grows with the <em>word length</em> instead. That is a huge win once the dictionary is big. Picking the cheaper way to find neighbours is the real insight here.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 155" role="img" aria-label="BFS levels expanding from the start word to the target">
   <circle class="dg-fill2" cx="60" cy="76" r="24"/><text class="dg-s" x="60" y="81" text-anchor="middle">hit</text>
@@ -431,7 +431,7 @@ public int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
 //
 // Same rule in grid BFS: set visited[r][c] = true when you OFFER,
 // not when you POLL. This is the most common BFS performance bug.</code></pre>
-<p><strong>A good way to put it:</strong> "BFS only finds shortest paths because every edge costs the same. As soon as edges have different weights, the first time you reach a node is no longer the cheapest way there, and you need Dijkstra. That one sentence decides which algorithm a problem needs."</p>`
+<p>You could put it like this: "BFS only finds shortest paths because every edge costs the same. As soon as edges have different weights, the first time you reach a node is no longer the cheapest way there, and you need Dijkstra. That one sentence decides which algorithm a problem needs."</p>`
 },
 {
   q: "N-Queens and the backtracking template",

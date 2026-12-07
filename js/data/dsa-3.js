@@ -33,8 +33,8 @@ boolean isSafe(int[] queens, int row, int col) {
     return true;
 }</code></pre>
 <p><strong>What separates backtracking from brute force is pruning.</strong> N-Queens has 8⁸, about 16 million, simple placements. Checking that a square is safe before recursing cuts that to a few thousand. Always state the pruning rule clearly, because it is the real algorithm in the answer.</p>
-<p><strong>The problems in this family:</strong> subsets, subsets with duplicates, permutations, combination sum, palindrome partitioning, word search in a grid, N-Queens, the Sudoku solver, and generating balanced brackets.</p>
-<p><strong>Two implementation details interviewers watch for:</strong> copying the path when adding it to the result (<code>new ArrayList&lt;&gt;(path)</code>), because adding the reference means every result changes together. And handling duplicates by sorting first, then skipping when <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
+<p>This family includes subsets, subsets with duplicates, permutations, combination sum, palindrome partitioning, word search in a grid, N-Queens, the Sudoku solver, and generating balanced brackets.</p>
+<p>Interviewers watch for two implementation details: copying the path when adding it to the result (<code>new ArrayList&lt;&gt;(path)</code>), because adding the reference means every result changes together. And handling duplicates by sorting first, then skipping when <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>`
 },
 {
   q: "What are bit manipulation tricks worth knowing?",
@@ -79,7 +79,7 @@ a ^= b; b ^= a; a ^= b;</code></pre>
 <li><strong>Bloom filters and bitsets</strong> for checking membership compactly at scale.</li>
 <li><strong>Hash functions</strong>: <code>h ^ (h &gt;&gt;&gt; 16)</code> in <code>HashMap</code> mixes the high bits into the low bits that pick the bucket.</li>
 </ul>
-<p><strong>The Java catch worth mentioning:</strong> Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) instead of <code>&gt;&gt;</code> when the sign bit should not be copied: <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That difference causes real bugs in hashing and when working out midpoints.</p>`
+<p>There is a Java catch worth mentioning: Java has no unsigned integers, so use <code>&gt;&gt;&gt;</code> (unsigned right shift) instead of <code>&gt;&gt;</code> when the sign bit should not be copied: <code>-1 &gt;&gt; 1</code> is <code>-1</code>, while <code>-1 &gt;&gt;&gt; 1</code> is <code>Integer.MAX_VALUE</code>. That difference causes real bugs in hashing and when working out midpoints.</p>`
 },
 {
   q: "How do you approach a problem you have never seen before?",
@@ -104,8 +104,8 @@ a ^= b; b ^= a; a ^= b;</code></pre>
 <li><strong>Write clean code, then trace it</strong> with your example.</li>
 <li><strong>Discuss complexity and edge cases</strong> without being asked.</li>
 </ol>
-<p><strong>When you really are stuck, say so in a useful way:</strong> "I do not see the best approach straight away. Let me start with the brute force and look for the wasted work." That says far more than silence, and interviewers will usually offer a hint once you have shown a direction.</p>
-<blockquote><p><strong>The bigger point:</strong> they are hiring someone to solve problems they have not met yet. Showing a method you can repeat matters more than producing the best solution in silence.</p></blockquote>`
+<p>When you really are stuck, say so in a useful way: "I do not see the best approach straight away. Let me start with the brute force and look for the wasted work." That says far more than silence, and interviewers will usually offer a hint once you have shown a direction.</p>
+<blockquote><p>The bigger point is that they are hiring someone to solve problems they have not met yet. Showing a method you can repeat matters more than producing the best solution in silence.</p></blockquote>`
 },
 {
   q: "What are the string algorithms and problems worth knowing?",
@@ -145,6 +145,6 @@ boolean isPalindrome(String s) {
 // Longest palindromic substring — EXPAND AROUND CENTRE, O(n^2) time, O(1) space
 // (2n-1 centres: n single characters + n-1 gaps between them)</code></pre>
 <p><strong>Algorithms worth naming if the problem needs them:</strong> <strong>KMP</strong> for finding a substring in O(n+m) using a prefix table (the JDK's <code>indexOf</code> uses the simple O(n·m) method). <strong>Rabin-Karp</strong> with rolling hashes for searching for several patterns at once and for plagiarism detection. And a <strong>Trie</strong> for prefix problems, autocomplete and word dictionaries.</p>
-<p><strong>The Java detail that catches people:</strong> <code>String</code> cannot be changed, so joining strings in a loop is O(n²). Build with <code>StringBuilder</code> instead. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character. Emoji and many Chinese, Japanese and Korean characters take two units, so <code>length()</code> is not the number of visible characters. Use <code>s.codePoints()</code> when you must handle real user input correctly. That answer stands out.</p>`
+<p>One Java detail catches people: <code>String</code> cannot be changed, so joining strings in a loop is O(n²). Build with <code>StringBuilder</code> instead. And <code>s.charAt(i)</code> returns a UTF-16 code unit, not a character. Emoji and many Chinese, Japanese and Korean characters take two units, so <code>length()</code> is not the number of visible characters. Use <code>s.codePoints()</code> when you must handle real user input correctly. That answer stands out.</p>`
 }
 ]);

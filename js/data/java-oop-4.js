@@ -112,7 +112,7 @@ class C implements A, B {
 <tr><td><strong>Both</strong></td><td>Common in libraries: <code>List</code> (contract) + <code>AbstractList</code> (skeleton) so implementers only write a few methods</td></tr>
 <tr><td><strong>Neither: composition</strong></td><td>Usually the better default. "Favour composition over inheritance" exists because inheritance couples you to a superclass you do not control.</td></tr>
 </table>
-<p><strong>The modern additions worth naming:</strong> <code>sealed</code> interfaces (Java 17) let you list exactly which implementations are allowed, which gives you <code>switch</code> pattern matching that covers every case. That is the closest Java gets to an algebraic data type. And a <code>@FunctionalInterface</code> with one abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces and not abstract classes.</p>`
+<p>Two modern additions are worth naming: <code>sealed</code> interfaces (Java 17) let you list exactly which implementations are allowed, which gives you <code>switch</code> pattern matching that covers every case. That is the closest Java gets to an algebraic data type. And a <code>@FunctionalInterface</code> with one abstract method can be implemented by a lambda, which is why <code>Comparator</code> and <code>Runnable</code> are interfaces and not abstract classes.</p>`
 },
 {
   q: "What is composition over inheritance, and when does inheritance genuinely break?",
@@ -240,6 +240,6 @@ a.s();   // "A" — static calls bind to the declared type. Call it as A.s() ins
 <tr><td>Calling an overridable method from a constructor</td><td>The subclass override runs <em>before</em> its fields are initialised. A real and nasty bug</td></tr>
 <tr><td>Omitting <code>@Override</code></td><td>A typo silently becomes an overload instead of a compile error</td></tr>
 </table>
-<p><strong>The one habit that prevents most of these:</strong> always write <code>@Override</code>. It is not decoration. It makes the compiler check that you really are overriding something, and it catches the <code>equals</code> mistake and typos straight away, instead of at runtime.</p>`
+<p>One habit prevents most of these: always write <code>@Override</code>. It is not decoration. It makes the compiler check that you really are overriding something, and it catches the <code>equals</code> mistake and typos straight away, instead of at runtime.</p>`
 }
 ]);

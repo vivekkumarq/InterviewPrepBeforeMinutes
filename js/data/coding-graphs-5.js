@@ -227,6 +227,6 @@ Edges: t-&gt;f, w-&gt;e, r-&gt;t, e-&gt;r      Chain: w -&gt; e -&gt; r -&gt; t 
 <tr><td>Contradictions (a before b, b before a)</td><td>A cycle: the sort outputs fewer letters than exist, so return <code>""</code></td></tr>
 <tr><td>Comparing beyond the first difference</td><td>Wrong: later letters are not ordered by that comparison</td></tr>
 </table>
-<p><strong>The pattern to recognise:</strong> "some things must come before others" means a directed graph plus a topological sort. Course schedules, build order, task dependencies and recalculating a spreadsheet are all this problem with a different story around it.</p>`
+<p>Recognise the pattern: "some things must come before others" means a directed graph plus a topological sort. Course schedules, build order, task dependencies and recalculating a spreadsheet are all this problem with a different story around it.</p>`
 }
 ]);

@@ -13,15 +13,15 @@ Keys expire after 24 hours. A repeat key with a different body returns
 422 rather than silently replaying the old response.
 
 Closes #421</code></pre>
-<p><strong>The structure:</strong> a short subject written as an instruction (under about 50 characters, no full stop), a blank line, then a body explaining <strong>why</strong>. The code already shows <em>what</em> changed.</p>
+<p>The structure is a short subject written as an instruction (under about 50 characters, no full stop), a blank line, then a body explaining <strong>why</strong>. The code already shows <em>what</em> changed.</p>
 <p><strong>Conventional Commits</strong> add a prefix that tools can read, which makes automation possible:</p>
 <pre><code>feat:     a new feature              -&gt; minor version bump
 fix:      a bug fix                  -&gt; patch version bump
 feat!:    or a BREAKING CHANGE footer -&gt; MAJOR version bump
 docs: / test: / refactor: / chore: / perf: / ci:</code></pre>
 <p>With that convention, <code>semantic-release</code> or <code>release-please</code> can work out the next version number, write the changelog and tag the release automatically. No person has to decide whether something is a minor or a patch release.</p>
-<p><strong>Why it really matters:</strong> the reader is you in eighteen months, in the middle of an incident, running <code>git log -S someFunction</code> or <code>git blame</code> on a line nobody understands. "fix stuff" tells you nothing. A message that explains the reasoning tells you whether the reason still applies. Commit messages are the only documentation that is sure to stay attached to the code.</p>
-<p><strong>Practical points:</strong> mention the ticket, so the discussion is one click away. Keep each commit to one change, so <code>git revert</code> and <code>git bisect</code> work. And if you squash-merge pull requests, the PR title becomes the commit message, so enforce the convention on PR titles, not just on commits.</p>`
+<p>It really matters, because the reader is you in eighteen months, in the middle of an incident, running <code>git log -S someFunction</code> or <code>git blame</code> on a line nobody understands. "fix stuff" tells you nothing. A message that explains the reasoning tells you whether the reason still applies. Commit messages are the only documentation that is sure to stay attached to the code.</p>
+<p>A few practical points: mention the ticket, so the discussion is one click away. Keep each commit to one change, so <code>git revert</code> and <code>git bisect</code> work. And if you squash-merge pull requests, the PR title becomes the commit message, so enforce the convention on PR titles, not just on commits.</p>`
 },
 {
   q: "What is semantic versioning and how do you version libraries and services?",
@@ -66,7 +66,7 @@ mvn dependency:tree -Dincludes=com.fasterxml.jackson    # who pulls this in?
 mvn versions:display-dependency-updates
 mvn org.owasp:dependency-check-maven:check              # known CVEs
 syft packages dir:. -o cyclonedx-json &gt; sbom.json       # SBOM</code></pre>
-<p><strong>Why staying up to date is a security strategy, not just tidying up:</strong> most security holes that get exploited have had a fix out for months. A team that upgrades every week applies the Log4Shell patch in an afternoon. A team two years behind finds that upgrading Log4j needs a new Spring Boot, which needs Java 17, which breaks three libraries, and then spends two weeks on it under incident pressure.</p>
+<p>Staying up to date is a security strategy, not just tidying up: most security holes that get exploited have had a fix out for months. A team that upgrades every week applies the Log4Shell patch in an afternoon. A team two years behind finds that upgrading Log4j needs a new Spring Boot, which needs Java 17, which breaks three libraries, and then spends two weeks on it under incident pressure.</p>
 <p><strong>Practices that keep it manageable:</strong></p>
 <ul>
 <li><strong>Small, frequent updates</strong>: auto-merge patch versions that pass CI. That handles most of the volume without anyone having to look.</li>
@@ -100,7 +100,7 @@ RUN     8 pods running release v247</code></pre>
 <li><strong>No editing config on the server</strong>: that creates a running state that no release describes, which cannot be reproduced and nobody can see.</li>
 <li><strong>Releases are numbered and never changed</strong>: so rolling back means "deploy release 246", not "rebuild the old code and hope".</li>
 </ul>
-<p><strong>Why the release stage needs its own identity:</strong> a bad deploy is sometimes caused by the build and sometimes by the configuration. If both are versioned together as one release, you can revert one commit and know exactly what you will get. That is exactly what GitOps gives you. The history of the config repository <em>is</em> the release history.</p>`
+<p>The release stage needs its own identity, because a bad deploy is sometimes caused by the build and sometimes by the configuration. If both are versioned together as one release, you can revert one commit and know exactly what you will get. That is exactly what GitOps gives you. The history of the config repository <em>is</em> the release history.</p>`
 },
 {
   q: "How do you set up a preview/ephemeral environment per pull request?",
@@ -133,7 +133,7 @@ jobs:
     if: github.event.action == 'closed'
     steps:
       - run: kubectl delete namespace pr-\${{ github.event.number }} --ignore-not-found</code></pre>
-<p><strong>Why this is one of the most valuable things to add to CI:</strong> reviewers stop reading a diff and start using the feature. Designers, product owners and QA can see the real behaviour without checking out a branch or booking a shared staging environment. It also removes the queue for staging completely, because every PR gets its own.</p>
+<p>This is one of the most valuable things to add to CI, because reviewers stop reading a diff and start using the feature. Designers, product owners and QA can see the real behaviour without checking out a branch or booking a shared staging environment. It also removes the queue for staging completely, because every PR gets its own.</p>
 <p><strong>The details that make it work:</strong></p>
 <ul>
 <li><strong>Clean up automatically when the PR closes</strong>: without it, forgotten namespaces pile up and the cost is real. Add a sweeper that removes previews for PRs left open for weeks.</li>

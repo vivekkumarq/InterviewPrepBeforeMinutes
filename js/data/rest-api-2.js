@@ -28,8 +28,8 @@ Content-Type: application/json-patch+json
 <tr><td>Distinguishes "absent" from "set to null"</td><td>No: null means delete</td><td>Yes</td></tr>
 <tr><td>Conditional application</td><td>No</td><td><code>test</code> op</td></tr>
 </table>
-<p><strong>The Java problem with merge patch:</strong> when Jackson fills in a DTO, it cannot tell "field left out" from "field set to null on purpose", because both arrive as <code>null</code>. Fixes: use <code>JsonNullable</code> (openapi-jackson-nullable), read the body into a <code>Map</code>/<code>JsonNode</code> and apply only the keys that are present, or use <code>Optional&lt;T&gt;</code> fields with a custom deserialiser.</p>
-<p><strong>Practical advice:</strong> use merge patch for most APIs. It is what consumers expect, and the easiest to write. Use JSON Patch when you need precise changes to arrays or conditional updates. And remember PATCH is <em>not</em> guaranteed to be idempotent: <code>{"op":"add","path":"/tags/-"}</code> adds another item every time it runs.</p>`
+<p>Merge patch has a problem in Java: when Jackson fills in a DTO, it cannot tell "field left out" from "field set to null on purpose", because both arrive as <code>null</code>. Fixes: use <code>JsonNullable</code> (openapi-jackson-nullable), read the body into a <code>Map</code>/<code>JsonNode</code> and apply only the keys that are present, or use <code>Optional&lt;T&gt;</code> fields with a custom deserialiser.</p>
+<p>In practice, use merge patch for most APIs. It is what consumers expect, and the easiest to write. Use JSON Patch when you need precise changes to arrays or conditional updates. And remember PATCH is <em>not</em> guaranteed to be idempotent: <code>{"op":"add","path":"/tags/-"}</code> adds another item every time it runs.</p>`
 },
 {
   q: "How do you design a bulk/batch API endpoint?",
@@ -83,7 +83,7 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
 <tr><td><code>Strict-Transport-Security</code></td><td>Response</td><td>Force HTTPS</td></tr>
 <tr><td><code>X-RateLimit-*</code></td><td>Response</td><td>Quota state so clients can self-throttle</td></tr>
 </table>
-<p><strong>Two things that catch people out:</strong> leaving out <code>Vary: Accept, Accept-Encoding</code> lets a CDN serve a gzipped or XML response to a client that asked for neither. And by convention, custom headers no longer start with <code>X-</code> (RFC 6648 retired it), although <code>X-Request-Id</code> lives on out of sheer habit.</p>
+<p>Two things catch people out: leaving out <code>Vary: Accept, Accept-Encoding</code> lets a CDN serve a gzipped or XML response to a client that asked for neither. And by convention, custom headers no longer start with <code>X-</code> (RFC 6648 retired it), although <code>X-Request-Id</code> lives on out of sheer habit.</p>
 <p>For tracing, prefer the W3C standard <code>traceparent</code> header over one of your own. It works automatically with OpenTelemetry, service meshes and cloud providers.</p>`
 },
 {
@@ -122,13 +122,13 @@ GET  /api/v1/jobs/8f2c/errors -&gt; downloadable CSV of failures</code></pre>
 <tr><td>Discoverability</td><td>Uniform interface</td><td>Needs documentation or a schema</td></tr>
 <tr><td>Fit</td><td>CRUD-shaped domains, public APIs</td><td>Action-shaped domains, internal services</td></tr>
 </table>
-<p><strong>The honest point:</strong> most real APIs are a mix. Even well-designed REST APIs need actions that are not create/read/update/delete: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for logging in. Purists dislike them, but every production API has them.</p>
-<p><strong>How to keep it clean:</strong> model the action as a sub-resource that stands for the <em>result</em> of the action, not the verb itself, so it still fits the resource model:</p>
+<p>Honestly, most real APIs are a mix. Even well-designed REST APIs need actions that are not create/read/update/delete: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>, <code>POST /sessions</code> for logging in. Purists dislike them, but every production API has them.</p>
+<p>To keep it clean, model the action as a sub-resource that stands for the <em>result</em> of the action, not the verb itself, so it still fits the resource model:</p>
 <pre><code>POST /orders/42/cancellation      // creates a cancellation resource
 POST /orders/42/refunds           // creates a refund; GET lists them
 POST /documents/9/signatures      // creates a signature</code></pre>
 <p>That form also gives you an obvious place to <code>GET</code> the history of those actions, which a plain <code>/cancelOrder</code> does not.</p>
-<p><strong>Where RPC really is the better choice:</strong> internal calls between services, where the operations are procedures rather than resources, and where a schema-first contract with generated clients matters more than HTTP caching. That is exactly the case for <strong>gRPC</strong>. Choosing RPC on purpose for internal traffic and REST for public APIs is a sensible, common architecture.</p>`
+<p>RPC really is the better choice for internal calls between services, where the operations are procedures rather than resources, and where a schema-first contract with generated clients matters more than HTTP caching. That is exactly the case for <strong>gRPC</strong>. Choosing RPC on purpose for internal traffic and REST for public APIs is a sensible, common architecture.</p>`
 },
 {
   q: "How do you handle long-running operations and streaming responses?",
@@ -170,7 +170,7 @@ public StreamingResponseBody export() {
 <tr><td>Auto-reconnect</td><td>N/A</td><td><strong>Built in</strong></td><td>Manual</td></tr>
 <tr><td>Proxy friendly</td><td>Yes</td><td>Yes</td><td>Often problematic</td></tr>
 </table>
-<p><strong>Advice:</strong> default to the async job pattern. It survives the client disconnecting, is easy to load-balance, and gives you retries and an audit trail for free. SSE is underrated for progress updates and notifications: it is much simpler than WebSocket and reconnects by itself. Keep WebSocket for interaction that really goes both ways with low delay, like chat or editing together.</p>`
+<p>My advice is to default to the async job pattern. It survives the client disconnecting, is easy to load-balance, and gives you retries and an audit trail for free. SSE is underrated for progress updates and notifications: it is much simpler than WebSocket and reconnects by itself. Keep WebSocket for interaction that really goes both ways with low delay, like chat or editing together.</p>`
 },
 {
   q: "How do you design consistent API responses and envelopes?",
@@ -194,14 +194,14 @@ GET /api/v1/orders/42
 <tr><td>Uses HTTP properly</td><td>Yes</td><td>Tends to duplicate status in the body</td></tr>
 <tr><td>Consistent shape</td><td>Varies by endpoint</td><td>Always identical</td></tr>
 </table>
-<p><strong>My position:</strong> plain resources for single items, and a light envelope only where it carries real information. Collections need paging details either way:</p>
+<p>My position: plain resources for single items, and a light envelope only where it carries real information. Collections need paging details either way:</p>
 <pre><code>GET /api/v1/orders?page=0&amp;size=20
 {
   "content": [ ... ],
   "page": { "number": 0, "size": 20, "totalElements": 1543, "totalPages": 78 }
 }</code></pre>
 <p><strong>Things you must do whichever you choose:</strong> one consistent error format across the whole API (RFC 7807 Problem Details); one naming style (pick <code>camelCase</code> or <code>snake_case</code> and never mix them); ISO-8601 UTC timestamps; IDs as strings instead of numbers where they might go past JavaScript's safe integer range; and money as a string or in the smallest unit with the currency stated, never as a floating-point number.</p>
-<p><strong>The anti-pattern to name:</strong> returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy and monitoring dashboard that reads status codes.</p>`
+<p>Name the anti-pattern: returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy and monitoring dashboard that reads status codes.</p>`
 },
 {
   q: "What is API-first design and how does it change the workflow?",
@@ -255,7 +255,7 @@ openapi-generator generate -i openapi.yaml -g typescript-axios -o client-ts</cod
 <pre><code>Deprecation: Sat, 01 Nov 2026 00:00:00 GMT
 Sunset: Sun, 01 Feb 2027 00:00:00 GMT
 Link: &lt;https://docs.acme.com/migrations/total-amount&gt;; rel="deprecation"</code></pre>
-<p><strong>What makes this work in practice:</strong> you need <em>usage numbers per field, per client</em> to know when removing something is safe; otherwise "monitor usage" is guesswork. Log which deprecated fields each API key reads, and you can contact the three clients still using one instead of breaking everyone.</p>
+<p>To make this work in practice, you need <em>usage numbers per field, per client</em> to know when removing something is safe; otherwise "monitor usage" is guesswork. Log which deprecated fields each API key reads, and you can contact the three clients still using one instead of breaking everyone.</p>
 <p><strong>The tolerant reader rule</strong> is the other half: your own clients should ignore fields they do not know (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and cope with enum values they have not seen, so the services <em>you</em> call can change without breaking you.</p>`
 }
 ]);

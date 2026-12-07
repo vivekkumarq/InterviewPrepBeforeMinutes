@@ -17,7 +17,7 @@ registerFlows("system-design", {
  "steps": [
   {
    "t": "One server does it all",
-   "s": "You launch with one app server talking to one database. It works fine for the first few thousand users.",
+   "s": "You launch with one app server talking to one database. For the first few thousand users this is fine, and it is simple to run and debug. Do not add complexity before you need it.",
    "go": [
     [
      "u>a"
@@ -34,7 +34,7 @@ registerFlows("system-design", {
   {
    "t": "Diwali sale traffic",
    "tag": "problem",
-   "s": "Traffic jumps tenfold. The single server's CPU is at 100% and pages take seconds.",
+   "s": "During a Diwali sale, traffic jumps tenfold. The single server's CPU sits at 100% and pages take seconds to load. One machine can only do so much.",
    "go": [
     [
      "u>a: 10x traffic"
@@ -51,7 +51,7 @@ registerFlows("system-design", {
   {
    "t": "Add servers and a balancer",
    "tag": "fix",
-   "s": "Put a load balancer in front and run two identical app servers. Keep them **stateless**, so any server can handle any request.",
+   "s": "Put a load balancer in front and run two identical app servers. Keep them **stateless**, with sessions stored elsewhere, so any server can handle any request and you can add more servers whenever traffic grows.",
    "cut": "u-a",
    "add": "lb b u-lb lb-a lb-b b-db",
    "go": [
@@ -70,7 +70,7 @@ registerFlows("system-design", {
   {
    "t": "The database is now the bottleneck",
    "tag": "problem",
-   "s": "Both servers hit the same database for the same product pages over and over.",
+   "s": "Now both servers hit the same database for the same product pages, again and again. The app tier scales by adding servers, but the database is a single shared resource, so it becomes the bottleneck.",
    "go": [
     [
      "a>db: same query",
@@ -84,7 +84,7 @@ registerFlows("system-design", {
   {
    "t": "Cache the hot reads",
    "tag": "fix",
-   "s": "Check Redis first. If the page data is there, skip the database. Most reads never touch Postgres again.",
+   "s": "Check Redis first. If the product data is there, skip the database entirely. Most popular pages are read far more often than they change, so most reads never reach Postgres.",
    "add": "a-cache b-cache",
    "go": [
     [
@@ -101,7 +101,7 @@ registerFlows("system-design", {
   {
    "t": "What you say in the interview",
    "tag": "result",
-   "s": "Scale the stateless part by adding servers, protect the stateful part with caches and replicas, and only shard when one database truly can't keep up.",
+   "s": "Scale the stateless part by adding servers. Protect the stateful part with caches and read replicas. Only shard the database when a single primary truly cannot keep up, because sharding is expensive to run.",
    "k": "Fix the bottleneck you have, then look for the next one."
   }
  ]

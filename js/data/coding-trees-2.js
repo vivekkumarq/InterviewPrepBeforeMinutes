@@ -66,7 +66,7 @@ private void dfs(TreeNode n, long running, int target) {
   q: "Balanced trees, tries and when a BST is the wrong choice",
   level: "advanced", tags: ["trees", "bst", "data-structures", "complexity"],
   companies: ["Amazon", "Google", "Microsoft", "Oracle", "Adobe", "Goldman Sachs", "SAP"],
-  a: `<p><strong>The problem with a plain BST:</strong> insert data that is already sorted and it turns into a linked list, with O(n) per operation instead of O(log n). Self-balancing trees exist to prevent exactly that.</p>
+  a: `<p>A plain BST has a problem: insert data that is already sorted and it turns into a linked list, with O(n) per operation instead of O(log n). Self-balancing trees exist to prevent exactly that.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 150" role="img" aria-label="A degenerate BST from sorted input versus a balanced one">
   <text class="dg-s" x="16" y="20">insert 1,2,3,4 into a plain BST</text>
@@ -93,7 +93,7 @@ private void dfs(TreeNode n, long running, int target) {
 <tr><td>Trie</td><td>Not a BST: one node per character</td><td>Autocomplete, routing tables</td></tr>
 <tr><td>Segment / Fenwick tree</td><td>Range queries with updates</td><td>Competitive programming, analytics</td></tr>
 </table>
-<p><strong>Why databases use B+trees instead of red-black trees:</strong> the cost that matters is <em>reading from disk</em>, not comparing. A B+tree node holds hundreds of keys and fills one page, so a billion rows sit only three or four levels deep: three or four reads. A binary tree of a billion rows is thirty levels deep, and each level can be a separate random read. The Big-O is the same, but the real cost is wildly different.</p>
+<p>Databases use B+trees instead of red-black trees, because the cost that matters is <em>reading from disk</em>, not comparing. A B+tree node holds hundreds of keys and fills one page, so a billion rows sit only three or four levels deep: three or four reads. A binary tree of a billion rows is thirty levels deep, and each level can be a separate random read. The Big-O is the same, but the real cost is wildly different.</p>
 <table>
 <tr><th>Need</th><th>Use</th><th>Not</th></tr>
 <tr><td>Key lookup only</td><td><strong>Hash map</strong>: O(1)</td><td>A tree; you are paying for ordering you never use</td></tr>
@@ -111,6 +111,6 @@ map.headMap(x); map.tailMap(x); map.subMap(a, b);
 map.descendingMap();
 // "Find the booking closest to this time" is a floorKey/ceilingKey question,
 // and it is O(log n) rather than a full scan.</code></pre>
-<p><strong>What to say if asked to write AVL rotations:</strong> describe the four cases (left-left and right-right need one rotation, left-right and right-left need two), and be honest that in production you use <code>TreeMap</code>. Knowing <em>why</em> balancing exists matters more than reciting the rotation code.</p>`
+<p>If asked to write AVL rotations, describe the four cases (left-left and right-right need one rotation, left-right and right-left need two), and be honest that in production you use <code>TreeMap</code>. Knowing <em>why</em> balancing exists matters more than reciting the rotation code.</p>`
 }
 ]);

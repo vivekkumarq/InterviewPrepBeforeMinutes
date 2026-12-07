@@ -38,7 +38,7 @@ sort by ratio -> fractional knapsack
 sort by DEADLINE + a heap -> job scheduling with profits
 sort by size, place greedily -> the classic wrong answer for bin packing
                                 (greedy is only a 1.7x approximation there)</code></pre>
-<p><strong>How to decide in the room:</strong> first try to build a small counter-example: three items, tiny numbers. If you find one, greedy is out, so go to DP. If you cannot find one within a minute, give the exchange argument instead. "I could not break it, and here is why swapping keeps it the best" is a complete answer. "It felt right" is not.</p>`
+<p>To decide in the room, first try to build a small counter-example: three items, tiny numbers. If you find one, greedy is out, so go to DP. If you cannot find one within a minute, give the exchange argument instead. "I could not break it, and here is why swapping keeps it the best" is a complete answer. "It felt right" is not.</p>`
 },
 {
   q: "The interval problems: merge, insert, meeting rooms, and erase overlaps",
@@ -99,7 +99,7 @@ return rooms.size();
 <tr><td>Minimum arrows to burst balloons</td><td>End</td><td>Same as erase-overlap, inverted</td></tr>
 <tr><td>Employee free time</td><td>Start, all merged</td><td>Gaps between merged blocks</td></tr>
 </table>
-<p><strong>The question about the edges always comes up:</strong> do <code>[1,2]</code> and <code>[2,3]</code> overlap? Ask. Half of these problems include the end points and half do not, and the whole answer depends on <code>&lt;</code> or <code>&lt;=</code>. Asking counts in your favour. It is not a sign of doubt.</p>`
+<p>The question about the edges always comes up: do <code>[1,2]</code> and <code>[2,3]</code> overlap? Ask. Half of these problems include the end points and half do not, and the whole answer depends on <code>&lt;</code> or <code>&lt;=</code>. Asking counts in your favour. It is not a sign of doubt.</p>`
 },
 {
   q: "Heaps and top-K: when a heap beats sorting",

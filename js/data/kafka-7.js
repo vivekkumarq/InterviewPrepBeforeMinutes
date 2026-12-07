@@ -163,7 +163,7 @@ If not: more partitions and consumers, or faster processing.</code></pre>
 <tr><td>Retention</td><td>How far back consumers must be able to replay, not "forever just in case"</td></tr>
 <tr><td>Compression</td><td>Almost always on; zstd or lz4 at the producer</td></tr>
 </table>
-<p><strong>Warnings worth adding:</strong> adding partitions later changes which partition a key goes to, so ordering by key breaks at that moment. That is why you size generously from the start. Very high partition counts (tens of thousands per cluster) cost memory and rebalance time; KRaft raised the limit, but there still is one.</p>
+<p>Add a couple of warnings: adding partitions later changes which partition a key goes to, so ordering by key breaks at that moment. That is why you size generously from the start. Very high partition counts (tens of thousands per cluster) cost memory and rebalance time; KRaft raised the limit, but there still is one.</p>
 <p><strong>Something like:</strong> "The partition count comes from consumer throughput, the number of brokers from disk and network, and retention from how far back anyone needs to replay. Then I check how long it takes to recover after consumers have been down."</p>`
 },
 {
@@ -211,6 +211,6 @@ int rows = jdbc.update("""
     where order_id = ? and version &lt; ?""",
     e.status(), e.version(), e.orderId(), e.version());
 // rows == 0: a stale or duplicate event. Skip it safely.</code></pre>
-<p><strong>You could say:</strong> "Kafka only keeps records in order inside one partition. I key by the entity, process each key's events one at a time, and still put a version on every event, so a retry or a repartition can never apply an old state on top of a newer one."</p>`
+<p>You could say: "Kafka only keeps records in order inside one partition. I key by the entity, process each key's events one at a time, and still put a version on every event, so a retry or a repartition can never apply an old state on top of a newer one."</p>`
 }
 ]);

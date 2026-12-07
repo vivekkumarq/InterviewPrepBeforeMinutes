@@ -100,7 +100,7 @@ appendTopic("dsa", [
 <tr><td>ArrayList</td><td>O(1) at end</td><td><strong>O(n)</strong>: find it, then shift</td><td>O(1): random index</td></tr>
 <tr><td>Both together</td><td>O(1)</td><td>O(1), with one trick</td><td>O(1)</td></tr>
 </table>
-<p><strong>The trick for removing:</strong> removing from the middle of an array is only slow because everything after it has to shift. But the order does not matter here, so <strong>move the last item into the gap</strong> and remove the last slot, which is O(1). The map, from value to position, tells you where the gap is, and must be updated for the item you moved.</p>
+<p>Here is the trick: removing from the middle of an array is only slow because everything after it has to shift. But the order does not matter here, so <strong>move the last item into the gap</strong> and remove the last slot, which is O(1). The map, from value to position, tells you where the gap is, and must be updated for the item you moved.</p>
 <pre><code>class RandomizedSet {
     private final List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
     private final Map&lt;Integer, Integer&gt; indexOf = new HashMap&lt;&gt;();
@@ -207,6 +207,6 @@ get("price", 0)   -&gt; ""        (nothing existed yet)</code></pre>
 <li><strong>Several threads at once:</strong> <code>ConcurrentHashMap</code> for the outer map, and a <code>ConcurrentSkipListMap</code> (a thread-safe sorted map with <code>floorEntry</code>) for each key.</li>
 <li><strong>Range queries</strong> ("all values between t1 and t2"): <code>subMap(t1, true, t2, true)</code> on the TreeMap version.</li>
 </ul>
-<p><strong>The pattern to name:</strong> "floor search over sorted versions". Seeing that <code>floorEntry</code>, or an upper-bound binary search, is the core turns a design question into ten lines of code.</p>`
+<p>Name the pattern: "floor search over sorted versions". Seeing that <code>floorEntry</code>, or an upper-bound binary search, is the core turns a design question into ten lines of code.</p>`
 }
 ]);

@@ -15,7 +15,7 @@ registerFlows("java-concurrency", {
  "steps": [
   {
    "t": "Both want to add 1",
-   "s": "Two threads run `count++` at the same moment. You'd expect the count to go from 5 to 7.",
+   "s": "Two threads run `count++` at the same moment, and the count starts at 5. You would expect it to end at 7. Run this a million times and it often will not.",
    "add": "t1 t2 c",
    "m": {
     "count": "5",
@@ -25,7 +25,7 @@ registerFlows("java-concurrency", {
   {
    "t": "count++ is three steps",
    "tag": "problem",
-   "s": "`count++` looks like one step but it's three: read the value, add one, write it back. Both threads read 5 before either writes.",
+   "s": "`count++` looks like one step but is really three: read the value, add one, write it back. Here both threads read 5 before either of them has written anything.",
    "go": [
     [
      "c>t1: read 5",
@@ -36,7 +36,7 @@ registerFlows("java-concurrency", {
   {
    "t": "One update is lost",
    "tag": "problem",
-   "s": "Both add one to their own copy and both write 6. One increment just vanished. This is a **race condition**, and it only shows up under load.",
+   "s": "Each thread adds one to its own copy and both write 6. One increment has simply vanished. This is a **race condition**, and it is hard to find because it only happens when the timing is unlucky, usually under load.",
    "go": [
     [
      "t1>c: write 6",
@@ -50,7 +50,7 @@ registerFlows("java-concurrency", {
   {
    "t": "Take turns with a lock",
    "tag": "fix",
-   "s": "Wrap the update in `synchronized` or use a lock. Thread A gets the lock, B has to wait outside.",
+   "s": "Wrap the update in `synchronized`, or use an explicit lock. Thread A gets the lock first, so thread B has to wait. Now the read, add and write happen together without interruption.",
    "go": [
     [
      "t1>lock: lock()"
@@ -68,7 +68,7 @@ registerFlows("java-concurrency", {
   },
   {
    "t": "B goes next",
-   "s": "A releases the lock, B takes it and sees the fresh value. No update is lost.",
+   "s": "A finishes and releases the lock. B takes it and reads the fresh value, 7, then writes 8. Nothing is lost, at the cost of B waiting for a moment.",
    "go": [
     [
      "t2>lock: lock()"
@@ -85,7 +85,7 @@ registerFlows("java-concurrency", {
   {
    "t": "Or skip the lock",
    "tag": "idea",
-   "s": "For a simple counter, `AtomicInteger.incrementAndGet()` does the read-add-write as one CPU instruction (compare-and-swap). No waiting, no lock.",
+   "s": "For a simple counter, `AtomicInteger.incrementAndGet()` does the read, add and write as one hardware operation called compare-and-swap. No thread ever waits for a lock, which makes it faster under contention.",
    "k": "If shared data changes, either lock it, make it atomic, or don't share it."
   }
  ]

@@ -152,7 +152,7 @@ appendTopic("coding-stack-queue", [
 <tr><td><code>StringBuilder</code>, not <code>+</code></td><td>Repeated string concatenation is quadratic</td></tr>
 </table>
 <p><strong>The recursive version</strong> is just as good, and some people find it clearer: a function that decodes until it reaches <code>]</code>, and returns the result plus the position where it stopped. The call stack does the job of your own stacks. Mention that your own stack cannot overflow on very deep nesting, while recursion can.</p>
-<p><strong>The same pattern solves:</strong> evaluating nested maths expressions, flattening nested lists, parsing JSON, and "remove the fewest brackets to make it valid".</p>`
+<p>The same pattern solves evaluating nested maths expressions, flattening nested lists, parsing JSON, and "remove the fewest brackets to make it valid".</p>`
 },
 {
   q: "Find the largest rectangle in a histogram with a monotonic stack",
@@ -197,6 +197,6 @@ appendTopic("coding-stack-queue", [
 <tr><td>Sentinel height 0 at the end</td><td>Forces every remaining bar to be popped and measured, with no separate clean-up loop</td></tr>
 <tr><td>Why O(n)</td><td>Each index is pushed once and popped once, however many times the inner loop runs in total</td></tr>
 </table>
-<p><strong>Where it leads:</strong> "biggest rectangle of 1s in a binary matrix" is this function called once per row, where each row's heights are the number of 1s stacked directly above. That is the usual follow-up, and spotting it is the point of the question.</p>`
+<p>It leads somewhere useful: "biggest rectangle of 1s in a binary matrix" is this function called once per row, where each row's heights are the number of 1s stacked directly above. That is the usual follow-up, and spotting it is the point of the question.</p>`
 }
 ]);

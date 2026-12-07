@@ -60,7 +60,7 @@ POST /graphql
 { "extensions": { "persistedQuery": { "sha256Hash": "a3f9..." } } }
 // The server rejects anything not in the manifest. Arbitrary queries become
 // impossible, request payloads shrink, and the queries are cacheable by hash.</code></pre>
-<p><strong>The permission point that is unique to GraphQL:</strong> there is no URL to guard. One query can move from a public object into a private one, so permission checks have to live in the <em>resolver</em>. Every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
+<p>One permission point is unique to GraphQL: there is no URL to guard. One query can move from a public object into a private one, so permission checks have to live in the <em>resolver</em>. Every field that returns sensitive data checks the caller, not just the entry point. Guarding only the top-level query is the most common GraphQL security bug.</p>
 <pre><code>@SchemaMapping(typeName = "Order")
 @PreAuthorize("#order.customerId == authentication.name or hasRole('ADMIN')")
 public PaymentDetails payment(Order order) { }
@@ -140,6 +140,6 @@ public class ErrorAdapter extends DataFetcherExceptionResolverAdapter {
 <tr><td>Never leak internal details</td><td>Same rule as REST: extensions are visible to the client</td></tr>
 <tr><td>Do not distinguish "not found" from "not permitted"</td><td>Otherwise the API confirms which records exist</td></tr>
 </table>
-<p><strong>You could say:</strong> "Partial responses really are useful: a dashboard shows what it can when one service is struggling. But they push extra work onto every client, which now has to handle a field being null for a reason. That is why I put expected failures in the type system and keep the errors array for things nobody planned for."</p>`
+<p>You could say: "Partial responses really are useful: a dashboard shows what it can when one service is struggling. But they push extra work onto every client, which now has to handle a field being null for a reason. That is why I put expected failures in the type system and keep the errors array for things nobody planned for."</p>`
 }
 ]);

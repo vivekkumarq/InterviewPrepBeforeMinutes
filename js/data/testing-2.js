@@ -34,8 +34,8 @@ SoftAssertions.assertSoftly(softly -&gt; {
     softly.assertThat(order.status()).isEqualTo(PAID);
     softly.assertThat(order.items()).hasSize(2);
 });</code></pre>
-<p><strong>Why it is worth adopting:</strong> the failure messages. AssertJ prints "expected size 3 but was 2, actual: [a, b]", where JUnit prints "expected true but was false", which tells you nothing and sends you to the debugger. Across a large suite, that difference adds up enormously.</p>
-<p><strong>Two features worth pointing out:</strong> <code>usingRecursiveComparison</code> replaces 15 field-by-field assertions, and does not need the class to implement <code>equals</code>. And <strong>soft assertions</strong> matter because a normal assertion stops the test at the first failure: you fix one thing, re-run, and find the next one, which is three runs instead of one.</p>
+<p>It is worth adopting for the failure messages. AssertJ prints "expected size 3 but was 2, actual: [a, b]", where JUnit prints "expected true but was false", which tells you nothing and sends you to the debugger. Across a large suite, that difference adds up enormously.</p>
+<p>Two features are worth pointing out: <code>usingRecursiveComparison</code> replaces 15 field-by-field assertions, and does not need the class to implement <code>equals</code>. And <strong>soft assertions</strong> matter because a normal assertion stops the test at the first failure: you fix one thing, re-run, and find the next one, which is three runs instead of one.</p>
 <p>The <code>isEqualByComparingTo</code> detail is a real trap: <code>assertThat(new BigDecimal("1.0")).isEqualTo(new BigDecimal("1.00"))</code> <em>fails</em>, because <code>BigDecimal.equals</code> also compares the number of decimal places. Use <code>isEqualByComparingTo</code> for money.</p>`
 },
 {
@@ -66,9 +66,9 @@ void appliesDiscountToLargeOrders() {
     var order = anOrder().withTotal("5000.00").build();      // status/items are irrelevant here
     assertThat(pricing.discountFor(order)).isEqualByComparingTo("500.00");
 }</code></pre>
-<p><strong>Why this matters more than it looks:</strong> a test should show <em>why</em> it passes. When a test fills in nine fields but only one affects the result, the reader cannot tell which one. A builder makes the important values stand out and hides everything else, so the test becomes documentation.</p>
-<p><strong>It also protects you from churn:</strong> adding a required field to <code>Order</code> means changing one builder, not 200 test files. That one property is what keeps a large suite maintainable.</p>
-<p><strong>Related practices:</strong> the Object Mother pattern (<code>Orders.paidOrder()</code>) for a few named standard fixtures; a unique value for each build (the counter above), so tests running in parallel never clash on a unique constraint; and for records, a generated <code>toBuilder()</code> or a wither. Avoid shared, changeable fixtures in a <code>@BeforeEach</code> field, because they tie tests to each other again.</p>`
+<p>This matters more than it looks: a test should show <em>why</em> it passes. When a test fills in nine fields but only one affects the result, the reader cannot tell which one. A builder makes the important values stand out and hides everything else, so the test becomes documentation.</p>
+<p>It also protects you from churn: adding a required field to <code>Order</code> means changing one builder, not 200 test files. That one property is what keeps a large suite maintainable.</p>
+<p>Related practices include the Object Mother pattern (<code>Orders.paidOrder()</code>) for a few named standard fixtures; a unique value for each build (the counter above), so tests running in parallel never clash on a unique constraint; and for records, a generated <code>toBuilder()</code> or a wither. Avoid shared, changeable fixtures in a <code>@BeforeEach</code> field, because they tie tests to each other again.</p>`
 },
 {
   q: "How do you test exception handling and edge cases properly?",
@@ -89,7 +89,7 @@ void throwsWhenStockIsInsufficient() {
     then(paymentClient).shouldHaveNoInteractions();           // nothing was charged
     then(orderRepo).should(never()).save(any());              // nothing was persisted
 }</code></pre>
-<p><strong>The part most people miss:</strong> checking the exception type is not enough. Check that the failure left the system in a correct state: nothing half-written, no external call made, no event published. That is what the real bug would be.</p>
+<p>The part most people miss is that checking the exception type is not enough. Check that the failure left the system in a correct state: nothing half-written, no external call made, no event published. That is what the real bug would be.</p>
 <p><strong>A checklist of edge cases:</strong></p>
 <ul>
 <li><strong>Boundaries</strong>: 0, 1, n−1, n, n+1, the maximum value, overflow.</li>
@@ -106,7 +106,7 @@ void throwsWhenStockIsInsufficient() {
 void rejectsBlankReference(String ref) {
     assertThatThrownBy(() -&gt; new Order(ref)).isInstanceOf(IllegalArgumentException.class);
 }</code></pre>
-<p><strong>Also test that you do not catch too much:</strong> a test checking that a <code>RuntimeException</code> is passed on, instead of being swallowed into a generic error, is really valuable, because swallowed exceptions are invisible in code review and deadly in production.</p>`
+<p>Also test that you do not catch too much: a test checking that a <code>RuntimeException</code> is passed on, instead of being swallowed into a generic error, is really valuable, because swallowed exceptions are invisible in code review and deadly in production.</p>`
 },
 {
   q: "What is mutation testing and is it worth using?",
@@ -129,14 +129,14 @@ if (true)                                    applyDiscount();   // condition rem
   &lt;/configuration&gt;
 &lt;/plugin&gt;
 mvn org.pitest:pitest-maven:mutationCoverage</code></pre>
-<p><strong>Why it is a better measure than line coverage:</strong> a test with no assertions gives 100% line coverage and kills no mutants. Coverage measures which lines <em>ran</em>; the mutation score measures which behaviours are really <em>asserted</em>. It is the difference between "the test touched this code" and "the test would notice if this code broke".</p>
+<p>It is a better measure than line coverage, because a test with no assertions gives 100% line coverage and kills no mutants. Coverage measures which lines <em>ran</em>; the mutation score measures which behaviours are really <em>asserted</em>. It is the difference between "the test touched this code" and "the test would notice if this code broke".</p>
 <p><strong>Is it worth it?</strong> Yes, but only in the right places:</p>
 <ul>
 <li><strong>Run it on business-critical logic</strong> (pricing, tax, eligibility rules, state machines), not on the whole codebase.</li>
 <li><strong>It is slow</strong>, because it runs the test suite once for each mutant. Limit it to specific packages, and run it nightly instead of on every commit.</li>
 <li><strong>Expect equivalent mutants</strong>: some changes do not alter any visible behaviour and can never be killed, so 100% is not a realistic target.</li>
 </ul>
-<p><strong>How I would put it in an interview:</strong> "I would not require it across the whole codebase, but running PIT once on a critical module is very revealing. It usually shows that boundary conditions and error paths are run but not checked, which is exactly where the bugs are."</p>`
+<p>In an interview I would put it like this: "I would not require it across the whole codebase, but running PIT once on a critical module is very revealing. It usually shows that boundary conditions and error paths are run but not checked, which is exactly where the bugs are."</p>`
 },
 {
   q: "How do you test a Spring Boot application's database layer properly?",
@@ -179,7 +179,7 @@ class OrderRepositoryTest {
 <li><strong>The real database, not H2.</strong> H2's PostgreSQL mode differs on JSONB, arrays, <code>ON CONFLICT</code>, locking and type conversion. A test that passes on H2 and fails in production is the worst possible outcome.</li>
 <li><strong>Test constraints and migrations too</strong>: unique constraints, foreign keys and check constraints are part of what keeps data correct, and Flyway migrations should run in the test, so the schema drifting from the code gets caught.</li>
 </ol>
-<p><strong>Also worth testing:</strong> the number of queries. Checking that an endpoint runs 3 queries rather than 300 (with datasource-proxy) is the regression test that catches N+1 problems before production, far more reliably than code review.</p>`
+<p>It is also worth testing the number of queries. Checking that an endpoint runs 3 queries rather than 300 (with datasource-proxy) is the regression test that catches N+1 problems before production, far more reliably than code review.</p>`
 },
 {
   q: "What is the difference between stubbing, verifying and argument matchers?",
@@ -264,6 +264,6 @@ Clock advanced = Clock.offset(fixed, Duration.ofDays(31));</code></pre>
     job.archiveOldOrders();                            // invoke directly — no waiting
     assertThat(repo.findArchived()).hasSize(3);
 }</code></pre>
-<p><strong>The wider principle worth stating:</strong> anything unpredictable (time, randomness, UUID generation, the environment) should be injected instead of called statically. That one habit turns a whole category of untestable code into ordinary unit tests, and it is the reason <code>Clock</code> exists in <code>java.time</code> at all.</p>`
+<p>The wider principle is that anything unpredictable (time, randomness, UUID generation, the environment) should be injected instead of called statically. That one habit turns a whole category of untestable code into ordinary unit tests, and it is the reason <code>Clock</code> exists in <code>java.time</code> at all.</p>`
 }
 ]);

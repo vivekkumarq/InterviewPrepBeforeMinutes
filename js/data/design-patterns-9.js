@@ -13,7 +13,7 @@ registerFlows("design-patterns", {
   {
    "t": "The if-else mess",
    "tag": "problem",
-   "s": "Delivery fees depend on the option the user picks. The first version is a long `if/else` that everyone edits and nobody trusts.",
+   "s": "Delivery fees depend on the option the user picks. The first version is a long `if/else` inside the checkout code. Everyone edits it, every edit risks breaking another rule, and nobody trusts it.",
    "add": "cart",
    "note": {
     "cart": "!if... else if..."
@@ -22,12 +22,12 @@ registerFlows("design-patterns", {
   {
    "t": "Pull each rule out",
    "tag": "idea",
-   "s": "Make a `FeeStrategy` interface with one method, `fee(cart)`. Each rule becomes its own small class.",
+   "s": "Make a `FeeStrategy` interface with one method, `fee(cart)`. Move each rule into its own small class: Standard, Express, and so on. Each class now does one job and can be tested alone.",
    "add": "std exp free"
   },
   {
    "t": "The calculator holds one strategy",
-   "s": "`FeeCalculator` is given a strategy and simply calls it. It never needs to know which one it has.",
+   "s": "`FeeCalculator` is handed one strategy and simply calls it with the cart. It never asks which strategy it has. All the decision-making about fees lives in the strategy classes.",
    "add": "ctx cart-ctx",
    "go": [
     [
@@ -37,7 +37,7 @@ registerFlows("design-patterns", {
   },
   {
    "t": "Swap at runtime",
-   "s": "User picks Express? Hand the calculator the Express strategy. Same call, different rule.",
+   "s": "The user picks Express, so you hand the calculator the Express strategy. The calling code is exactly the same, but the rule is different. You can swap strategies at runtime without any `if`.",
    "go": [
     [
      "ctx>exp: fee(cart)"
@@ -50,7 +50,7 @@ registerFlows("design-patterns", {
   {
    "t": "Add a rule without touching old code",
    "tag": "result",
-   "s": "A new *free over ₹499* offer is just one more class. The calculator and the other rules don't change, and each rule is easy to test alone.",
+   "s": "A new *free over ₹499* offer is just one more class. The calculator and the old rules do not change, so nothing that already works can break. This is the Open/Closed idea in practice.",
    "go": [
     [
      "ctx>free: fee(cart)"

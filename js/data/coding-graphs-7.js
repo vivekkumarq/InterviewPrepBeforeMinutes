@@ -15,12 +15,12 @@ registerFlows("coding-graphs", {
  "steps": [
   {
    "t": "The map",
-   "s": "Each room connects to a few others. Find the fewest moves from Start to Exit.",
+   "s": "Each room connects to a few others, and you want the fewest moves from Start to Exit. Think of the rooms as nodes and the doors as edges. Every move costs the same, which matters for choosing the algorithm.",
    "add": "s a b c e s-a s-b a-c b-e c-e"
   },
   {
    "t": "Ring 1",
-   "s": "BFS looks at everything 1 step away first: A and B. Mark them visited so you never go back.",
+   "s": "BFS looks at every room one step away first, here A and B. Mark them as visited the moment you add them to the queue, so you never walk back into them. That one rule keeps BFS from looping forever.",
    "go": [
     [
      "s>a: 1",
@@ -34,7 +34,7 @@ registerFlows("coding-graphs", {
   {
    "t": "Ring 2",
    "tag": "idea",
-   "s": "Now everything 2 steps away. From B you reach the Exit. Because BFS goes ring by ring, the first time you reach the Exit is the shortest way.",
+   "s": "Next come the rooms two steps away. From B you reach the Exit. Because BFS goes ring by ring, the first time it reaches the Exit is guaranteed to be by a shortest path.",
    "go": [
     [
      "a>c: 2",
@@ -51,7 +51,7 @@ registerFlows("coding-graphs", {
   {
    "t": "Why not DFS?",
    "tag": "problem",
-   "s": "DFS could wander Start → A → C → Exit and report 3 moves, which isn't the shortest.",
+   "s": "DFS dives as deep as it can before backing up. It might wander Start → A → C → Exit and report 3 moves, even though 2 was possible. DFS answers \"is there a path?\" well, but not \"what is the shortest?\".",
    "go": [
     [
      "s>a"
@@ -67,7 +67,7 @@ registerFlows("coding-graphs", {
   {
    "t": "The template",
    "tag": "result",
-   "s": "Queue, visited set, process level by level. The same code solves islands, rotting oranges and word ladder.",
+   "s": "The pattern is a queue, a visited set, and processing level by level. The same code solves counting islands, rotting oranges and word ladder. If edges have different weights, switch to Dijkstra.",
    "k": "Unweighted shortest path: BFS. Weighted: Dijkstra."
   }
  ]

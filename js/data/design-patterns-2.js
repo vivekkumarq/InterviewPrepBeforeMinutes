@@ -40,7 +40,7 @@ public class TokenBucketRateLimiter implements RateLimiter {
 <li><strong>Atomicity</strong>: <code>compute</code> holds the bucket's lock, so two requests for the same key at the same moment cannot both take the last token.</li>
 <li><strong>Eviction</strong>: this map grows forever. Limit it with an LRU or a TTL, or you have built a memory leak.</li>
 </ul>
-<p><strong>The follow-up to expect:</strong> "now make it work across ten instances." The answer is a shared store (Redis with a Lua script, so checking and taking a token stays atomic in one round trip), plus a decision about what happens when Redis is down: let requests through to stay available, or block them to stay protected.</p>`
+<p>Expect the follow-up: "now make it work across ten instances." The answer is a shared store (Redis with a Lua script, so checking and taking a token stays atomic in one round trip), plus a decision about what happens when Redis is down: let requests through to stay available, or block them to stay protected.</p>`
 },
 {
   q: "Design a notification service with multiple channels (LLD)",
@@ -86,8 +86,8 @@ public class RetryingChannel implements NotificationChannel {
         return retryTemplate.execute(ctx -&gt; delegate.send(n));
     }
 }</code></pre>
-<p><strong>Patterns used, and why:</strong> <strong>Strategy</strong> for channels (adding WhatsApp is a new class and nothing else changes), a <strong>Factory/registry</strong> to look channels up, <strong>Decorator</strong> for retries, circuit breaking and metrics, <strong>Template Method</strong> for the "render, then send" outline, and <strong>Observer</strong> for delivery status events.</p>
-<p><strong>The design points that make a good answer:</strong> never call a third-party provider inside the request's transaction. Put the message on a queue and let workers deliver it. Remove duplicates, so a retry further up does not send five emails. Check user preferences and quiet hours <em>in one central place</em>, not in every producer, or you cannot enforce the rules. And hide the provider behind the channel, so a vendor outage is a config change instead of an incident.</p>`
+<p>The patterns here each earn their place: <strong>Strategy</strong> for channels (adding WhatsApp is a new class and nothing else changes), a <strong>Factory/registry</strong> to look channels up, <strong>Decorator</strong> for retries, circuit breaking and metrics, <strong>Template Method</strong> for the "render, then send" outline, and <strong>Observer</strong> for delivery status events.</p>
+<p>A good answer makes a few design points. First, never call a third-party provider inside the request's transaction. Put the message on a queue and let workers deliver it. Remove duplicates, so a retry further up does not send five emails. Check user preferences and quiet hours <em>in one central place</em>, not in every producer, or you cannot enforce the rules. And hide the provider behind the channel, so a vendor outage is a config change instead of an incident.</p>`
 },
 {
   q: "What is the Adapter pattern and how do you use it for third-party integrations?",
@@ -172,8 +172,8 @@ class StripePaymentGateway implements PaymentGateway {
     private void addFirst(Node&lt;K,V&gt; n)    { n.next = head.next; n.prev = head;
                                             head.next.prev = n; head.next = n; }
 }</code></pre>
-<p><strong>Points that earn marks:</strong> the dummy head and tail nodes remove every null check when relinking pointers, which is the most common source of bugs in this problem. Remembering to remove the evicted key from the <em>map</em> as well as from the list is the second. And the list has to be doubly linked, because removing a node in O(1) needs the node before it.</p>
-<p><strong>Follow-ups:</strong> thread safety (wrap it in a lock, or use <code>ConcurrentHashMap</code> plus a concurrent structure for the order, which is really hard, and why real implementations use sampling), TTL support, and the practical answer: <code>LinkedHashMap</code> with <code>accessOrder=true</code> and <code>removeEldestEntry</code> gives you this in six lines, and <strong>Caffeine</strong> is what you would actually use in production.</p>`
+<p>A few details earn marks. For one, the dummy head and tail nodes remove every null check when relinking pointers, which is the most common source of bugs in this problem. Remembering to remove the evicted key from the <em>map</em> as well as from the list is the second. And the list has to be doubly linked, because removing a node in O(1) needs the node before it.</p>
+<p>Likely follow-ups are thread safety (wrap it in a lock, or use <code>ConcurrentHashMap</code> plus a concurrent structure for the order, which is really hard, and why real implementations use sampling), TTL support, and the practical answer: <code>LinkedHashMap</code> with <code>accessOrder=true</code> and <code>removeEldestEntry</code> gives you this in six lines, and <strong>Caffeine</strong> is what you would actually use in production.</p>`
 },
 {
   q: "What is the Specification pattern and when is it useful?",
@@ -201,8 +201,8 @@ class InGoodStanding implements Specification&lt;Customer&gt; {
 
 var eligibleForCredit = new PremiumCustomer().and(new InGoodStanding());
 if (eligibleForCredit.isSatisfiedBy(customer)) { ... }</code></pre>
-<p><strong>Why this is more than a fancy predicate:</strong> the rule gets a <em>name</em> from the business, it lives in one place, it can be unit-tested on its own, and it can be combined with others without changing it. When the definition of "premium" changes, you change one class, not the seven services that each wrote the check slightly differently.</p>
-<p><strong>The version you have probably used:</strong> Spring Data's <code>Specification</code> applies the same idea to queries. It turns the combined rule into a JPA Criteria predicate, so the same way of combining rules builds dynamic SQL for a search screen:</p>
+<p>This is more than a fancy predicate, because the rule gets a <em>name</em> from the business, it lives in one place, it can be unit-tested on its own, and it can be combined with others without changing it. When the definition of "premium" changes, you change one class, not the seven services that each wrote the check slightly differently.</p>
+<p>You have probably used a version of this already: Spring Data's <code>Specification</code> applies the same idea to queries. It turns the combined rule into a JPA Criteria predicate, so the same way of combining rules builds dynamic SQL for a search screen:</p>
 <pre><code>public static Specification&lt;Order&gt; hasStatus(OrderStatus s) {
     return (root, q, cb) -&gt; s == null ? null : cb.equal(root.get("status"), s);
 }
@@ -259,7 +259,7 @@ WHERE id = (SELECT id FROM parking_spot
             ORDER BY level, id
             LIMIT 1 FOR UPDATE SKIP LOCKED)      -- SKIP LOCKED avoids contention
 RETURNING id;</code></pre>
-<p><strong>The details interviewers dig into:</strong> money as <code>BigDecimal</code> or in the smallest unit (like cents), with rounding made explicit (<code>Math.ceil</code> on billable hours is a business decision, so say so). A grace period and a daily maximum, because real car parks have them. <code>FOR UPDATE SKIP LOCKED</code>, so spot assignments happening at the same time do not wait in line behind each other. And a background sweeper, because a reservation that is never confirmed must give the spot back, or the car park slowly fills up with reservations nobody is using.</p>`
+<p>Interviewers usually dig into the details: money as <code>BigDecimal</code> or in the smallest unit (like cents), with rounding made explicit (<code>Math.ceil</code> on billable hours is a business decision, so say so). A grace period and a daily maximum, because real car parks have them. <code>FOR UPDATE SKIP LOCKED</code>, so spot assignments happening at the same time do not wait in line behind each other. And a background sweeper, because a reservation that is never confirmed must give the spot back, or the car park slowly fills up with reservations nobody is using.</p>`
 },
 {
   q: "What is the Null Object pattern and other ways to avoid null checks?",
@@ -290,7 +290,7 @@ auditLogger.record("ORDER_PLACED", order);</code></pre>
 <li><strong>Records and immutability</strong>: check once in the compact constructor, and the object can never be half-null.</li>
 <li><strong>Bean validation at the API edge</strong>: <code>@NotNull</code> on request DTOs, so nulls never get into the system.</li>
 </ul>
-<p><strong>You could say:</strong> "The goal is not to check for null everywhere. It is to design things so null cannot happen. Null checks scattered through business logic are a sign that the edges are not checking their input. I push checks to the edges and keep the core working with objects that are always valid."</p>
+<p>You could say: "The goal is not to check for null everywhere. It is to design things so null cannot happen. Null checks scattered through business logic are a sign that the edges are not checking their input. I push checks to the edges and keep the core working with objects that are always valid."</p>
 <p>Also note: Java 14's helpful NullPointerException messages make the nulls that remain much easier to track down, because they name the exact expression that was null.</p>`
 }
 ]);

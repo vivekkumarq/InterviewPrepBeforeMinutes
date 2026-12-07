@@ -120,7 +120,7 @@ Scale:          read-dominated by orders of magnitude — 1 upload per ~1M views
 // The general principle: at video scale, the design problem is not compute or
 // database — it is moving bytes as close to the user as possible. Everything
 // else is secondary.</code></pre>
-<p><strong>You could say:</strong> "This is really two systems. Upload and transcoding is a background batch pipeline, where speed does not matter and cost does. Playback is a CDN problem, where speed is everything and the origin should almost never be touched. I would design them separately and connect them with an event." Saying that split early gives the rest of the discussion its structure.</p>`
+<p>You could say: "This is really two systems. Upload and transcoding is a background batch pipeline, where speed does not matter and cost does. Playback is a CDN problem, where speed is everything and the origin should almost never be touched. I would design them separately and connect them with an event." Saying that split early gives the rest of the discussion its structure.</p>`
 },
 {
   q: "Design a real-time leaderboard for 100 million players",
@@ -168,6 +168,6 @@ game server -> Kafka "score.submitted"
 // Kafka in the middle buys you replay, backpressure, and a rebuild path for
 // Redis. Without it, a Redis failure means reconstructing 100M ranks from
 // the database under load.</code></pre>
-<p><strong>A good way to put it:</strong> "The expensive requirement is an exact, live rank for every one of 100 million players, not the top 10. I would check whether players below the top few thousand need an exact rank, or just a percentile. An estimate from score histograms is many times cheaper, and in most products nobody notices." Finding a requirement that can be relaxed is the strongest move you can make in a design round.</p>`
+<p>You could put it like this: "The expensive requirement is an exact, live rank for every one of 100 million players, not the top 10. I would check whether players below the top few thousand need an exact rank, or just a percentile. An estimate from score histograms is many times cheaper, and in most products nobody notices." Finding a requirement that can be relaxed is the strongest move you can make in a design round.</p>`
 }
 ]);

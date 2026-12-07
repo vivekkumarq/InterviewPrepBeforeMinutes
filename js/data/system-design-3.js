@@ -71,7 +71,7 @@ public interface PushProvider { DeliveryResult send(PushMessage m); }
   q: "How would you design a system to handle a flash sale or ticket booking?",
   level: "advanced", hot: true, tags: ["design-question", "consistency"],
   companies: ["Flipkart", "Amazon", "BookMyShow", "Paytm", "Myntra", "IRCTC"],
-  a: `<p><strong>The defining problem:</strong> 500,000 users fighting over 1,000 items in the first second. Everything else follows from that ratio.</p>
+  a: `<p>The defining problem is 500,000 users fighting over 1,000 items in the first second. Everything else follows from that ratio.</p>
 <pre><code>// LAYER 1 — shed load BEFORE it reaches your services
 CDN + static page for the sale itself
 Waiting room / virtual queue: admit N users per second, hold the rest
@@ -111,7 +111,7 @@ Redis reservation succeeds -&gt; publish to Kafka -&gt; order service persists a
 <p><strong>The database-only option</strong>, for smaller scale, is one atomic statement. No locks, and no race:</p>
 <pre><code>UPDATE inventory SET stock = stock - 1
 WHERE sku = :sku AND stock &gt; 0;          -- 0 rows updated = sold out</code></pre>
-<p><strong>Points that show experience:</strong> never <code>SELECT</code> and then <code>UPDATE</code>, because that is a check-then-act race. Overselling is far worse than underselling, so lean towards being strict. And make the "sold out" response <em>fast and cacheable</em>: once stock reaches zero, 499,000 users should get a cached answer from the edge without touching Redis at all.</p>`
+<p>A few points show experience. First, never <code>SELECT</code> and then <code>UPDATE</code>, because that is a check-then-act race. Overselling is far worse than underselling, so lean towards being strict. And make the "sold out" response <em>fast and cacheable</em>: once stock reaches zero, 499,000 users should get a cached answer from the edge without touching Redis at all.</p>`
 },
 {
   q: "What is the difference between vertical and horizontal partitioning, and when do you use each?",
@@ -201,9 +201,9 @@ stripe.paymentIntents().create(params, RequestOptions.builder()
 <tr><td><code>DELETE WHERE id = ?</code></td><td>✔ already gone is fine</td></tr>
 <tr><td>Send an email</td><td>✘ needs an explicit dedupe record</td></tr>
 </table>
-<p><strong>The design rule:</strong> prefer setting an <em>absolute</em> value over applying a change, wherever the business allows it. "Set the balance to X" is safe to retry; "subtract 100" is not. Where a change is unavoidable (a ledger), a unique constraint on a business reference does the job instead.</p>
-<p><strong>Two operational details:</strong> store a hash of the request next to the key, so the same key with a <em>different</em> body is rejected instead of quietly replaying the wrong response; and give the dedupe records a TTL that matches your longest retry window, or that table becomes the biggest in the database.</p>
-<p><strong>A good way to put it:</strong> "Idempotency is not a feature you add to one endpoint. The whole system needs it, because at-least-once is the only delivery guarantee you can really build on."</p>`
+<p>The design rule is to prefer setting an <em>absolute</em> value over applying a change, wherever the business allows it. "Set the balance to X" is safe to retry; "subtract 100" is not. Where a change is unavoidable (a ledger), a unique constraint on a business reference does the job instead.</p>
+<p>Two operational details matter. First, store a hash of the request next to the key, so the same key with a <em>different</em> body is rejected instead of quietly replaying the wrong response; and give the dedupe records a TTL that matches your longest retry window, or that table becomes the biggest in the database.</p>
+<p>You could put it like this: "Idempotency is not a feature you add to one endpoint. The whole system needs it, because at-least-once is the only delivery guarantee you can really build on."</p>`
 },
 {
   q: "How do you design a multi-region system, and what breaks?",
@@ -228,7 +228,7 @@ GeoDNS / Anycast -&gt; nearest region -&gt; if not the home region, PROXY to it 
 <li><strong>Split brain.</strong> If regions cannot see each other, both may think they are the primary. You need a quorum or an outside referee.</li>
 <li><strong>Cost.</strong> Moving data between regions is expensive, and often the biggest surprise on the bill.</li>
 </ol>
-<p><strong>The practical recommendation:</strong> "Start with several <em>availability zones</em> in one region. That covers the vast majority of real failures, at a fraction of the complexity. Go multi-region when you have a real requirement: laws about where data lives, a latency target for users far away, or a disaster-recovery time that one region cannot meet. Then give each region ownership of its own users, instead of letting every region write everything, because resolving conflicts is the part that never stops costing you."</p>
+<p>My practical recommendation: "Start with several <em>availability zones</em> in one region. That covers the vast majority of real failures, at a fraction of the complexity. Go multi-region when you have a real requirement: laws about where data lives, a latency target for users far away, or a disaster-recovery time that one region cannot meet. Then give each region ownership of its own users, instead of letting every region write everything, because resolving conflicts is the part that never stops costing you."</p>
 <p><strong>Define RPO and RTO clearly</strong>: how much data you may lose, and how long recovery may take. Those two numbers shape the architecture more than any preference does.</p>`
 }
 ]);

@@ -171,7 +171,7 @@ static void flattenRec(TreeNode n) {
 <tr><td>Flatten (iterative)</td><td>Left subtree's last node connects to the right subtree</td><td>Forgetting <code>cur.left = null</code>, leaving a tree that is not a list</td></tr>
 <tr><td>Flatten (recursive)</td><td>Build the list backwards, so "next" is already known</td><td>Processing left before right, which links in the wrong order</td></tr>
 </table>
-<p><strong>Related:</strong> a sorted <em>linked list</em> to a BST (find the middle with slow and fast pointers, or build the tree during an in-order walk of the list for O(n)), and turning a BST into a sorted doubly linked list (in-order with a <code>prev</code> pointer, just like the recursive flatten).</p>`
+<p>A related problem: a sorted <em>linked list</em> to a BST (find the middle with slow and fast pointers, or build the tree during an in-order walk of the list for O(n)), and turning a BST into a sorted doubly linked list (in-order with a <code>prev</code> pointer, just like the recursive flatten).</p>`
 },
 {
   q: "Print the boundary of a binary tree anticlockwise",

@@ -45,8 +45,8 @@ build -> image:$SHA -> deploy staging -> deploy prod    # one image, three deplo
 
 # Tag by commit SHA, never by "latest" — latest is not a version, it is a
 # race condition with a friendly name.</code></pre>
-<p><strong>The habits that matter more than the tool:</strong> the pipeline must be <strong>green on main all the time</strong>, because a build that stays red teaches everyone to ignore it. A flaky test is a bug: quarantine it with a ticket, and never retry it until it passes. And if you deploy with GitOps, CI should not need any cluster credentials, because the agent pulls changes instead of CI pushing them.</p>
-<p><strong>You could say:</strong> "I treat build time like a product metric, because it sets how fast the team gets feedback. Once it passes about ten minutes, people stop waiting for it and move on to other work, and most of the value of CI is lost. So I give each stage a time budget and cache as much as I can."</p>`
+<p>Habits matter more than the tool: the pipeline must be <strong>green on main all the time</strong>, because a build that stays red teaches everyone to ignore it. A flaky test is a bug: quarantine it with a ticket, and never retry it until it passes. And if you deploy with GitOps, CI should not need any cluster credentials, because the agent pulls changes instead of CI pushing them.</p>
+<p>You could say: "I treat build time like a product metric, because it sets how fast the team gets feedback. Once it passes about ten minutes, people stop waiting for it and move on to other work, and most of the value of CI is lost. So I give each stage a time budget and cache as much as I can."</p>`
 },
 {
   q: "How do you handle a bad deploy in production?",
@@ -87,7 +87,7 @@ git revert &lt;sha&gt; &amp;&amp; git push                     # the GitOps roll
 // release N+1: read new, still write both        <- safe to roll back to N
 // release N+2: stop writing old
 // release N+3: drop the column</code></pre>
-<p><strong>Say plainly how you run the postmortem:</strong> without blame, and focused on the system instead of the person. "Someone pushed a bad config" is not a root cause. The questions are why the config could reach production without being checked, why the canary did not catch it, and why the alert fired after customers noticed instead of before. Actions that only say "be more careful" are not real actions.</p>
+<p>Say plainly how you run the postmortem: without blame, and focused on the system instead of the person. "Someone pushed a bad config" is not a root cause. The questions are why the config could reach production without being checked, why the canary did not catch it, and why the alert fired after customers noticed instead of before. Actions that only say "be more careful" are not real actions.</p>
 <p><strong>And the number that matters:</strong> teams try hard never to fail, but MTTR, how quickly you recover, is the more useful target. Quick, boring, practised rollbacks are what make frequent deploys safe, and that is the real argument for deploying often instead of rarely.</p>`
 }
 ]);

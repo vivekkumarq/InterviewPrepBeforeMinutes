@@ -64,7 +64,7 @@ class Holder {
 //
 // The simpler answer in real code: a static holder class, or an enum.
 // Say that too — recognising when NOT to write the clever version counts.</code></pre>
-<p><strong>A good way to put it:</strong> "Without a happens-before link there is no guarantee at all: not a weak one, and not a late one. The JMM is a <em>set of rules about which reorderings are allowed</em>, and it exists because CPUs and compilers have to reorder things to be fast. My job is to put barriers wherever correctness really depends on the order."</p>`
+<p>You could put it like this: "Without a happens-before link there is no guarantee at all: not a weak one, and not a late one. The JMM is a <em>set of rules about which reorderings are allowed</em>, and it exists because CPUs and compilers have to reorder things to be fast. My job is to put barriers wherever correctness really depends on the order."</p>`
 },
 {
   q: "CompletableFuture: composing async work without blocking",
@@ -121,7 +121,7 @@ CompletableFuture.supplyAsync(this::callDb, io);
 CompletableFuture.supplyAsync(() -&gt; inventory.check(sku), io)
     .completeOnTimeout(Stock.UNKNOWN, 300, TimeUnit.MILLISECONDS)
     .exceptionally(ex -&gt; { log.warn("inventory down", ex); return Stock.UNKNOWN; });</code></pre>
-<p><strong>For Java 21, say this:</strong> "Virtual threads plus structured concurrency cover most of what I used <code>CompletableFuture</code> for, and the code reads like ordinary blocking calls, one after another. I would still use <code>CompletableFuture</code> for callback-style chaining, and when working with existing async APIs." Knowing when a tool has been replaced is worth as much as knowing the tool.</p>`
+<p>For Java 21, you could say: "Virtual threads plus structured concurrency cover most of what I used <code>CompletableFuture</code> for, and the code reads like ordinary blocking calls, one after another. I would still use <code>CompletableFuture</code> for callback-style chaining, and when working with existing async APIs." Knowing when a tool has been replaced is worth as much as knowing the tool.</p>`
 },
 {
   q: "Deadlock, livelock and starvation: causes, detection and prevention",

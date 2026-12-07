@@ -12,7 +12,7 @@ appendTopic("coding-dp", [
 <tr><td>Choices at each step that affect later steps</td><td>DP, not greedy</td></tr>
 <tr><td>Brute force is exponential and <b>recomputes</b> the same subproblem</td><td><strong>DP: this is the actual test</strong></td></tr>
 </table>
-<p><strong>The question that tells them apart:</strong> does the best choice right now stay the best choice later? If yes, use greedy. If a choice now can make a later choice worse, you need DP. Coins [1,3,4] for an amount of 6 is the standard example: greedy takes 4+1+1, but the best answer is 3+3.</p>
+<p>One question tells them apart: does the best choice right now stay the best choice later? If yes, use greedy. If a choice now can make a later choice worse, you need DP. Coins [1,3,4] for an amount of 6 is the standard example: greedy takes 4+1+1, but the best answer is 3+3.</p>
 <table>
 <tr><th>State shape</th><th>Meaning</th><th>Problems</th></tr>
 <tr><td><code>dp[i]</code></td><td>Answer considering the first i items</td><td>Stairs, house robber, LIS, decode ways</td></tr>
@@ -99,7 +99,7 @@ for (int i = n - 1; i >= 0; i--) {
 <tr><td>Burst balloons</td><td>Interval DP: think about the <strong>last</strong> balloon burst, not the first</td></tr>
 <tr><td>Matrix chain multiplication</td><td>Interval DP over split points</td></tr>
 </table>
-<p><strong>Worth naming:</strong> Manacher's algorithm finds the longest palindromic substring in <strong>O(n)</strong> by reusing what it already knows about the mirror image around a centre. Nobody expects you to write it under pressure, but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the limits force it" shows the right level of awareness.</p>`
+<p>It is worth naming manacher's algorithm finds the longest palindromic substring in <strong>O(n)</strong> by reusing what it already knows about the mirror image around a centre. Nobody expects you to write it under pressure, but saying "there's an O(n) solution, Manacher's, though I'd write the O(n²) expansion here unless the limits force it" shows the right level of awareness.</p>`
 },
 {
   q: "Bitmask DP and when exponential is the intended answer",
@@ -152,6 +152,6 @@ for (int mask = 1; mask < (1 << n); mask++)
 // Split into two halves, enumerate 2^(n/2) subsets of each (~65k for n=32),
 // sort one half, binary search for the complement.
 // Turns O(2^n) into O(2^(n/2) · n). Subset-sum on n=40 becomes feasible.</code></pre>
-<p><strong>You could say:</strong> "2ⁿ looks scary, but n ≤ 20 in the limits is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n!, and that the memory is 2ⁿ·n ints. At n=20 that is about 80 MB, which is usually the real limit."</p>`
+<p>You could say: "2ⁿ looks scary, but n ≤ 20 in the limits is the problem telling me exponential is expected. What matters is that it is 2ⁿ and not n!, and that the memory is 2ⁿ·n ints. At n=20 that is about 80 MB, which is usually the real limit."</p>`
 }
 ]);

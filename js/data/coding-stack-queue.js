@@ -43,7 +43,7 @@ registerTopic("coding-stack-queue", [
 <tr><td><code>""</code></td><td>true</td><td>Empty input</td></tr>
 <tr><td><code>"a(b)c"</code></td><td>true</td><td>Non-bracket characters</td></tr>
 </table>
-<p><strong>Why a counter does not work:</strong> with one kind of bracket, counting up and down is enough. With three kinds, <code>"([)]"</code> has balanced counts but the nesting is wrong. That case is why the problem needs a stack, and naming it without being asked is the strongest thing you can say here.</p>
+<p>A counter does not work because with one kind of bracket, counting up and down is enough. With three kinds, <code>"([)]"</code> has balanced counts but the nesting is wrong. That case is why the problem needs a stack, and naming it without being asked is the strongest thing you can say here.</p>
 <pre><code>// Follow-up: LONGEST valid parentheses substring, O(n)
 public int longestValidParentheses(String s) {
     Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
@@ -59,7 +59,7 @@ public int longestValidParentheses(String s) {
     }
     return best;
 }</code></pre>
-<p><strong>A Java note worth making:</strong> use <code>ArrayDeque</code>, not <code>Stack</code>. <code>Stack</code> extends <code>Vector</code>, so every operation is synchronised for no benefit, and it iterates from bottom to top, the opposite of what a stack should do.</p>`
+<p>A Java note is worth making: use <code>ArrayDeque</code>, not <code>Stack</code>. <code>Stack</code> extends <code>Vector</code>, so every operation is synchronised for no benefit, and it iterates from bottom to top, the opposite of what a stack should do.</p>`
 },
 {
   q: "Design a stack that returns the minimum in O(1)",
@@ -200,7 +200,7 @@ public int largestRectangleArea(int[] h) {
 }
 // Every bar, when popped, knows its full extent: bounded on the right by i
 // and on the left by whatever is now on top of the stack.</code></pre>
-<p><strong>The complexity argument to give out loud:</strong> "The <code>while</code> inside the loop makes it look quadratic, but each position is pushed once and popped once over the whole run, so the total work is O(n). That averaging-out argument is the same one behind the sliding-window and two-pointer patterns."</p>`
+<p>Give the complexity argument out loud: "The <code>while</code> inside the loop makes it look quadratic, but each position is pushed once and popped once over the whole run, so the total work is O(n). That averaging-out argument is the same one behind the sliding-window and two-pointer patterns."</p>`
 },
 {
   q: "Sliding window maximum with a monotonic deque",
@@ -243,7 +243,7 @@ public int largestRectangleArea(int[] h) {
   <text class="dg-s" x="16" y="136">deque becomes just [5]; the front is popped only when it slides out of range</text>
 </svg>
 </figure>
-<p><strong>The rule, said plainly:</strong> the deque holds positions whose values go strictly down from front to back. The front is the current maximum. Anything smaller that arrived <em>earlier</em> is useless (the newcomer is both bigger and will stay in the window longer), so it can be thrown away for good.</p>
+<p>Said plainly, the rule is that the deque holds positions whose values go strictly down from front to back. The front is the current maximum. Anything smaller that arrived <em>earlier</em> is useless (the newcomer is both bigger and will stay in the window longer), so it can be thrown away for good.</p>
 <table>
 <tr><th>Approach</th><th>Time</th><th>Space</th></tr>
 <tr><td>Re-scan each window</td><td>O(n·k)</td><td>O(1)</td></tr>
@@ -269,7 +269,7 @@ public int shortestSubarray(int[] nums, int k) {
     }
     return best &lt;= n ? best : -1;
 }</code></pre>
-<p><strong>Two implementation notes:</strong> store <em>positions</em>, not values, or you cannot tell when an item has slid out of the window. And use <code>ArrayDeque</code> instead of <code>LinkedList</code>: it is built on a circular array, so it uses the CPU cache much better and does not create a new object for each node.</p>`
+<p>Two implementation notes: store <em>positions</em>, not values, or you cannot tell when an item has slid out of the window. And use <code>ArrayDeque</code> instead of <code>LinkedList</code>: it is built on a circular array, so it uses the CPU cache much better and does not create a new object for each node.</p>`
 },
 {
   q: "Implement a queue using stacks and a stack using queues",
@@ -326,7 +326,7 @@ class MyStack {
 }
 // Push is O(n), pop is O(1). Two queues can invert that trade-off —
 // ask which operation should be fast before choosing.</code></pre>
-<p><strong>The averaging argument, spelled out:</strong> a single <code>pop</code> can cost O(n) when it triggers a transfer. But each item moves from <code>in</code> to <code>out</code> <em>exactly once in its life</em>, so n pushes and n pops do O(n) work in total, which is O(1) per operation on average. Being able to tell "worst case O(n)" apart from "amortised O(1)" is what this question is really about.</p>
+<p>Here is the averaging argument, spelled out: a single <code>pop</code> can cost O(n) when it triggers a transfer. But each item moves from <code>in</code> to <code>out</code> <em>exactly once in its life</em>, so n pushes and n pops do O(n) work in total, which is O(1) per operation on average. Being able to tell "worst case O(n)" apart from "amortised O(1)" is what this question is really about.</p>
 <table>
 <tr><th>Design</th><th>push</th><th>pop</th><th>Use when</th></tr>
 <tr><td>Queue from 2 stacks (lazy transfer)</td><td>O(1)</td><td>Amortised O(1)</td><td>Always: this is the good one</td></tr>
@@ -359,7 +359,7 @@ public int evalRPN(String[] tokens) {
     }
     return stack.pop();
 }</code></pre>
-<p><strong>The bug this problem exists to catch:</strong> the second value popped is the <em>left</em> operand. Getting <code>a</code> and <code>b</code> the wrong way round still gives correct answers for <code>+</code> and <code>*</code>, so it passes half the tests and fails on subtraction and division. That is a really nasty kind of bug.</p>
+<p>This problem exists to catch one bug: the second value popped is the <em>left</em> operand. Getting <code>a</code> and <code>b</code> the wrong way round still gives correct answers for <code>+</code> and <code>*</code>, so it passes half the tests and fails on subtraction and division. That is a really nasty kind of bug.</p>
 <pre><code>// INFIX -> POSTFIX — the shunting-yard algorithm
 public String toPostfix(String infix) {
     Map&lt;Character, Integer&gt; prec = Map.of('+', 1, '-', 1, '*', 2, '/', 2, '^', 3);
@@ -401,8 +401,8 @@ public String toPostfix(String infix) {
 <tr><td>Postfix (RPN)</td><td><code>a b c * +</code></td><td>Nothing: one stack, one pass</td></tr>
 <tr><td>Prefix (Polish)</td><td><code>+ a * b c</code></td><td>Scan right to left, same stack</td></tr>
 </table>
-<p><strong>Why this is not just a museum piece:</strong> shunting-yard is how expression parsers, spreadsheet formula engines and query planners turn expressions people write into a tree they can evaluate. Postfix needs no brackets and no precedence table, which is exactly why the JVM's own bytecode is stack-based: <code>iadd</code> pops two values and pushes the result, the same model as this problem.</p>
-<p><strong>Edge cases to raise:</strong> numbers with several digits and negative numbers (reading one character at a time breaks), division by zero, unary minus, and brackets that do not match. Naming them before you write code is worth more than the code itself.</p>`
+<p>This is not just a museum piece: shunting-yard is how expression parsers, spreadsheet formula engines and query planners turn expressions people write into a tree they can evaluate. Postfix needs no brackets and no precedence table, which is exactly why the JVM's own bytecode is stack-based: <code>iadd</code> pops two values and pushes the result, the same model as this problem.</p>
+<p>Raise the edge cases: numbers with several digits and negative numbers (reading one character at a time breaks), division by zero, unary minus, and brackets that do not match. Naming them before you write code is worth more than the code itself.</p>`
 },
 {
   q: "Implement a circular queue and a min-heap from scratch",
@@ -493,6 +493,6 @@ class MinHeap {
 <tr><td>Build from n items</td><td><strong>O(n)</strong></td><td>O(n log n)</td><td>O(n log n)</td></tr>
 <tr><td>Search arbitrary</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
 </table>
-<p><strong>A surprising fact worth knowing:</strong> building a heap from n items is <strong>O(n)</strong>, not O(n log n). Sifting down from the middle of the array outwards means most nodes are near the leaves and hardly move. The sum <code>Σ n/2^h × h</code> adds up to about 2n. That is why <code>new PriorityQueue&lt;&gt;(collection)</code> is faster than n separate inserts, and it is a favourite follow-up.</p>`
+<p>A surprising fact is worth knowing: building a heap from n items is <strong>O(n)</strong>, not O(n log n). Sifting down from the middle of the array outwards means most nodes are near the leaves and hardly move. The sum <code>Σ n/2^h × h</code> adds up to about 2n. That is why <code>new PriorityQueue&lt;&gt;(collection)</code> is faster than n separate inserts, and it is a favourite follow-up.</p>`
 }
 ]);

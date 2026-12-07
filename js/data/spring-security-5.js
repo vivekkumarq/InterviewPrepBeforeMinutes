@@ -52,7 +52,7 @@ spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.com
 <tr><td>Symmetric or asymmetric?</td><td>RS256/ES256 for anything multi-service: services verify with the public key and cannot mint tokens.</td></tr>
 <tr><td>Should I use JWTs at all?</td><td>For a single-domain web app, a plain server session with an httpOnly cookie is simpler and revocable. JWTs earn their place for stateless, multi-service and cross-domain APIs.</td></tr>
 </table>
-<p><strong>You could say:</strong> "JWTs give up the ability to revoke in exchange for being stateless. If I need instant logout, I either keep the access token very short, or keep a small denylist in Redis, and at that point I should ask whether a session store would have been simpler all along."</p>`
+<p>You could say: "JWTs give up the ability to revoke in exchange for being stateless. If I need instant logout, I either keep the access token very short, or keep a small denylist in Redis, and at that point I should ask whether a session store would have been simpler all along."</p>`
 },
 {
   q: "How do you prevent SQL injection, XSS and CSRF in a Spring application?",
@@ -136,7 +136,7 @@ http.cors(c -&gt; c.configurationSource(request -&gt; {
 <tr><td>Sensitive data exposure</td><td>TLS everywhere, HSTS</td><td>Never log tokens, PII or full card numbers</td></tr>
 <tr><td>Vulnerable dependencies</td><td>OWASP dependency-check in CI</td><td>Renovate/Dependabot, weekly rebuilds</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "I would rather rely on the framework's defaults than on my own cleverness. Spring Security escapes output, sets security headers and turns on CSRF out of the box, so most vulnerabilities come from someone <em>switching that off</em> to make something work. When I switch off a protection, I write down why, and I check that the reason still holds."</p>`
+<p>You could put it like this: "I would rather rely on the framework's defaults than on my own cleverness. Spring Security escapes output, sets security headers and turns on CSRF out of the box, so most vulnerabilities come from someone <em>switching that off</em> to make something work. When I switch off a protection, I write down why, and I check that the reason still holds."</p>`
 },
 {
   q: "How does method-level security work, and how do you implement multi-tenant authorization?",

@@ -80,7 +80,7 @@ readinessProbe:                     # "can it serve traffic" — may check depen
 <tr><td>Over the limit</td><td><strong>Throttled</strong>: slow, but alive</td><td><strong>OOMKilled</strong>: killed immediately</td></tr>
 <tr><td>Node under pressure</td><td>Shared proportionally to requests</td><td>kubelet <strong>evicts pods</strong> by QoS class</td></tr>
 </table>
-<p><strong>The difference between them is the whole answer:</strong> CPU can be squeezed, so going over a limit only slows you down. Memory cannot, so going over is fatal. That leads to a specific recommendation many teams get wrong:</p>
+<p>The difference between them is the whole answer. CPU can be squeezed, so going over a limit only slows you down. Memory cannot, so going over is fatal. That leads to a specific recommendation many teams get wrong:</p>
 <ul>
 <li><strong>Always set a memory limit, and make memory requests equal to limits.</strong> This makes eviction predictable.</li>
 <li><strong>Think about leaving out the CPU limit</strong> for services where latency matters. CPU throttling works in 100 ms slices, so a service well under its average limit can still be throttled hard during bursts, which shows up as unexplained p99 latency. Set a request (which guarantees a share) and let it burst.</li>
@@ -91,7 +91,7 @@ container_cpu_cfs_throttled_seconds_total
 # Are requests set anywhere near reality?
 kubectl top pods --sort-by=memory
 kubectl describe node &lt;node&gt; | grep -A8 "Allocated resources"</code></pre>
-<p><strong>The JVM footnote interviewers like:</strong> before Java 10, the JVM read the host's memory instead of the container's limit, sized a huge heap, and was instantly OOMKilled. Modern JVMs know about containers, but you still want <code>-XX:MaxRAMPercentage=75</code> instead of a fixed <code>-Xmx</code>. That leaves room for metaspace, thread stacks and native buffers, which live outside the heap but still count against the limit.</p>`
+<p>Interviewers like a JVM footnote here: before Java 10, the JVM read the host's memory instead of the container's limit, sized a huge heap, and was instantly OOMKilled. Modern JVMs know about containers, but you still want <code>-XX:MaxRAMPercentage=75</code> instead of a fixed <code>-Xmx</code>. That leaves room for metaspace, thread stacks and native buffers, which live outside the heap but still count against the limit.</p>`
 },
 {
   q: "How does a Service route traffic, and what is the difference between ClusterIP, NodePort, LoadBalancer and Ingress?",
@@ -155,7 +155,7 @@ spec:
 # EMPTY endpoints = the selector matches no ready pod. Either the labels
 # do not match, or the readiness probe is failing. That is almost always it.
 kubectl run tmp --rm -it --image=nicolaka/netshoot -- curl -v http://api.default.svc:80</code></pre>
-<p><strong>The gRPC catch worth mentioning:</strong> kube-proxy balances <em>connections</em>, not requests. gRPC sends everything over one long-lived HTTP/2 connection, so all traffic sticks to a single pod. You need a headless Service with balancing done by the client, or a service mesh.</p>`
+<p>There is a gRPC catch worth mentioning: kube-proxy balances <em>connections</em>, not requests. gRPC sends everything over one long-lived HTTP/2 connection, so all traffic sticks to a single pod. You need a headless Service with balancing done by the client, or a service mesh.</p>`
 },
 {
   q: "How do you perform a zero-downtime deployment in Kubernetes?",
@@ -187,7 +187,7 @@ metadata: { name: api }
 spec:
   minAvailable: 3             # protects against node drains too, not just rollouts
   selector: { matchLabels: { app: api } }</code></pre>
-<p><strong>The subtle race behind the 502s people cannot explain:</strong> when a pod is deleted, two things happen <em>at the same time</em>. The endpoint is removed from the Service, and SIGTERM is sent to the container. Removing the endpoint has to reach every kube-proxy and ingress controller, which takes a second or two. If the app shuts down instantly, it stops accepting connections that are still being sent to it.</p>
+<p>A subtle race explains the 502s people cannot explain: when a pod is deleted, two things happen <em>at the same time</em>. The endpoint is removed from the Service, and SIGTERM is sent to the container. Removing the endpoint has to reach every kube-proxy and ingress controller, which takes a second or two. If the app shuts down instantly, it stops accepting connections that are still being sent to it.</p>
 <p>The <code>preStop</code> sleep fixes this: the pod keeps serving for a few seconds while it is being taken out of the routing tables, <em>then</em> shuts down. That is why the sleep looks pointless but is not.</p>
 <pre><code># Spring Boot side of the same problem
 server.shutdown=graceful

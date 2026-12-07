@@ -45,7 +45,7 @@ kubectl describe svc orders</code></pre>
   <defs><marker id="kd1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The OOMKilled detail worth knowing:</strong> exit code 137 means the <em>kernel</em> killed the process, not the JVM. If you set <code>-Xmx</code> equal to the pod's memory limit, you will be OOMKilled long before you ever see a Java <code>OutOfMemoryError</code>, because metaspace, thread stacks, the code cache and direct buffers all live outside the heap but inside the limit. That is exactly what <code>MaxRAMPercentage=75</code> leaves room for.</p>`
+<p>One OOMKilled detail is worth knowing: exit code 137 means the <em>kernel</em> killed the process, not the JVM. If you set <code>-Xmx</code> equal to the pod's memory limit, you will be OOMKilled long before you ever see a Java <code>OutOfMemoryError</code>, because metaspace, thread stacks, the code cache and direct buffers all live outside the heap but inside the limit. That is exactly what <code>MaxRAMPercentage=75</code> leaves room for.</p>`
 },
 {
   q: "How do you manage Kubernetes manifests across environments: Helm, Kustomize or GitOps?",
@@ -106,7 +106,7 @@ helm rollback api 3
 <tr><td>CI needs no cluster credentials: the agent pulls, CI does not push</td></tr>
 <tr><td>A new environment is a new directory</td></tr>
 </table>
-<p><strong>The question about secrets it raises:</strong> you cannot commit plain-text secrets to the repo that GitOps reads. The answers are Sealed Secrets or SOPS (encrypted in Git, decrypted inside the cluster), or, better still, the External Secrets Operator pulling from Vault, because then the secret never goes into Git at all.</p>
-<p><strong>What to recommend:</strong> "Kustomize for our own application, because the manifests stay as valid YAML anyone can read; Helm for third-party components we install. Then Argo CD on top, so deploying means merging a pull request, and the cluster catches up by itself."</p>`
+<p>It raises a question about secrets: you cannot commit plain-text secrets to the repo that GitOps reads. The answers are Sealed Secrets or SOPS (encrypted in Git, decrypted inside the cluster), or, better still, the External Secrets Operator pulling from Vault, because then the secret never goes into Git at all.</p>
+<p>I would recommend this: "Kustomize for our own application, because the manifests stay as valid YAML anyone can read; Helm for third-party components we install. Then Argo CD on top, so deploying means merging a pull request, and the cluster catches up by itself."</p>`
 }
 ]);

@@ -16,7 +16,7 @@ registerFlows("java-versions", {
   {
    "t": "The old problem",
    "tag": "problem",
-   "s": "Before Java 21, each request got a real OS thread. Threads are heavy, so a server tops out at a few thousand, most of them just waiting on the database.",
+   "s": "Before Java 21, each request got its own operating system thread. OS threads are heavy, about 1 MB of stack each, so a server tops out at a few thousand. Most of them are just sitting there waiting for the database.",
    "add": "users os",
    "go": [
     [
@@ -31,7 +31,7 @@ registerFlows("java-versions", {
   {
    "t": "Virtual threads are cheap",
    "tag": "idea",
-   "s": "Java 21 adds **virtual threads**. They're tiny objects managed by the JVM, so you can have millions. You still write normal blocking code.",
+   "s": "Java 21 adds **virtual threads**. They are small objects managed by the JVM, so you can create millions of them. You still write ordinary blocking code, with no callbacks or reactive chains.",
    "add": "vt",
    "cut": "users-os",
    "go": [
@@ -42,7 +42,7 @@ registerFlows("java-versions", {
   },
   {
    "t": "They borrow a real thread",
-   "s": "To actually run, a virtual thread mounts on one of a few **carrier** threads, roughly one per CPU core.",
+   "s": "To actually run, a virtual thread mounts onto one of a few **carrier** threads. These are real OS threads, roughly one per CPU core.",
    "go": [
     [
      "vt>os: mount"
@@ -54,7 +54,7 @@ registerFlows("java-versions", {
   },
   {
    "t": "Waiting frees the carrier",
-   "s": "When the code calls the database and waits, the virtual thread steps off. The carrier is free to run someone else's request.",
+   "s": "When the code calls the database and has to wait, the virtual thread steps off its carrier. The carrier is immediately free to run another request. Waiting no longer ties up a real thread.",
    "go": [
     [
      "os>db: query"
@@ -70,7 +70,7 @@ registerFlows("java-versions", {
   {
    "t": "Reply arrives, carry on",
    "tag": "result",
-   "s": "When the database answers, the virtual thread hops back on any free carrier and continues from the same line. Same simple code, far more requests in flight.",
+   "s": "When the database replies, the virtual thread climbs back onto any free carrier and carries on from the same line. The code stays simple, but far more requests can be in flight at once.",
    "go": [
     [
      "db>os: rows"

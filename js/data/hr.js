@@ -11,7 +11,7 @@ registerTopic("hr", [
 <blockquote><p><em>"I'm a software engineer with four years of backend experience, currently at Netcracker, where I build microservices in Java and Spring Boot for large telecom platforms. The services I work on are used by carriers like Etisalat.</em></p>
 <p><em>Most of my work is GraphQL and REST API development, event-driven communication with Kafka, and deploying to Kubernetes through CI/CD pipelines. Two things outside my day job matter to me. I contribute to open source: I've had two pull requests merged into OpenAPI Generator, which has around 27,000 stars. And I build and ship whole products end to end, like an online exam platform for JEE, built with Spring Boot and Angular, that's live and being used.</em></p>
 <p><em>I'm looking for a role where I can go deeper into distributed systems and own more of the architecture, which is why this position caught my eye."</em></p></blockquote>
-<p><strong>Why this works:</strong> it is specific (named technologies, named scale). It shows instead of claims ("two merged PRs" beats "I'm passionate about open source"). And it ends by handing the interviewer an obvious next question. Practise it out loud until it sounds natural, not memorised.</p>`
+<p>This works because it is specific (named technologies, named scale). It shows instead of claims ("two merged PRs" beats "I'm passionate about open source"). And it ends by handing the interviewer an obvious next question. Practise it out loud until it sounds natural, not memorised.</p>`
 },
 {
   q: "What is the STAR method and how do you use it?",
@@ -37,7 +37,7 @@ registerTopic("hr", [
 <blockquote><p><em>"Two things. First, I'm methodical about debugging. I look at metrics, logs and thread dumps before I look at the code, which has saved a lot of guesswork on production issues. Second, I finish things end to end. I built and deployed an exam platform on my own (backend, frontend, login, deployment and tests), so I'm comfortable owning something all the way to production instead of handing it off at the API."</em></p></blockquote>
 <p><strong>Weakness</strong>: it must be a <em>real</em> weakness, together with what you are doing about it. Interviewers are testing how well you know yourself, and everyone can see through "I work too hard" or "I'm a perfectionist."</p>
 <blockquote><p><em>"I used to spend too long trying to solve things alone before asking, because I saw asking as failing. On one task I lost most of a day to a configuration problem that the person next to me had already solved. Now I give myself a fixed time limit, usually about 45 minutes, and if I haven't made progress I ask, explaining what I've already tried. It's made me faster, and honestly, those conversations often turn up better approaches than the one I was heading for."</em></p></blockquote>
-<p><strong>Rules:</strong> never name a weakness that is central to the job ("I'm not good at writing tests" in an engineering interview). Never give a fake weakness. And always finish on what you did to fix it, not on the flaw.</p>`
+<p>A few rules: never name a weakness that is central to the job ("I'm not good at writing tests" in an engineering interview). Never give a fake weakness. And always finish on what you did to fix it, not on the flaw.</p>`
 },
 {
   q: "Why do you want to leave your current company?",
@@ -55,7 +55,7 @@ registerTopic("hr", [
 <blockquote><p><em>"In five years I want to be the person a team relies on for hard backend and distributed systems problems: someone who owns the design of a big part of the platform, not just the building of it. I'd like to be mentoring engineers and helping make architecture decisions, not only carrying them out.</em></p>
 <p><em>I'm choosing the technical track on purpose, not management. What I want from the next few years is depth: scale, reliability, and the kind of problems where the answer isn't obvious."</em></p></blockquote>
 <p><strong>Do:</strong> show ambition in a direction this role actually leads. Talk about skills, scope and impact, not job titles.</p>
-<p><strong>Avoid:</strong> "in your job" (sounds hostile), "running my own startup" (says you are leaving), "I don't know" (says you drift), and naming a title with a timeline you cannot control ("Senior Architect in three years").</p>
+<p>Avoid "in your job" (sounds hostile), "running my own startup" (says you are leaving), "I don't know" (says you drift), and naming a title with a timeline you cannot control ("Senior Architect in three years").</p>
 <p>If you really do not know, say so honestly but give a direction: <em>"I'm not fixed on a title. What I'm sure about is that I want to go deeper technically and be trusted with bigger design decisions."</em></p>`
 },
 {
@@ -67,7 +67,7 @@ registerTopic("hr", [
 <p><em>Task: It was my change and my deployment.</em></p>
 <p><em>Action: The migration took an exclusive lock and blocked writes on that table for several minutes, which caused API timeouts. I saw the errors in monitoring, checked the running queries, and understood what was happening. I didn't try to hide it. I flagged it in the channel straight away, so people weren't debugging blind, and once it finished I confirmed the service had recovered.</em></p>
 <p><em>Result: The impact was a few minutes of slow writes, with no data lost. Afterwards I wrote up what happened, and we changed two things: indexes are now created with CONCURRENTLY, and migrations that touch large tables run outside peak hours with a lock timeout set. I also added it to our migration checklist, so nobody repeats it.</em></p></blockquote>
-<p><strong>What makes this a strong answer:</strong> clear ownership ("it was my change"), no blaming, quick and honest communication, a real fix, and a <em>change to the process</em> so it cannot happen again. That last part is what separates a senior answer from a junior one.</p>`
+<p>This is a strong answer because of clear ownership ("it was my change"), no blaming, quick and honest communication, a real fix, and a <em>change to the process</em> so it cannot happen again. That last part is what separates a senior answer from a junior one.</p>`
 },
 {
   q: "Tell me about a conflict with a colleague",
@@ -77,7 +77,7 @@ registerTopic("hr", [
 <p><em>Task: We were blocking each other, and the sprint was moving on.</em></p>
 <p><em>Action: Instead of arguing more in review comments, I asked for 30 minutes at a whiteboard. First I made sure I could explain their position back to them accurately. Their worry was that out-of-date data would confuse users, which was fair. I explained mine: a chain of synchronous calls meant our service would go down whenever theirs did. We agreed the real question wasn't a technical preference. It was how out of date the data could be. We took that to the product owner, who said a few seconds was fine. That settled it. We went with events, and I added a PENDING state in the UI so the delay was visible instead of confusing.</em></p>
 <p><em>Result: We shipped it, and keeping the services separate paid off within a month, when their service went down and ours kept working. More importantly, we've used the same approach since: lift the disagreement up to the requirement instead of arguing about how to build it.</em></p></blockquote>
-<p><strong>The pattern that works:</strong> really understand their position, find the question underneath, use data or the person who decides to settle it, commit fully to the outcome even if it was not your idea, and keep the relationship good. "Disagree and commit" is a phrase worth using.</p>`
+<p>The pattern that works is to really understand their position, find the question underneath, use data or the person who decides to settle it, commit fully to the outcome even if it was not your idea, and keep the relationship good. "Disagree and commit" is a phrase worth using.</p>`
 },
 {
   q: "What is your greatest achievement?",
@@ -86,7 +86,7 @@ registerTopic("hr", [
 <blockquote><p><em>"Two I'd pick, for different reasons.</em></p>
 <p><em>Professionally, I got two pull requests merged into OpenAPI Generator, which a huge number of teams use and has around 27,000 stars. One fixed a crash at startup that hit every client made by the Rust server generator. The other brought the Kotlin JAX-RS generator's documentation up to the level of the Java one. What made it satisfying wasn't the code. It was working inside an unfamiliar 500,000-line codebase, following their conventions, regenerating all the samples, and getting it through review by maintainers who had never met me.</em></p>
 <p><em>The one I'm personally proudest of is MathStrokes, an online exam platform for JEE that I built and shipped end to end. Teachers write questions in LaTeX, and students take timed papers with a clock controlled by the server and attempts they can resume. It's live and being used. I wrote 63 unit tests and over 100 end-to-end checks, because a wrong mark on a student's exam is not a bug you can shrug off."</em></p></blockquote>
-<p><strong>Why this structure works:</strong> the first shows you can work to a high standard in someone else's codebase. The second shows ownership and care about getting things right. Both can be checked, which makes them believable.</p>`
+<p>This structure works because the first shows you can work to a high standard in someone else's codebase. The second shows ownership and care about getting things right. Both can be checked, which makes them believable.</p>`
 },
 {
   q: "How do you handle pressure and tight deadlines?",
@@ -97,7 +97,7 @@ registerTopic("hr", [
 <p><em>Second, I raise risks early, not late. If I can see on day two that the timeline won't hold, saying so on day two gives people options. Saying so on the deadline gives them none. That conversation is uncomfortable, but it's part of the job.</em></p>
 <p><em>Third, I'm careful about what I give up. Under pressure I'll cut scope, but I won't cut tests on the critical path or skip code review, because that swaps a small delay now for a much bigger one later. In production support work I've seen exactly that happen.</em></p>
 <p><em>We had a release where an integration we relied on changed its contract a week before go-live. I flagged it the day I found it, we agreed to ship the two core flows and push the third back, and it went out on time without an incident."</em></p></blockquote>
-<p><strong>What this shows:</strong> prioritising, speaking up early, and judgement about which corners are safe to cut. Those are the three things "handles pressure" really means to a hiring manager.</p>`
+<p>It shows prioritising, speaking up early, and judgement about which corners are safe to cut. Those are the three things "handles pressure" really means to a hiring manager.</p>`
 },
 {
   q: "How do you keep your skills up to date?",
@@ -135,7 +135,7 @@ registerTopic("hr", [
 <blockquote><p><em>"Three reasons. First, the role is clearly backend microservices at scale, which is what I've spent four years doing (Java, Spring Boot, Kafka, Kubernetes), so I'd be useful quickly instead of learning the stack. Second, from your engineering blog it looks like you're dealing with event-driven consistency problems at a scale I haven't worked at yet, and that's exactly where I want to go deeper. And third, [something concrete: the product, their open-source work, how their team is organised]."</em></p></blockquote>
 <p><strong>"Why should we hire you"</strong>: match your proof directly to what they asked for:</p>
 <blockquote><p><em>"You need someone who can own backend services end to end, and that's what I do. I've built and shipped services used by major carriers, and I've also shipped a whole product on my own, so I'm comfortable across the stack when needed. You mentioned event-driven architecture. I've built the outbox pattern, idempotent consumers and sagas, at work and in my own projects, including the failure cases. And nobody needs to tell me to write tests or think about monitoring. That's already how I work."</em></p></blockquote>
-<p><strong>Structure:</strong> match their top three requirements to three pieces of proof. Confident and specific, never arrogant.</p>`
+<p>Structure it this way: match their top three requirements to three pieces of proof. Confident and specific, never arrogant.</p>`
 },
 {
   q: "What questions should you ask the interviewer?",
@@ -206,6 +206,6 @@ registerTopic("hr", [
 <li><strong>Rambling.</strong> Aim for 1–2 minutes per behavioural answer, then stop and let them ask a follow-up.</li>
 <li><strong>Poor logistics</strong>: arriving late, bad audio, a distracting background, or a camera that does not work.</li>
 </ul>
-<blockquote><p><strong>The mindset that helps:</strong> an interview is two professionals working out whether there is a fit. You are judging them too. Seeing it that way removes most of the nerves, and confident, curious candidates do better in interviews than anxious ones.</p></blockquote>`
+<blockquote><p>The mindset that helps is that an interview is two professionals working out whether there is a fit. You are judging them too. Seeing it that way removes most of the nerves, and confident, curious candidates do better in interviews than anxious ones.</p></blockquote>`
 }
 ]);

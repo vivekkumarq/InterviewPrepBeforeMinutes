@@ -28,7 +28,7 @@ public ListNode addTwoNumbers(ListNode a, ListNode b) {
 <tr><td>One list empty</td><td>Same guards</td></tr>
 <tr><td>Result longer than both inputs</td><td>The loop simply runs one more time</td></tr>
 </table>
-<p><strong>The follow-up that changes everything:</strong> "what if the digits are in <em>forward</em> order?" Now you cannot add from left to right, because carries travel the other way. There are three options: reverse both lists, add, then reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually the cleanest, and it does not change the input.</p>
+<p>One follow-up changes everything: "what if the digits are in <em>forward</em> order?" Now you cannot add from left to right, because carries travel the other way. There are three options: reverse both lists, add, then reverse the result; push both onto stacks and pop; or recurse to the end and carry back. The stack version is usually the cleanest, and it does not change the input.</p>
 <pre><code>// FORWARD order, using two stacks
 Deque&lt;Integer&gt; s1 = new ArrayDeque&lt;&gt;(), s2 = new ArrayDeque&lt;&gt;();
 while (a != null) { s1.push(a.val); a = a.next; }
@@ -105,6 +105,6 @@ public Node flatten(Node head) {
     return head;
 }
 // An explicit stack version avoids the recursion depth on a deeply nested list.</code></pre>
-<p><strong>The detail that decides both problems:</strong> cutting the link. In sortList, if you forget to set <code>prev.next = null</code>, both halves still see the whole list and the recursion never ends. In flatten, if you forget to clear <code>cur.child</code>, the structure is left inconsistent, even though walking it looks right. You only see either bug when you trace a small example.</p>`
+<p>One detail decides both problems: cutting the link. In sortList, if you forget to set <code>prev.next = null</code>, both halves still see the whole list and the recursion never ends. In flatten, if you forget to clear <code>cur.child</code>, the structure is left inconsistent, even though walking it looks right. You only see either bug when you trace a small example.</p>`
 }
 ]);

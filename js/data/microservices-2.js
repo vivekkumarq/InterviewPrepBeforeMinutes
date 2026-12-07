@@ -23,9 +23,9 @@ public class Order {
 @Entity @Table(name = "order_summary_view")
 public record OrderSummaryView(String orderId, String customerName, String customerEmail,
                                BigDecimal total, String status, int itemCount) { }</code></pre>
-<p><strong>Why you would do this:</strong> reads and writes really do need different things. Reads usually happen 10–100× more often, need flattened shapes to avoid joins, and can cope with being slightly out of date. Writes need normalised data, rules and transactions. Forcing both through one model means every query fights the domain model, and every domain change breaks a report.</p>
-<p><strong>When it is worth it:</strong> far more reads than writes, complex reporting across data owned by several services, or a domain where the write side really is complex. <strong>When it is not:</strong> ordinary create/read/update/delete. You would double the number of models and add eventual consistency for no benefit.</p>
-<p><strong>Be clear about the cost:</strong> the read view lags behind the write, so a user may not see their own change straight away. You have to design for that: send their reads to the up-to-date side, update the UI optimistically, or show a visible "processing" state. Also monitor how far behind the read view is, and have a way to rebuild it, because read views <em>will</em> drift or get corrupted at some point.</p>
+<p>You would do this because reads and writes really do need different things. Reads usually happen 10–100× more often, need flattened shapes to avoid joins, and can cope with being slightly out of date. Writes need normalised data, rules and transactions. Forcing both through one model means every query fights the domain model, and every domain change breaks a report.</p>
+<p>It is worth it when you have far more reads than writes, complex reporting across data owned by several services, or a domain where the write side really is complex. <strong>When it is not:</strong> ordinary create/read/update/delete. You would double the number of models and add eventual consistency for no benefit.</p>
+<p>Be clear about the cost: the read view lags behind the write, so a user may not see their own change straight away. You have to design for that: send their reads to the up-to-date side, update the UI optimistically, or show a visible "processing" state. Also monitor how far behind the read view is, and have a way to rebuild it, because read views <em>will</em> drift or get corrupted at some point.</p>
 <p>CQRS does <em>not</em> need event sourcing, although the two often go together. That is worth saying, because interviewers often mix them up.</p>`
 },
 {
@@ -65,12 +65,12 @@ public class Account {
 <tr><td>Natural fit for event-driven integration</td><td>Storage grows indefinitely; needs snapshots for long-lived aggregates</td></tr>
 </table>
 <p><strong>Snapshots</strong> are the standard answer to performance: replaying 200,000 events on every read is not acceptable, so you save the aggregate's state from time to time, and only replay the events after the latest snapshot.</p>
-<p><strong>A good way to put it:</strong> "I would use it where the event log really is valuable to the business: ledgers, order lifecycles, audit trails required by regulation. For ordinary create/read/update/delete, it adds a lot of complexity for a benefit nobody asked for. And the hardest part in practice is not writing events, it is changing their schema: an event written three years ago must still be readable today."</p>`
+<p>You could put it like this: "I would use it where the event log really is valuable to the business: ledgers, order lifecycles, audit trails required by regulation. For ordinary create/read/update/delete, it adds a lot of complexity for a benefit nobody asked for. And the hardest part in practice is not writing events, it is changing their schema: an event written three years ago must still be readable today."</p>`
 },
 {
   q: "How do you handle distributed transactions without two-phase commit?",
   level: "advanced", hot: true, tags: ["consistency", "patterns"],
-  a: `<p><strong>Why not 2PC:</strong> it holds locks across services for the whole transaction, the coordinator is a single point of failure, everything blocks if the coordinator dies after the prepare step, it does not scale, and most modern databases and message brokers do not support XA. It makes every participant's availability depend on all the others.</p>
+  a: `<p>Why not two-phase commit? Because it holds locks across services for the whole transaction, the coordinator is a single point of failure, everything blocks if the coordinator dies after the prepare step, it does not scale, and most modern databases and message brokers do not support XA. It makes every participant's availability depend on all the others.</p>
 <p><strong>The toolkit that replaces it:</strong></p>
 <ol>
 <li><strong>Saga</strong>: a series of local transactions, each with an action that undoes it. Orchestrated for complex flows, choreographed for simple ones.</li>
@@ -84,7 +84,7 @@ public class Account {
 3. POST /inventory/reservations/{id}/confirm              -&gt; stock committed
    // if step 2 fails, do nothing — the reservation expires and stock is released
    // a background sweeper reclaims expired reservations</code></pre>
-<p><strong>The change in thinking to explain:</strong> you stop trying to make several services commit together, and instead design the business process to cope with in-between states. An order sits in <code>PENDING</code>; stock is <code>RESERVED</code>, not <code>SOLD</code>; the user sees "processing". Those states are not a workaround. They describe what is really happening.</p>
+<p>The change in thinking is that you stop trying to make several services commit together, and instead design the business process to cope with in-between states. An order sits in <code>PENDING</code>; stock is <code>RESERVED</code>, not <code>SOLD</code>; the user sees "processing". Those states are not a workaround. They describe what is really happening.</p>
 <p><strong>And always plan how to tidy up:</strong> a scheduled job that finds sagas stuck past a timeout, and a written runbook for sorting them out. In a distributed system some transactions <em>will</em> end up stuck, and the difference between a mature system and a fragile one is whether that case was designed for.</p>`
 },
 {
@@ -94,8 +94,8 @@ public class Account {
 <pre><code>Web app     -&gt; Web BFF     ─┐
 Mobile app  -&gt; Mobile BFF  ─┼-&gt; Order service, Customer service, Payment service...
 Partner API -&gt; Partner BFF ─┘</code></pre>
-<p><strong>The problem it solves:</strong> one shared API always ends up as a compromise. Mobile needs small responses and few round trips; the web dashboard needs rich nested data; partners need a stable, limited contract. Serving all three from one API means every change needs talks between teams, and the API piles up optional parameters nobody fully understands.</p>
-<p><strong>What each BFF does:</strong> combines several calls to other services into one response, reshapes the data for that particular UI, handles that client's kind of login (cookies for web, tokens for mobile), and can cache per client. Most importantly, it is <em>owned by the frontend team</em>, so they can change it without waiting for a backend team.</p>
+<p>It solves a real problem: one shared API always ends up as a compromise. Mobile needs small responses and few round trips; the web dashboard needs rich nested data; partners need a stable, limited contract. Serving all three from one API means every change needs talks between teams, and the API piles up optional parameters nobody fully understands.</p>
+<p>Each BFF combines several calls to other services into one response, reshapes the data for that particular UI, handles that client's kind of login (cookies for web, tokens for mobile), and can cache per client. Most importantly, it is <em>owned by the frontend team</em>, so they can change it without waiting for a backend team.</p>
 <pre><code>@GetMapping("/mobile/home")                    // one call renders the whole screen
 public HomeScreen home(@AuthenticationPrincipal Jwt jwt) {
     var orders  = CompletableFuture.supplyAsync(() -&gt; orderClient.recent(jwt), pool);
@@ -105,7 +105,7 @@ public HomeScreen home(@AuthenticationPrincipal Jwt jwt) {
     return HomeScreen.of(orders.join(), offers.join(), profile.join());   // trimmed for mobile
 }</code></pre>
 <p><strong>Costs to admit:</strong> logic duplicated across BFFs, more services to deploy and monitor, and a risk that business rules creep into what should be a thin combining layer. Keep business logic out of BFFs: they coordinate and reshape, they do not decide.</p>
-<p><strong>The alternative worth comparing:</strong> GraphQL solves the same problem of fetching too much or too little with one endpoint, letting each client ask for its own shape. A BFF is simpler to run and gives tighter control per client; GraphQL avoids duplicating the combining code. Many organisations use GraphQL <em>as</em> the BFF.</p>`
+<p>It is worth comparing with GraphQL. GraphQL solves the same problem of fetching too much or too little with one endpoint, letting each client ask for its own shape. A BFF is simpler to run and gives tighter control per client; GraphQL avoids duplicating the combining code. Many organisations use GraphQL <em>as</em> the BFF.</p>`
 },
 {
   q: "How do you handle service versioning and contract evolution across teams?",
@@ -148,9 +148,9 @@ spec:
           weight: 10
       retries: { attempts: 3, perTryTimeout: 2s, retryOn: 5xx,connect-failure }
       timeout: 10s</code></pre>
-<p><strong>The real benefit:</strong> when your services are written in many languages, you build retries, mTLS and tracing <em>once</em> in the platform, instead of once per language. Policy becomes declared and auditable, and you get the same core metrics for every service without touching any code.</p>
-<p><strong>The honest counterargument:</strong> a mesh adds a proxy to every pod, extra latency (usually a few milliseconds), extra memory, and a lot more to operate. Debugging gets harder, because there is one more hop that can fail. For a handful of JVM services, Resilience4j plus Micrometer gives you most of the value for a fraction of the complexity.</p>
-<p><strong>My position:</strong> a mesh pays off at real scale, with many languages, or where zero-trust mTLS is a compliance requirement. Below that, you will spend more time running it than you gain from it. Linkerd is worth naming as the much lighter option if you do need one.</p>`
+<p>The real benefit is that when your services are written in many languages, you build retries, mTLS and tracing <em>once</em> in the platform, instead of once per language. Policy becomes declared and auditable, and you get the same core metrics for every service without touching any code.</p>
+<p>The argument against is that a mesh adds a proxy to every pod, extra latency (usually a few milliseconds), extra memory, and a lot more to operate. Debugging gets harder, because there is one more hop that can fail. For a handful of JVM services, Resilience4j plus Micrometer gives you most of the value for a fraction of the complexity.</p>
+<p>My view is that a mesh pays off at real scale, with many languages, or where zero-trust mTLS is a compliance requirement. Below that, you will spend more time running it than you gain from it. Linkerd is worth naming as the much lighter option if you do need one.</p>`
 },
 {
   q: "How do you migrate a shared database between microservices?",
@@ -167,7 +167,7 @@ spec:
 <pre><code>-- Interim step: enforce the boundary before physically splitting
 REVOKE ALL ON orders FROM billing_service_user;
 GRANT SELECT ON order_summary_view TO billing_service_user;   -- a deliberate contract</code></pre>
-<p><strong>The technique worth naming:</strong> <strong>Debezium CDC</strong> makes this much easier. Stream the owner's table changes into Kafka, and let the services that depend on them build their own local copies. That separates them without the owner having to build a custom API for every consumer, and it works while both the old and new paths are live.</p>
+<p>One technique makes this much easier. <strong>Debezium CDC</strong> makes this much easier. Stream the owner's table changes into Kafka, and let the services that depend on them build their own local copies. That separates them without the owner having to build a custom API for every consumer, and it works while both the old and new paths are live.</p>
 <p><strong>Set expectations honestly:</strong> on a real system this takes several quarters, and the right approach is one group of tables at a time, alongside feature work, not a freeze-and-rewrite.</p>`
 },
 {
@@ -183,8 +183,8 @@ GRANT SELECT ON order_summary_view TO billing_service_user;   -- a deliberate co
 <tr><td>Public or partner-facing</td><td><strong>REST</strong></td><td>Universal tooling and client support</td></tr>
 <tr><td>Streaming data</td><td><strong>gRPC streams or Kafka</strong></td><td>Purpose-built</td></tr>
 </table>
-<p><strong>The rule I would state:</strong> <em>questions are synchronous, changes are asynchronous.</em> A read that must show the current state is a synchronous call. Something that <em>happened</em> (an order was placed, a payment went through) is an event, and everyone who cares subscribes.</p>
-<p><strong>Why this matters in numbers:</strong> synchronous chains multiply failure. Five services at 99.9% availability in a row give 99.5%: roughly 44 hours of downtime a year, caused purely by the coupling. Each synchronous hop also adds its delay to what the user waits. Events break both chains.</p>
+<p>The rule I would state is simple: <em>questions are synchronous, changes are asynchronous.</em> A read that must show the current state is a synchronous call. Something that <em>happened</em> (an order was placed, a payment went through) is an event, and everyone who cares subscribes.</p>
+<p>The numbers show why: synchronous chains multiply failure. Five services at 99.9% availability in a row give 99.5%: roughly 44 hours of downtime a year, caused purely by the coupling. Each synchronous hop also adds its delay to what the user waits. Events break both chains.</p>
 <pre><code>// ✘ Checkout blocked on four services being up and fast
 order.save(); inventory.reserve(); payment.charge(); shipping.schedule(); email.send();
 

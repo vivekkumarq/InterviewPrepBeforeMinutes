@@ -62,7 +62,7 @@ class MedianFinder {
 <tr><td>Kth largest in a stream</td><td>One min-heap of size k; the root is the answer</td></tr>
 <tr><td>Top K frequent in a stream</td><td>Count map + a min-heap of size k</td></tr>
 </table>
-<p><strong>The rule to state clearly:</strong> every item in <code>low</code> is ≤ every item in <code>high</code>, and their sizes differ by at most one. The three-line <code>addNum</code> keeps both true without any if statements. Adding to <code>low</code>, moving its biggest item to <code>high</code>, then rebalancing is what guarantees the order, not just the sizes.</p>`
+<p>State the rule clearly: every item in <code>low</code> is ≤ every item in <code>high</code>, and their sizes differ by at most one. The three-line <code>addNum</code> keeps both true without any if statements. Adding to <code>low</code>, moving its biggest item to <code>high</code>, then rebalancing is what guarantees the order, not just the sizes.</p>`
 },
 {
   q: "Scheduling problems: job sequencing, minimum platforms and task assignment",

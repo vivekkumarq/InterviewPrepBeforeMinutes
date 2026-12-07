@@ -15,12 +15,12 @@ registerFlows("java-collections", {
  "steps": [
   {
    "t": "You ask for a key",
-   "s": "You call `map.get(\"riya\")`. A list would check every item one by one. A HashMap does something smarter.",
+   "s": "You call `map.get(\"riya\")`. A list would have to check items one by one until it found a match. A HashMap avoids that search almost entirely.",
    "add": "you"
   },
   {
    "t": "Hash the key",
-   "s": "Java calls `\"riya\".hashCode()` and turns that number into a bucket index. The same key always gives the same index.",
+   "s": "Java calls `\"riya\".hashCode()` and turns that number into a bucket index. The same key always produces the same index, which is what makes the next step possible.",
    "go": [
     [
      "you>hash: \"riya\""
@@ -33,7 +33,7 @@ registerFlows("java-collections", {
   {
    "t": "Jump straight to the bucket",
    "tag": "idea",
-   "s": "The map jumps directly to bucket 3. It never looks at the other buckets. This is why `get` is O(1) on average.",
+   "s": "The map jumps straight to bucket 3 and checks the entry there with `equals()`. It never looks at the other buckets. That is why `get` is O(1) on average, however big the map is.",
    "go": [
     [
      "hash>b3: bucket 3"
@@ -52,7 +52,7 @@ registerFlows("java-collections", {
   {
    "t": "Two keys, same bucket",
    "tag": "problem",
-   "s": "Sometimes two keys land in the same bucket. That's a **collision**. The bucket then holds a small list, and Java uses `equals()` to pick the right entry.",
+   "s": "Sometimes two different keys land in the same bucket. That is a **collision**. The bucket then holds a short list, and Java uses `equals()` to find the entry that really matches.",
    "add": "b7",
    "note": {
     "b3": "!2 entries"
@@ -63,7 +63,7 @@ registerFlows("java-collections", {
   },
   {
    "t": "Too many in one bucket",
-   "s": "If a bucket grows past 8 entries, Java 8+ turns that list into a balanced tree, so even the worst case stays around O(log n) instead of O(n).",
+   "s": "If one bucket grows past 8 entries, Java 8 and later turn its list into a balanced tree. Even with many collisions, a lookup stays around O(log n) instead of becoming O(n).",
    "note": {
     "b3": "→ tree"
    },
@@ -74,7 +74,7 @@ registerFlows("java-collections", {
   {
    "t": "Why equals and hashCode go together",
    "tag": "result",
-   "s": "If you override `equals` but not `hashCode`, two equal keys can land in different buckets and `get` returns null for a key you just put in. Always override both.",
+   "s": "If you override `equals` but not `hashCode`, two equal keys can produce different hash codes and land in different buckets. Then `get` returns null for a key you just added. Always override both together.",
    "go": [
     [
      "you>hash"

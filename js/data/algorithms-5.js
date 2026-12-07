@@ -143,7 +143,7 @@ static long sortCount(int[] a, int[] tmp, int lo, int hi) {
 <tr><td><code>mid - i + 1</code></td><td>The left half is sorted, so if <code>a[i]</code> beats <code>a[j]</code>, everything after <code>a[i]</code> in the left half does too</td></tr>
 <tr><td>One shared <code>tmp</code> buffer</td><td>Avoids allocating new arrays at every level</td></tr>
 </table>
-<p><strong>The bigger lesson:</strong> "count pairs that are in some order" often means "sort, and count while merging". The same idea solves "count of smaller numbers after self" and "reverse pairs" (<code>a[i] &gt; 2 · a[j]</code>). A Fenwick tree over compressed values is the other standard O(n log n) approach, and is worth naming as an alternative.</p>`
+<p>The bigger lesson is that "count pairs that are in some order" often means "sort, and count while merging". The same idea solves "count of smaller numbers after self" and "reverse pairs" (<code>a[i] &gt; 2 · a[j]</code>). A Fenwick tree over compressed values is the other standard O(n log n) approach, and is worth naming as an alternative.</p>`
 },
 {
   q: "Convert a recursive DFS into an iterative one with an explicit stack, and say when you would",

@@ -148,7 +148,7 @@ static ListNode reverse(ListNode head) {
 <tr><td>Not saving <code>first.next</code> before relinking</td><td>Nodes vanish</td><td>The rest of the first list is lost</td></tr>
 </table>
 <p><strong>Something like:</strong> "It is three problems I already know: the middle of a list, reversing a list, and merging two lists. Solving it as a combination is easier to get right than a brand-new algorithm, and each part is O(n) with O(1) extra space." The same three pieces also check whether a list is a palindrome.</p>
-<p><strong>The simpler option, if you can use extra memory:</strong> copy the nodes into an <code>ArrayList</code> and relink them with two indexes moving in from both ends. It is O(n) space and harder to get wrong. Mention it, then do the O(1) version.</p>`
+<p>If you can use extra memory, there is a simpler option: copy the nodes into an <code>ArrayList</code> and relink them with two indexes moving in from both ends. It is O(n) space and harder to get wrong. Mention it, then do the O(1) version.</p>`
 },
 {
   q: "Partition a list around a value, and group odd and even positions together",
@@ -199,6 +199,6 @@ static ListNode reverse(ListNode head) {
 <tr><td>Cutting the tail (<code>more.next = null</code>)</td><td>Reused nodes keep their old <code>next</code>, which can point back into the list</td></tr>
 <tr><td>Appending in order</td><td>Keeps the relative order stable, which the problem requires</td></tr>
 </table>
-<p><strong>Related:</strong> this partition is the linked-list step of quicksort. The same two-dummy pattern splits a list into k groups, separates negative numbers from positive ones, or sorts a list of 0s, 1s and 2s in one pass.</p>`
+<p>As a related point, this partition is the linked-list step of quicksort. The same two-dummy pattern splits a list into k groups, separates negative numbers from positive ones, or sorts a list of 0s, 1s and 2s in one pass.</p>`
 }
 ]);

@@ -73,7 +73,7 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 }
 // Store the RESPONSE, not just a "seen" flag — a retry must get the original
 // answer, not a fresh charge and not an error.</code></pre>
-<p><strong>You could say:</strong> "I would avoid the distributed transaction altogether. First, by drawing service boundaries so that one business operation is one service's local transaction wherever possible. And where it really does span services, a saga with an outbox, idempotent consumers, and undo steps designed as real business actions, not pretend rollbacks."</p>`
+<p>You could say: "I would avoid the distributed transaction altogether. First, by drawing service boundaries so that one business operation is one service's local transaction wherever possible. And where it really does span services, a saga with an outbox, idempotent consumers, and undo steps designed as real business actions, not pretend rollbacks."</p>`
 },
 {
   q: "What is a distributed monolith, and how do you tell you have built one?",
@@ -125,6 +125,6 @@ public Payment pay(@RequestHeader("Idempotency-Key") String key, @RequestBody Re
 //
 // Never a big-bang rewrite. The routing layer is what makes each step
 // reversible — that reversibility is the whole reason the pattern works.</code></pre>
-<p><strong>A good way to put it:</strong> "I would start with a well-organised monolith, and pull out services when a specific pressure justifies it: a part that needs to scale separately, or a team that keeps getting blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
+<p>You could put it like this: "I would start with a well-organised monolith, and pull out services when a specific pressure justifies it: a part that needs to scale separately, or a team that keeps getting blocked by another team's release cycle. Microservices are an organisational solution with a technical cost, so if there is no organisational problem, I have paid the cost for nothing."</p>`
 }
 ]);

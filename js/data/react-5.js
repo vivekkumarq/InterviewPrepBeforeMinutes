@@ -162,6 +162,6 @@ function Form() {
 <tr><td>Validate every server action input</td><td>It is a public endpoint, whatever the call site looks like</td></tr>
 <tr><td>Never put a secret in a client component</td><td>It ships to the browser, even if it looks like server code</td></tr>
 </table>
-<p><strong>The honest view:</strong> "Server Components really do remove the chain of fetches in the browser and a lot of JavaScript, and for pages heavy with content they are a big win. The cost is a new way of thinking that takes real effort to learn. The line between server and client is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, but I would not rewrite a working single-page app just to get them."</p>`
+<p>An honest view: "Server Components really do remove the chain of fetches in the browser and a lot of JavaScript, and for pages heavy with content they are a big win. The cost is a new way of thinking that takes real effort to learn. The line between server and client is subtle, and the ecosystem is still catching up. I would use them for a new Next.js app, but I would not rewrite a working single-page app just to get them."</p>`
 }
 ]);

@@ -16,7 +16,7 @@ registerFlows("jvm", {
  "steps": [
   {
    "t": "New objects go to Eden",
-   "s": "Every `new Order()` lands in a small area called **Eden**. Most objects die young: a request comes in, objects are made, the response goes out, and they're garbage.",
+   "s": "Every `new Order()` lands in a small area called **Eden**. Most objects die young: a request comes in, objects are created, the response goes out, and they are garbage a few milliseconds later.",
    "go": [
     [
      "code>eden: new Order()"
@@ -30,7 +30,7 @@ registerFlows("jvm", {
   {
    "t": "Eden fills up",
    "tag": "problem",
-   "s": "Eden is small on purpose. When it's full, the JVM runs a quick **minor GC**.",
+   "s": "Eden is kept small on purpose. When it fills up, the JVM pauses briefly and runs a **minor GC**. Because Eden is small, this happens often but finishes quickly.",
    "note": {
     "eden": "!full"
    },
@@ -40,7 +40,7 @@ registerFlows("jvm", {
   },
   {
    "t": "Minor GC: keep the living",
-   "s": "The GC finds the few objects still in use and copies them to a **survivor** space. Everything else in Eden is wiped in one go. That's why minor GCs are fast.",
+   "s": "The GC only looks for the few objects still in use and copies them to a **survivor** space. Everything left in Eden is wiped in one go, without inspecting it. Cleaning by copying the survivors is what makes minor GCs fast.",
    "go": [
     [
      "gc>eden: scan"
@@ -55,7 +55,7 @@ registerFlows("jvm", {
   },
   {
    "t": "Old objects get promoted",
-   "s": "Objects that survive several minor GCs, like a cache or a connection pool, are moved to the **old generation**.",
+   "s": "Objects that survive several minor GCs, such as a cache or a connection pool, are moved to the **old generation**. They have shown they live a long time, so the GC stops copying them back and forth.",
    "go": [
     [
      "surv>old: promote"
@@ -68,7 +68,7 @@ registerFlows("jvm", {
   {
    "t": "Old gen fills slowly",
    "tag": "problem",
-   "s": "If something keeps references it should drop, like a static map that only grows, the old gen keeps filling. GC can't free what's still referenced.",
+   "s": "If code keeps references it should have dropped, such as a static map that only grows, the old generation keeps filling. The GC can only free objects nobody can reach, and these are still reachable.",
    "note": {
     "old": "!95%"
    },
@@ -79,7 +79,7 @@ registerFlows("jvm", {
   {
    "t": "OutOfMemoryError",
    "tag": "result",
-   "s": "Eventually a full GC frees almost nothing and you get `OutOfMemoryError`. Take a heap dump and look for the collection that keeps growing. That's nearly always the leak.",
+   "s": "Eventually a full GC frees almost nothing, and you get `OutOfMemoryError`. Take a heap dump and look for the collection that keeps growing. In Java, that is nearly always where the leak is.",
    "go": [
     [
      "gc>old!: freed 1%"

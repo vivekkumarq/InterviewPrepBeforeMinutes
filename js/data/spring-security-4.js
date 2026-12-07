@@ -58,8 +58,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 // 3. WIRING
 http.sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
     .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);</code></pre>
-<p><strong>The details interviewers dig into:</strong> extend <code>OncePerRequestFilter</code>, so the filter does not run twice when a request is forwarded; use <code>STATELESS</code>, so no <code>JSESSIONID</code> is created; place the filter <em>before</em> <code>UsernamePasswordAuthenticationFilter</code>; and when a token is bad, <strong>clear the context and carry on</strong> instead of throwing, so the <code>AuthenticationEntryPoint</code> returns a clean JSON 401 instead of an HTML error page.</p>
-<p><strong>What to check in the token:</strong> the signature, <code>exp</code>, <code>iss</code> and <code>aud</code>, and fix the expected algorithm, so an attacker cannot send <code>alg: none</code> or downgrade RS256 to HS256.</p>`
+<p>Interviewers dig into the details: extend <code>OncePerRequestFilter</code>, so the filter does not run twice when a request is forwarded; use <code>STATELESS</code>, so no <code>JSESSIONID</code> is created; place the filter <em>before</em> <code>UsernamePasswordAuthenticationFilter</code>; and when a token is bad, <strong>clear the context and carry on</strong> instead of throwing, so the <code>AuthenticationEntryPoint</code> returns a clean JSON 401 instead of an HTML error page.</p>
+<p>In the token, check the signature, <code>exp</code>, <code>iss</code> and <code>aud</code>, and fix the expected algorithm, so an attacker cannot send <code>alg: none</code> or downgrade RS256 to HS256.</p>`
 },
 {
   q: "How do you implement role-based and permission-based access control together?",
@@ -100,9 +100,9 @@ public Order get(Long orderId) { }
 // URL level for coarse gating
 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 .anyRequest().authenticated()</code></pre>
-<p><strong>Why the extra step is worth it:</strong> when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>. With <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> spread across forty methods, it becomes a code change, a review, a release and a risk of breaking something.</p>
+<p>The extra step is worth it because when the business says "support staff can now issue refunds", you change one row in <code>role_permission</code>. With <code>hasRole('ADMIN') or hasRole('SUPPORT')</code> spread across forty methods, it becomes a code change, a review, a release and a risk of breaking something.</p>
 <p><strong>The <code>ROLE_</code> prefix trap:</strong> <code>hasRole('ADMIN')</code> automatically looks for the authority <code>ROLE_ADMIN</code>, while <code>hasAuthority('ADMIN')</code> looks for exactly <code>ADMIN</code>. Mixing them up is the single most common Spring Security configuration bug.</p>
-<p><strong>The vulnerability to name:</strong> checking only the role and not <em>ownership</em> is broken object-level authorization, number one in the OWASP API Security Top 10. Return <strong>404 rather than 403</strong> for another user's resource, so the API does not confirm that the ID exists.</p>`
+<p>Name the vulnerability: checking only the role and not <em>ownership</em> is broken object-level authorization, number one in the OWASP API Security Top 10. Return <strong>404 rather than 403</strong> for another user's resource, so the API does not confirm that the ID exists.</p>`
 },
 {
   q: "What is the difference between authentication and authorization failures, and which status codes?",
@@ -134,8 +134,8 @@ SecurityFilterChain chain(HttpSecurity http) throws Exception {
                 {"title":"Insufficient permissions","status":403}""");
         })).build();
 }</code></pre>
-<p><strong>Why the defaults are wrong for an API:</strong> without these handlers, Spring Security redirects to a login page or returns an HTML error body. A JSON client then gets a content type it cannot read, and reports a confusing error. Every REST API needs both handlers.</p>
-<p><strong>The security point worth raising:</strong> for a resource that exists but belongs to another user, returning <strong>404</strong> is often better than 403. A 403 confirms the resource exists, which lets an attacker work out valid IDs. Use 403 for "you cannot do this action" and 404 for "this is none of your business".</p>
+<p>The defaults are wrong for an API, because without these handlers, Spring Security redirects to a login page or returns an HTML error body. A JSON client then gets a content type it cannot read, and reports a confusing error. Every REST API needs both handlers.</p>
+<p>One security point is worth raising: for a resource that exists but belongs to another user, returning <strong>404</strong> is often better than 403. A 403 confirms the resource exists, which lets an attacker work out valid IDs. Use 403 for "you cannot do this action" and 404 for "this is none of your business".</p>
 <p><strong>Always log 403s</strong> with the user, URI and time. A jump in access-denied events is one of the clearest signs of either a broken deployment or an attack in progress.</p>`
 },
 {
@@ -165,7 +165,7 @@ SecurityFilterChain chain(HttpSecurity http) throws Exception {
     .frameOptions(f -&gt; f.deny())
     .httpStrictTransportSecurity(s -&gt; s.includeSubDomains(true).maxAgeInSeconds(31536000))
     .referrerPolicy(r -&gt; r.policy(SAME_ORIGIN)));</code></pre>
-<p><strong>The one people forget:</strong> item 5. Binding a request straight to a JPA entity means a client can send <code>{"role":"ADMIN"}</code>, and Jackson will happily set it. An explicit DTO makes this kind of privilege escalation impossible by design, instead of relying on a validation rule someone might later remove.</p>`
+<p>The one people forget is item 5. Binding a request straight to a JPA entity means a client can send <code>{"role":"ADMIN"}</code>, and Jackson will happily set it. An explicit DTO makes this kind of privilege escalation impossible by design, instead of relying on a validation rule someone might later remove.</p>`
 },
 {
   q: "How do you test Spring Security configuration?",
@@ -267,7 +267,7 @@ public @interface WithCustomUser { String id(); String[] authorities() default {
 <tr><td>Token size</td><td>~32-byte cookie</td><td>Several hundred bytes on every request</td></tr>
 </table>
 <p>Going stateless gives you easy scaling and costs you control. You cannot log a user out, cannot revoke a stolen token, and cannot apply a permission change until the token expires.</p>
-<p><strong>The mix that most production systems end up with:</strong> a short-lived access token (5–15 minutes) that is checked without any lookup, plus a long-lived <em>refresh</em> token that <em>is</em> stored on the server and so can be revoked. You get stateless request handling with a limited window of exposure, and a real logout, because once the refresh token is revoked the access token cannot be renewed.</p>
+<p>Most production systems end up with a mix: a short-lived access token (5–15 minutes) that is checked without any lookup, plus a long-lived <em>refresh</em> token that <em>is</em> stored on the server and so can be revoked. You get stateless request handling with a limited window of exposure, and a real logout, because once the refresh token is revoked the access token cannot be renewed.</p>
 <p><strong>For emergency revocation</strong>, add a denylist of <code>jti</code> values in Redis that is checked on each request. That brings back a lookup, but only for the small set of tokens you have explicitly revoked, and it is the honest answer to "what if a token is stolen?"</p>`
 }
 ]);

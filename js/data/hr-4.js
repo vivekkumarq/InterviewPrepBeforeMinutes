@@ -3,7 +3,7 @@ appendTopic("hr", [
   q: "Tell me about a project you are most proud of",
   level: "beginner", hot: true, tags: ["behavioural", "experience", "classic"],
   companies: ["Amazon", "TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Optum", "SAP"],
-  a: `<p><strong>What is really being tested:</strong> can you explain technical work clearly, did you really own it, and do you understand <em>why</em> it mattered, not just what you built?</p>
+  a: `<p>What is really being tested: can you explain technical work clearly, did you really own it, and do you understand <em>why</em> it mattered, not just what you built?</p>
 <table>
 <tr><th>Part</th><th>Roughly how long</th><th>Content</th></tr>
 <tr><td><strong>Context</strong></td><td>20 seconds</td><td>What the system was and what problem existed. No jargon yet.</td></tr>
@@ -63,7 +63,7 @@ appendTopic("hr", [
 <tr><td>"Did I pass?"</td><td>Puts the interviewer in an awkward position</td></tr>
 <tr><td>Nothing at all</td><td>The most common mistake, and the most avoidable</td></tr>
 </table>
-<p><strong>Two things worth doing at the very end:</strong> ask about the process and timeline, so you are not left guessing for a week. And if a specific answer really appealed to you, say so. "The way you described handling the migration is the kind of work I want to be doing" is a natural, honest close that interviewers remember.</p>
+<p>Do two things at the very end: ask about the process and timeline, so you are not left guessing for a week. And if a specific answer really appealed to you, say so. "The way you described handling the migration is the kind of work I want to be doing" is a natural, honest close that interviewers remember.</p>
 <p><strong>And a way of looking at it worth keeping:</strong> both sides are judging each other. You will spend more waking hours with this team than with most people you know. Asking real questions is not a performance. It is how you avoid accepting a role that only looked good on paper.</p>`
 }
 ]);

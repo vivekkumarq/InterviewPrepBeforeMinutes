@@ -49,7 +49,7 @@ NOTIFY cache_invalidate, 'product:42';
 -- ⚠ Fire-and-forget: a disconnected listener misses the message entirely,
 -- and the payload is capped at 8000 bytes. Fine for cache invalidation,
 -- wrong for anything that must not be lost.</code></pre>
-<p><strong>You could say:</strong> "Every extra datastore is a permanent commitment to run it: backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured need forces it, not just in case."</p>`
+<p>You could say: "Every extra datastore is a permanent commitment to run it: backups, upgrades, monitoring, and someone who understands it at 3am. Postgres will take most teams a very long way, and 'one boring database' is a real architectural advantage. I add a specialised store when a measured need forces it, not just in case."</p>`
 },
 {
   q: "Explain VACUUM, autovacuum and transaction ID wraparound",
@@ -110,6 +110,6 @@ ALTER TABLE orders SET (
   autovacuum_vacuum_cost_limit = 2000,
   fillfactor = 85                             -- leave room for HOT updates
 );</code></pre>
-<p><strong>A good way to put it:</strong> "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound, and it is completely preventable. I monitor <code>age(datfrozenxid)</code> and the share of dead tuples, and when either one climbs, the first thing I check is whether something is holding a transaction open, because that is nearly always the cause."</p>`
+<p>You could put it like this: "The symptom people notice is bloat and slow queries, but the one that actually takes a database down is wraparound, and it is completely preventable. I monitor <code>age(datfrozenxid)</code> and the share of dead tuples, and when either one climbs, the first thing I check is whether something is holding a transaction open, because that is nearly always the cause."</p>`
 }
 ]);

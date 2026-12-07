@@ -71,7 +71,7 @@ public ListNode reverseKGroup(ListNode head, int k) {
 <tr><td>Reverse a doubly linked list</td><td>Swap <code>prev</code> and <code>next</code> on every node, then swap head and tail</td></tr>
 <tr><td>Check palindrome list</td><td>Find the middle, reverse the second half, compare, restore</td></tr>
 </table>
-<p><strong>The habit worth showing:</strong> use a <strong>dummy head node</strong> whenever the head itself might change. It removes every "is this the first node?" special case, and it is the single most useful trick in linked-list problems.</p>`
+<p>A habit worth showing is to use a <strong>dummy head node</strong> whenever the head itself might change. It removes every "is this the first node?" special case, and it is the single most useful trick in linked-list problems.</p>`
 },
 {
   q: "Detect a cycle in a linked list and find where it begins",
@@ -134,7 +134,7 @@ public ListNode detectCycle(ListNode head) {
 <tr><td>Happy number</td><td>The same algorithm on the digit-square sequence, not on nodes at all</td></tr>
 <tr><td>Find the duplicate number</td><td>Treat the array as a linked list where <code>i → nums[i]</code></td></tr>
 </table>
-<p><strong>The alternative to mention and turn down:</strong> a <code>HashSet</code> of visited nodes solves it in O(n) time but O(n) space, and it has to compare by identity, not <code>equals</code>. Floyd's takes the same time with constant space, which is why it is the expected answer.</p>`
+<p>Mention an alternative and turn it down: a <code>HashSet</code> of visited nodes solves it in O(n) time but O(n) space, and it has to compare by identity, not <code>equals</code>. Floyd's takes the same time with constant space, which is why it is the expected answer.</p>`
 },
 {
   q: "Merge two sorted linked lists, and merge k sorted lists",
@@ -202,14 +202,14 @@ public ListNode mergeKLists2(ListNode[] lists) {
 <tr><td><strong>Min-heap</strong></td><td>O(N log k)</td><td>O(k)</td></tr>
 <tr><td><strong>Divide and conquer</strong></td><td>O(N log k)</td><td>O(1)</td></tr>
 </table>
-<p><strong>The real-world link:</strong> this is exactly how an external merge sort combines sorted chunks from disk, and how a log collector merges timestamped streams from k servers. The heap version is what you use when the lists are streams too big to hold in memory. That is worth saying, because it turns a puzzle into engineering.</p>`
+<p>There is a real-world link: this is exactly how an external merge sort combines sorted chunks from disk, and how a log collector merges timestamped streams from k servers. The heap version is what you use when the lists are streams too big to hold in memory. That is worth saying, because it turns a puzzle into engineering.</p>`
 },
 {
   q: "Design an LRU cache",
   level: "advanced", hot: true, tags: ["linked-list", "design", "hashing", "interview-favourite"],
   companies: ["Amazon", "Google", "Microsoft", "Adobe", "Uber", "Flipkart", "Salesforce", "Oracle"],
   a: `<div class="cx"><b>O(1) get</b><span>a hash map lookup</span><b>O(1) put</b><span>relinking a doubly linked list</span></div>
-<p><strong>Why you need both:</strong> a hash map gives O(1) lookup but no order. A list gives order but O(n) lookup. You need both, so the map stores <em>references to nodes</em> in a doubly linked list, and every operation moves a node to the front in O(1).</p>
+<p>You need both because a hash map gives O(1) lookup but no order. A list gives order but O(n) lookup. You need both, so the map stores <em>references to nodes</em> in a doubly linked list, and every operation moves a node to the front in O(1).</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="LRU cache with a hash map pointing into a doubly linked list">
   <rect class="dg-fill" x="16" y="20" width="150" height="120" rx="10"/>
@@ -277,7 +277,7 @@ public ListNode mergeKLists2(ListNode[] lists) {
     }
     private void moveToFront(Node n) { unlink(n); insertAfterHead(n); }
 }</code></pre>
-<p><strong>The detail interviewers dig into:</strong> why does the node store its <code>key</code> as well as its value? Because when you evict, you have the <em>node</em> and must remove the matching <em>map entry</em>. Without the key you would have to search the map, and the O(1) promise falls apart.</p>
+<p>Interviewers dig into one detail: why does the node store its <code>key</code> as well as its value? Because when you evict, you have the <em>node</em> and must remove the matching <em>map entry</em>. Without the key you would have to search the map, and the O(1) promise falls apart.</p>
 <table>
 <tr><th>Follow-up</th><th>Answer</th></tr>
 <tr><td>Make it thread-safe</td><td>A single lock around both structures is correct but serialises everything; production caches shard the map and use per-segment locks</td></tr>
@@ -306,7 +306,7 @@ public ListNode getIntersectionNode(ListNode a, ListNode b) {
     }
     return p;    // either the intersection node, or null if they never meet
 }</code></pre>
-<p><strong>Why it stops, and why it is correct:</strong> after switching lists, both pointers have walked exactly <code>lenA + lenB</code> steps, so they reach the same spot at the same moment. If the lists meet, that spot is the shared node. If they do not, both reach <code>null</code> together and the loop ends, which is why the <code>null</code> case needs no special handling.</p>
+<p>Why does it stop, and why is it correct? Because after switching lists, both pointers have walked exactly <code>lenA + lenB</code> steps, so they reach the same spot at the same moment. If the lists meet, that spot is the shared node. If they do not, both reach <code>null</code> together and the loop ends, which is why the <code>null</code> case needs no special handling.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Two lists converging at a shared tail">
   <rect class="dg-fill" x="16" y="34" width="44" height="28" rx="6"/><text class="dg-t" x="38" y="53" text-anchor="middle">4</text>
@@ -437,7 +437,7 @@ public ListNode addTwoNumbersForward(ListNode l1, ListNode l2) {
 <tr><td><code>[1,2,3] + [4]</code></td><td>Different lengths</td></tr>
 <tr><td><code>[0] + [0]</code></td><td>Must return <code>[0]</code>, not an empty list</td></tr>
 </table>
-<p><strong>Why the problem exists at all:</strong> this is arithmetic on numbers of any size, exactly what <code>BigInteger</code> does inside, and the reason bank balances are never stored as <code>double</code>. Mentioning that link shows you understand the point, not just the puzzle.</p>`
+<p>The problem exists at all because this is arithmetic on numbers of any size, exactly what <code>BigInteger</code> does inside, and the reason bank balances are never stored as <code>double</code>. Mentioning that link shows you understand the point, not just the puzzle.</p>`
 },
 {
   q: "Flatten a multilevel doubly linked list and copy a list with random pointers",
@@ -587,7 +587,7 @@ public ListNode sortListBottomUp(ListNode head) {
     }
     return dummy.next;
 }</code></pre>
-<p><strong>The bugs to guard against:</strong> forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list, and the recursion never stops. And a two-node list must split into 1+1. If your middle-finding logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
+<p>Guard against two bugs: forgetting <code>prev.next = null</code> means the "first half" still runs to the end of the list, and the recursion never stops. And a two-node list must split into 1+1. If your middle-finding logic puts both nodes in one half, you recurse on the same list forever. Always test with lists of length 1, 2 and 3.</p>`
 },
 {
   q: "Detect and remove a loop, and check whether a list is a palindrome",

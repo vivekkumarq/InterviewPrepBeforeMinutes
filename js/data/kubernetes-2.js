@@ -68,7 +68,7 @@ kubectl port-forward pod/api-xxx 8080:8080</code></pre>
 <tr><td>DNS does not resolve</td><td>Wrong namespace in the name, or CoreDNS unhealthy</td></tr>
 <tr><td>Works by pod IP, not by Service</td><td>kube-proxy problem, or a NetworkPolicy blocking it</td></tr>
 </table>
-<p><strong>The first command tells you the most:</strong> <code>kubectl get endpoints</code>. An empty endpoint list tells you straight away that the problem is label matching or pod readiness, not networking, which rules out most of the possibilities in one step.</p>`
+<p>The first command tells you the most: <code>kubectl get endpoints</code>. An empty endpoint list tells you straight away that the problem is label matching or pod readiness, not networking, which rules out most of the possibilities in one step.</p>`
 },
 {
   q: "What are init containers, sidecars and ephemeral containers?",
@@ -104,7 +104,7 @@ kubectl port-forward pod/api-xxx 8080:8080</code></pre>
 {
   q: "How do you manage secrets securely in Kubernetes?",
   level: "advanced", hot: true, tags: ["security"],
-  a: `<p><strong>The starting point everyone must know:</strong> a Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone who can read the namespace, or etcd, can decode it.</p>
+  a: `<p>Everyone must know the starting point: a Kubernetes <code>Secret</code> is <strong>base64-encoded, not encrypted</strong>. Anyone who can read the namespace, or etcd, can decode it.</p>
 <pre><code>kubectl get secret db -o jsonpath='{.data.password}' | base64 -d   # trivially readable</code></pre>
 <p><strong>Making them really secure, layer by layer:</strong></p>
 <ol>
@@ -153,9 +153,9 @@ public Result reconcile(TenantDatabase desired) {
     updateStatus(desired, actual);                            // report observed state
     return Result.noRequeue();
 }</code></pre>
-<p><strong>The core idea to explain:</strong> Kubernetes is <em>entirely</em> built on this pattern. The Deployment controller manages ReplicaSets, and the ReplicaSet controller manages Pods. An operator is you writing the same kind of loop for your own area. That is why "Kubernetes is a set of loops that keep real state matching declared state" is the right way to think about it.</p>
-<p><strong>Where operators really pay off:</strong> stateful systems that need real operational knowledge. The PostgreSQL, Kafka, Elasticsearch and Prometheus operators handle failover, backup, scaling and version upgrades that would otherwise be runbooks followed by a person at 3am.</p>
-<p><strong>When not to write one:</strong> if a Helm chart plus a CronJob does the job, that is far less code to look after. Writing an operator means owning a controller with idempotent loops, status reporting, finalisers for clean-up, and correct behaviour when things half-fail. That is really hard to get right. Frameworks like Kubebuilder, Operator SDK and the Java Operator SDK remove much of the boilerplate.</p>`
+<p>The core idea is that Kubernetes is <em>entirely</em> built on this pattern. The Deployment controller manages ReplicaSets, and the ReplicaSet controller manages Pods. An operator is you writing the same kind of loop for your own area. That is why "Kubernetes is a set of loops that keep real state matching declared state" is the right way to think about it.</p>
+<p>Operators really pay off for stateful systems that need real operational knowledge. The PostgreSQL, Kafka, Elasticsearch and Prometheus operators handle failover, backup, scaling and version upgrades that would otherwise be runbooks followed by a person at 3am.</p>
+<p>Do not write one if a Helm chart plus a CronJob does the job, that is far less code to look after. Writing an operator means owning a controller with idempotent loops, status reporting, finalisers for clean-up, and correct behaviour when things half-fail. That is really hard to get right. Frameworks like Kubebuilder, Operator SDK and the Java Operator SDK remove much of the boilerplate.</p>`
 },
 {
   q: "How do you handle stateful applications and persistent storage?",
@@ -172,7 +172,7 @@ spec:
         accessModes: [ ReadWriteOnce ]
         storageClassName: fast-ssd
         resources: { requests: { storage: 100Gi } }</code></pre>
-<p><strong>What a StatefulSet gives you that a Deployment does not:</strong> stable numbered names (<code>postgres-0</code>, <code>postgres-1</code>), stable DNS (<code>postgres-0.postgres-headless</code>), a persistent volume that stays with each pod across restarts and moves, and start-up and shutdown in a fixed order. Clustered databases need all four to find their own data and each other.</p>
+<p>A StatefulSet gives you things a Deployment does not: stable numbered names (<code>postgres-0</code>, <code>postgres-1</code>), stable DNS (<code>postgres-0.postgres-headless</code>), a persistent volume that stays with each pod across restarts and moves, and start-up and shutdown in a fixed order. Clustered databases need all four to find their own data and each other.</p>
 <table>
 <tr><th>Access mode</th><th>Meaning</th></tr>
 <tr><td><code>ReadWriteOnce</code></td><td>Mounted read-write by one <strong>node</strong>: the usual case for block storage (EBS, PD)</td></tr>

@@ -74,7 +74,7 @@ function OrderDetail() {
 }</code></pre>
 <p><strong>Why loaders are better than fetching in <code>useEffect</code>:</strong> the classic pattern renders the component <em>first</em> and only then starts the fetch. So nested components create a <strong>request waterfall</strong>: the parent renders and fetches, then renders the child, which fetches, and so on. Loaders start every fetch for a route in parallel before rendering anything, which removes the waterfall completely. The router also cancels requests when the user navigates away, using the request signal.</p>
 <p><strong>Other routing essentials:</strong> split code per route with <code>React.lazy</code> so the first download stays small; use <code>errorElement</code> so a failed load shows a proper error instead of a blank page; and keep filter and pagination state in the URL (<code>useSearchParams</code>) so the page can be shared, bookmarked and refreshed without losing anything. That is a real improvement people often miss.</p>
-<p><strong>Where things stand now:</strong> React Router v7 and the Next.js App Router both move data loading to the route or the server for this reason. Fetching in <code>useEffect</code> is now the fallback for cases the framework does not cover, not the default.</p>`
+<p>As things stand now, React Router v7 and the Next.js App Router both move data loading to the route or the server for this reason. Fetching in <code>useEffect</code> is now the fallback for cases the framework does not cover, not the default.</p>`
 },
 {
   q: "What is the difference between client-side, server-side and static rendering in React?",
@@ -133,7 +133,7 @@ export default async function ProductPage({ params }) {
 <li><strong>Keep things together</strong>: tests, styles and stories sit next to the component they describe.</li>
 <li><strong>Keep server state separate from client state</strong>: TanStack Query for the first, a small store or Context for the second. Mixing them up is the single most common cause of over-complicated React state.</li>
 </ol>
-<p><strong>The rule that scales best:</strong> you should be able to delete a feature. If removing <code>features/checkout/</code> breaks six unrelated files, the boundaries have leaked, and that is a much more useful test than any argument about folder names.</p>
+<p>The rule that scales best is simple: you should be able to delete a feature. If removing <code>features/checkout/</code> breaks six unrelated files, the boundaries have leaked, and that is a much more useful test than any argument about folder names.</p>
 <p>For really large codebases, mention an Nx or Turborepo monorepo with a package per feature and enforced dependency rules. It builds only the projects a change affects, so CI only tests what changed.</p>`
 }
 ]);
