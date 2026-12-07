@@ -66,7 +66,7 @@ Conclusion: read-heavy, so heavy caching and fan-out on write; storage is large 
   <text class="dg-s" x="280" y="158" text-anchor="middle">partitions are not optional — you only choose C or A</text>
 </svg>
 </figure>
-<p>A common misunderstanding is that CAP is not "pick two". Partitions <em>will</em> happen, so P is not optional; the real choice is C or A <em>while a partition is happening</em>.</p>
+<p>People often misread CAP. It is not "pick two". Partitions <em>will</em> happen, so P is not optional; the real choice is C or A <em>while a partition is happening</em>.</p>
 <p><strong>PACELC</strong> extends it and is the more useful model: <em>if there is a <strong>P</strong>artition, choose <strong>A</strong> or <strong>C</strong>; <strong>E</strong>lse (normal running), choose <strong>L</strong>atency or <strong>C</strong>onsistency.</em> This captures the everyday trade-off: even when the network is healthy, waiting for a quorum costs time.</p>
 <ul>
 <li>PostgreSQL with synchronous replication: PC/EC.</li>
