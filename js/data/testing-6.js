@@ -35,7 +35,7 @@ void order() { }                   // and the real bug ships
 <tr><td>Track flake rate as a metric</td><td>It is a health indicator for the whole suite</td></tr>
 <tr><td>Never retry to green in CI</td><td>It converts a signal into noise</td></tr>
 </table>
-<p><strong>You could say:</strong> "I treat a flaky test as a bug just as serious as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising number of them are not test bugs at all. They are real race conditions that the test happened to expose, and that production will expose later, less conveniently."</p>`
+<p>You could say: "I treat a flaky test as a bug just as serious as a production bug, because the cost is the same: the team stops trusting the alarm. And a surprising number of them are not test bugs at all. They are real race conditions that the test happened to expose, and that production will expose later, less conveniently."</p>`
 },
 {
   q: "What is Test-Driven Development, and do you actually use it?",
@@ -76,6 +76,6 @@ void order() { }                   // and the real bug ships
 // Skipping step 1 means you never proved you fixed the reported problem —
 // only that the symptom you imagined went away.</code></pre>
 <p><strong>An honest answer beats a rigid one.</strong> Claiming strict TDD on everything is not believable, and interviewers know it. Something like: "I use it where the behaviour is clear enough to write as a test first: business rules, bug fixes, anything algorithmic. For exploratory work I build a quick throwaway version first, then delete it and rebuild it test-first. What I do not do is skip tests and promise to add them later, because that never happens."</p>
-<p><strong>The related idea to name:</strong> BDD moves the same cycle up a level, with tests written in the language of the business (<code>Given/When/Then</code>) that a product owner can read. It is useful where the requirements <em>are</em> the hard part, and extra overhead where they are not.</p>`
+<p>A related idea is BDD moves the same cycle up a level, with tests written in the language of the business (<code>Given/When/Then</code>) that a product owner can read. It is useful where the requirements <em>are</em> the hard part, and extra overhead where they are not.</p>`
 }
 ]);

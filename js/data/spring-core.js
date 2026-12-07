@@ -15,7 +15,7 @@ class OrderService {
     private final OrderRepository repo;
     OrderService(OrderRepository repo) { this.repo = repo; }   // constructor injection
 }</code></pre>
-<p><strong>What you gain:</strong> loose coupling, easy unit testing (just pass in a mock), implementations you can swap through configuration, and one central place that manages object lifecycles. It is the Dependency Inversion Principle turned into infrastructure.</p>`
+<p>You gain loose coupling, easy unit testing (just pass in a mock), implementations you can swap through configuration, and one central place that manages object lifecycles. It is the Dependency Inversion Principle turned into infrastructure.</p>`
 },
 {
   q: "Constructor vs setter vs field injection. Which and why?",
@@ -55,7 +55,7 @@ public class OrderService {
 <tr><td><code>application</code></td><td>ServletContext</td><td>Web only</td></tr>
 <tr><td><code>websocket</code></td><td>WebSocket session</td><td>Web only</td></tr>
 </table>
-<p><strong>The classic trap:</strong> injecting a prototype bean into a singleton gives you <em>one</em> instance, created once, because the singleton is only wired when it is created. Fixes:</p>
+<p>Here is the classic trap: injecting a prototype bean into a singleton gives you <em>one</em> instance, created once, because the singleton is only wired when it is created. Fixes:</p>
 <pre><code>// 1. Method injection via a provider (cleanest)
 @Service
 class ReportService {
@@ -66,7 +66,7 @@ class ReportService {
 // 2. Scoped proxy
 @Bean @Scope(value = "prototype", proxyMode = ScopedProxyMode.TARGET_CLASS)
 ReportContext reportContext() { return new ReportContext(); }</code></pre>
-<p><strong>A critical rule:</strong> singleton beans are shared by every thread, so instance fields that hold request data are a data race. Keep singletons stateless.</p>`
+<p>One rule is critical: singleton beans are shared by every thread, so instance fields that hold request data are a data race. Keep singletons stateless.</p>`
 },
 {
   q: "Explain the Spring bean lifecycle",
@@ -86,13 +86,13 @@ public class CacheWarmer {
     @PostConstruct void warm()  { log.info("preloading cache"); }
     @PreDestroy   void flush()  { log.info("flushing to disk"); }
 }</code></pre>
-<p><strong>Why step 6 matters:</strong> because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet. That is a real production bug and a favourite advanced question.</p>`
+<p>Step 6 matters because because the proxy is created <em>after</em> initialisation, a <code>@Transactional</code> or <code>@Cacheable</code> annotation does nothing inside <code>@PostConstruct</code>: the proxy does not exist yet. That is a real production bug and a favourite advanced question.</p>`
 },
 {
   q: "What is a circular dependency and how do you fix it?",
   level: "advanced", hot: true, tags: ["di", "beans"],
   a: `<p>Bean A needs B in its constructor, and B needs A. Spring cannot build either one first, so startup fails with <code>BeanCurrentlyInCreationException</code>. Since Spring Boot 2.6, this fails by default even with field injection.</p>
-<p><strong>Why field or setter injection used to "work":</strong> Spring uses a three-level cache (singletonObjects, earlySingletonObjects, singletonFactories) and can hand a half-built A to B. That only works when the injection is not through the constructor, and it quietly gives you objects wired to unfinished instances.</p>
+<p>Why did field or setter injection used to "work"? Because Spring uses a three-level cache (singletonObjects, earlySingletonObjects, singletonFactories) and can hand a half-built A to B. That only works when the injection is not through the constructor, and it quietly gives you objects wired to unfinished instances.</p>
 <p><strong>The fixes, best first:</strong></p>
 <ol>
 <li><strong>Redesign.</strong> A cycle is a sign of a design problem. The two classes usually share a job that belongs in a third class, so pull it out.</li>
@@ -289,7 +289,7 @@ TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();</code></p
 <tr><td>Extras</td><td>None</td><td>i18n messages, event publishing, resource loading, <code>BeanPostProcessor</code>/<code>BeanFactoryPostProcessor</code> auto-registration, AOP integration, environment/profiles</td></tr>
 </table>
 <p>Common implementations: <code>AnnotationConfigApplicationContext</code>, <code>ClassPathXmlApplicationContext</code>, and <code>AnnotationConfigServletWebServerApplicationContext</code> (what Spring Boot web apps use).</p>
-<p><strong>Why creating singletons up front matters:</strong> a missing bean or bad configuration blows up when the application starts, instead of at 2 a.m. on the first request that touches it. Failing fast like this is a real benefit in production.</p>`
+<p>Creating singletons up front matters, because a missing bean or bad configuration blows up when the application starts, instead of at 2 a.m. on the first request that touches it. Failing fast like this is a real benefit in production.</p>`
 },
 {
   q: "What are BeanPostProcessor and BeanFactoryPostProcessor?",
@@ -309,7 +309,7 @@ public class AuditingBeanPostProcessor implements BeanPostProcessor {
         return bean;
     }
 }</code></pre>
-<p><strong>A warning worth mentioning:</strong> a <code>BeanPostProcessor</code> is itself a bean, and it must be created before the beans it processes. So any bean it depends on is created very early and will <em>not</em> be post-processed itself (Spring logs a warning about this). Keep them free of dependencies.</p>`
+<p>A warning worth mentioning: a <code>BeanPostProcessor</code> is itself a bean, and it must be created before the beans it processes. So any bean it depends on is created very early and will <em>not</em> be post-processed itself (Spring logs a warning about this). Keep them free of dependencies.</p>`
 },
 {
   q: "How do Spring profiles work?",
@@ -326,7 +326,7 @@ class ProdDataSourceConfig { @Bean DataSource ds() { return hikariFromVault(); }
 @Profile("!prod")     // everything except prod
 class TestDataSeeder { }</code></pre>
 <p><strong>Turning them on</strong>, from lowest to highest priority: <code>application.yml</code> (<code>spring.profiles.active</code>) → the environment variable <code>SPRING_PROFILES_ACTIVE=prod</code> → the JVM argument <code>-Dspring.profiles.active=prod</code> → in code. Property files stack too: <code>application.yml</code> is always loaded, then <code>application-prod.yml</code> overrides it.</p>
-<p><strong>Practical advice:</strong> keep profiles few, and shaped like environments (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature switches leads to so many combinations that nobody can follow the configuration; use real feature flags for that.</p>`
+<p>My advice is to keep profiles few, and shaped like environments (<code>dev</code>, <code>test</code>, <code>prod</code>). Using them as feature switches leads to so many combinations that nobody can follow the configuration; use real feature flags for that.</p>`
 },
 {
   q: "What is the Spring event mechanism and when would you use it?",
@@ -382,7 +382,7 @@ class ClientConfig {
                       .build();
     }
 }</code></pre>
-<p><strong>Rule of thumb:</strong> <code>@Component</code> for your own classes, <code>@Bean</code> for library types and anything that needs construction logic.</p>`
+<p>As a rule of thumb, use <code>@Component</code> for your own classes, <code>@Bean</code> for library types and anything that needs construction logic.</p>`
 },
 {
   q: "How would you write a custom annotation with AOP?",
@@ -459,6 +459,6 @@ private boolean newFlow;</code></pre>
 @Validated
 public record RetryProperties(@Min(1) int max, @NotNull Duration backoff) { }</code></pre>
 <p>Order of priority for property sources (highest first): command-line arguments → <code>SPRING_APPLICATION_JSON</code> → OS environment variables → profile-specific YAML → <code>application.yml</code> → <code>@PropertySource</code> → defaults. Environment variables winning over files is what makes twelve-factor configuration in containers work.</p>
-<p><strong>Note:</strong> <code>@Value</code> on a field is field injection, so the value is not there yet inside the constructor. Put it on constructor parameters instead when you need it while the object is being built.</p>`
+<p>Note that <code>@Value</code> on a field is field injection, so the value is not there yet inside the constructor. Put it on constructor parameters instead when you need it while the object is being built.</p>`
 }
 ]);

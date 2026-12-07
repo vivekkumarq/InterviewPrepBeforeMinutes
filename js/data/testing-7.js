@@ -153,8 +153,8 @@ void nullTotalIsRejected() {
 <tr><td>Invalid input</td><td>-0.01, null</td><td>Silent garbage instead of a clear error</td></tr>
 <tr><td>Rounding</td><td>1999.99, 4999.99</td><td>Half-up vs half-even, scale 2 vs more</td></tr>
 </table>
-<p><strong>Two details that show experience:</strong> <code>isEqualByComparingTo</code> instead of <code>isEqualTo</code> (for BigDecimal, <code>equals</code> treats 25.0 and 25.00 as different), and writing the rounding rule into the test table. Rounding is where most money bugs hide, and the spec above does not even state it, which is worth pointing out: "Which rounding mode do you want? I have assumed HALF_EVEN to 2 places."</p>
-<p><strong>A good way to put it:</strong> "Split the inputs into groups, test one value from each group and both sides of every boundary, add the combinations and the invalid inputs, and put them all in a parameterized table, so each case is one readable line."</p>`
+<p>Two details show experience: <code>isEqualByComparingTo</code> instead of <code>isEqualTo</code> (for BigDecimal, <code>equals</code> treats 25.0 and 25.00 as different), and writing the rounding rule into the test table. Rounding is where most money bugs hide, and the spec above does not even state it, which is worth pointing out: "Which rounding mode do you want? I have assumed HALF_EVEN to 2 places."</p>
+<p>You could put it like this: "Split the inputs into groups, test one value from each group and both sides of every boundary, add the combinations and the invalid inputs, and put them all in a parameterized table, so each case is one readable line."</p>`
 },
 {
   q: "What is property-based testing, and what bugs does it find that example tests miss?",

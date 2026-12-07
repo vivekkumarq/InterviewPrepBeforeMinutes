@@ -37,9 +37,9 @@ class PaymentClientTest {
                 .isInstanceOf(PaymentTimeoutException.class);
     }
 }</code></pre>
-<p><strong>Why WireMock, rather than mocking your own client class:</strong> mocking <code>PaymentClient</code> tests nothing about the real HTTP layer. Serialisation, headers, handling of status codes, timeouts, retry settings and error mapping all go untested. WireMock runs the real client code against a server you control, so all of those are covered.</p>
-<p><strong>The cases worth testing that people skip:</strong> a 500 followed by a success (does the retry work?), a timeout (is the timeout really set?), a 429 with <code>Retry-After</code>, a broken body, and a connection reset. Those are the failures that happen in production, and they are easy to fake here and nearly impossible to trigger against a real sandbox.</p>
-<p><strong>Related tools:</strong> <code>MockRestServiceServer</code> (<code>@RestClientTest</code>) is lighter for pure client tests; <strong>MSW</strong> is the frontend equivalent; and WireMock's <strong>record and playback</strong> mode captures real responses from a sandbox and replays them, which gives you realistic fixtures without writing JSON by hand.</p>`
+<p>Why WireMock, rather than mocking your own client class? Because mocking <code>PaymentClient</code> tests nothing about the real HTTP layer. Serialisation, headers, handling of status codes, timeouts, retry settings and error mapping all go untested. WireMock runs the real client code against a server you control, so all of those are covered.</p>
+<p>Test the cases people skip: a 500 followed by a success (does the retry work?), a timeout (is the timeout really set?), a 429 with <code>Retry-After</code>, a broken body, and a connection reset. Those are the failures that happen in production, and they are easy to fake here and nearly impossible to trigger against a real sandbox.</p>
+<p>Related tools include <code>MockRestServiceServer</code> (<code>@RestClientTest</code>) is lighter for pure client tests; <strong>MSW</strong> is the frontend equivalent; and WireMock's <strong>record and playback</strong> mode captures real responses from a sandbox and replays them, which gives you realistic fixtures without writing JSON by hand.</p>`
 },
 {
   q: "How do you organise tests and keep a large suite fast?",
@@ -80,7 +80,7 @@ public abstract class IntegrationTestBase {
 <li><strong>Split the pipeline</strong>: unit tests on every push, integration tests on merge, full end-to-end tests nightly.</li>
 <li><strong>Measure</strong>: surefire reports show the slowest classes, and usually a handful of them take most of the time.</li>
 </ol>
-<p><strong>The target:</strong> first feedback in under ten minutes. Beyond that, people bundle up commits and stop running tests locally, which defeats the point of having them.</p>`
+<p>Aim for first feedback in under ten minutes. Beyond that, people bundle up commits and stop running tests locally, which defeats the point of having them.</p>`
 },
 {
   q: "What is the difference between verification and validation, and what is a test double taxonomy?",
@@ -107,7 +107,7 @@ class InMemoryOrderRepository implements OrderRepository {
 }
 // The test reads like the real thing, and it exercises real logic
 // instead of your assumptions about what the repository returns.</code></pre>
-<p><strong>The practical advice:</strong> the difference that matters day to day is checking <em>state</em> (assert on the result; prefer this) versus checking <em>behaviour</em> (assert on the interaction; use it when there is no result to look at, such as an email being sent). Using too many mocks ties tests to the implementation, so a perfectly good refactor breaks a hundred tests that were never checking anything real.</p>`
+<p>In practice, the difference that matters day to day is checking <em>state</em> (assert on the result; prefer this) versus checking <em>behaviour</em> (assert on the interaction; use it when there is no result to look at, such as an email being sent). Using too many mocks ties tests to the implementation, so a perfectly good refactor breaks a hundred tests that were never checking anything real.</p>`
 },
 {
   q: "How do you test error handling, retries and resilience patterns?",
@@ -153,7 +153,7 @@ void opensCircuitAfterRepeatedFailures() {
 // 3. Timeout — WireMock with a fixed delay proves the timeout is configured
 stubFor(post("/v1/charges").willReturn(aResponse().withFixedDelay(5000)));</code></pre>
 <p>Check that temporary failures <em>are</em> retried and permanent ones are <em>not</em>. Retrying a card decline eleven times is a real bug: it wastes time, may set off fraud detection, and delays the error the user sees. That test is the one that catches a wrong <code>retryOn</code> list.</p>
-<p><strong>Why testing resilience settings matters:</strong> circuit breakers, retries and timeouts are usually set in YAML and never exercised until a real outage. Then you discover the timeout was never applied, or the breaker's threshold could never be reached. A setting you have never seen work is a guess.</p>
+<p>Testing resilience settings matters because circuit breakers, retries and timeouts are usually set in YAML and never exercised until a real outage. Then you discover the timeout was never applied, or the breaker's threshold could never be reached. A setting you have never seen work is a guess.</p>
 <p>For the whole-system version, mention <strong>chaos testing</strong>: deliberately adding delays and failures (Chaos Monkey, Litmus, or a Toxiproxy sidecar) in a staging environment, to check the behaviour end to end instead of one unit at a time.</p>`
 },
 {
@@ -187,7 +187,7 @@ void orderResponseShapeIsStable() throws Exception {
 <li><strong>Unpredictable values</strong>: timestamps, UUIDs, map ordering and locale-dependent formatting make snapshots fail at random. Remove them: inject a fixed <code>Clock</code>, use predictable IDs, and normalise before comparing.</li>
 <li><strong>Snapshots that cover too much</strong>: snapshotting a whole page means every unrelated change fails the test, and people stop reading the diffs.</li>
 </ul>
-<p><strong>The balanced position:</strong> "I use it for the shape of contracts, and to pin down legacy behaviour before a refactor. I would not use it instead of explicit assertions about business rules. A snapshot tells you something changed, not whether the result is <em>correct</em>."</p>`
+<p>A balanced position: "I use it for the shape of contracts, and to pin down legacy behaviour before a refactor. I would not use it instead of explicit assertions about business rules. A snapshot tells you something changed, not whether the result is <em>correct</em>."</p>`
 },
 {
   q: "How do you test observability: logs, metrics and traces?",
@@ -235,7 +235,7 @@ void neverLogsTheCardNumber() {
     service.pay(paymentWith("4111111111111111"));
     assertThat(appender.list).noneMatch(e -&gt; e.getFormattedMessage().contains("4111"));
 }</code></pre>
-<p><strong>What is worth testing, and why:</strong> metric names and tags (a renamed metric quietly breaks every dashboard and alert); the number of tag values (a tag with unlimited values can take Prometheus down, not just slow it); correlation IDs reaching the MDC and downstream calls; and (the test people never write) that secrets and personal data are <em>not</em> logged.</p>
-<p><strong>A good way to put it:</strong> "Dashboards and alerts depend on an interface my code publishes. If I could not rename a public API field without a test failing, I should not be able to quietly rename a metric either."</p>`
+<p>Test what matters, and here is why: metric names and tags (a renamed metric quietly breaks every dashboard and alert); the number of tag values (a tag with unlimited values can take Prometheus down, not just slow it); correlation IDs reaching the MDC and downstream calls; and (the test people never write) that secrets and personal data are <em>not</em> logged.</p>
+<p>You could put it like this: "Dashboards and alerts depend on an interface my code publishes. If I could not rename a public API field without a test failing, I should not be able to quietly rename a metric either."</p>`
 }
 ]);

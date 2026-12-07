@@ -52,8 +52,8 @@ Root&lt;Order&gt; root = q.from(Order.class);
 q.where(cb.and(
     cb.equal(root.get(Order_.status), OrderStatus.PAID),        // metamodel: compile-checked
     cb.greaterThan(root.get(Order_.total), new BigDecimal("100"))));</code></pre>
-<p><strong>How to choose in practice:</strong> query methods named after what they find, for simple lookups. JPQL for anything with a join or projection (the easiest to read). Criteria or Specifications only when the query really is <em>dynamic</em> (a search screen with optional filters). And native SQL for window functions, CTEs, JSONB and bulk operations.</p>
-<p><strong>Worth mentioning:</strong> generating the JPA <em>metamodel</em> (<code>Order_.status</code>) makes Criteria queries safe to refactor, and libraries like <strong>QueryDSL</strong> or <strong>jOOQ</strong> give you type-safe queries with far less ceremony than raw Criteria. jOOQ in particular checks your queries against the real schema at compile time.</p>`
+<p>In practice, use query methods named after what they find, for simple lookups. JPQL for anything with a join or projection (the easiest to read). Criteria or Specifications only when the query really is <em>dynamic</em> (a search screen with optional filters). And native SQL for window functions, CTEs, JSONB and bulk operations.</p>
+<p>It also helps to generate generating the JPA <em>metamodel</em> (<code>Order_.status</code>) makes Criteria queries safe to refactor, and libraries like <strong>QueryDSL</strong> or <strong>jOOQ</strong> give you type-safe queries with far less ceremony than raw Criteria. jOOQ in particular checks your queries against the real schema at compile time.</p>`
 },
 {
   q: "How do you map an enum, a JSON column and a composite key?",
@@ -117,7 +117,7 @@ public class OrderService {
 <li>The JDBC connection is marked read-only, which some drivers and proxies use to send the query to a <strong>read replica</strong>.</li>
 <li>It shows your intent. An accidental write inside it shows up as an update that is quietly lost, which is why a read-only default on the class, plus explicit read-write methods, is a good pattern.</li>
 </ul>
-<p><strong>The important limit to state:</strong> <code>readOnly</code> does not <em>stop</em> writes. Native queries and JDBC calls will still change data. Changes to entities are simply never flushed, so the update vanishes without an error. That silence is exactly why you should choose carefully which methods are read-write.</p>`
+<p>State one important limit: <code>readOnly</code> does not <em>stop</em> writes. Native queries and JDBC calls will still change data. Changes to entities are simply never flushed, so the update vanishes without an error. That silence is exactly why you should choose carefully which methods are read-write.</p>`
 },
 {
   q: "How does Hibernate's flush work and when does it happen?",
@@ -145,8 +145,8 @@ em.setFlushMode(FlushModeType.AUTO);     // default
 @Modifying(flushAutomatically = true, clearAutomatically = true)
 @Query(value = "UPDATE orders SET status = 'X' WHERE id = :id", nativeQuery = true)
 void bulkUpdate(@Param("id") Long id);</code></pre>
-<p><strong>The bug this causes:</strong> a native query does not know which entities have pending changes, so Hibernate does not flush before it. The query runs against the database <em>without</em> your unflushed changes. Afterwards, the persistence context holds out-of-date entities, which overwrite the bulk update at commit. That is why <code>@Modifying</code> has <code>flushAutomatically</code> and <code>clearAutomatically</code>.</p>
-<p><strong>For batch processing:</strong> in a long loop, you must regularly call <code>flush()</code> <em>and</em> <code>clear()</code>. Flushing alone writes the SQL but keeps every entity managed, so the persistence context grows until you run out of heap.</p>`
+<p>This causes a real bug: a native query does not know which entities have pending changes, so Hibernate does not flush before it. The query runs against the database <em>without</em> your unflushed changes. Afterwards, the persistence context holds out-of-date entities, which overwrite the bulk update at commit. That is why <code>@Modifying</code> has <code>flushAutomatically</code> and <code>clearAutomatically</code>.</p>
+<p>Batch processing needs extra care: in a long loop, you must regularly call <code>flush()</code> <em>and</em> <code>clear()</code>. Flushing alone writes the SQL but keeps every entity managed, so the persistence context grows until you run out of heap.</p>`
 },
 {
   q: "What are Spring Data JPA projections and when do you use them?",
@@ -178,7 +178,7 @@ public interface OrderView {
     @Value("#{target.customer.name + ' (' + target.reference + ')'}")
     String getLabel();
 }</code></pre>
-<p><strong>Why projections matter for performance:</strong> loading a full entity selects every column (including large text and LOB columns), puts it in the persistence context, takes a snapshot for dirty checking, and sets up proxies for its associations. A projection runs a narrow <code>SELECT id, total, name</code> and returns unchangeable rows with none of that extra work. It is often the biggest single win on endpoints that mostly read.</p>
+<p>Projections matter for performance, because loading a full entity selects every column (including large text and LOB columns), puts it in the persistence context, takes a snapshot for dirty checking, and sets up proxies for its associations. A projection runs a narrow <code>SELECT id, total, name</code> and returns unchangeable rows with none of that extra work. It is often the biggest single win on endpoints that mostly read.</p>
 <p>A <em>closed</em> interface projection lets Spring Data trim the select list. An <em>open</em> projection using <code>@Value</code>/SpEL cannot, so it loads the whole entity and defeats the purpose. Prefer records or closed interfaces.</p>
 <p>Projections are also read-only by design, which is usually what you want for a query endpoint: no accidental writes from dirty checking.</p>`
 },
@@ -220,7 +220,7 @@ public class Order { }
 
 AuditReader reader = AuditReaderFactory.get(entityManager);
 Order asOfLastWeek = reader.find(Order.class, orderId, revisionNumber);</code></pre>
-<p><strong>The trade-off to state:</strong> Envers roughly doubles the amount you write and store, and the audit tables grow forever unless you set a retention policy. So use it for entities with real legal or dispute-handling needs (financial records, contracts), not for everything. A third option for high-volume systems is to send domain events to Kafka and build the audit trail from them elsewhere, which keeps writes fast.</p>`
+<p>The trade-off is that envers roughly doubles the amount you write and store, and the audit tables grow forever unless you set a retention policy. So use it for entities with real legal or dispute-handling needs (financial records, contracts), not for everything. A third option for high-volume systems is to send domain events to Kafka and build the audit trail from them elsewhere, which keeps writes fast.</p>`
 },
 {
   q: "What are the JPA performance anti-patterns you watch for?",
@@ -238,7 +238,7 @@ Order asOfLastWeek = reader.find(Order.class, orderId, revisionNumber);</code></
 <li><strong><code>ddl-auto=update</code> in production</strong>: it cannot be reviewed or reproduced, and cannot drop or rename anything. Use Flyway with <code>ddl-auto=validate</code>.</li>
 <li><strong>Row explosions</strong> from two <code>JOIN FETCH</code>es on collections: a <code>MultipleBagFetchException</code>, or a huge result set.</li>
 </ul>
-<blockquote><p><strong>How to catch them:</strong> turn on SQL logging with <code>datasource-proxy</code> in tests, and check the query count for key endpoints. A test that fails when an endpoint goes from 3 queries to 300 catches these before production, which works far better than code review alone.</p></blockquote>`
+<blockquote><p>To catch them, turn on SQL logging with <code>datasource-proxy</code> in tests, and check the query count for key endpoints. A test that fails when an endpoint goes from 3 queries to 300 catches these before production, which works far better than code review alone.</p></blockquote>`
 },
 {
   q: "How do you handle soft deletes and multi-tenancy in Hibernate?",

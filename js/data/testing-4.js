@@ -28,7 +28,7 @@ appendTopic("testing", [
 <li><strong>The ice-cream cone</strong>: mostly end-to-end tests and few unit tests. Every failure takes an hour to diagnose, because any of forty things could have caused it, and the suite fails at random so often that people re-run it until it passes.</li>
 <li><strong>The hourglass</strong>: many unit tests, many end-to-end tests, and nothing in between. Each unit works on its own, and the system still does not work, because the wiring is never tested.</li>
 </ul>
-<p><strong>A point worth adding:</strong> the pyramid is about <em>cost and how fast you get feedback</em>, not a quota. Modern tools changed the sums: with Testcontainers, an integration test against a real PostgreSQL takes two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now use a "testing trophy" with integration tests as the widest layer, because that is where the bugs really are.</p>
+<p>It is worth adding that the pyramid is about <em>cost and how fast you get feedback</em>, not a quota. Modern tools changed the sums: with Testcontainers, an integration test against a real PostgreSQL takes two seconds, so the middle layer is much cheaper than when the pyramid was drawn. Many teams now use a "testing trophy" with integration tests as the widest layer, because that is where the bugs really are.</p>
 <pre><code>// The rule I apply to each test: what would break it?
 // If a REFACTOR breaks it, it is testing implementation -> low value, high maintenance.
 // If a BEHAVIOUR CHANGE breaks it, it is testing behaviour   -> that is the one to keep.</code></pre>`
@@ -130,13 +130,13 @@ class OrderApiIT {
 <li><strong>WireMock</strong>: a real HTTP server returning fixed responses. It tests your serialisation, timeouts and error handling, which a mocked client cannot.</li>
 <li><strong>Designing for test doubles</strong>: injecting a <code>Clock</code> or a <code>Supplier&lt;UUID&gt;</code> removes the need to mock static calls at all.</li>
 </ul>
-<p><strong>The signal to mention:</strong> "If a test needs five mocks, that is feedback about the design, not a testing problem: the class depends on too many other classes. I usually pull the logic out into something pure that needs no mocks, and cover the thin coordinating layer with an integration test."</p>`
+<p>Mention the signal: "If a test needs five mocks, that is feedback about the design, not a testing problem: the class depends on too many other classes. I usually pull the logic out into something pure that needs no mocks, and cover the thin coordinating layer with an integration test."</p>`
 },
 {
   q: "What is contract testing and why does it matter in microservices?",
   level: "advanced", tags: ["microservices", "contract"],
   companies: ["Amazon", "Flipkart", "ThoughtWorks", "Maersk", "Optum", "Societe Generale"],
-  a: `<p><strong>The problem it solves:</strong> in a system of thirty services, end-to-end tests across all of them are slow, unreliable, and impossible to keep passing. But if each team only tests its own service with mocks, everyone's mocks drift away from reality, and integration breaks in production.</p>
+  a: `<p>It solves a real problem: in a system of thirty services, end-to-end tests across all of them are slow, unreliable, and impossible to keep passing. But if each team only tests its own service with mocks, everyone's mocks drift away from reality, and integration breaks in production.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 160" role="img" aria-label="Consumer driven contract testing flow">
   <rect class="dg-fill" x="16" y="30" width="130" height="48" rx="8"/>
@@ -174,7 +174,7 @@ class PaymentContractTest {
     @State("customer 42 has a valid card")
     void setup() { /* seed the fixture */ }
 }</code></pre>
-<p><strong>The key property:</strong> contracts are <em>driven by consumers</em>. They only include the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one a consumer depends on fails the provider's build straight away, at the cheapest possible point.</p>
+<p>The key property is that contracts are <em>driven by consumers</em>. They only include the fields consumers actually read. The provider is free to add fields, and free to remove ones nobody uses. Removing one a consumer depends on fails the provider's build straight away, at the cheapest possible point.</p>
 <table>
 <tr><th></th><th>E2E tests</th><th>Contract tests</th></tr>
 <tr><td>Needs all services running</td><td>Yes</td><td>No, each side runs alone</td></tr>
@@ -182,6 +182,6 @@ class PaymentContractTest {
 <tr><td>Flakiness</td><td>High</td><td>Low</td></tr>
 <tr><td>Catches</td><td>Anything, eventually</td><td>Interface breakage only</td></tr>
 </table>
-<p><strong>Be honest about the limits:</strong> contract tests check the <em>shape and meaning of the interface</em>, not whether the business logic is right across services. You still want a small end-to-end suite for the two or three most important user journeys. Contract testing lets that suite stay small, instead of growing to cover every pair of services.</p>`
+<p>Be honest about the limits: contract tests check the <em>shape and meaning of the interface</em>, not whether the business logic is right across services. You still want a small end-to-end suite for the two or three most important user journeys. Contract testing lets that suite stay small, instead of growing to cover every pair of services.</p>`
 }
 ]);

@@ -158,7 +158,7 @@ User managed = users.save(detached);       // merge copies INTO a managed instan
 detached.setEmail("x@y.com");              // WRONG object: this change is lost
 managed.setEmail("x@y.com");               // right: this one is tracked
 // Always carry on with the object save() returns.</code></pre>
-<p><strong>How to explain it in one breath:</strong> "Inside a transaction, a loaded entity is managed, and any change to it is written at commit, whether or not I call save. Outside one, it is detached, and changes are ignored. So I keep write methods transactional, mark read-only ones <code>readOnly = true</code>, and never change an entity just to work something out."</p>`
+<p>To explain it in one breath: "Inside a transaction, a loaded entity is managed, and any change to it is written at commit, whether or not I call save. Outside one, it is detached, and changes are ignored. So I keep write methods transactional, mark read-only ones <code>readOnly = true</code>, and never change an entity just to work something out."</p>`
 },
 {
   q: "Page through a ten-million-row table without slowing down: offset vs keyset pagination",
@@ -210,7 +210,7 @@ Window&lt;Order&gt; next = repo.findFirst50ByCustomerIdOrderByCreatedAtDescIdDes
 <tr><td>Rows inserted while paging</td><td>Items shift: duplicates or skipped rows</td><td>Stable</td></tr>
 <tr><td>Best for</td><td>Admin tables with page numbers, small data</td><td>Feeds, infinite scroll, APIs, exports, batch jobs</td></tr>
 </table>
-<p><strong>If you have to keep offset pagination:</strong> return a <code>Slice</code> instead of a <code>Page</code> when the UI only needs to know "is there a next page" (that skips the count query), put a cap on the highest page number, and consider an estimated count from the database's statistics for huge tables.</p>
-<p><strong>A good way to put it:</strong> "Offset pagination reads and throws away every skipped row, and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs, I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
+<p>If you have to keep offset pagination, return a <code>Slice</code> instead of a <code>Page</code> when the UI only needs to know "is there a next page" (that skips the count query), put a cap on the highest page number, and consider an estimated count from the database's statistics for huge tables.</p>
+<p>You could put it like this: "Offset pagination reads and throws away every skipped row, and runs a count query, so it gets slower the deeper you go. For large tables, feeds and APIs, I use keyset pagination on an indexed, unique sort key, and return a cursor instead of a page number."</p>`
 }
 ]);

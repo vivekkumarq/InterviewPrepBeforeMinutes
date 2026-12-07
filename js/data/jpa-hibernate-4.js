@@ -62,8 +62,8 @@ spring.jpa.open-in-view=false
 # And make the queries visible while developing
 spring.jpa.properties.hibernate.generate_statistics=true
 logging.level.org.hibernate.SQL=DEBUG</code></pre>
-<p><strong>The multiple-bags trap to mention:</strong> two <code>JOIN FETCH</code>es on <code>List</code> collections throw <code>MultipleBagFetchException</code>, because the rows multiply together and Hibernate cannot tell how many belong to each list. Fix it by changing the collections to <code>Set</code>, or by fetching one collection per query and letting the persistence context join them up.</p>
-<p><strong>A good way to put it:</strong> "Everything is <code>LAZY</code>, and each query says exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is exactly the wrong place. The same entity is read a dozen different ways, and only the query knows what this particular caller wants."</p>`
+<p>Mention the multiple-bags trap: two <code>JOIN FETCH</code>es on <code>List</code> collections throw <code>MultipleBagFetchException</code>, because the rows multiply together and Hibernate cannot tell how many belong to each list. Fix it by changing the collections to <code>Set</code>, or by fetching one collection per query and letting the persistence context join them up.</p>
+<p>You could put it like this: "Everything is <code>LAZY</code>, and each query says exactly what it needs. Eager fetching moves the decision from the use case to the mapping, which is exactly the wrong place. The same entity is read a dozen different ways, and only the query knows what this particular caller wants."</p>`
 },
 {
   q: "Explain the N+1 problem and every way to fix it",
@@ -192,6 +192,6 @@ int decrement(@Param("id") Long id, @Param("qty") int qty);
 // Returns 0 if there was not enough stock. One statement, no lock, no retry,
 // and the database guarantees atomicity. Always ask whether the read is
 // needed at all before reaching for a locking strategy.</code></pre>
-<p><strong>You could say:</strong> "Optimistic locking is what lets you protect a <em>long</em> business conversation. The user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock that long, but you can spot that someone else edited the row and tell the user, which is what they actually want."</p>`
+<p>You could say: "Optimistic locking is what lets you protect a <em>long</em> business conversation. The user loads a form, thinks for two minutes, and submits with the version they saw. You cannot hold a database lock that long, but you can spot that someone else edited the row and tell the user, which is what they actually want."</p>`
 }
 ]);

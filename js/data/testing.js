@@ -146,7 +146,7 @@ class OrderRepositoryTest {
     @Autowired OrderRepository repo;
     @Autowired TestEntityManager em;
 }</code></pre>
-<p><strong>The performance point that matters in a real codebase:</strong> Spring <em>caches</em> the application context and reuses it across test classes that have the same configuration. Every different combination of annotations, properties and mocked beans creates a <em>new</em> context. So carelessly changing <code>@TestPropertySource</code>, or adding one extra <code>@MockitoBean</code> in each class, can multiply your build time. Keep your test configuration consistent, and you can cut a suite's run time dramatically.</p>
+<p>In a real codebase, performance matters here: Spring <em>caches</em> the application context and reuses it across test classes that have the same configuration. Every different combination of annotations, properties and mocked beans creates a <em>new</em> context. So carelessly changing <code>@TestPropertySource</code>, or adding one extra <code>@MockitoBean</code> in each class, can multiply your build time. Keep your test configuration consistent, and you can cut a suite's run time dramatically.</p>
 <p>Also: replace H2 with PostgreSQL in Testcontainers. H2 accepts SQL that PostgreSQL rejects, and behaves differently on locking, types and JSON. Tests that pass on H2 and fail in production are worse than no tests.</p>`
 },
 {
@@ -178,8 +178,8 @@ class OrderIntegrationTest {
 // Spring Boot 3.1+: even simpler with @ServiceConnection — no @DynamicPropertySource needed
 @Container @ServiceConnection
 static PostgreSQLContainer&lt;?&gt; postgres = new PostgreSQLContainer&lt;&gt;("postgres:16-alpine");</code></pre>
-<p><strong>Why it beats H2:</strong> H2's PostgreSQL mode is only an imitation. It differs on JSONB, arrays, edge cases in window functions, <code>ON CONFLICT</code>, locking, sequences and type conversion. Every difference is a bug that passes CI and fails in production, which is the worst way to fail. Testing against the real database also lets you test migrations, native queries and database-specific features.</p>
-<p><strong>Practical notes:</strong> use <code>static</code> containers so one instance is shared by the whole class (a new container per test is very slow); turn on reuse when running locally; use the same image tag as production; and know the cost: Docker must be available in CI, and starting containers adds seconds, so keep these tests fewer than your unit tests. Singleton containers and <code>@ServiceConnection</code> make this manageable in a large suite.</p>`
+<p>It beats H2 because H2's PostgreSQL mode is only an imitation. It differs on JSONB, arrays, edge cases in window functions, <code>ON CONFLICT</code>, locking, sequences and type conversion. Every difference is a bug that passes CI and fails in production, which is the worst way to fail. Testing against the real database also lets you test migrations, native queries and database-specific features.</p>
+<p>A few practical notes: use <code>static</code> containers so one instance is shared by the whole class (a new container per test is very slow); turn on reuse when running locally; use the same image tag as production; and know the cost: Docker must be available in CI, and starting containers adds seconds, so keep these tests fewer than your unit tests. Singleton containers and <code>@ServiceConnection</code> make this manageable in a large suite.</p>`
 },
 {
   q: "What makes a good unit test?",
@@ -206,7 +206,7 @@ void rejectsOrderWhenStockIsInsufficient() {
     assertThat(thrown).isInstanceOf(InsufficientStockException.class)
                       .hasMessageContaining("SKU-1");
 }</code></pre>
-<p><strong>The most important rule:</strong> <strong>test behaviour, not implementation.</strong> A test that checks "the service called <code>repository.save()</code> exactly once with these three fields" breaks every time you refactor, even though nothing is wrong. A test that checks "after placing an order, you can fetch it with status PENDING" survives refactoring and still catches real bugs. Fragile tests are worse than no tests, because they teach the team to distrust the suite.</p>
+<p>The most important rule is to <strong>test behaviour, not implementation.</strong> A test that checks "the service called <code>repository.save()</code> exactly once with these three fields" breaks every time you refactor, even though nothing is wrong. A test that checks "after placing an order, you can fetch it with status PENDING" survives refactoring and still catches real bugs. Fragile tests are worse than no tests, because they teach the team to distrust the suite.</p>
 <p>Also: name tests as sentences (<code>rejectsOrderWhenStockIsInsufficient</code>, not <code>test1</code>), so a CI failure report reads like a description of what broke.</p>`
 },
 {
@@ -225,7 +225,7 @@ void rejectsOrderWhenStockIsInsufficient() {
 <li><strong>Excellent for:</strong> algorithms and business-rule code with clear inputs and outputs: pricing, validation, state machines, parsers. Also excellent for <em>fixing bugs</em>: write a failing test that reproduces the bug first, and you both prove the fix and stop the bug coming back.</li>
 <li><strong>Awkward for:</strong> exploratory work where you do not know the design yet, UI layout, and thin glue code where the test would just repeat what the framework does.</li>
 </ul>
-<blockquote><p><strong>How I would answer:</strong> "I use TDD where it helps rather than everywhere: always for bug fixes and complex business logic, less for exploratory or integration code, where I write the tests straight after instead of before. What I insist on is that the code is tested and the tests mean something; the order is a tool, not a belief system."</p></blockquote>
+<blockquote><p>I would answer: "I use TDD where it helps rather than everywhere: always for bug fixes and complex business logic, less for exploratory or integration code, where I write the tests straight after instead of before. What I insist on is that the code is tested and the tests mean something; the order is a tool, not a belief system."</p></blockquote>
 <p>That answer is more believable than claiming 100% TDD, which few teams really practise.</p>`
 },
 {
@@ -283,12 +283,12 @@ var service = new TokenService(fixed);</code></pre>
 <li>It does <strong>not</strong> tell you that the tested code is <em>correct</em>. A test with no assertions gives 100% coverage and checks nothing.</li>
 <li><strong>Goodhart's law applies:</strong> once coverage becomes a target, people write pointless tests for getters to hit the number. The number goes up, and quality does not.</li>
 </ul>
-<p><strong>What I would actually do:</strong> track <strong>branch</strong> coverage rather than line coverage (it catches untested conditions); set a minimum rather than a target (say 70–80%); require that coverage does not <em>drop</em> in a pull request; focus coverage on business logic rather than DTOs and configuration; and run <strong>mutation testing</strong> (PIT) now and then. It deliberately plants bugs and checks whether any test fails, which measures how <em>good</em> the tests are, not just whether code ran.</p>`
+<p>What I would actually do is track <strong>branch</strong> coverage rather than line coverage (it catches untested conditions); set a minimum rather than a target (say 70–80%); require that coverage does not <em>drop</em> in a pull request; focus coverage on business logic rather than DTOs and configuration; and run <strong>mutation testing</strong> (PIT) now and then. It deliberately plants bugs and checks whether any test fails, which measures how <em>good</em> the tests are, not just whether code ran.</p>`
 },
 {
   q: "What are contract tests and why do they matter in microservices?",
   level: "advanced", hot: true, tags: ["microservices", "contracts"],
-  a: `<p><strong>The problem:</strong> a provider service renames a field; every test in the provider's repository still passes; and the consumer breaks in production. End-to-end tests would catch it, but they are slow, unreliable, and need every service running.</p>
+  a: `<p>The problem is easy to picture: a provider service renames a field; every test in the provider's repository still passes; and the consumer breaks in production. End-to-end tests would catch it, but they are slow, unreliable, and need every service running.</p>
 <p><strong>Consumer-driven contract testing</strong> solves this: the consumer writes down what it expects, and the provider's CI checks that it meets every consumer's expectations <em>before</em> merging.</p>
 <pre><code>// Spring Cloud Contract — the contract, written by/with the consumer
 Contract.make {
@@ -308,7 +308,7 @@ Contract.make {
 <li>The <strong>provider</strong> gets tests generated from the contract; if a change breaks it, the provider's build fails straight away with a clear message.</li>
 <li>The <strong>consumer</strong> gets a generated stub (WireMock) that behaves exactly like the contract, so its tests run fast and offline, but against a shape that has been checked.</li>
 </ul>
-<p><strong>Why this kind of test pays off most in microservices:</strong> it gives you most of the confidence of end-to-end testing at the speed of unit tests, without a full environment. It turns "will this break someone?" from a hope into a failing build, and it lets teams deploy on their own, which is the whole point of microservices.</p>
+<p>This kind of test pays off most in microservices, because it gives you most of the confidence of end-to-end testing at the speed of unit tests, without a full environment. It turns "will this break someone?" from a hope into a failing build, and it lets teams deploy on their own, which is the whole point of microservices.</p>
 <p>Tools: Spring Cloud Contract (built for the JVM, and generates both sides) and Pact (works across languages, with a broker that tracks which consumer versions work with which provider versions: the "can-i-deploy" check).</p>`
 },
 {
@@ -415,7 +415,7 @@ class OrderControllerSecurityTest {
            .andExpect(status().isForbidden());
     }
 }</code></pre>
-<p><strong>What to cover, including the one people forget:</strong> no login returns 401; the wrong role returns 403; and <strong>ownership</strong>: a logged-in user cannot read or change another user's data. That last one is broken object-level authorization, the number one item in the OWASP API Top 10, and it is exactly the test that gets skipped because the endpoint "works".</p>
+<p>Cover the obvious cases, and the one people forget: no login returns 401; the wrong role returns 403; and <strong>ownership</strong>: a logged-in user cannot read or change another user's data. That last one is broken object-level authorization, the number one item in the OWASP API Top 10, and it is exactly the test that gets skipped because the endpoint "works".</p>
 <p>Also test method-level security (<code>@WithMockUser</code> on service tests), expired tokens and invalid signatures, and add automatic dependency and container scanning to CI, so known CVEs fail the build.</p>`
 }
 ]);

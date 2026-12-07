@@ -103,7 +103,7 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 }</code></pre>
-<p><strong>The rule that explains every bug here:</strong> <code>mappedBy</code> marks the <em>inverse</em> side. Hibernate only writes the foreign key from the <strong>owning</strong> side, so adding to <code>order.items</code> without setting <code>item.order</code> saves a row with a null foreign key, or quietly saves nothing.</p>
+<p>One rule explains every bug here: <code>mappedBy</code> marks the <em>inverse</em> side. Hibernate only writes the foreign key from the <strong>owning</strong> side, so adding to <code>order.items</code> without setting <code>item.order</code> saves a row with a null foreign key, or quietly saves nothing.</p>
 <pre><code>// ✘ The classic bug
 order.getItems().add(item);          // inverse side only
 repo.save(order);                     // item.order_id is NULL -> constraint violation
@@ -116,7 +116,7 @@ order.addItem(item);                  // both sides set</code></pre>
 <li><strong><code>toString()</code></strong>: the same problem. Leave the association out on purpose.</li>
 <li><strong>Turning it into JSON</strong>: returning the entity from a controller loops forever. Fix it with a DTO (best), or with <code>@JsonManagedReference</code>/<code>@JsonBackReference</code>.</li>
 </ul>
-<p><strong>The design question to raise:</strong> do you really need the relationship in both directions? A one-way <code>@ManyToOne</code>, plus a repository query for the other direction, is simpler, has nothing to keep in sync, and avoids loading a collection you rarely use.</p>`
+<p>It is worth asking a design question: do you really need the relationship in both directions? A one-way <code>@ManyToOne</code>, plus a repository query for the other direction, is simpler, has nothing to keep in sync, and avoids loading a collection you rarely use.</p>`
 },
 {
   q: "Explain the first-level and second-level cache with a concrete example",
@@ -161,8 +161,8 @@ public class Country { }        // small, stable reference data</code></pre>
 <tr><td>Gives you</td><td>Identity, dirty checking, write-behind</td><td>Avoids repeat SELECTs across requests</td></tr>
 </table>
 <p>It works well for <em>small, stable reference data</em> (countries, currencies, tariff plans) with <code>READ_ONLY</code>. It becomes a liability for entities that change often, and <strong>native queries and bulk JPQL updates go around it completely</strong>, leaving it out of date without any warning. When several instances are running, each JVM has its own L2 cache, so the caches drift apart.</p>
-<p><strong>What I would do instead in most services:</strong> an explicit application cache (Caffeine or Redis) around a service method that returns DTOs. You get clear expiry, visible invalidation and metrics, with no ties to Hibernate's session lifecycle.</p>
-<p><strong>The L1 danger worth mentioning:</strong> it holds <em>every</em> entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects, plus their dirty-checking snapshots. In batch jobs, call <code>flush()</code> and <code>clear()</code> regularly, or use <code>StatelessSession</code>.</p>`
+<p>In most services I would use an explicit application cache (Caffeine or Redis) around a service method that returns DTOs. You get clear expiry, visible invalidation and metrics, with no ties to Hibernate's session lifecycle.</p>
+<p>The first-level cache has a danger too: it holds <em>every</em> entity you load. Reading 500,000 rows in one transaction means 500,000 managed objects, plus their dirty-checking snapshots. In batch jobs, call <code>flush()</code> and <code>clear()</code> regularly, or use <code>StatelessSession</code>.</p>`
 },
 {
   q: "What is the difference between JPA repository methods: findBy, existsBy, countBy, deleteBy?",
@@ -198,7 +198,7 @@ public class Country { }        // small, stable reference data</code></pre>
 @Query("DELETE FROM Order o WHERE o.status = :s AND o.createdAt &lt; :cutoff")
 int purge(@Param("s") OrderStatus s, @Param("cutoff") Instant cutoff);   // ONE statement</code></pre>
 <p><strong>Why <code>existsBy</code> beats <code>findBy(...).isPresent()</code>:</strong> the second one selects every column and builds an entity in the persistence context, only to throw it away. <code>existsBy</code> generates a quick "is there at least one" check.</p>
-<p><strong>When to stop using derived queries:</strong> once the method name has more than about three conditions, it becomes unreadable (<code>findByStatusAndCustomerIdAndCreatedAtBetweenOrderByTotalDesc</code>). Switch to <code>@Query</code> with JPQL, or to a <code>Specification</code> if the filters are dynamic.</p>`
+<p>Stop using derived queries once the method name has more than about three conditions, it becomes unreadable (<code>findByStatusAndCustomerIdAndCreatedAtBetweenOrderByTotalDesc</code>). Switch to <code>@Query</code> with JPQL, or to a <code>Specification</code> if the filters are dynamic.</p>`
 },
 {
   q: "How do you prevent lost updates when two users edit the same record?",
@@ -243,8 +243,8 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 <tr><td>Deadlock risk</td><td>None</td><td>Real</td></tr>
 <tr><td>Fits</td><td>Web requests, long "think time"</td><td>Hot rows, ledgers, short transactions</td></tr>
 </table>
-<p><strong>Why optimistic locking is the default for web applications:</strong> a user might open an edit form and go to lunch. Holding a database lock all that time is not acceptable; you would run out of connections in the pool. Optimistic locking spots the conflict when saving instead, which is exactly when you can do something about it.</p>
-<p><strong>The user-experience point worth adding:</strong> on an <code>OptimisticLockException</code>, do not just retry blindly. For an edit made by a person, show "this record was changed by someone else" with the current values, so the person can sort out the conflict. Blind retries are right for updates made by machines, and wrong when they would quietly overwrite another person's edit.</p>`
+<p>Optimistic locking is the default for web applications because a user might open an edit form and go to lunch. Holding a database lock all that time is not acceptable; you would run out of connections in the pool. Optimistic locking spots the conflict when saving instead, which is exactly when you can do something about it.</p>
+<p>Think about the user experience as well: on an <code>OptimisticLockException</code>, do not just retry blindly. For an edit made by a person, show "this record was changed by someone else" with the current values, so the person can sort out the conflict. Blind retries are right for updates made by machines, and wrong when they would quietly overwrite another person's edit.</p>`
 },
 {
   q: "What is the difference between JPA and Hibernate-specific features you should avoid?",
@@ -273,8 +273,8 @@ int decrementStock(@Param("id") Long id, @Param("qty") int qty);   // 0 rows = i
 try (StatelessSession s = sessionFactory.openStatelessSession()) {
     s.insert(entity);                    // no dirty checking, no L1 cache, no memory growth
 }</code></pre>
-<p><strong>The ones to be careful with:</strong> <code>@Formula</code> puts raw SQL inside the entity and runs on every load. <code>@Filter</code> does <em>not</em> apply to <code>find()</code> by ID or to native queries, so it is not a security boundary. And Envers roughly doubles the amount written, so it belongs on entities with a real legal need, not everywhere.</p>
-<p><strong>Where standards do matter:</strong> keep the domain model itself light on annotations where you can. The more Hibernate behaviour is packed into the entity, the harder it gets to understand what a save actually does.</p>`
+<p>Be careful with a few of them. <code>@Formula</code> puts raw SQL inside the entity and runs on every load. <code>@Filter</code> does <em>not</em> apply to <code>find()</code> by ID or to native queries, so it is not a security boundary. And Envers roughly doubles the amount written, so it belongs on entities with a real legal need, not everywhere.</p>
+<p>Standards still matter in one place: keep the domain model itself light on annotations where you can. The more Hibernate behaviour is packed into the entity, the harder it gets to understand what a save actually does.</p>`
 },
 {
   q: "How do you map a legacy database schema you cannot change?",
