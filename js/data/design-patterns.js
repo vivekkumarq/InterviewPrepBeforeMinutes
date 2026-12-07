@@ -33,7 +33,7 @@ public class ConfigService {
 <li><strong>Hidden dependencies</strong>: a class that calls <code>ConfigService.getInstance()</code> does not list that dependency in its constructor, so you cannot see what it needs.</li>
 <li><strong>Breaks SRP</strong>: the class handles both its own job and its own lifecycle.</li>
 </ul>
-<p><strong>The modern answer:</strong> use a dependency injection container. A Spring <code>@Component</code> is a single <em>instance</em> without being the Singleton <em>pattern</em>: one object, but injected, swappable and testable. That difference is exactly what interviewers are listening for.</p>`
+<p>The modern answer is to use a dependency injection container. A Spring <code>@Component</code> is a single <em>instance</em> without being the Singleton <em>pattern</em>: one object, but injected, swappable and testable. That difference is exactly what interviewers are listening for.</p>`
 },
 {
   q: "Factory Method vs Abstract Factory vs Builder",
@@ -102,7 +102,7 @@ public class PricingService {
                          .apply(order);
     }
 }</code></pre>
-<p><strong>The before and after that makes the point:</strong> without Strategy you have an ever-growing <code>switch (discountType)</code> that has to be <em>edited</em> for every new rule. Every change risks breaking the existing cases, and the method cannot be tested piece by piece. With Strategy, a new rule is a new class plus a <code>@Component</code> annotation, and nothing that already exists is touched.</p>
+<p>A before-and-after comparison makes the point: without Strategy you have an ever-growing <code>switch (discountType)</code> that has to be <em>edited</em> for every new rule. Every change risks breaking the existing cases, and the method cannot be tested piece by piece. With Strategy, a new rule is a new class plus a <code>@Component</code> annotation, and nothing that already exists is touched.</p>
 <p><strong>In modern Java</strong>, a simple strategy is often just a lambda or a <code>Function</code>. <code>Comparator</code> is the most-used Strategy in the JDK. Use a full interface when the strategy needs a name, settings, or several methods.</p>`
 },
 {
@@ -127,7 +127,7 @@ class InventoryListener {
     @Async
     void on(OrderPlacedEvent e) { inventory.reserve(e.orderId()); }
 }</code></pre>
-<p><strong>Where you find it:</strong> Spring's <code>ApplicationEvent</code>. Java's old <code>Observable</code>/<code>Observer</code>, deprecated in Java 9 because the API was broken, with no type safety and no guaranteed order. Every UI listener API. RxJava and Project Reactor, which take Observer all the way, with backpressure. And message brokers, which are Observer across a network.</p>
+<p>You find it in Spring's <code>ApplicationEvent</code>. Java's old <code>Observable</code>/<code>Observer</code>, deprecated in Java 9 because the API was broken, with no type safety and no guaranteed order. Every UI listener API. RxJava and Project Reactor, which take Observer all the way, with backpressure. And message brokers, which are Observer across a network.</p>
 <p><strong>Pitfalls to mention:</strong> memory leaks when observers are never removed (a real cause of leaks in production), unclear order of notifications, and chains of updates that are hard to trace, which is exactly why event-driven code needs good tracing.</p>`
 },
 {
@@ -154,12 +154,12 @@ public class CachingProductRepository implements ProductRepository {
         return cache.get(id, () -&gt; delegate.findById(id));
     }
 }</code></pre>
-<p><strong>The question that tells them apart:</strong> <em>why</em> are you wrapping? To translate one interface into another: Adapter. To add a feature the caller chose to add: Decorator. To step in and control access (lazily, remotely, or for security), usually without the caller knowing: Proxy. To hide something complicated behind something simpler: Facade.</p>`
+<p>One question tells them apart: <em>why</em> are you wrapping? To translate one interface into another: Adapter. To add a feature the caller chose to add: Decorator. To step in and control access (lazily, remotely, or for security), usually without the caller knowing: Proxy. To hide something complicated behind something simpler: Facade.</p>`
 },
 {
   q: "What is the Builder pattern and when do you need it?",
   level: "beginner", hot: true, tags: ["creational"],
-  a: `<p><strong>The problem it solves:</strong> long chains of constructors. With eight parameters, four of them optional, you either write sixteen constructors or make callers pass nulls. And <code>new Pizza(12, true, false, true, null, false)</code> is unreadable and easy to get wrong.</p>
+  a: `<p>It solves the problem of long chains of constructors. With eight parameters, four of them optional, you either write sixteen constructors or make callers pass nulls. And <code>new Pizza(12, true, false, true, null, false)</code> is unreadable and easy to get wrong.</p>
 <pre><code>public final class HttpRequest {
     private final String url, method, body;
     private final Map&lt;String,String&gt; headers;
@@ -188,8 +188,8 @@ public class CachingProductRepository implements ProductRepository {
         }
     }
 }</code></pre>
-<p><strong>Key design points:</strong> required parameters go in the builder's constructor so they cannot be forgotten, and optional ones get defaults. <code>build()</code> is where you check rules that involve several fields, so an invalid object can never be built. And the result should be immutable.</p>
-<p><strong>In practice:</strong> Lombok's <code>@Builder</code> generates all of this, and records plus a builder are the modern combination. Examples in the JDK: <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code> and <code>Calendar.Builder</code>.</p>`
+<p>The main design points are these: required parameters go in the builder's constructor so they cannot be forgotten, and optional ones get defaults. <code>build()</code> is where you check rules that involve several fields, so an invalid object can never be built. And the result should be immutable.</p>
+<p>In practice, Lombok's <code>@Builder</code> generates all of this, and records plus a builder are the modern combination. Examples in the JDK: <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code> and <code>Calendar.Builder</code>.</p>`
 },
 {
   q: "What is the Repository pattern and how does it relate to DAO?",
@@ -210,8 +210,8 @@ public interface OrderRepository {
     List&lt;Order&gt; findUnfulfilledOlderThan(Duration age);
     void save(Order order);                 // saves the whole aggregate: order + lines
 }</code></pre>
-<p><strong>Why the abstraction is worth it:</strong> the business logic depends on an interface, not on JPA. So you can test it with an in-memory version, and you can change how data is stored without touching the domain code. That is Dependency Inversion in practice.</p>
-<p><strong>The honest counterpoint worth saying:</strong> Spring Data JPA already gives you a repository interface, so wrapping it in another interface is often done "just in case". It is a layer that adds indirection without making any decision. I would add my own interface when the domain must stay free of frameworks (hexagonal architecture), or when I really expect to swap the database, and use Spring Data directly otherwise. Knowing when <em>not</em> to add a layer is a design skill in itself.</p>`
+<p>The abstraction is worth it because the business logic depends on an interface, not on JPA. So you can test it with an in-memory version, and you can change how data is stored without touching the domain code. That is Dependency Inversion in practice.</p>
+<p>It is fair to add a counterpoint: Spring Data JPA already gives you a repository interface, so wrapping it in another interface is often done "just in case". It is a layer that adds indirection without making any decision. I would add my own interface when the domain must stay free of frameworks (hexagonal architecture), or when I really expect to swap the database, and use Spring Data directly otherwise. Knowing when <em>not</em> to add a layer is a design skill in itself.</p>`
 },
 {
   q: "Explain the Chain of Responsibility pattern",
@@ -234,8 +234,8 @@ class CreditLimitValidator implements ValidationHandler { ... }
 
 @Component @Order(3)
 class FraudCheckValidator implements ValidationHandler { ... }</code></pre>
-<p><strong>Where you already use it:</strong> the <strong>Spring Security filter chain</strong> is the textbook example: each filter looks at the request and either handles it or calls <code>chain.doFilter()</code>. Others: servlet filters, Spring MVC interceptors, OkHttp and Netty pipelines, and logging handlers.</p>
-<p><strong>Why it is valuable:</strong> each handler has one job and can be tested on its own, and the pipeline is set up by configuration instead of being written as code. Adding an audit step means adding a class, not editing a 200-line method.</p>
+<p>You already use it: the <strong>Spring Security filter chain</strong> is the textbook example: each filter looks at the request and either handles it or calls <code>chain.doFilter()</code>. Others: servlet filters, Spring MVC interceptors, OkHttp and Netty pipelines, and logging handlers.</p>
+<p>It is valuable because each handler has one job and can be tested on its own, and the pipeline is set up by configuration instead of being written as code. Adding an audit step means adding a class, not editing a 200-line method.</p>
 <p><strong>Things to watch:</strong> the request may reach the end without anyone handling it (decide whether that is an error). Long chains are hard to debug, so log which handler acted. And the order becomes a hidden dependency, so make it explicit with <code>@Order</code> instead of relying on the order classes happen to be scanned.</p>`
 },
 {
@@ -255,8 +255,8 @@ class OrderService {
 
 // In a test — no framework needed at all
 var service = new OrderService(mock(Notifier.class));</code></pre>
-<p><strong>Three forms:</strong> constructor injection (preferred, because it forces required dependencies and allows <code>final</code> fields), setter injection (for dependencies that really are optional), and interface injection (rare).</p>
-<p><strong>What it gives you:</strong> easy testing, swappable implementations, dependencies you can see in the constructor, and lifecycle handled in one place.</p>
+<p>There are three forms: constructor injection (preferred, because it forces required dependencies and allows <code>final</code> fields), setter injection (for dependencies that really are optional), and interface injection (rare).</p>
+<p>In return you get easy testing, swappable implementations, dependencies you can see in the constructor, and lifecycle handled in one place.</p>
 <p>DI is a pattern you can apply by hand: passing collaborators into constructors is dependency injection, and no framework is needed. Spring is an <em>IoC container</em> that does it for you automatically. Being clear that the pattern does not depend on the framework shows real understanding, not just familiarity.</p>`
 },
 {
@@ -280,7 +280,7 @@ queue.offer(cmd);                      // defer execution
 auditLog.record(cmd);                  // log the intent, not just the effect
 scheduler.schedule(cmd, delay);        // schedule
 retryTemplate.execute(ctx -&gt; cmd);     // retry</code></pre>
-<p><strong>Where it shows up in systems you know:</strong> every message read from a Kafka topic is really a Command. The write side of CQRS is literally command objects. A saga's compensating transactions are Commands with an <code>undo</code> step. <code>Runnable</code> and <code>Callable</code> handed to an executor are Commands. And so is any undo/redo feature in an editor.</p>
+<p>It shows up in systems you know: every message read from a Kafka topic is really a Command. The write side of CQRS is literally command objects. A saga's compensating transactions are Commands with an <code>undo</code> step. <code>Runnable</code> and <code>Callable</code> handed to an executor are Commands. And so is any undo/redo feature in an editor.</p>
 <p>Turning a method call into an object separates <em>what</em> to do from <em>when</em> and <em>where</em> it happens. That separation is what makes queuing, auditing and retrying possible, and it is exactly why distributed systems are full of this pattern, even when nobody calls it "Command".</p>`
 },
 {
@@ -320,7 +320,7 @@ class ParkingLot {                          // the aggregate/facade
  WHERE id = :spotId AND status = 'FREE';     -- 0 rows updated = someone won the race
 -- retry with the next candidate spot</code></pre>
 <p>This avoids table locks completely and works correctly with several app instances. Mention the alternative too: a pessimistic <code>SELECT ... FOR UPDATE SKIP LOCKED</code> is also excellent here.</p>
-<p><strong>Patterns used:</strong> Strategy (pricing, choosing a spot), Factory (creating vehicles and spots), State (the ticket's lifecycle), and Observer (telling people when the car park is full). <strong>Extensions to offer:</strong> reservations that expire, spots with electric-vehicle charging, monthly passes, and reports on occupancy and revenue.</p>`
+<p>The patterns used are strategy (pricing, choosing a spot), Factory (creating vehicles and spots), State (the ticket's lifecycle), and Observer (telling people when the car park is full). <strong>Extensions to offer:</strong> reservations that expire, spots with electric-vehicle charging, monthly passes, and reports on occupancy and revenue.</p>`
 },
 {
   q: "Design an elevator system (LLD)",
@@ -359,7 +359,7 @@ class ElevatorController {                        // Mediator over all cars
 }</code></pre>
 <p><strong>The algorithm is the real content of the answer.</strong> Simple first-come-first-served is terrible. A lift at floor 1 going up should not detour to floor 10 just because that request came first. The standard solution is <strong>SCAN (the elevator algorithm)</strong>: keep going in the current direction, stopping at every requested floor on the way, then turn around. That is why there are two sorted sets: <code>up</code> in rising order and <code>down</code> in falling order, so the next stop is always <code>first()</code>.</p>
 <p><strong>Choosing which lift</strong> answers a call from a floor: prefer a lift already heading towards that floor in the same direction, then an idle one close by, then the one with the lightest load. Give each candidate a score instead of using a single rule.</p>
-<p><strong>Points that earn credit:</strong> tell apart calls from a floor and calls from inside the lift. Handle weight limits, door timings and emergency or maintenance modes. Make the controller thread-safe, because requests arrive at the same time. And mention that this is a real-time system, where a step-by-step simulation is easier to test than timers driven by events.</p>`
+<p>A few points earn credit. First, tell apart calls from a floor and calls from inside the lift. Handle weight limits, door timings and emergency or maintenance modes. Make the controller thread-safe, because requests arrive at the same time. And mention that this is a real-time system, where a step-by-step simulation is easier to test than timers driven by events.</p>`
 },
 {
   q: "What is the State pattern? Design an order state machine",
@@ -420,7 +420,7 @@ public class CheckoutFacade {
         return new CheckoutResult(receipt.id(), total);
     }
 }</code></pre>
-<p><strong>Where you see it:</strong> a Spring <code>@Service</code> that coordinates several repositories is a facade. <code>JdbcTemplate</code> is a facade over raw JDBC. SLF4J is a facade over logging libraries (it is in the name). And an API gateway is a facade over microservices.</p>
+<p>You see it all the time: a Spring <code>@Service</code> that coordinates several repositories is a facade. <code>JdbcTemplate</code> is a facade over raw JDBC. SLF4J is a facade over logging libraries (it is in the name). And an API gateway is a facade over microservices.</p>
 <p><strong>Facade vs Adapter:</strong> a facade <em>simplifies</em> an interface you control, and an adapter <em>translates</em> an interface you do not control. <strong>A warning:</strong> a facade that keeps picking up more jobs turns into a god class. If it grows past a few operations that belong together, split it.</p>`
 },
 {
@@ -443,6 +443,6 @@ public class CheckoutFacade {
 <li><strong>Flyweight, Interpreter, Memento, Bridge</strong>: valid, but I have rarely met the problem they solve.</li>
 <li><strong>Abstract Factory</strong>: usually over-engineering, unless you really do swap whole families of implementations.</li>
 </ul>
-<blockquote><p><strong>A good way to put it:</strong> "Patterns are names for solutions that grow out of real problems, not a design to force on code up front. I use one when I notice the problem it solves: an if statement that keeps growing, a constructor with too many arguments, a class that changes for three different reasons. Using a pattern before the pain exists usually adds indirection without adding value, and the next developer pays for it."</p></blockquote>`
+<blockquote><p>You could put it like this: "Patterns are names for solutions that grow out of real problems, not a design to force on code up front. I use one when I notice the problem it solves: an if statement that keeps growing, a constructor with too many arguments, a class that changes for three different reasons. Using a pattern before the pain exists usually adds indirection without adding value, and the next developer pays for it."</p></blockquote>`
 }
 ]);

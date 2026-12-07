@@ -11,7 +11,7 @@ registerTopic("microservices", [
 <tr><td>Fault isolation</td><td>Debugging spans many services and logs</td></tr>
 <tr><td>Team autonomy and clear ownership</td><td>Testing end-to-end is genuinely hard</td></tr>
 </table>
-<blockquote><p><strong>A good way to put it:</strong> "Microservices solve a problem of growing <em>teams</em>, not a technical problem. If you have one team of six people, a well-organised modular monolith will ship faster and break less. Start there, and only pull out a service when a specific boundary proves it needs to scale or be deployed on its own."</p></blockquote>
+<blockquote><p>You could put it like this: "Microservices solve a problem of growing <em>teams</em>, not a technical problem. If you have one team of six people, a well-organised modular monolith will ship faster and break less. Start there, and only pull out a service when a specific boundary proves it needs to scale or be deployed on its own."</p></blockquote>
 <p>Martin Fowler's "MonolithFirst" and the idea of the <strong>modular monolith</strong> are worth naming. They show you are not just copying what is fashionable.</p>`
 },
 {
@@ -82,7 +82,7 @@ publisher.publish(new OrderPlacedEvent(order.id(), order.items()));
 <li><strong>Choreography</strong>: each service listens for events and sends its own. There is no central coordinator, so it is loosely coupled, but the end-to-end flow only exists in people's heads. Good for 3–4 steps.</li>
 <li><strong>Orchestration</strong>: a saga orchestrator holds the state machine and sends commands. The flow is written down, testable and visible; the cost is one component that knows about everyone. Better beyond 4 steps.</li>
 </ul>
-<p><strong>What you must get right:</strong> compensations must be <em>idempotent</em>, and must cope with "the thing I am undoing never actually happened". Steps must cope with duplicate events (drop them using the event ID). And you need a timeout for sagas that get stuck. Note too that sagas are <strong>not isolated</strong>: other transactions can see the half-finished states, so model that on purpose (a PENDING status, stock that is reserved but not yet sold).</p>`
+<p>Two things must be right: compensations must be <em>idempotent</em>, and must cope with "the thing I am undoing never actually happened". Steps must cope with duplicate events (drop them using the event ID). And you need a timeout for sagas that get stuck. Note too that sagas are <strong>not isolated</strong>: other transactions can see the half-finished states, so model that on purpose (a PENDING status, stock that is reserved but not yet sold).</p>`
 },
 {
   q: "What is a circuit breaker and how do you configure one?",
@@ -121,7 +121,7 @@ public PaymentResult charge(PaymentRequest req) { return client.charge(req); }
 private PaymentResult paymentFallback(PaymentRequest req, CallNotPermittedException e) {
     return PaymentResult.queued(req.id());     // degrade gracefully, do not just error
 }</code></pre>
-<p><strong>Points that show experience:</strong> set up a <em>separate</em> breaker for each dependency (not one global one). Count slow calls as failures, because a storm of timeouts is worse than errors. Never retry inside an open breaker. Make the fallback useful (a cached value, queued for later, a reduced feature) instead of a generic 500. And always publish the breaker's state as a metric, so you can see it trip.</p>`
+<p>A few details show real experience: set up a <em>separate</em> breaker for each dependency (not one global one). Count slow calls as failures, because a storm of timeouts is worse than errors. Never retry inside an open breaker. Make the fallback useful (a cached value, queued for later, a reduced feature) instead of a generic 500. And always publish the breaker's state as a metric, so you can see it trip.</p>`
 },
 {
   q: "What resilience patterns should every microservice have?",
@@ -166,7 +166,7 @@ private PaymentResult paymentFallback(PaymentRequest req, CallNotPermittedExcept
           args: { name: ordersCB, fallbackUri: forward:/fallback/orders }
         - name: RequestRateLimiter
           args: { redis-rate-limiter.replenishRate: 100, redis-rate-limiter.burstCapacity: 200 }</code></pre>
-<p><strong>The warning to give:</strong> a gateway easily turns into a monolith full of business logic, and a single point of failure. Keep it to concerns that apply to everything, run several replicas, and never let it own business rules. The <em>backend-for-frontend</em> (BFF) pattern, with one gateway per type of client, is a good way to keep the combining logic under control.</p>`
+<p>Give one warning: a gateway easily turns into a monolith full of business logic, and a single point of failure. Keep it to concerns that apply to everything, run several replicas, and never let it own business rules. The <em>backend-for-frontend</em> (BFF) pattern, with one gateway per type of client, is a good way to keep the combining logic under control.</p>`
 },
 {
   q: "How do you handle distributed tracing and observability?",
@@ -177,7 +177,7 @@ private PaymentResult paymentFallback(PaymentRequest req, CallNotPermittedExcept
 <li><strong>Metrics</strong>: overall health over time. Micrometer → Prometheus → Grafana. Cheap to store and good for alerts.</li>
 <li><strong>Traces</strong>: the path of one request across services. OpenTelemetry → Jaeger/Tempo/Zipkin. This is what makes "the API is slow" something you can actually answer.</li>
 </ul>
-<p><strong>How tracing works:</strong> the first service creates a <code>traceId</code>, and each operation creates a <code>spanId</code> with a parent. This context travels in HTTP headers (W3C <code>traceparent</code>) and Kafka headers, so the collector can rebuild the whole tree and show exactly which span used up the time.</p>
+<p>Tracing works like this: the first service creates a <code>traceId</code>, and each operation creates a <code>spanId</code> with a parent. This context travels in HTTP headers (W3C <code>traceparent</code>) and Kafka headers, so the collector can rebuild the whole tree and show exactly which span used up the time.</p>
 <pre><code>&lt;dependency&gt;
   &lt;groupId&gt;io.micrometer&lt;/groupId&gt;&lt;artifactId&gt;micrometer-tracing-bridge-otel&lt;/artifactId&gt;
 &lt;/dependency&gt;
@@ -185,7 +185,7 @@ private PaymentResult paymentFallback(PaymentRequest req, CallNotPermittedExcept
 # every log line carries the ids
 logging.pattern.level: "%5p [\${spring.application.name},%X{traceId:-},%X{spanId:-}]"
 management.tracing.sampling.probability: 0.1    # sample 10% in production</code></pre>
-<p><strong>What to actually alert on:</strong> the RED method for services (Rate, Errors, Duration) and USE for resources (Utilisation, Saturation, Errors). Alert on <em>symptoms users feel</em> (error rate, p99 latency, how fast you are using up your SLO), not on causes like CPU, or you will drown in noise.</p>
+<p>Alert on the RED method for services (Rate, Errors, Duration) and USE for resources (Utilisation, Saturation, Errors). Alert on <em>symptoms users feel</em> (error rate, p99 latency, how fast you are using up your SLO), not on causes like CPU, or you will drown in noise.</p>
 <p>Add <strong>correlation IDs</strong> that are sent back to the client in error responses, so a support ticket leads straight to a trace.</p>`
 },
 {
@@ -201,7 +201,7 @@ management.tracing.sampling.probability: 0.1    # sample 10% in production</code
 <li><strong>CQRS</strong>: separate models for writing and reading. The read side is built from events, so queries across services become local reads of a ready-made view.</li>
 <li><strong>Materialised views / copying data</strong>: a service keeps its own read-only copy of the data it needs from another service, updated by events. That takes synchronous calls out of the read path.</li>
 </ul>
-<blockquote><p><strong>You could say:</strong> "You give up strong consistency in exchange for availability and independence. The engineering work is making eventual consistency <em>visible and acceptable to the business</em>: a PENDING status the user understands, a job that reconciles differences, and monitoring of how far behind the read views are."</p></blockquote>
+<blockquote><p>You could say: "You give up strong consistency in exchange for availability and independence. The engineering work is making eventual consistency <em>visible and acceptable to the business</em>: a PENDING status the user understands, a job that reconciles differences, and monitoring of how far behind the read views are."</p></blockquote>
 <p>Also mention what you should <em>not</em> do: distributed two-phase commit, and shared databases with a "just this one join" exception, which is how a distributed monolith is born.</p>`
 },
 {
@@ -228,7 +228,7 @@ class OrderSaga {
 // OrderService: publishes OrderCreated
 // InventoryService: on OrderCreated -&gt; publishes StockReserved / StockRejected
 // PaymentService: on StockReserved -&gt; publishes PaymentCompleted / PaymentFailed</code></pre>
-<p><strong>Practical advice:</strong> use choreography for simple flows of 2–3 steps, and for reactions that really are independent (send an email, update analytics). Use orchestration once there are branches, compensations, timeouts or an SLA. You need to be able to answer "where is order 12345 stuck?", and only an orchestrator can tell you. Tools: Temporal, Camunda, AWS Step Functions, or your own state machine.</p>`
+<p>My practical advice is to use choreography for simple flows of 2–3 steps, and for reactions that really are independent (send an email, update analytics). Use orchestration once there are branches, compensations, timeouts or an SLA. You need to be able to answer "where is order 12345 stuck?", and only an orchestrator can tell you. Tools: Temporal, Camunda, AWS Step Functions, or your own state machine.</p>`
 },
 {
   q: "How do you version and evolve microservice APIs without breaking consumers?",
@@ -266,12 +266,12 @@ public void handle(PaymentEvent event) {
     }
     accountService.credit(event.accountId(), event.amount());
 }</code></pre>
-<p><strong>Two subtle points worth raising:</strong> the dedupe record and the change must be in the <em>same</em> transaction, or a crash between them brings the bug back. And dedupe records need a retention policy, or the table grows forever; usually an expiry that matches your longest retry window.</p>`
+<p>There are two subtle points worth raising. First, the dedupe record and the change must be in the <em>same</em> transaction, or a crash between them brings the bug back. And dedupe records need a retention policy, or the table grows forever; usually an expiry that matches your longest retry window.</p>`
 },
 {
   q: "How do you handle configuration and secrets across many services?",
   level: "advanced", tags: ["configuration", "production"],
-  a: `<p><strong>The principle:</strong> configuration lives in the environment, not in the build. The same image runs in dev, staging and production, with different configuration passed in.</p>
+  a: `<p>The principle is that configuration lives in the environment, not in the build. The same image runs in dev, staging and production, with different configuration passed in.</p>
 <ul>
 <li><strong>Environment variables / ConfigMaps</strong>: the twelve-factor baseline; Spring Boot's relaxed binding makes this easy.</li>
 <li><strong>A central config server</strong>: Spring Cloud Config backed by Git gives you versions, reviews and an audit trail for configuration changes, with <code>/actuator/refresh</code> or Spring Cloud Bus to update it while running.</li>
@@ -323,7 +323,7 @@ class OrderServiceIT {
 <li><strong>Check in production</strong>: run both side by side and compare the results (shadow traffic, or a dark launch) before switching.</li>
 <li><strong>Repeat</strong>, and delete the monolith's code as each piece is retired. This is the step teams skip, which leaves them running both forever.</li>
 </ol>
-<p><strong>Why this beats a big-bang rewrite:</strong> value is delivered all the way through, the risk of each step is limited, you can stop or go back at any point, and the business keeps running. Big-bang rewrites are the project shape that fails most reliably in our industry.</p>
+<p>This beats a big-bang rewrite because value is delivered all the way through, the risk of each step is limited, you can stop or go back at any point, and the business keeps running. Big-bang rewrites are the project shape that fails most reliably in our industry.</p>
 <p><strong>Be honest about the in-between state</strong>: you will run a mix of old and new for a long time, with duplicated logic and the effort of keeping them in sync. That cost is real, and must be planned for, not discovered.</p>`
 },
 {
@@ -363,6 +363,6 @@ terminationGracePeriodSeconds: 45</code></pre>
 <li><strong>Ignoring the network</strong>: treating a remote call like a local one, with no timeout, retry or circuit breaker. The fallacies of distributed computing exist for a reason.</li>
 <li><strong>Microservices without DevOps maturity</strong>: no CI/CD, no automated tests, deployments by hand. You have multiplied your operational pain by N.</li>
 </ul>
-<blockquote><p><strong>The strongest closing line:</strong> "The most common anti-pattern is adopting microservices at all, for a team and a problem that did not need them."</p></blockquote>`
+<blockquote><p>A strong way to close is: "The most common anti-pattern is adopting microservices at all, for a team and a problem that did not need them."</p></blockquote>`
 }
 ]);

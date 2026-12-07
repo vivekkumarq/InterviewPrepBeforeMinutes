@@ -65,7 +65,7 @@ record Request(int floor, Direction direction, Source source) { }
 <tr><td>Command</td><td>A button press as an object: queueable, loggable, replayable</td></tr>
 <tr><td>Singleton / DI</td><td>One <code>ElevatorController</code> for the building</td></tr>
 </table>
-<p><strong>The follow-ups:</strong> what happens when two lifts are equally good (break the tie the same way every time, or the lifts flip back and forth). How do you stop a lift ignoring a floor for too long (give older requests more weight). And what is the concurrency model? The usual answer is a single controller thread reading from a request queue, because that rules out every race by design.</p>`
+<p>Likely follow-ups include what happens when two lifts are equally good (break the tie the same way every time, or the lifts flip back and forth). How do you stop a lift ignoring a floor for too long (give older requests more weight). And what is the concurrency model? The usual answer is a single controller thread reading from a request queue, because that rules out every race by design.</p>`
 },
 {
   q: "What are the anti-patterns, and when does a pattern make things worse?",
@@ -108,6 +108,6 @@ void transfer(AccountId from, AccountId to, Money amount) { }
 <tr><td>What does it cost a new reader. How many files to follow one call?</td></tr>
 <tr><td>Could a plain function or a parameter do the same job?</td></tr>
 </table>
-<p><strong>You could say:</strong> "Patterns are a response to change that has already happened, not a checklist to tick off up front. Everyone who reads the code later pays the cost of a pattern, so I want a real requirement it serves. 'We might need to swap the database one day' is not one. In twenty years of hearing that argument, almost nobody ever has."</p>`
+<p>You could say: "Patterns are a response to change that has already happened, not a checklist to tick off up front. Everyone who reads the code later pays the cost of a pattern, so I want a real requirement it serves. 'We might need to swap the database one day' is not one. In twenty years of hearing that argument, almost nobody ever has."</p>`
 }
 ]);

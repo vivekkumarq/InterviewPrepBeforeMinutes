@@ -86,8 +86,8 @@ public class ParkingLotService {
 <tr><td><strong>Observer</strong></td><td>Display boards, notifications</td><td>Availability changes fan out without the service knowing the listeners</td></tr>
 <tr><td><strong>State</strong></td><td>Ticket lifecycle</td><td>ISSUED → PAID → EXITED with legal transitions enforced</td></tr>
 </table>
-<p><strong>The follow-up they will ask:</strong> "two cars arrive at different gates and are given the same spot." That is a concurrency question, and the answer is that giving out a spot must be atomic: a synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that really works from one that only reads well.</p>
-<p><strong>How to get marked well:</strong> talk while you draw, name each pattern as you use it, and explain <em>why</em> each abstraction is there. The interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones. That is the real test.</p>`
+<p>They will ask a follow-up: "two cars arrive at different gates and are given the same spot." That is a concurrency question, and the answer is that giving out a spot must be atomic: a synchronised claim on the spot, an <code>AtomicReference</code> compare-and-set, or a conditional database update. Handling it with a retry, as above, is what separates a design that really works from one that only reads well.</p>
+<p>To get marked well, talk while you draw, name each pattern as you use it, and explain <em>why</em> each abstraction is there. The interviewer is checking whether adding "electric vehicle charging spots" or "monthly subscribers" means editing existing classes or adding new ones. That is the real test.</p>`
 },
 {
   q: "Explain the Builder pattern and when it beats a constructor",
@@ -162,7 +162,7 @@ record Pizza(Size size, List&lt;Topping&gt; toppings, boolean extraCheese) {
 // And the "step builder" variant, which makes required fields UNSKIPPABLE:
 // Pizza.builder().size(LARGE).crust(THIN).build()
 // Each method returns a different interface, so the compiler enforces the order.</code></pre>
-<p><strong>Where you have already used it:</strong> <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code>, <code>Calendar.Builder</code>, and nearly every AWS SDK v2 client. Naming a JDK example instead of a textbook one makes the answer concrete.</p>
+<p>You have already used builders: <code>StringBuilder</code>, <code>Stream.Builder</code>, <code>HttpRequest.newBuilder()</code>, <code>Calendar.Builder</code>, and nearly every AWS SDK v2 client. Naming a JDK example instead of a textbook one makes the answer concrete.</p>
 <p>The Gang of Four Builder separates how something is built from what it looks like, so the same steps can build different products (a document exported as HTML or as PDF). What most developers call a builder is really Effective Java's <em>fluent construction</em> style, used for readability and immutability. Both are valid. Knowing they are different is the point.</p>`
 },
 {
