@@ -71,7 +71,7 @@ providers: [{ provide: API_URL, useValue: environment.apiUrl }]
 // Swapping implementations
 providers: [{ provide: Logger, useClass: RemoteLogger }]
 providers: [{ provide: Cache, useFactory: () =&gt; new Cache(inject(Config).ttl) }]</code></pre>
-<p><strong>Where a service lives:</strong> <code>providedIn: 'root'</code> gives one shared copy for the whole app, and it is removed from the bundle if nothing uses it. Listing it in a component's <code>providers</code> array creates one copy per component, which is useful for feature state that should reset each time. <code>providedIn: 'platform'</code> shares one copy across several Angular apps on the same page.</p>
+<p>Where a service lives matters: <code>providedIn: 'root'</code> gives one shared copy for the whole app, and it is removed from the bundle if nothing uses it. Listing it in a component's <code>providers</code> array creates one copy per component, which is useful for feature state that should reset each time. <code>providedIn: 'platform'</code> shares one copy across several Angular apps on the same page.</p>
 <p><strong>Why <code>inject()</code> is now preferred:</strong> it works in field initialisers, avoids long constructors, can be used inside reusable helper functions, and works in functional guards, interceptors and resolvers, which is the direction Angular's API has gone.</p>`
 },
 {
@@ -97,7 +97,7 @@ export class ProfileComponent {
     this.count.update(c =&gt; c + 1);               // or .set(value)
   }
 }</code></pre>
-<p><strong>Why it matters:</strong> classic Angular change detection had to check <em>every binding in every component</em> after every event, because it could not tell what had changed. Signals build an exact map of what depends on what, so Angular can update only the DOM nodes that are affected. That is what makes <strong>zoneless</strong> Angular possible: dropping Zone.js completely, which removes a big layer that patches the browser's APIs, and makes the app both faster and easier to debug.</p>
+<p>It matters because classic Angular change detection had to check <em>every binding in every component</em> after every event, because it could not tell what had changed. Signals build an exact map of what depends on what, so Angular can update only the DOM nodes that are affected. That is what makes <strong>zoneless</strong> Angular possible: dropping Zone.js completely, which removes a big layer that patches the browser's APIs, and makes the app both faster and easier to debug.</p>
 <pre><code>// Signals interoperate with RxJS
 data = toSignal(this.http.get&lt;Order[]&gt;('/api/orders'), { initialValue: [] });
 query$ = toObservable(this.searchTerm);
@@ -119,11 +119,11 @@ orders = resource({ request: () =&gt; this.filter(), loader: ({request}) =&gt; f
 export class OrderListComponent {
   @Input() orders!: readonly Order[];
 }</code></pre>
-<p><strong>The key thing about OnPush:</strong> it compares inputs by <strong>reference</strong>, so changing an array in place will not trigger an update:</p>
+<p>The key thing about OnPush is that it compares inputs by <strong>reference</strong>, so changing an array in place will not trigger an update:</p>
 <pre><code>this.orders.push(newOrder);            // ✘ same reference — no re-render
 this.orders = [...this.orders, newOrder];  // ✔ new reference</code></pre>
 <p>This is why OnPush goes so well with <strong>immutable data</strong>, and why signals fit so nicely. Reading a signal is tracked exactly, so the reference-comparison catch goes away.</p>
-<p><strong>Practical performance advice:</strong> use OnPush everywhere by default. Always give <code>track</code> in <code>@for</code>. Avoid calling functions in templates, because they run on every check (use <code>computed()</code> or a pure pipe instead). Use <code>trackBy</code> or virtual scrolling for long lists. And run heavy work that does not touch the UI outside the zone with <code>NgZone.runOutsideAngular()</code>.</p>`
+<p>For performance, my practical advice is to use OnPush everywhere by default. Always give <code>track</code> in <code>@for</code>. Avoid calling functions in templates, because they run on every check (use <code>computed()</code> or a pure pipe instead). Use <code>trackBy</code> or virtual scrolling for long lists. And run heavy work that does not touch the UI outside the zone with <code>NgZone.runOutsideAngular()</code>.</p>`
 },
 {
   q: "What is RxJS and which operators do you use most?",
@@ -249,7 +249,7 @@ export const authGuard: CanActivateFn = (route, state) =&gt; {
 };</code></pre>
 <p><strong>Kinds of guard:</strong> <code>canActivate</code> (can the user enter this route?), <code>canActivateChild</code>, <code>canDeactivate</code> (the "you have unsaved changes" prompt), <code>canMatch</code> (whether the route matches at all, which beats <code>canLoad</code> because it can fall through to another route), and <code>resolve</code> for loading data before the page opens.</p>
 <p><strong>Lazy loading is the biggest performance lever</strong> in a large Angular app. It splits the bundle so the first download only has what the first screen needs. Pair it with a preloading strategy so the other pieces download while the app is idle.</p>
-<p><strong>A catch with resolvers:</strong> they hold up navigation until the data arrives, which can make the app feel slow to respond. It is often better to navigate straight away and show a loading state. Mention that trade-off.</p>`
+<p>Resolvers have a catch: they hold up navigation until the data arrives, which can make the app feel slow to respond. It is often better to navigate straight away and show a loading state. Mention that trade-off.</p>`
 },
 {
   q: "How do HTTP interceptors work and what do you use them for?",
@@ -281,7 +281,7 @@ bootstrapApplication(App, {
   providers: [provideHttpClient(withInterceptors([authInterceptor, loadingInterceptor]))]
 });</code></pre>
 <p><strong>Typical uses:</strong> adding auth tokens, quietly refreshing expired tokens, a loading indicator for the whole app, handling errors and showing toasts in one place, logging requests and responses, adding correlation IDs for tracing, caching GET responses, and faking responses during development.</p>
-<p><strong>Key details:</strong> an <code>HttpRequest</code> is <strong>immutable</strong>, so you must <code>clone()</code> it to change it. Interceptors run in the order you registered them for the request, and in reverse order for the response. Token refresh needs care: if several requests get a 401 at once, they should share one refresh call (use <code>shareReplay</code> or a <code>BehaviorSubject</code> as a gate). Otherwise you fire ten refreshes that cancel each other out.</p>`
+<p>A few key details: an <code>HttpRequest</code> is <strong>immutable</strong>, so you must <code>clone()</code> it to change it. Interceptors run in the order you registered them for the request, and in reverse order for the response. Token refresh needs care: if several requests get a 401 at once, they should share one refresh call (use <code>shareReplay</code> or a <code>BehaviorSubject</code> as a gate). Otherwise you fire ten refreshes that cancel each other out.</p>`
 },
 {
   q: "What are the Angular lifecycle hooks?",
@@ -296,7 +296,7 @@ bootstrapApplication(App, {
 <tr><td><code>ngOnDestroy</code></td><td>Just before destruction</td><td>Unsubscribe, clear timers, detach listeners</td></tr>
 </table>
 <p><strong>Constructor vs <code>ngOnInit</code>:</strong> the constructor runs before inputs are set, so <code>@Input</code> values are still <code>undefined</code> there. Use the constructor only for dependency injection, and put setup logic in <code>ngOnInit</code>.</p>
-<p><strong>A common runtime error to mention:</strong> changing a bound value inside <code>ngAfterViewInit</code> throws <code>ExpressionChangedAfterItHasBeenCheckedError</code> in development mode, because Angular's double-check sees a different value from the one it just drew. The fixes are <code>Promise.resolve().then(...)</code>, <code>setTimeout</code>, or better, reorganising so the value is set earlier.</p>
+<p>A common runtime error is worth mentioning: changing a bound value inside <code>ngAfterViewInit</code> throws <code>ExpressionChangedAfterItHasBeenCheckedError</code> in development mode, because Angular's double-check sees a different value from the one it just drew. The fixes are <code>Promise.resolve().then(...)</code>, <code>setTimeout</code>, or better, reorganising so the value is set earlier.</p>
 <p>Modern Angular needs several of these hooks less: <code>DestroyRef</code> replaces most uses of <code>ngOnDestroy</code>, and signals plus <code>computed()</code> replace most <code>ngOnChanges</code> logic.</p>`
 },
 {
@@ -320,7 +320,7 @@ export class CartStore {
 <li><strong>NgRx / NgRx Signal Store</strong>: a Redux-style store with actions, reducers, effects and selectors. It adds a lot of ceremony, so you need a reason: many components sharing complicated state, needing time-travel debugging and a strict record of every change, or a large team that needs enforced conventions.</li>
 <li><strong>Server state</strong>: often not really "state" at all. TanStack Query for Angular, or <code>resource()</code>/<code>httpResource()</code> (v19 and later), handle caching, refetching and stale data better than stores you write yourself.</li>
 </ol>
-<blockquote><p><strong>You could say:</strong> "I start with signals in a service. NgRx solves real problems in big applications, but using it in a five-screen app means writing four files to change one value. I would bring it in when shared-state bugs actually start showing up, not in advance."</p></blockquote>`
+<blockquote><p>You could say: "I start with signals in a service. NgRx solves real problems in big applications, but using it in a five-screen app means writing four files to change one value. I would bring it in when shared-state bugs actually start showing up, not in advance."</p></blockquote>`
 },
 {
   q: "How do you optimise Angular application performance?",
@@ -388,7 +388,7 @@ describe('OrderCardComponent', () =&gt; {
     expect(spy).toHaveBeenCalledWith('o-1');
   });
 });</code></pre>
-<p><strong>Points worth making:</strong> test behaviour through the rendered page instead of calling component methods directly. Pick elements with <code>data-test</code> attributes, not CSS classes, so style changes do not break tests. Use <code>fakeAsync</code>/<code>tick()</code> for timers and <code>waitForAsync</code> for promises. And remember that you need <code>fixture.detectChanges()</code> before the template updates.</p>
+<p>A few points worth making: test behaviour through the rendered page instead of calling component methods directly. Pick elements with <code>data-test</code> attributes, not CSS classes, so style changes do not break tests. Use <code>fakeAsync</code>/<code>tick()</code> for timers and <code>waitForAsync</code> for promises. And remember that you need <code>fixture.detectChanges()</code> before the template updates.</p>
 <p>For end-to-end tests, Angular has dropped Protractor. The current advice is <strong>Cypress</strong> or <strong>Playwright</strong>, with only a handful of end-to-end tests covering the most important user journeys.</p>`
 }
 ]);

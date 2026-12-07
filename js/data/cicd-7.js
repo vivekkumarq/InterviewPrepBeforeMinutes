@@ -187,6 +187,6 @@ repos:
 <tr><td>Short-lived credentials (OIDC from CI to the cloud, instead of stored access keys)</td><td>Nothing long-lived exists to leak</td></tr>
 <tr><td>Masked variables in CI logs; never <code>echo</code> a secret</td><td>Leaks through build logs, which are often widely readable</td></tr>
 </table>
-<p><strong>What interviewers listen for:</strong> replacing the secret <em>before</em> cleaning the history, checking the audit logs to see if it was used, and fixing the process instead of blaming the person. "Deleting the file fixes it" is the answer that fails the question.</p>`
+<p>Interviewers listen for replacing the secret <em>before</em> cleaning the history, checking the audit logs to see if it was used, and fixing the process instead of blaming the person. "Deleting the file fixes it" is the answer that fails the question.</p>`
 }
 ]);

@@ -30,7 +30,7 @@ public class ExportService {
                 .export(r);
     }
 }</code></pre>
-<p><strong>What you gain:</strong> adding XML export cannot break PDF export, each exporter can be tested on its own, and the change only adds code, so the code review is easy.</p>
+<p>You gain a lot: adding XML export cannot break PDF export, each exporter can be tested on its own, and the change only adds code, so the code review is easy.</p>
 <p>Do not build this abstraction for a condition with two branches that never change. Apply OCP where you have proof that things vary. The third time you edit the same switch is the signal.</p>`
 },
 {
@@ -54,7 +54,7 @@ notify(user, true);              // unreadable at the call site
 void notifyBySms(User u) { ... }
 void notifyByEmail(User u) { ... }
 // or an enum: notify(user, Channel.SMS)</code></pre>
-<p><strong>Why it matters in interviews:</strong> "loose coupling" is easy to say. Being able to name <em>which kind</em> of coupling a piece of code has, and the exact refactor that reduces it, is what shows you really use the idea.</p>`
+<p>It matters in interviews because "loose coupling" is easy to say. Being able to name <em>which kind</em> of coupling a piece of code has, and the exact refactor that reduces it, is what shows you really use the idea.</p>`
 },
 {
   q: "What is the Interface Segregation Principle and how does it show up in real code?",
@@ -113,7 +113,7 @@ public class Order {
     @Embedded private Money total;          // a value object inside an entity
     // equals/hashCode on id only
 }</code></pre>
-<p><strong>Why this difference is worth making:</strong> it decides how you write <code>equals</code>, whether the object needs a database table, and whether it can be shared freely between threads. It also cures <strong>primitive obsession</strong>: <code>transfer(String from, String to, BigDecimal amount)</code> lets you swap the accounts without anyone noticing, while <code>transfer(AccountId from, AccountId to, Money amount)</code> turns that mistake into a compile error.</p>`
+<p>This difference is worth making because it decides how you write <code>equals</code>, whether the object needs a database table, and whether it can be shared freely between threads. It also cures <strong>primitive obsession</strong>: <code>transfer(String from, String to, BigDecimal amount)</code> lets you swap the accounts without anyone noticing, while <code>transfer(AccountId from, AccountId to, Money amount)</code> turns that mistake into a compile error.</p>`
 },
 {
   q: "How do you refactor a god class?",
@@ -134,8 +134,8 @@ public class OrderService {
 }
 // Step 2: callers move to OrderPricing directly
 // Step 3: delete the delegating method</code></pre>
-<p><strong>Common things to pull out:</strong> checks into a validator, price and tax rules into a calculator, outside calls into a client or adapter, mapping into a mapper, storage into a repository, and notifications into a publisher.</p>
-<p><strong>What to say about scope:</strong> "I would not stop feature work to rewrite it. I would follow the boy-scout rule: every time I touch that class for a feature, I pull out one responsibility. That way it keeps shrinking without a risky all-at-once change."</p>`
+<p>Common things to pull out are checks into a validator, price and tax rules into a calculator, outside calls into a client or adapter, mapping into a mapper, storage into a repository, and notifications into a publisher.</p>
+<p>On scope, you could say: "I would not stop feature work to rewrite it. I would follow the boy-scout rule: every time I touch that class for a feature, I pull out one responsibility. That way it keeps shrinking without a risky all-at-once change."</p>`
 },
 {
   q: "What is the difference between inheritance of implementation and inheritance of interface?",
@@ -181,7 +181,7 @@ Query.from("orders")
      .orderBy("created_at").desc()
      .limit(20)
      .build();</code></pre>
-<p><strong>Where the JDK and Spring use it:</strong> <code>Stream</code>, <code>Optional</code>, <code>Comparator.comparing().thenComparing()</code>, <code>HttpRequest.newBuilder()</code>, <code>WebClient</code>, <code>MockMvc</code>, and Spring Security's <code>HttpSecurity</code> configuration.</p>
+<p>The JDK and Spring use it in <code>Stream</code>, <code>Optional</code>, <code>Comparator.comparing().thenComparing()</code>, <code>HttpRequest.newBuilder()</code>, <code>WebClient</code>, <code>MockMvc</code>, and Spring Security's <code>HttpSecurity</code> configuration.</p>
 <p><strong>Trade-offs to mention:</strong> chaining reads beautifully, but debugging a chain of 12 calls is harder (you cannot easily look at the values in between), stack traces point at one line, and a changeable fluent object shared between threads is unsafe. Prefer the unchangeable form, and break very long chains into named variables. Readability is the goal, not the chain itself.</p>`
 },
 {
@@ -206,7 +206,7 @@ public class CachingPriceCalculator implements PriceCalculator {
     private final Cache cache;
     public Money price(Order o) { return cache.get(o.id(), () -&gt; delegate.price(o)); }
 }</code></pre>
-<p><strong>Why prefer these:</strong> they keep the base class <code>final</code> and its rules intact. They stack (you can add a cache and a metrics decorator on top of each other). And they can be configured at runtime instead of being fixed at compile time. Effective Java's advice ("design for inheritance or forbid it") is exactly this: if you are not going to document and maintain an extension contract, close the class and offer these extension points instead.</p>`
+<p>Prefer these because they keep the base class <code>final</code> and its rules intact. They stack (you can add a cache and a metrics decorator on top of each other). And they can be configured at runtime instead of being fixed at compile time. Effective Java's advice ("design for inheritance or forbid it") is exactly this: if you are not going to document and maintain an extension contract, close the class and offer these extension points instead.</p>`
 },
 {
   q: "What are the common OOP mistakes you see in code review?",
@@ -223,7 +223,7 @@ public class CachingPriceCalculator implements PriceCalculator {
 <li><strong>Interfaces with one implementation and no chance of a second</strong>: abstraction for a future that may never come, which only adds another file to dig through.</li>
 <li><strong>Letting storage or transport concerns leak into the domain</strong>: JPA and Jackson annotations on the same class that holds the business rules, so renaming a column becomes an API change.</li>
 </ul>
-<blockquote><p><strong>A good closing line:</strong> "Most of these come from the same root: treating objects as bags of data instead of things with behaviour and rules."</p></blockquote>`
+<blockquote><p>A good closing line is "Most of these come from the same root: treating objects as bags of data instead of things with behaviour and rules."</p></blockquote>`
 },
 {
   q: "Explain the Builder vs Factory vs Prototype decision",

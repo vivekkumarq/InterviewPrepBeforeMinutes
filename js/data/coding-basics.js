@@ -39,7 +39,7 @@ public static String reverseUnicode(String s) {
 s.codePoints().collect(StringBuilder::new,
         (sb, cp) -&gt; sb.insert(0, Character.toChars(cp)), StringBuilder::append)
  .toString();</code></pre>
-<p><strong>A good way to put it:</strong> "In real code I would use <code>StringBuilder.reverse()</code>, because it handles surrogate pairs correctly, and my hand-written loop does not. I am writing the manual version because the question asks for it."</p>`
+<p>You could put it like this: "In real code I would use <code>StringBuilder.reverse()</code>, because it handles surrogate pairs correctly, and my hand-written loop does not. I am writing the manual version because the question asks for it."</p>`
 },
 {
   q: "Check whether a string or number is a palindrome",
@@ -79,7 +79,7 @@ public static boolean isPalindrome(int x) {
     // odd length:  12321 -> x=12, reversedHalf=123, drop the middle digit
     return x == reversedHalf || x == reversedHalf / 10;
 }</code></pre>
-<p><strong>Why reversing only half matters:</strong> reversing the whole number can overflow an <code>int</code>, because <code>2147483647</code> reversed does not fit. Stopping at the middle avoids that completely, and mentioning overflow without being asked is exactly the kind of care interviewers are marking.</p>
+<p>Reversing only half matters because reversing the whole number can overflow an <code>int</code>, because <code>2147483647</code> reversed does not fit. Stopping at the middle avoids that completely, and mentioning overflow without being asked is exactly the kind of care interviewers are marking.</p>
 <table>
 <tr><th>Edge case</th><th>Expected</th></tr>
 <tr><td><code>""</code> and <code>null</code></td><td>Decide and state it, usually <code>true</code> and a guard</td></tr>
@@ -149,7 +149,7 @@ public static long fib(int n) {
 <tr><td>Iterative (bottom-up)</td><td>O(n)</td><td><strong>O(1)</strong></td><td>What to write</td></tr>
 <tr><td>Matrix power / fast doubling</td><td>O(log n)</td><td>O(1)</td><td>Mention it; only write it if pushed</td></tr>
 </table>
-<p><strong>An overflow warning to offer:</strong> <code>fib(93)</code> overflows a <code>long</code>. If <code>n</code> can be large, the return type must be <code>BigInteger</code>. Interviewers notice when you point out limits before they do.</p>`
+<p>Offer an overflow warning: <code>fib(93)</code> overflows a <code>long</code>. If <code>n</code> can be large, the return type must be <code>BigInteger</code>. Interviewers notice when you point out limits before they do.</p>`
 },
 {
   q: "Check if a number is prime and print all primes up to N",
@@ -200,7 +200,7 @@ public static List&lt;Integer&gt; sieve(int n) {
 <tr><td>Many queries on a fixed range</td><td>Sieve once, then O(1) lookups</td></tr>
 <tr><td>Cryptographic sizes</td><td>Miller-Rabin probabilistic test: say the name, do not implement it</td></tr>
 </table>
-<p><strong>Edge cases they will check:</strong> 0 and 1 are <em>not</em> prime, 2 is the only even prime, and negative numbers are not prime. Getting <code>n &lt; 2</code> wrong is the most common way to fail this question.</p>`
+<p>They will check the edge cases: 0 and 1 are <em>not</em> prime, 2 is the only even prime, and negative numbers are not prime. Getting <code>n &lt; 2</code> wrong is the most common way to fail this question.</p>`
 },
 {
   q: "Find duplicate characters in a string and count each character's frequency",
@@ -356,7 +356,7 @@ public static void pascal(int n) {
 <tr><td>Diamond</td><td>Pyramid then inverted, middle row printed once</td></tr>
 <tr><td>Pascal</td><td><code>C(i,j+1) = C(i,j) × (i-j) / (j+1)</code></td></tr>
 </table>
-<p><strong>Two things that earn points:</strong> use <code>String.repeat(n)</code> (Java 11 and later) instead of an inner loop, because it reads much better. And build each line in a <code>StringBuilder</code> and print it once, instead of calling <code>System.out.print</code> for every character, which is really slow because each call can flush.</p>`
+<p>Two things earn points: use <code>String.repeat(n)</code> (Java 11 and later) instead of an inner loop, because it reads much better. And build each line in a <code>StringBuilder</code> and print it once, instead of calling <code>System.out.print</code> for every character, which is really slow because each call can flush.</p>`
 },
 {
   q: "Find the second largest element in an array, and the missing number from 1..n",
@@ -375,7 +375,7 @@ public static int secondLargest(int[] a) {
     return (int) second;
 }
 // Sorting is O(n log n) AND mutates the input — say why you did not.</code></pre>
-<p><strong>The question to ask first:</strong> for <code>[5, 5, 3]</code>, is the second largest <code>5</code> (second by position) or <code>3</code> (the second <em>different</em> value)? Asking this before you code is the single most impressive move on this problem.</p>
+<p>Ask one question first: for <code>[5, 5, 3]</code>, is the second largest <code>5</code> (second by position) or <code>3</code> (the second <em>different</em> value)? Asking this before you code is the single most impressive move on this problem.</p>
 <pre><code>// MISSING NUMBER from 1..n, exactly one missing
 // Approach 1 — sum formula. Simple, but n*(n+1)/2 can overflow for large n.
 public static int missing(int[] a, int n) {
@@ -462,7 +462,7 @@ public static int removeDuplicates(int[] a) {
 List&lt;User&gt; unique = users.stream()
     .collect(Collectors.toMap(User::getEmail, u -&gt; u, (first, dup) -&gt; first, LinkedHashMap::new))
     .values().stream().toList();</code></pre>
-<p><strong>The catch when removing duplicate objects:</strong> <code>HashSet</code> and <code>distinct()</code> rely on <code>equals</code> and <code>hashCode</code>. If your class does not override both in a matching way, duplicates stay in, and that is exactly the bug interviewers plant. Records give you both for free, which is why they are worth mentioning here.</p>`
+<p>There is a catch when removing duplicate objects: <code>HashSet</code> and <code>distinct()</code> rely on <code>equals</code> and <code>hashCode</code>. If your class does not override both in a matching way, duplicates stay in, and that is exactly the bug interviewers plant. Records give you both for free, which is why they are worth mentioning here.</p>`
 },
 {
   q: "Sort an array without a built-in sort: write bubble, selection and insertion sort",
@@ -509,7 +509,7 @@ public static void insertionSort(int[] a) {
 <tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
 </table>
 <p>* only with the <code>swapped</code> early exit.</p>
-<p><strong>Why insertion sort really matters in production:</strong> it is O(n) on data that is almost sorted and has very low overhead, so real library sorts switch to it for small pieces. Java's <code>Arrays.sort(int[])</code> is a dual-pivot quicksort that switches to insertion sort below about 47 items. <code>Arrays.sort(Object[])</code> is TimSort, which is merge sort built on runs of already-sorted data, plus insertion sort.</p>
+<p>Insertion sort really matters in production, because it is O(n) on data that is almost sorted and has very low overhead, so real library sorts switch to it for small pieces. Java's <code>Arrays.sort(int[])</code> is a dual-pivot quicksort that switches to insertion sort below about 47 items. <code>Arrays.sort(Object[])</code> is TimSort, which is merge sort built on runs of already-sorted data, plus insertion sort.</p>
 <p><strong>The follow-up to be ready for: "why two different algorithms?"</strong> Primitives have no identity, so you cannot tell whether a sort was stable, and quicksort wins on speed and O(1) space. Objects can be equal but still tell-apart-able, so keeping equal items in order is a promise the library must keep, and that needs a merge-based sort.</p>`
 },
 {
@@ -604,6 +604,6 @@ public static boolean isArmstrong(int n) {
 <tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <code>Integer.MIN_VALUE</code>, still negative. Promote to <code>long</code>.</td></tr>
 <tr><td>Reversing overflows</td><td>Accumulate in a <code>long</code> and range-check before narrowing</td></tr>
 </table>
-<p><strong>The one that catches almost everyone:</strong> <code>Math.abs(Integer.MIN_VALUE)</code> is <em>negative</em>, because <code>-Integer.MIN_VALUE</code> overflows back to itself. Two's complement has one more negative value than positive ones. Bringing this up shows you really understand the number type, not just the algorithm.</p>`
+<p>This one catches almost everyone: <code>Math.abs(Integer.MIN_VALUE)</code> is <em>negative</em>, because <code>-Integer.MIN_VALUE</code> overflows back to itself. Two's complement has one more negative value than positive ones. Bringing this up shows you really understand the number type, not just the algorithm.</p>`
 }
 ]);

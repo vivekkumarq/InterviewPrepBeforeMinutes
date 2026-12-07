@@ -22,7 +22,7 @@ java -version
 # In a Dockerfile, pin the distribution AND the version:
 FROM eclipse-temurin:21.0.4_7-jre-jammy
 # not  FROM openjdk:21   (that image is deprecated and unpinned)</code></pre>
-<p><strong>The one real difference in behaviour:</strong> IBM Semeru uses the <strong>OpenJ9</strong> VM instead of HotSpot. It usually starts faster and uses less memory, but it has different garbage collectors and different tuning flags, so your <code>-XX:</code> flags may not work. Everything else in the table is HotSpot.</p>
+<p>There is one real difference in behaviour: IBM Semeru uses the <strong>OpenJ9</strong> VM instead of HotSpot. It usually starts faster and uses less memory, but it has different garbage collectors and different tuning flags, so your <code>-XX:</code> flags may not work. Everything else in the table is HotSpot.</p>
 <p><strong>GraalVM native-image, briefly:</strong> it compiles your program ahead of time into a native executable. Startup drops from seconds to milliseconds and memory use falls sharply, which suits serverless functions and command-line tools. The cost is a long build, and reflection, dynamic proxies and resource loading must all be declared at build time. That is exactly what Spring Boot's AOT processing generates for you.</p>
 <p><strong>Something like:</strong> "For most teams it does not matter. I default to Temurin, or Corretto if we are on AWS, and pin the exact version in the image. The one thing I do check is the licence on Oracle JDK, because that is where companies have been caught out."</p>`
 },
@@ -45,7 +45,7 @@ FROM eclipse-temurin:21.0.4_7-jre-jammy
 
 # Or a container without installing GraalVM locally
 ./mvnw -Pnative spring-boot:build-image</code></pre>
-<p><strong>Why the limits exist:</strong> native-image does a <strong>closed-world analysis</strong>. It must see every class that can be reached at build time, so it can throw the rest away. Anything that is looked up by name at runtime is invisible to it:</p>
+<p>The limits exist because native-image does a <strong>closed-world analysis</strong>. It must see every class that can be reached at build time, so it can throw the rest away. Anything that is looked up by name at runtime is invisible to it:</p>
 <pre><code>Class.forName(config.get("handler"));    // ✗ invisible to the analyser
 // Fix: reachability metadata
 // META-INF/native-image/reflect-config.json
@@ -59,7 +59,7 @@ FROM eclipse-temurin:21.0.4_7-jre-jammy
 <tr><td>Scale-to-zero workloads (KEDA)</td><td>Teams that need JFR, profilers and heap dumps in production</td></tr>
 <tr><td>Very high pod density</td><td>Fast CI feedback: build times hurt</td></tr>
 </table>
-<p><strong>The alternative worth naming:</strong> on Java 24 and later, <strong>AOT class loading and linking</strong> (Project Leyden) cuts JVM startup a lot, without giving up the JIT, dynamic reflection or monitoring. For many services, that is a better deal than a full native image: you get much of the startup gain and keep everything else.</p>
-<p><strong>You could say:</strong> "I would use native-image where cold start really is the limiting factor, like a Lambda or a worker that scales down to zero. For a service that runs for days, the JIT eventually beats it on throughput, and I would rather keep the diagnostics."</p>`
+<p>The alternative worth naming is that on Java 24 and later, <strong>AOT class loading and linking</strong> (Project Leyden) cuts JVM startup a lot, without giving up the JIT, dynamic reflection or monitoring. For many services, that is a better deal than a full native image: you get much of the startup gain and keep everything else.</p>
+<p>You could say: "I would use native-image where cold start really is the limiting factor, like a Lambda or a worker that scales down to zero. For a service that runs for days, the JIT eventually beats it on throughput, and I would rather keep the diagnostics."</p>`
 }
 ]);

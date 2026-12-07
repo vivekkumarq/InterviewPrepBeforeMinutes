@@ -74,7 +74,7 @@ public int orangesRotting(int[][] g) {
 // When the grid has WEIGHTS (cost to enter a cell), BFS is wrong: use
 // Dijkstra with a priority queue. If the weights are only 0 and 1, use
 // 0-1 BFS with a deque — addFirst for a 0 edge, addLast for a 1 edge.</code></pre>
-<p><strong>The edge case that catches people:</strong> if there are no fresh oranges at all, the answer is 0, not however many levels BFS happens to run. And if a fresh orange is walled off, the answer is −1. Both depend on things you must check <em>after</em> the loop, which is why it is worth keeping a count of fresh oranges instead of scanning the grid again.</p>`
+<p>One edge case catches people: if there are no fresh oranges at all, the answer is 0, not however many levels BFS happens to run. And if a fresh orange is walled off, the answer is −1. Both depend on things you must check <em>after</em> the loop, which is why it is worth keeping a count of fresh oranges instead of scanning the grid again.</p>`
 },
 {
   q: "Detect and use strongly connected components and bipartite checks",
@@ -131,6 +131,6 @@ public boolean isBipartite(int[][] adj) {
 // of failure. Found with one DFS tracking discovery time and low-link:
 //   edge (u,v) is a bridge  iff  low[v] > disc[u]
 // Real use: which network link, if it fails, partitions the cluster?</code></pre>
-<p><strong>How to frame it in an interview:</strong> checking whether a graph is bipartite comes up far more often than SCCs, and it really is easy: colour it with two colours using BFS, and look for a clash. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering the low-link maths in Tarjan's algorithm.</p>`
+<p>In an interview, frame it like this: checking whether a graph is bipartite comes up far more often than SCCs, and it really is easy: colour it with two colours using BFS, and look for a clash. For SCCs, describing Kosaraju's three steps and what an SCC <em>means</em> scores better than half-remembering the low-link maths in Tarjan's algorithm.</p>`
 }
 ]);

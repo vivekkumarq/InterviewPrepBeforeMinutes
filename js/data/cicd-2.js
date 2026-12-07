@@ -24,9 +24,9 @@ git merge --abort                # back to before the merge
 git checkout --ours   file       # keep your version entirely
 git checkout --theirs file       # keep theirs entirely
 git rerere                       # REuse REcorded REsolution — replays past resolutions</code></pre>
-<p><strong>What really causes them:</strong> two branches changing the same lines, or one branch deleting a file the other changed. The root cause is nearly always <strong>long-lived branches</strong>. A branch that lives for three weeks drifts so far from main that merging it is like digging through old ruins.</p>
+<p>What really causes them is two branches changing the same lines, or one branch deleting a file the other changed. The root cause is nearly always <strong>long-lived branches</strong>. A branch that lives for three weeks drifts so far from main that merging it is like digging through old ruins.</p>
 <p><strong>Prevention is the real answer:</strong> short-lived branches merged every day, small pull requests, rebasing on main often (<code>git pull --rebase</code>), and agreeing on formatting so one reformatting commit does not clash with everything. <code>git rerere</code> is really useful during a long rebase, because it remembers how you resolved a conflict and repeats it.</p>
-<p><strong>Two things worth saying in an interview:</strong> during a <em>rebase</em> with conflicts, "ours" and "theirs" are the other way round compared with a merge. The rebase replays your commits on top of the other branch, so "ours" is the upstream. And after resolving, <strong>run the tests</strong>. A merge with no conflicts can still be wrong when both sides changed related logic in different files, and no merge tool can catch that.</p>`
+<p>Two things are worth saying in an interview. First, during a <em>rebase</em> with conflicts, "ours" and "theirs" are the other way round compared with a merge. The rebase replays your commits on top of the other branch, so "ours" is the upstream. And after resolving, <strong>run the tests</strong>. A merge with no conflicts can still be wrong when both sides changed related logic in different files, and no merge tool can catch that.</p>`
 },
 {
   q: "What is trunk-based development and how do feature flags support it?",
@@ -45,7 +45,7 @@ public class CheckoutService {
         return legacyPricing.price(order);
     }
 }</code></pre>
-<p><strong>What this separates:</strong> <em>deployment</em> (the code reaches production) from <em>release</em> (users see the new behaviour). You can merge unfinished work safely, switch it on for your own staff first, then 1% of users, then everyone, and switch it off in seconds without a rollback if the metrics get worse. That off switch is often worth more than the gradual rollout.</p>
+<p>This separates <em>deployment</em> (the code reaches production) from <em>release</em> (users see the new behaviour). You can merge unfinished work safely, switch it on for your own staff first, then 1% of users, then everyone, and switch it off in seconds without a rollback if the metrics get worse. That off switch is often worth more than the gradual rollout.</p>
 <p><strong>Techniques that make trunk-based development work for bigger changes:</strong></p>
 <ul>
 <li><strong>Branch by abstraction</strong>: put an interface in front of the old code, add the new code behind it, move the callers over bit by bit, then delete the old code. Every step can be merged.</li>
@@ -201,7 +201,7 @@ git commit -m "promote api 9f2c1e4 to prod" &amp;&amp; git push
 <li><strong>Automate dependency updates</strong> (Dependabot/Renovate), and auto-merge patch versions that pass CI. Most security holes are fixed just by staying up to date.</li>
 <li><strong>Runtime still matters</strong>: signed images checked by an admission controller, containers that do not run as root, read-only root file systems, and network policies. Shifting left does not mean dropping runtime controls.</li>
 </ul>
-<p><strong>The team culture point:</strong> the goal is to make the secure way the easy way (hardened base images, a ready-made pipeline template, and safe defaults in the service template), instead of relying on every developer to remember.</p>`
+<p>There is a team culture point too: the goal is to make the secure way the easy way (hardened base images, a ready-made pipeline template, and safe defaults in the service template), instead of relying on every developer to remember.</p>`
 },
 {
   q: "How do you handle flaky tests in CI?",
@@ -233,6 +233,6 @@ await().atMost(10, SECONDS).untilAsserted(() -&gt;
 <li><strong>Fix the root cause.</strong> Automatic retries hide flakiness, and sometimes hide a real race condition in the production code. That is the worst outcome, because the test was right.</li>
 <li><strong>Set a rule</strong>: a flaky test that is not fixed within a sprint gets deleted. A test nobody trusts does more harm than good.</li>
 </ol>
-<p><strong>You could say:</strong> "A flaky test is a bug, sometimes in the test and sometimes in the code. Retrying it means choosing not to find out which."</p>`
+<p>You could say: "A flaky test is a bug, sometimes in the test and sometimes in the code. Retrying it means choosing not to find out which."</p>`
 }
 ]);

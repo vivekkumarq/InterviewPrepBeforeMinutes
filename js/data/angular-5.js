@@ -80,7 +80,7 @@ emailTaken(): AsyncValidatorFn {
 <tr><td>Double submission</td><td>Disable on submit, or <code>exhaustMap</code> on the click stream</td></tr>
 <tr><td>Client validation treated as security</td><td>It is UX only, <strong>always re-validate on the server</strong></td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Reactive forms turn validation into a set of plain functions that I can unit-test without drawing anything, and <code>FormArray</code> makes sections that grow and shrink easy. Template-driven forms push all of that into the markup, where it cannot be tested or reused, so I only use them for something really simple."</p>`
+<p>You could put it like this: "Reactive forms turn validation into a set of plain functions that I can unit-test without drawing anything, and <code>FormArray</code> makes sections that grow and shrink easy. Template-driven forms push all of that into the markup, where it cannot be tested or reused, so I only use them for something really simple."</p>`
 },
 {
   q: "How do you optimise Angular bundle size and initial load performance?",
@@ -144,7 +144,7 @@ npx webpack-bundle-analyzer dist/app/stats.json
   <text class="dg-s" x="16" y="142">measure with Lighthouse and real-user metrics, not with a local build on a fast laptop</text>
 </svg>
 </figure>
-<p><strong>What to measure, and in what order:</strong> first LCP (does the content show up?), then INP (does the page respond when you click?), then CLS (does the layout jump around?). Bundle size matters because it affects LCP on a slow connection, but it is only a stand-in, not the goal. A 300 kB bundle that waits on a slow API call before drawing anything is worse than a 600 kB one that shows content straight away.</p>
+<p>Measure in this order: first LCP (does the content show up?), then INP (does the page respond when you click?), then CLS (does the layout jump around?). Bundle size matters because it affects LCP on a slow connection, but it is only a stand-in, not the goal. A 300 kB bundle that waits on a slow API call before drawing anything is worse than a 600 kB one that shows content straight away.</p>
 <p><strong>Something like:</strong> "I start from a Lighthouse trace on a slowed-down connection, not from a target bundle size, because the fix depends on where the bottleneck is. If it is download size, I split routes and load heavy widgets later. If it is the time until the server's first byte, SSR helps. If it is a slow API, no amount of bundling work will fix it."</p>`
 }
 ]);

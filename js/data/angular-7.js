@@ -153,7 +153,7 @@ bootstrapApplication(App, { providers: [provideExperimentalZonelessChangeDetecti
 // Nothing is patched, nothing sweeps. Updates come from signals, the async
 // pipe and markForCheck. Smaller bundle, and no more "why did this run 40
 // times" from a setInterval being monkey-patched.</code></pre>
-<p><strong>What zone.js was doing all along:</strong> patching every async API (<code>setTimeout</code>, <code>addEventListener</code>, <code>fetch</code>, promises) so Angular could know something <em>might</em> have changed and run a check. It never knew <em>what</em> changed, only that something might have. Signals replace "something happened, check everything again" with "this value changed, update exactly the views that read it".</p>`
+<p>All along, zone.js was patching every async API (<code>setTimeout</code>, <code>addEventListener</code>, <code>fetch</code>, promises) so Angular could know something <em>might</em> have changed and run a check. It never knew <em>what</em> changed, only that something might have. Signals replace "something happened, check everything again" with "this value changed, update exactly the views that read it".</p>`
 },
 {
   q: "Build a typed reactive form with cross-field validation and an async check",

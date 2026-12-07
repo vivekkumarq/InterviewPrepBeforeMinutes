@@ -169,8 +169,8 @@ if (acc.getBalance() &gt;= amount) {
 <tr><td>Id never changes</td><td><code>final</code> field, validated once in the constructor</td></tr>
 <tr><td>No lost updates between threads</td><td>Check and change inside one <code>synchronized</code> method</td></tr>
 </table>
-<p><strong>The test of good encapsulation:</strong> can any sequence of public method calls leave the object in a state that breaks a business rule? If the answer is no, the class is encapsulated. If the answer is "only if the caller forgets to check first", it is not.</p>
-<p><strong>The follow-up to expect:</strong> "What about transfers between two accounts?" Locking both accounts risks a deadlock if two transfers go in opposite directions at the same time. The standard fix is to always lock the two accounts in a fixed order, for example by id. In a real bank, the transfer is a database transaction, and the lock lives in the database, not in Java.</p>`
+<p>The test of good encapsulation is simple: can any sequence of public method calls leave the object in a state that breaks a business rule? If the answer is no, the class is encapsulated. If the answer is "only if the caller forgets to check first", it is not.</p>
+<p>Expect the follow-up: "What about transfers between two accounts?" Locking both accounts risks a deadlock if two transfers go in opposite directions at the same time. The standard fix is to always lock the two accounts in a fixed order, for example by id. In a real bank, the transfer is a database transaction, and the lock lives in the database, not in Java.</p>`
 },
 {
   q: "Why do equals() and inheritance fight? Walk through the Point and ColorPoint problem",
@@ -227,6 +227,6 @@ record ColorPoint(Point point, String color) {
 }
 // Records generate a correct equals and hashCode over all their components,
 // and records are final, so no subclass can ever break them.</code></pre>
-<p><strong>A good way to put it:</strong> "You cannot extend a class that can be created, add a value field, and still keep the equals contract. Either make value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
+<p>You could put it like this: "You cannot extend a class that can be created, add a value field, and still keep the equals contract. Either make value classes final, which is why records are final, or use composition. In practice I make value types records and never subclass them."</p>`
 }
 ]);

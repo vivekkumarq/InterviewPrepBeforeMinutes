@@ -51,7 +51,7 @@ class MeteredProcessor  implements PaymentProcessor { private final PaymentProce
   <defs><marker id="pm1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>What to say out loud:</strong> "I deliberately avoided an <code>AbstractPaymentProcessor</code> base class. Card, UPI and wallet payments share an <em>interface</em>, not an implementation. Forcing shared code into a parent creates the fragile base class problem the first time one provider needs different retry rules. Concerns that cut across all of them go in decorators, which stack on top of each other."</p>`
+<p>Say it out loud: "I deliberately avoided an <code>AbstractPaymentProcessor</code> base class. Card, UPI and wallet payments share an <em>interface</em>, not an implementation. Forcing shared code into a parent creates the fragile base class problem the first time one provider needs different retry rules. Concerns that cut across all of them go in decorators, which stack on top of each other."</p>`
 },
 {
   q: "What is the difference between tight coupling and loose coupling. Show a refactor",
@@ -92,8 +92,8 @@ var service = new OrderService(new InMemoryOrderRepository(), new FakeNotifier()
 <tr><td>Change ripple</td><td>Spreads to callers</td><td>Contained behind the interface</td></tr>
 <tr><td>Reuse</td><td>Locked to one stack</td><td>Reusable</td></tr>
 </table>
-<p><strong>How to spot tight coupling in a review:</strong> the <code>new</code> keyword for a collaborator inside business logic, a concrete class name as a field type, <code>static</code> calls into another module, and a class you cannot unit test without real infrastructure.</p>
-<p><strong>The balancing point worth adding:</strong> loose coupling is not free. Every interface is one more layer to dig through. An interface with one implementation, and no realistic second one, is abstraction for a future that may never come. Decouple at the boundaries you expect to change: storage, outside services, and anything that crosses between teams.</p>`
+<p>To spot tight coupling in a review, look for the <code>new</code> keyword for a collaborator inside business logic, a concrete class name as a field type, <code>static</code> calls into another module, and a class you cannot unit test without real infrastructure.</p>
+<p>It is worth adding a balancing point: loose coupling is not free. Every interface is one more layer to dig through. An interface with one implementation, and no realistic second one, is abstraction for a future that may never come. Decouple at the boundaries you expect to change: storage, outside services, and anything that crosses between teams.</p>`
 },
 {
   q: "Explain the Liskov Substitution Principle with the Rectangle-Square problem",
@@ -118,7 +118,7 @@ void resize(Rectangle r) {
     assert r.area() == 20;                // holds for Rectangle
 }
 resize(new Square());                     // area() == 16 — the ASSERTION FAILS</code></pre>
-<p><strong>Why this breaks LSP:</strong> <code>Rectangle</code> has an unwritten rule: setting the width does not change the height. <code>Square</code> breaks that rule. So the subtype cannot be swapped in, and correct code written against the parent becomes wrong. The inheritance is true in geometry but false in code, because being able to <em>change</em> the object changes the contract.</p>
+<p>This breaks LSP because <code>Rectangle</code> has an unwritten rule: setting the width does not change the height. <code>Square</code> breaks that rule. So the subtype cannot be swapped in, and correct code written against the parent becomes wrong. The inheritance is true in geometry but false in code, because being able to <em>change</em> the object changes the contract.</p>
 <p><strong>The fixes:</strong></p>
 <ul>
 <li><strong>Make them immutable</strong>: an unchangeable <code>Square</code> <em>can</em> stand in for an unchangeable <code>Rectangle</code>, because there are no setters to break the rule. This is the cleanest fix, and a good argument for unchangeable value objects in general.</li>
@@ -133,7 +133,7 @@ public record Rectangle(double width, double height) implements Shape {
 public record Square(double side) implements Shape {
     public double area() { return side * side; }
 }</code></pre>
-<p><strong>A good way to put it:</strong> "is-a" in English is not the test. The test is whether every caller of the parent still works with the child. Look for the warning signs: a subclass that overrides a method just to throw <code>UnsupportedOperationException</code>, or a caller using <code>instanceof</code> to treat one subtype specially.</p>`
+<p>Put it this way: "is-a" in English is not the test. The test is whether every caller of the parent still works with the child. Look for the warning signs: a subclass that overrides a method just to throw <code>UnsupportedOperationException</code>, or a caller using <code>instanceof</code> to treat one subtype specially.</p>`
 },
 {
   q: "How do you make a class immutable, and why does the interviewer ask this?",
@@ -165,8 +165,8 @@ public record Square(double side) implements Shape {
         return new Invoice(id, copy, issuedAt);
     }
 }</code></pre>
-<p><strong>Why interviewers ask it:</strong> immutability is the cheapest way there is to be thread-safe. No changeable state means no races, no locks and no visibility problems. It also makes objects safe as <code>HashMap</code> keys, safe to cache and share, and impossible to leave half-valid. In finance and payments, where this question comes up most, that matters directly.</p>
-<p><strong>The record warning to offer:</strong> a <code>record</code> gives you rules 1–3 automatically, but <strong>not</strong> 4 and 5. A record holding a <code>List</code> is only unchangeable on the <em>surface</em>, unless you copy the list in the compact constructor:</p>
+<p>Interviewers ask it because immutability is the cheapest way there is to be thread-safe. No changeable state means no races, no locks and no visibility problems. It also makes objects safe as <code>HashMap</code> keys, safe to cache and share, and impossible to leave half-valid. In finance and payments, where this question comes up most, that matters directly.</p>
+<p>Offer one warning about records: a <code>record</code> gives you rules 1–3 automatically, but <strong>not</strong> 4 and 5. A record holding a <code>List</code> is only unchangeable on the <em>surface</em>, unless you copy the list in the compact constructor:</p>
 <pre><code>public record Invoice(String id, List&lt;LineItem&gt; items) {
     public Invoice { items = List.copyOf(items); }        // now genuinely immutable
 }</code></pre>`
@@ -304,7 +304,7 @@ public non-sealed class Square extends Shape { }   // reopens it for further ext
 <tr><td>Best for</td><td>Value objects, utilities</td><td>Factory-controlled types</td><td>Closed domain hierarchies</td></tr>
 </table>
 <p><strong>Why closing a class is a sensible default</strong> (Effective Java, Item 19): "design for inheritance or prohibit it". A class that is open to extension has an <em>extra</em> contract (which methods call which other overridable methods) that must be documented and kept forever. Most classes were never designed with that in mind, so leaving them open makes a promise by accident.</p>
-<p><strong>What to offer instead of inheritance:</strong> composition and delegation, a strategy interface passed into the constructor, callbacks or events, and configuration. These give callers the flexibility they really wanted, without exposing your insides.</p>
+<p>Instead of inheritance, offer composition and delegation, a strategy interface passed into the constructor, callbacks or events, and configuration. These give callers the flexibility they really wanted, without exposing your insides.</p>
 <p><strong>Why <code>sealed</code> is the interesting answer:</strong> it gives you a closed set of subtypes the compiler knows about. That allows pattern-matching switches that cover every case with no <code>default</code> branch, so adding a new subtype breaks the build everywhere it needs handling. It turns a whole family of "someone forgot a case" bugs into compile errors.</p>`
 },
 {

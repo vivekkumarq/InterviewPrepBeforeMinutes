@@ -167,7 +167,7 @@ private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; 
   <text class="dg-s" x="310" y="140" text-anchor="middle">the loop ends when the unknown region is empty</text>
 </svg>
 </figure>
-<p><strong>The tricky rule that catches people:</strong> after swapping with <code>high</code>, <strong><code>mid</code> must not move forward</strong>, because the value that came in from the right has not been looked at yet. After swapping with <code>low</code>, it is safe to move forward, because everything to the left of <code>mid</code> is already sorted into place. Being able to explain that rule <em>is</em> the answer to this question.</p>
+<p>One tricky rule catches people: after swapping with <code>high</code>, <strong><code>mid</code> must not move forward</strong>, because the value that came in from the right has not been looked at yet. After swapping with <code>low</code>, it is safe to move forward, because everything to the left of <code>mid</code> is already sorted into place. Being able to explain that rule <em>is</em> the answer to this question.</p>
 <table>
 <tr><th>Related problem</th><th>Same technique</th></tr>
 <tr><td>Segregate even and odd</td><td>Two pointers, one partition boundary</td></tr>
@@ -175,7 +175,7 @@ private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; 
 <tr><td>Remove element in place</td><td>Read/write pointers</td></tr>
 <tr><td>Sort an array of k distinct values</td><td>Counting sort in O(n + k): the flag trick only generalises cleanly to 3</td></tr>
 </table>
-<p><strong>The comparison to make without being asked:</strong> "Counting sort in two passes also solves sort-colors, and is easier to get right. The Dutch flag version exists because it takes <em>one</em> pass, which matters when the data is streamed or writes are expensive. I would mention both and let the interviewer choose."</p>`
+<p>Make one comparison without being asked: "Counting sort in two passes also solves sort-colors, and is easier to get right. The Dutch flag version exists because it takes <em>one</em> pass, which matters when the data is streamed or writes are expensive. I would mention both and let the interviewer choose."</p>`
 },
 {
   q: "Rotate an array by k positions, and rotate a matrix by 90 degrees",
@@ -243,7 +243,7 @@ public void rotate(int[][] m) {
   <defs><marker id="mr1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>Two bugs the interviewer is watching for:</strong> forgetting <code>k %= n</code> (a k bigger than the array does nothing useful and can go out of bounds), and starting the inner loop of the transpose at <code>j = 0</code>, which swaps each pair twice and leaves the matrix unchanged.</p>`
+<p>The interviewer is watching for two bugs: forgetting <code>k %= n</code> (a k bigger than the array does nothing useful and can go out of bounds), and starting the inner loop of the transpose at <code>j = 0</code>, which swaps each pair twice and leaves the matrix unchanged.</p>`
 },
 {
   q: "Longest substring without repeating characters. The sliding window template",
@@ -302,7 +302,7 @@ public String minWindow(String s, String t) {
     }
     return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestL, bestL + bestLen);
 }</code></pre>
-<p><strong>The condition worth stating:</strong> a two-pointer window only works when the property moves <em>one way</em>: shrinking a window must never make a bad window worse. That is why "subarray sum ≥ target" works with positive numbers but breaks with negative ones, where you need prefix sums and a map instead.</p>`
+<p>State the condition: a two-pointer window only works when the property moves <em>one way</em>: shrinking a window must never make a bad window worse. That is why "subarray sum ≥ target" works with positive numbers but breaks with negative ones, where you need prefix sums and a map instead.</p>`
 },
 {
   q: "Product of array except self, without division",
@@ -429,7 +429,7 @@ public double findMedianSortedArrays(int[] a, int[] b) {
 <tr><td>Merge halfway only</td><td>O((m+n)/2)</td><td>Small improvement, same class</td></tr>
 <tr><td><strong>Binary search the partition</strong></td><td>O(log min(m,n))</td><td>The intended answer; write it after stating the simple one</td></tr>
 </table>
-<p><strong>The two details that make this work:</strong> always binary-search the <em>shorter</em> array, so <code>j</code> can never go out of range. And use <code>MIN_VALUE</code>/<code>MAX_VALUE</code> as stand-ins when one side is empty, instead of a tangle of if statements. Almost every failed attempt at this problem fails on those edge cases, not on the main idea.</p>`
+<p>Two details make this work: always binary-search the <em>shorter</em> array, so <code>j</code> can never go out of range. And use <code>MIN_VALUE</code>/<code>MAX_VALUE</code> as stand-ins when one side is empty, instead of a tangle of if statements. Almost every failed attempt at this problem fails on those edge cases, not on the main idea.</p>`
 },
 {
   q: "Find the majority element and elements appearing more than n/3 times",
@@ -552,7 +552,7 @@ public int findMin(int[] nums) {
 <tr><td>Peak element</td><td>Same shape: compare <code>nums[mid]</code> with <code>nums[mid+1]</code> and walk uphill</td></tr>
 <tr><td>Search in a sorted 2D matrix</td><td>Treat it as one flat array: <code>row = mid / cols</code>, <code>col = mid % cols</code></td></tr>
 </table>
-<p><strong>Two habits to show:</strong> write <code>mid = lo + (hi - lo) / 2</code> instead of <code>(lo + hi) / 2</code>. The second one overflows on large arrays, and it was a real bug in Java's own binary search for nine years. And choose carefully between <code>while (lo &lt;= hi)</code> and <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "close in on a boundary".</p>`
+<p>Show two habits: write <code>mid = lo + (hi - lo) / 2</code> instead of <code>(lo + hi) / 2</code>. The second one overflows on large arrays, and it was a real bug in Java's own binary search for nine years. And choose carefully between <code>while (lo &lt;= hi)</code> and <code>while (lo &lt; hi)</code>: the first is for "find an exact value", the second for "close in on a boundary".</p>`
 },
 {
   q: "Set matrix zeros and spiral-order traversal",
@@ -737,7 +737,7 @@ public int minMeetingRooms(int[][] intervals) {
 <tr><td><strong>Hash set with run-start guard</strong></td><td><strong>O(n)</strong></td><td>The intended answer</td></tr>
 <tr><td>Union-find</td><td>O(n·α)</td><td>Works, but heavier than needed: say why you would not</td></tr>
 </table>
-<p><strong>Edge cases:</strong> an empty array returns 0. Duplicates must not make the length longer (the <code>HashSet</code> handles that for free). And negative numbers work without any change, which is worth pointing out, because a counting-array approach would not handle them.</p>
-<p><strong>A good way to put it:</strong> "O(n) here assumes hashing is O(1). With input designed to collide, <code>HashSet</code> slows down. From Java 8, crowded buckets turn into red-black trees, so the worst case is O(n log n) instead of O(n²). It is a detail, but it matters when an attacker controls the input."</p>`
+<p>Check the edge cases: an empty array returns 0. Duplicates must not make the length longer (the <code>HashSet</code> handles that for free). And negative numbers work without any change, which is worth pointing out, because a counting-array approach would not handle them.</p>
+<p>You could put it like this: "O(n) here assumes hashing is O(1). With input designed to collide, <code>HashSet</code> slows down. From Java 8, crowded buckets turn into red-black trees, so the worst case is O(n log n) instead of O(n²). It is a detail, but it matters when an attacker controls the input."</p>`
 }
 ]);

@@ -43,8 +43,8 @@ export class GlobalErrorHandler implements ErrorHandler {
 }
 
 providers: [{ provide: ErrorHandler, useClass: GlobalErrorHandler }]</code></pre>
-<p><strong>The ChunkLoadError case deserves a mention:</strong> after a deployment, the file names of the lazy-loaded pieces change. So a user who already has the page open gets a 404 when they move to a lazy-loaded route. Reloading the page is the standard fix, and you never see the problem in development, where you never deploy in the middle of a session.</p>
-<p><strong>Design points:</strong> tell apart errors the user can fix (validation, permissions) from ones they cannot (a 500). For the second kind, show a friendly message plus a trace ID, so support can find the matching server logs. Never show raw stack traces. Rethrow from the interceptor, so a component can still handle a particular case itself. And connect the logger to Sentry or your monitoring tool, so frontend errors are visible at all, which they usually are not.</p>`
+<p>The ChunkLoadError case deserves a mention: after a deployment, the file names of the lazy-loaded pieces change. So a user who already has the page open gets a 404 when they move to a lazy-loaded route. Reloading the page is the standard fix, and you never see the problem in development, where you never deploy in the middle of a session.</p>
+<p>A few design points: tell apart errors the user can fix (validation, permissions) from ones they cannot (a 500). For the second kind, show a friendly message plus a trace ID, so support can find the matching server logs. Never show raw stack traces. Rethrow from the interceptor, so a component can still handle a particular case itself. And connect the logger to Sentry or your monitoring tool, so frontend errors are visible at all, which they usually are not.</p>`
 },
 {
   q: "What is the difference between BehaviorSubject, Subject, ReplaySubject and a signal for state?",
@@ -131,7 +131,7 @@ npx esbuild-visualizer --metadata dist/stats.json</code></pre>
   { "type": "initial",            "maximumWarning": "500kb", "maximumError": "1mb" },
   { "type": "anyComponentStyle",  "maximumWarning": "4kb",   "maximumError": "8kb" }
 ]</code></pre>
-<p><strong>What the production build already does:</strong> AOT compilation (templates are compiled at build time, so no compiler is sent to the browser), tree-shaking of unused exports, minifying, removing dead code, and optimising Angular-specific code at build time. The esbuild/Vite-based builder (the default since v17) is much faster than the old webpack one.</p>
+<p>The production build already does a lot: AOT compilation (templates are compiled at build time, so no compiler is sent to the browser), tree-shaking of unused exports, minifying, removing dead code, and optimising Angular-specific code at build time. The esbuild/Vite-based builder (the default since v17) is much faster than the old webpack one.</p>
 <p><strong>What you control, starting with what helps most:</strong></p>
 <ol>
 <li><strong>Lazy-load every feature route</strong> with <code>loadComponent</code>/<code>loadChildren</code>. This is the biggest single lever. The first bundle should only contain the first screen.</li>

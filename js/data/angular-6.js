@@ -47,8 +47,8 @@ readonly results = toSignal(                     // stream -> signal
     switchMap(q =&gt; this.api.search(q))           // RxJS for the async plumbing
   ), { initialValue: [] }                        // signals for the state
 );</code></pre>
-<p><strong>When NgRx is really worth it:</strong> many components changing shared state, needing a record of every action that can be audited, showing changes instantly and rolling them back if the server says no, or a large team that gains from one enforced pattern. The cost is real: actions, reducers, effects and selectors for every slice of state, which is a lot of ceremony for a form and a list.</p>
-<p><strong>The question to ask first:</strong> "Is this really state, or is it a cache of data from the server?" Most 'state management' problems are really server-cache problems (loading flags, stale data, refetching, clearing old data), and a query library solves those directly, while a store makes you write all of it by hand.</p>`
+<p>NgRx is really worth it when you have many components changing shared state, needing a record of every action that can be audited, showing changes instantly and rolling them back if the server says no, or a large team that gains from one enforced pattern. The cost is real: actions, reducers, effects and selectors for every slice of state, which is a lot of ceremony for a form and a list.</p>
+<p>Ask one question first: "Is this really state, or is it a cache of data from the server?" Most 'state management' problems are really server-cache problems (loading flags, stale data, refetching, clearing old data), and a query library solves those directly, while a store makes you write all of it by hand.</p>`
 },
 {
   q: "How do you test an Angular application?",
@@ -100,6 +100,6 @@ http.verify();                             // fails if anything was NOT flushed<
 <tr><td>Deep <code>NO_ERRORS_SCHEMA</code></td><td>It hides genuine template errors: mock the child component instead</td></tr>
 <tr><td>Slow suites from a huge TestBed</td><td>Import only what the component needs</td></tr>
 </table>
-<p><strong>You could say:</strong> "I test behaviour through what is actually rendered, because that is what can really break for a user, and those tests survive refactoring. A test that checks <code>component.isLoading === true</code> still passes when the spinner is invisible. It only tests that I set a variable, which nobody cares about."</p>`
+<p>You could say: "I test behaviour through what is actually rendered, because that is what can really break for a user, and those tests survive refactoring. A test that checks <code>component.isLoading === true</code> still passes when the spinner is invisible. It only tests that I set a variable, which nobody cares about."</p>`
 }
 ]);

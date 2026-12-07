@@ -114,7 +114,7 @@ appendTopic("coding-dp", [
   companies: ["Meta", "Google", "Amazon", "Microsoft", "Uber", "Goldman Sachs", "Cisco"],
   a: `<div class="cx"><b>O(n) time</b><span>one pass</span><b>O(1) space</b><span>two running values</span></div>
 <p>Letters are coded as <code>A=1 … Z=26</code>. Given a string of digits, count how many ways it can be decoded. <code>"226"</code> has 3: <code>2, 2, 6</code> (BBF), <code>22, 6</code> (VF) and <code>2, 26</code> (BZ).</p>
-<p><strong>The recursion:</strong> at position i, you can read <strong>one digit</strong> (if it is not 0) or <strong>two digits</strong> (if they make a number from 10 to 26). The number of ways from i is the total of the ways after each valid choice. It is the staircase problem, with conditions on each step.</p>
+<p>The recursion works like this: at position i, you can read <strong>one digit</strong> (if it is not 0) or <strong>two digits</strong> (if they make a number from 10 to 26). The number of ways from i is the total of the ways after each valid choice. It is the staircase problem, with conditions on each step.</p>
 <pre><code>ways(i) = (s[i] != '0'            ? ways(i + 1) : 0)
         + (s[i..i+1] in 10..26     ? ways(i + 2) : 0)
 ways(n) = 1                        // reached the end: one complete decoding</code></pre>
@@ -152,7 +152,7 @@ ways(n) = 1                        // reached the end: one complete decoding</co
 <tr><td><code>"11106"</code></td><td>2</td><td>1, 1, 10, 6 and 11, 10, 6</td></tr>
 </table>
 <p><strong>The zeros are the whole difficulty.</strong> Say it out loud before coding: "a 0 can never be read on its own, only as the second digit of 10 or 20." Then write the recursion, check it on <code>"10"</code> and <code>"100"</code>, and only then turn it into the loop with two variables.</p>
-<p><strong>Follow-up:</strong> "What if <code>*</code> can stand for any digit from 1 to 9?" It is the same recursion, but each choice adds a multiplier (9 for a <code>*</code> on its own, 15 for <code>*</code> followed by <code>*</code>, meaning 11 to 19 and 21 to 26), and the answer is taken modulo 1,000,000,007 because it gets huge.</p>`
+<p>A follow-up: "What if <code>*</code> can stand for any digit from 1 to 9?" It is the same recursion, but each choice adds a multiplier (9 for a <code>*</code> on its own, 15 for <code>*</code> followed by <code>*</code>, meaning 11 to 19 and 21 to 26), and the answer is taken modulo 1,000,000,007 because it gets huge.</p>`
 },
 {
   q: "Wildcard matching with ? and * using a 2D DP table",

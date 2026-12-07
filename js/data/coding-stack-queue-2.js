@@ -123,6 +123,6 @@ class TokenBucket {
 // put(k):  if full, evict the FIRST entry of bucket[minFreq] — least frequent,
 //          and among those the least recently used. Insert with freq 1 and
 //          set minFreq = 1.</code></pre>
-<p><strong>Why LFU is harder than LRU:</strong> LRU needs one order, so a HashMap plus one linked list is enough. LFU needs an order <em>inside</em> each usage count, plus a way to find the lowest count instantly. A heap would make that O(log n). Keeping a list for each count is what keeps every operation O(1). And the <code>minFreq</code> counter only ever goes up by one on a get, or resets to 1 on a put, which is why keeping it up to date is cheap.</p>`
+<p>LFU is harder than LRU because LRU needs one order, so a HashMap plus one linked list is enough. LFU needs an order <em>inside</em> each usage count, plus a way to find the lowest count instantly. A heap would make that O(log n). Keeping a list for each count is what keeps every operation O(1). And the <code>minFreq</code> counter only ever goes up by one on a get, or resets to 1 on a put, which is why keeping it up to date is cheap.</p>`
 }
 ]);

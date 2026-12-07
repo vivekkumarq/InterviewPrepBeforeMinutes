@@ -40,7 +40,7 @@ O(log2 n)       -> O(log n)      the base is a constant factor
 // Careful: sorting strings is O(n log n · k), not O(n log n) — each of the
 // n log n comparisons costs O(k) to compare k characters. Interviewers ask
 // this one specifically because the k is easy to drop.</code></pre>
-<p><strong>Where Big-O misleads you:</strong> at real sizes, O(n) with a huge constant loses to O(n log n) with a small one. Insertion sort beats quicksort below about 30 items, which is exactly why every real-world sort switches to it for small pieces. Big-O describes how the cost <em>grows</em>, not how fast the code is, and on modern hardware, keeping data close together in memory often matters more than the exponent.</p>`
+<p>Big-O can mislead you: at real sizes, O(n) with a huge constant loses to O(n log n) with a small one. Insertion sort beats quicksort below about 30 items, which is exactly why every real-world sort switches to it for small pieces. Big-O describes how the cost <em>grows</em>, not how fast the code is, and on modern hardware, keeping data close together in memory often matters more than the exponent.</p>`
 },
 {
   q: "Prefix sums, difference arrays and the two-pointer family",
@@ -94,7 +94,7 @@ for (int i = 1; i < n; i++) diff[i] += diff[i - 1];
 <tr><td>Sliding window</td><td>Contiguous, <strong>non-negative</strong> values</td><td>O(n)</td></tr>
 <tr><td>Two pointers</td><td>Sorted input, or a monotone condition</td><td>O(n)</td></tr>
 </table>
-<p><strong>The choice that trips people up:</strong> a sliding window only works when growing the window always pushes the total in one direction. Add negative numbers, and "shrink until it is valid" stops being safe, because the answer may be in a window you already shrank past. That is exactly when you switch to prefix sums plus a hash map.</p>`
+<p>One choice trips people up: a sliding window only works when growing the window always pushes the total in one direction. Add negative numbers, and "shrink until it is valid" stops being safe, because the answer may be in a window you already shrank past. That is exactly when you switch to prefix sums plus a hash map.</p>`
 },
 {
   q: "How do you choose an algorithm when the input does not fit in memory?",
@@ -141,6 +141,6 @@ while (!heap.isEmpty()) {
 <tr><td>Can it be <strong>partitioned</strong> so each piece fits: and does the key let you partition without cross-talk?</td></tr>
 <tr><td>Is it already sorted, or cheaply sortable? Sorted input makes merge-based algorithms trivial.</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Algorithms that work in memory try to make fewer comparisons. Algorithms for data that does not fit in memory try to make fewer <em>passes over the data</em>, because reading from disk or network costs far more than anything else. That is the same reason databases use B+trees instead of binary trees: the Big-O is the same, but the real cost is completely different."</p>`
+<p>You could put it like this: "Algorithms that work in memory try to make fewer comparisons. Algorithms for data that does not fit in memory try to make fewer <em>passes over the data</em>, because reading from disk or network costs far more than anything else. That is the same reason databases use B+trees instead of binary trees: the Big-O is the same, but the real cost is completely different."</p>`
 }
 ]);

@@ -78,7 +78,7 @@ public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
 <tr><td><strong>Level order</strong></td><td>Shortest path in an unweighted tree, right-side view, zigzag, level averages</td></tr>
 </table>
 <div class="cx"><b>O(n) time</b><span>every node is visited once</span><b>O(h) space</b><span>the depth of the DFS recursion; BFS is O(width)</span></div>
-<p><strong>The follow-up to expect:</strong> "what if the tree is a million nodes deep?" Recursion overflows the stack, so you switch to the loop version. For constant space, mention <strong>Morris traversal</strong>, which adds temporary links to the previous node in order and removes them on the way back. You rarely have to write it, but naming it goes down well.</p>`
+<p>Expect the follow-up: "what if the tree is a million nodes deep?" Recursion overflows the stack, so you switch to the loop version. For constant space, mention <strong>Morris traversal</strong>, which adds temporary links to the previous node in order and removes them on the way back. You rarely have to write it, but naming it goes down well.</p>`
 },
 {
   q: "Validate a binary search tree",
@@ -140,7 +140,7 @@ public boolean isValidBSTInorder(TreeNode n) {
 <tr><td>Using <code>&lt;</code> instead of <code>&lt;=</code></td><td>Ask whether duplicates are allowed: the definition changes the operator</td></tr>
 <tr><td>Empty tree</td><td>Valid by definition</td></tr>
 </table>
-<p><strong>Related BST problems that reuse the in-order property:</strong> the kth smallest item (stop the in-order walk at k), fixing a BST where two nodes were swapped (find the two places where the in-order sequence goes down), turning a BST into a sorted doubly linked list, and range sum in a BST (skip subtrees that fall outside the range). Once you see "in-order on a BST is sorted", all of them become one idea.</p>`
+<p>Related BST problems reuse the in-order property: the kth smallest item (stop the in-order walk at k), fixing a BST where two nodes were swapped (find the two places where the in-order sequence goes down), turning a BST into a sorted doubly linked list, and range sum in a BST (skip subtrees that fall outside the range). Once you see "in-order on a BST is sorted", all of them become one idea.</p>`
 },
 {
   q: "Lowest common ancestor in a binary tree and in a BST",
@@ -174,7 +174,7 @@ public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
   <text class="dg-s" x="16" y="166">LCA(5, 6) = 5 — a node is allowed to be its own ancestor, which the first line handles</text>
 </svg>
 </figure>
-<p><strong>Why the algorithm is correct, in one sentence:</strong> the recursion returns "the highest interesting node found in this subtree". If both sides return something, the current node is where the two paths split, so it is the LCA. If only one side returns something, then either both targets are down there (and that node is already the LCA) or only one is, and it is passed upwards.</p>
+<p>In one sentence, the algorithm is correct because the recursion returns "the highest interesting node found in this subtree". If both sides return something, the current node is where the two paths split, so it is the LCA. If only one side returns something, then either both targets are down there (and that node is already the LCA) or only one is, and it is passed upwards.</p>
 <pre><code>// BST — the ordering removes the search entirely, O(h) time, O(1) space
 public TreeNode lcaBST(TreeNode root, TreeNode p, TreeNode q) {
     while (root != null) {
@@ -192,7 +192,7 @@ public TreeNode lcaBST(TreeNode root, TreeNode p, TreeNode q) {
 <tr><td>Distance between two nodes</td><td><code>depth(p) + depth(q) − 2 × depth(LCA)</code></td></tr>
 <tr><td>N-ary tree</td><td>Same shape; count how many children returned non-null</td></tr>
 </table>
-<p><strong>The question to ask first:</strong> "Are both nodes definitely in the tree?" The five-line version gives a wrong answer if one is missing: it returns the other node. If they are not guaranteed to be there, you need a pair of flags or a checking pass. Noticing that is exactly the follow-up the interviewer has ready.</p>`
+<p>Ask one question first: "Are both nodes definitely in the tree?" The five-line version gives a wrong answer if one is missing: it returns the other node. If they are not guaranteed to be there, you need a pair of flags or a checking pass. Noticing that is exactly the follow-up the interviewer has ready.</p>`
 },
 {
   q: "Height, diameter and balance of a binary tree",
@@ -267,7 +267,7 @@ private int gain(TreeNode n) {
     best = Math.max(best, n.val + l + r);    // path through n uses BOTH children
     return n.val + Math.max(l, r);           // but the parent can only use ONE
 }</code></pre>
-<p><strong>The pattern to name out loud:</strong> "This whole family is the same. A post-order walk where each node returns one value to its parent, while a separate variable records the best answer seen anywhere. The trick is noticing that what you pass upwards is different from what you record, because a parent can only continue down <em>one</em> child."</p>`
+<p>Name the pattern out loud: "This whole family is the same. A post-order walk where each node returns one value to its parent, while a separate variable records the best answer seen anywhere. The trick is noticing that what you pass upwards is different from what you record, because a parent can only continue down <em>one</em> child."</p>`
 },
 {
   q: "Serialise and deserialise a binary tree",
@@ -344,7 +344,7 @@ public String serializeBFS(TreeNode root) {
 <tr><td>Deep trees</td><td>Recursive deserialisation can overflow: use an explicit stack</td></tr>
 <tr><td>Negative or multi-digit values</td><td>Exactly why a delimiter is required; a per-character format breaks</td></tr>
 </table>
-<p><strong>Where this shows up for real:</strong> caching a parsed syntax tree, saving a decision tree, or sending a snapshot of the DOM over the network. The engineering version of the question is "why not just use JSON?", and the honest answer is that you usually should. A custom format only earns its place when size or parsing speed really matter.</p>`
+<p>This shows up for real in caching a parsed syntax tree, saving a decision tree, or sending a snapshot of the DOM over the network. The engineering version of the question is "why not just use JSON?", and the honest answer is that you usually should. A custom format only earns its place when size or parsing speed really matter.</p>`
 },
 {
   q: "Build a tree from traversals, and check if two trees are identical or symmetric",
@@ -519,7 +519,7 @@ private void dfs(TreeNode n, int row, int col,
 <tr><td>Boundary traversal</td><td>Left boundary + leaves + reversed right boundary, no duplicates</td></tr>
 <tr><td>Vertical order</td><td>Sort by column, then row, then value</td></tr>
 </table>
-<p><strong>The tie-break is the trap in vertical order:</strong> two nodes can land in the <em>same</em> cell. The problem then wants them sorted by value, which is why the innermost structure is a priority queue instead of a list. Miss that, and you pass the simple cases and fail the hidden ones.</p>`
+<p>The tie-break is the trap in vertical order: two nodes can land in the <em>same</em> cell. The problem then wants them sorted by value, which is why the innermost structure is a priority queue instead of a list. Miss that, and you pass the simple cases and fail the hidden ones.</p>`
 },
 {
   q: "Implement a trie (prefix tree) and use it for autocomplete",
@@ -604,7 +604,7 @@ private void collect(Node n, StringBuilder path, List&lt;String&gt; out, int lim
 <tr><td>Memory</td><td>High per node</td><td>Compact</td><td>Most compact</td></tr>
 <tr><td>Lexicographic order</td><td>Free: DFS in order</td><td>Needs a sort</td><td>Free</td></tr>
 </table>
-<p><strong>Where tries are worth the memory:</strong> search-as-you-type, spell checkers, IP routing tables (longest prefix match), and word search in a grid, where a trie cuts off whole branches of the DFS as soon as the prefix stops existing. Add a <code>count</code> or a small top-K heap to each node and you get ranked suggestions in O(L), which is basically how a real autocomplete works.</p>
-<p><strong>The follow-up to be ready for:</strong> "how would you support <code>.</code> as a wildcard?" At a <code>.</code>, recurse into every child that exists instead of just one. That turns the search from O(L) into O(26<sup>d</sup>), where d is the number of wildcards. Say that, because the interviewer wants the complexity, not just the code.</p>`
+<p>Tries are worth the memory for search-as-you-type, spell checkers, IP routing tables (longest prefix match), and word search in a grid, where a trie cuts off whole branches of the DFS as soon as the prefix stops existing. Add a <code>count</code> or a small top-K heap to each node and you get ranked suggestions in O(L), which is basically how a real autocomplete works.</p>
+<p>Be ready for the follow-up: "how would you support <code>.</code> as a wildcard?" At a <code>.</code>, recurse into every child that exists instead of just one. That turns the search from O(L) into O(26<sup>d</sup>), where d is the number of wildcards. Say that, because the interviewer wants the complexity, not just the code.</p>`
 }
 ]);

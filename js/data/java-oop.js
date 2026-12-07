@@ -8,7 +8,7 @@ registerTopic("java-oop", [
 <li><strong>Inheritance</strong>: reuse something and make a more specific version. <em>Example:</em> <code>SavingsAccount extends Account</code>.</li>
 <li><strong>Polymorphism</strong>: one interface, many behaviours at runtime. <em>Example:</em> a <code>List&lt;Shape&gt;</code> where each <code>draw()</code> call goes to the real type of the shape.</li>
 </ol>
-<blockquote><p><strong>What the interviewer is really testing:</strong> they want your own example from work, not the textbook animal-and-dog one. Have one ready from your own codebase.</p></blockquote>`
+<blockquote><p>The interviewer is really testing this: they want your own example from work, not the textbook animal-and-dog one. Have one ready from your own codebase.</p></blockquote>`
 },
 {
   q: "Encapsulation vs abstraction: they sound the same, what is the difference?",
@@ -365,6 +365,6 @@ public List&lt;Order&gt; findOrders() { ... }</code></pre>
 <li><strong>Swallowing exceptions</strong>: <code>catch (Exception e) {}</code>, the reason production incidents leave no evidence.</li>
 <li><strong>Shotgun surgery</strong>: one change in requirements forces edits in 12 files. It is a sign your boundaries are in the wrong place.</li>
 </ul>
-<blockquote><p><strong>Tip:</strong> pick one, describe the actual refactor you did, and say what got better (fewer bugs, faster tests, easier onboarding). Naming bad patterns is common; having actually removed one is not.</p></blockquote>`
+<blockquote><p>A tip: pick one, describe the actual refactor you did, and say what got better (fewer bugs, faster tests, easier onboarding). Naming bad patterns is common; having actually removed one is not.</p></blockquote>`
 }
 ]);

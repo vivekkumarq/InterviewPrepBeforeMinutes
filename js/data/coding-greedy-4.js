@@ -92,7 +92,7 @@ appendTopic("coding-greedy", [
   companies: ["Amazon", "Google", "Microsoft", "Uber", "Flipkart", "Walmart", "Adobe"],
   a: `<div class="cx"><b>O(n log n) time</b><span>the sort</span><b>O(1) extra space</b><span>two pointers</span></div>
 <p>Each boat carries at most <strong>two people</strong> and at most <code>limit</code> weight. What is the smallest number of boats that can carry everyone? With weights <code>[3, 2, 2, 1]</code> and a limit of 3, the answer is 3 (<code>{1,2}</code>, <code>{2}</code>, <code>{3}</code>).</p>
-<p><strong>The greedy idea:</strong> the heaviest person needs a boat no matter what. The best partner for them, if anyone fits, is the lightest person, because the lightest person is the easiest to fit with <em>anyone</em>. If even the lightest person does not fit, the heaviest goes alone.</p>
+<p>The greedy idea is that the heaviest person needs a boat no matter what. The best partner for them, if anyone fits, is the lightest person, because the lightest person is the easiest to fit with <em>anyone</em>. If even the lightest person does not fit, the heaviest goes alone.</p>
 <pre><code>static int numBoats(int[] people, int limit) {
     Arrays.sort(people);
     int light = 0, heavy = people.length - 1, boats = 0;
@@ -110,7 +110,7 @@ appendTopic("coding-greedy", [
   1       2     1 + 2 = 3    yes     2   ({1, 2})
   2       2     same person  -       3   (2 alone: light == heavy)
 Answer: 3</code></pre>
-<p><strong>Why it is correct (the exchange argument):</strong> suppose some best arrangement puts the heaviest person <code>H</code> with someone other than the lightest, <code>L</code>. Swap them: put <code>L</code> with <code>H</code>, and move <code>L</code>'s old partner into <code>L</code>'s old seat. <code>L</code> weighs no more than the person they replaced, so every boat still fits, and the number of boats does not change. So pairing <code>H</code> with <code>L</code> is never worse.</p>
+<p>Why is it correct? Use the exchange argument: suppose some best arrangement puts the heaviest person <code>H</code> with someone other than the lightest, <code>L</code>. Swap them: put <code>L</code> with <code>H</code>, and move <code>L</code>'s old partner into <code>L</code>'s old seat. <code>L</code> weighs no more than the person they replaced, so every boat still fits, and the number of boats does not change. So pairing <code>H</code> with <code>L</code> is never worse.</p>
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Boats can carry any number of people</td><td>Different problem (bin packing), NP-hard in general: greedy gives only an approximation</td></tr>
@@ -118,7 +118,7 @@ Answer: 3</code></pre>
 <tr><td>Maximum number of pairs with sum at least k</td><td>Sort, pair the smallest usable with the largest, count</td></tr>
 <tr><td>Assign cookies to children (greed factors)</td><td>Sort both, give each child the smallest cookie that satisfies them</td></tr>
 </table>
-<p><strong>Worth pointing out:</strong> the "at most two per boat" rule is what makes greedy work. Mentioning that the general version is bin packing shows you understand <em>why</em> this one is easy.</p>`
+<p>It is worth pointing out that the "at most two per boat" rule is what makes greedy work. Mentioning that the general version is bin packing shows you understand <em>why</em> this one is easy.</p>`
 },
 {
   q: "Fractional knapsack vs 0/1 knapsack: why greedy solves one and not the other",

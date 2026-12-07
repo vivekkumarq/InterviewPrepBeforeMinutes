@@ -119,6 +119,6 @@ for (int i = 1, l = 0, r = 0; i &lt; n; i++) {
 //   hash(i..j) = (pre[j+1] - pre[i] * power[j-i+1]) mod p
 // That turns "are these two substrings equal?" into one arithmetic operation,
 // which is what makes the binary-search-on-length trick work.</code></pre>
-<p><strong>What to say when a string question comes up:</strong> give the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m). Working out prefix hashes ahead of time makes each comparison O(1), so it drops to O(n²). And if I only need one length, a rolling hash makes it O(n)." Naming how it works matters more than writing the whole algorithm from memory.</p>`
+<p>When a string question comes up, give the brute-force complexity first, then name the structure that removes the repeated work. "Comparing every pair of substrings is O(n²·m). Working out prefix hashes ahead of time makes each comparison O(1), so it drops to O(n²). And if I only need one length, a rolling hash makes it O(n)." Naming how it works matters more than writing the whole algorithm from memory.</p>`
 }
 ]);

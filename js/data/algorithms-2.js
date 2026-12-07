@@ -55,7 +55,7 @@ String serverFor(String key) {
 <tr><td>Bloom filter</td><td>"Is this <em>definitely not</em> present?" in a few bits per key</td></tr>
 <tr><td>HyperLogLog</td><td>Approximate distinct counts in kilobytes</td></tr>
 </table>
-<p><strong>Where you have already met it:</strong> partitioning in Cassandra and DynamoDB, Memcached clients spreading keys across servers, and load balancers that keep a user on the same server. It is also why changing the number of partitions in a Kafka topic is painful: keys are mapped to partitions with a plain modulo, so changing the count breaks the ordering for each key.</p>`
+<p>You have already met it in partitioning in Cassandra and DynamoDB, Memcached clients spreading keys across servers, and load balancers that keep a user on the same server. It is also why changing the number of partitions in a Kafka topic is painful: keys are mapped to partitions with a plain modulo, so changing the count breaks the ordering for each key.</p>`
 },
 {
   q: "How do you approach a problem you genuinely cannot solve in the interview?",
@@ -88,7 +88,7 @@ String serverFor(String key) {
 <tr><td>State time and space complexity</td><td>Name the specific step you had not finished</td></tr>
 <tr><td>Offer the trade-off you did not take</td><td>Do not apologise repeatedly: say it once and move on</td></tr>
 </table>
-<p><strong>What is really being judged:</strong> can you break down a problem you have not seen, do you talk while you think, do you check your own work, and could a colleague happily pair with you for a day. A candidate who gets to a working brute-force solution while explaining their thinking usually scores higher than one who half-writes the best solution in silence.</p>
+<p>What is really being judged is this: can you break down a problem you have not seen, do you talk while you think, do you check your own work, and could a colleague happily pair with you for a day. A candidate who gets to a working brute-force solution while explaining their thinking usually scores higher than one who half-writes the best solution in silence.</p>
 <p><strong>And afterwards:</strong> if a problem beat you, look it up that same evening. Not to memorise the answer, but to find the <em>pattern</em> you missed. That is the part of the experience that keeps paying off.</p>`
 }
 ]);

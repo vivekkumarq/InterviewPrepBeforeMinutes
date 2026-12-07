@@ -133,7 +133,7 @@ for (int i = 0; i &lt; n; i++) {
 for (int c : coins)                            for (int a = 1; a &lt;= amount; a++)
     for (int a = c; a &lt;= amount; a++)              for (int c : coins)
         dp[a] += dp[a - c];                            if (c &lt;= a) dp[a] += dp[a - c];</code></pre>
-<p><strong>The complexity point worth making:</strong> O(n·W) is <em>pseudo-polynomial</em>. W is a number, so the table grows with how big the capacity is, not with how much input there is. A capacity of 10⁹ is impossible even with 3 items. Knapsack is NP-complete, and this DP is only fast when W is small. Saying that without being asked makes a strong impression.</p>`
+<p>The complexity point is worth making: O(n·W) is <em>pseudo-polynomial</em>. W is a number, so the table grows with how big the capacity is, not with how much input there is. A capacity of 10⁹ is impossible even with 3 items. Knapsack is NP-complete, and this DP is only fast when W is small. Saying that without being asked makes a strong impression.</p>`
 },
 {
   q: "Longest common subsequence and edit distance",
@@ -211,7 +211,7 @@ String result = sb.reverse().toString();</code></pre>
 <tr><td>Distinct subsequences</td><td>Same table, counting instead of maximising</td></tr>
 </table>
 <p><strong>Subsequence vs substring.</strong> Get this right before writing anything. A <em>subsequence</em> keeps the order but can skip characters ("ace" is a subsequence of "abcde"). A <em>substring</em> must be one unbroken piece. That one-word difference changes the recurrence, and mixing them up is the most common way to fail this question.</p>
-<p><strong>Where it is used for real:</strong> <code>git diff</code> and every diff tool run LCS on lines. Spell checkers and fuzzy search rank results by edit distance. And DNA sequence alignment is the same algorithm, with a scoring table instead of a flat cost of 1.</p>`
+<p>It is used for real in <code>git diff</code> and every diff tool run LCS on lines. Spell checkers and fuzzy search rank results by edit distance. And DNA sequence alignment is the same algorithm, with a scoring table instead of a flat cost of 1.</p>`
 },
 {
   q: "Longest increasing subsequence: the O(n log n) solution",
@@ -262,7 +262,7 @@ public int lengthOfLIS(int[] nums) {
   <text class="dg-s" x="380" y="132">leaves the most room to extend later.</text>
 </svg>
 </figure>
-<p><strong>The point interviewers push on:</strong> <code>tails</code> is not the answer subsequence. It is a helper array whose <em>length</em> equals the length of the LIS. To get the actual subsequence, you must also store, for each item, the position of the item before it, then follow that chain backwards. Claiming <code>tails</code> is the subsequence is a very common mistake, and a very visible one.</p>
+<p>Interviewers push on one point: <code>tails</code> is not the answer subsequence. It is a helper array whose <em>length</em> equals the length of the LIS. To get the actual subsequence, you must also store, for each item, the position of the item before it, then follow that chain backwards. Claiming <code>tails</code> is the subsequence is a very common mistake, and a very visible one.</p>
 <table>
 <tr><th>Variant</th><th>Change</th></tr>
 <tr><td>Non-decreasing (allow equals)</td><td>Use an upper-bound search instead of lower-bound</td></tr>
@@ -352,7 +352,7 @@ public int maximalSquare(char[][] g) {
 <tr><td>Dungeon game</td><td>Health needed at (r,c)</td><td>Work <strong>backwards</strong> from the destination</td></tr>
 <tr><td>Longest increasing path in a matrix</td><td>Longest path from (r,c)</td><td>Memoised DFS: no fixed direction, so a table order does not exist</td></tr>
 </table>
-<p><strong>Two habits worth showing:</strong> add an extra row and column to the table so you never need a boundary check inside the main loop. And notice when the answer is easier to work out <em>backwards</em>. Dungeon game and triangle are much cleaner bottom-up, because the limit applies at the end point, not at the start.</p>`
+<p>Show two habits: add an extra row and column to the table so you never need a boundary check inside the main loop. And notice when the answer is easier to work out <em>backwards</em>. Dungeon game and triangle are much cleaner bottom-up, because the limit applies at the end point, not at the start.</p>`
 },
 {
   q: "Word break and partition-style DP",
@@ -428,7 +428,7 @@ private List&lt;String&gt; dfs(String s, Set&lt;String&gt; dict, Map&lt;String, 
 <tr><td>Perfect squares</td><td>Fewest squares summing to n</td><td>Unbounded coin change with square "coins"</td></tr>
 <tr><td>Concatenated words</td><td>Word break where the dictionary excludes the word itself</td><td>Same table</td></tr>
 </table>
-<p><strong>Two speed-ups worth naming:</strong> stopping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any word in the dictionary. And a <strong>trie</strong> removes the need to cut out and hash substrings at all. You walk forward through the trie from each starting position, and stop as soon as the prefix leaves the tree. On long strings with a big dictionary, that makes a big difference.</p>`
+<p>Two speed-ups are worth naming: stopping <code>j</code> at <code>i - maxWordLength</code> avoids checking substrings longer than any word in the dictionary. And a <strong>trie</strong> removes the need to cut out and hash substrings at all. You walk forward through the trie from each starting position, and stop as soon as the prefix leaves the tree. On long strings with a big dictionary, that makes a big difference.</p>`
 },
 {
   q: "Stock trading DP: one, two and k transactions with cooldown",

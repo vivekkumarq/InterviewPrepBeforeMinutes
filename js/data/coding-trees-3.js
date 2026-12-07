@@ -10,7 +10,7 @@ appendTopic("coding-trees", [
 <tr><td><strong>Post-order</strong></td><td>Left, Right, <b>Node</b></td><td><strong>Anything needing children's results first</strong>: height, diameter, deletion</td></tr>
 <tr><td><strong>Level-order</strong></td><td>BFS by depth</td><td>Right side view, zigzag, minimum depth, level averages</td></tr>
 </table>
-<p><strong>The rule for deciding:</strong> does a node's answer depend on its children's answers? Then it is post-order: work out the answers below, then combine them above. Almost every "pass a value up the tree" problem is post-order, even when nobody uses the word.</p>
+<p>The rule for deciding is simple: does a node's answer depend on its children's answers? Then it is post-order: work out the answers below, then combine them above. Almost every "pass a value up the tree" problem is post-order, even when nobody uses the word.</p>
 <pre><code>// VALIDATE A BST — the bug everyone writes first
 boolean bad(TreeNode n) {                    // WRONG
     return n.left.val &lt; n.val &amp;&amp; n.right.val &gt; n.val;   // only checks NEIGHBOURS
@@ -54,7 +54,7 @@ while (cur != null || !st.isEmpty()) {
 <tr><td>Right side view</td><td>Level-order, last node of each level</td></tr>
 <tr><td>Path sum / root-to-leaf paths</td><td>Pre-order with backtracking</td></tr>
 </table>
-<p><strong>Complexity for all of them:</strong> O(n) time, because every node is visited once. Space is O(h): O(log n) for a balanced tree, O(n) for a lopsided one. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity?", and the lopsided case is the follow-up.</p>`
+<p>The complexity is the same for all of them: O(n) time, because every node is visited once. Space is O(h): O(log n) for a balanced tree, O(n) for a lopsided one. That <em>h</em>, not <em>n</em>, is the answer to "what is the space complexity?", and the lopsided case is the follow-up.</p>`
 },
 {
   q: "Lowest common ancestor: the three versions you should know",
@@ -118,7 +118,7 @@ TreeNode lcaBst(TreeNode root, TreeNode p, TreeNode q) {
 <tr><td>Deepest leaves' LCA</td><td>Post-order returning <code>(depth, lca)</code> together</td></tr>
 <tr><td>Binary tree maximum path sum</td><td>Post-order; the "split" node is where the best path bends</td></tr>
 </table>
-<p><strong>The edge case to mention before coding:</strong> is a node its own ancestor? By the standard definition, yes: <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what handles that, and saying so out loud shows you understood the line instead of memorising it.</p>`
+<p>Mention one edge case before coding: is a node its own ancestor? By the standard definition, yes: <code>LCA(5, 6)</code> is 5 when 6 is below 5. The base case <code>root == p || root == q</code> is what handles that, and saying so out loud shows you understood the line instead of memorising it.</p>`
 },
 {
   q: "Tries, heaps and balanced trees. Which structure for which requirement?",
