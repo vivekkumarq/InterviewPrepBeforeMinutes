@@ -53,7 +53,7 @@ registerTopic("jvm", [
 </li>
 <li><strong>Initialization</strong>: static initialisers and static field assignments run, in source order, exactly once, safely across threads (the JVM holds a lock while it does this).</li>
 </ol>
-<p><strong>What triggers initialisation:</strong> <code>new</code>, reading a static field (except a compile-time constant, which is copied in at compile time), calling a static method, reflection, or initialising a subclass.</p>
+<p>A class is initialised on <code>new</code>, reading a static field (except a compile-time constant, which is copied in at compile time), calling a static method, reflection, or initialising a subclass.</p>
 <pre><code>class Config {
     static final String NAME = "svc";      // constant — inlined, does NOT trigger init
     static final Logger LOG = ...;         // not a constant — DOES trigger init
@@ -70,8 +70,8 @@ registerTopic("jvm", [
 <li><strong>Application/System</strong>: your classpath.</li>
 <li><strong>Custom loaders</strong>: web containers, plugin systems, hot reload.</li>
 </ol>
-<p><strong>Why it works this way:</strong> security and consistency. If you write your own <code>java.lang.String</code>, asking the parent first means the bootstrap loader's real String always wins, so you cannot swap out core classes. It also guarantees one class per name along a chain of loaders.</p>
-<p><strong>The key consequence:</strong> a class's identity is <em>(its full name + its class loader)</em>. The same class loaded by two loaders is two different types. That is exactly where the maddening <code>ClassCastException: com.x.Foo cannot be cast to com.x.Foo</code> comes from in application servers and hot-reload setups.</p>
+<p>It works this way for security and consistency. If you write your own <code>java.lang.String</code>, asking the parent first means the bootstrap loader's real String always wins, so you cannot swap out core classes. It also guarantees one class per name along a chain of loaders.</p>
+<p>The key consequence is that a class's identity is <em>(its full name + its class loader)</em>. The same class loaded by two loaders is two different types. That is exactly where the maddening <code>ClassCastException: com.x.Foo cannot be cast to com.x.Foo</code> comes from in application servers and hot-reload setups.</p>
 <p>Frameworks that deliberately break this rule (Tomcat loads a web app's own classes first; OSGi uses a graph instead of a tree) do it to keep deployed applications apart from each other.</p>`
 },
 {
@@ -96,7 +96,7 @@ registerTopic("jvm", [
 </svg>
 <figcaption>Allocation in Eden, copying between survivors, promotion to Old.</figcaption>
 </figure>
-<p><strong>The cycle:</strong> new objects go into Eden. When Eden fills up, a <strong>minor GC</strong> runs. Live objects are copied to a survivor space and their age goes up by one, and everything else is thrown away in one go (a copying collector's cost depends on how much is <em>alive</em>, not how much is garbage). After surviving <code>-XX:MaxTenuringThreshold</code> cycles (15 by default), or if the survivor space overflows, objects are <strong>promoted</strong> to Old. When Old fills up, a <strong>major/full GC</strong> runs, which is much more expensive.</p>
+<p>The cycle goes like this: new objects go into Eden. When Eden fills up, a <strong>minor GC</strong> runs. Live objects are copied to a survivor space and their age goes up by one, and everything else is thrown away in one go (a copying collector's cost depends on how much is <em>alive</em>, not how much is garbage). After surviving <code>-XX:MaxTenuringThreshold</code> cycles (15 by default), or if the survivor space overflows, objects are <strong>promoted</strong> to Old. When Old fills up, a <strong>major/full GC</strong> runs, which is much more expensive.</p>
 <p><strong>Reachability:</strong> collection starts from the <em>GC roots</em> (local variables on stacks, static fields, JNI references, running threads) and marks everything it can reach from them. Anything unreachable is garbage. That is how Java handles objects that point at each other in a loop correctly, unlike simple reference counting.</p>`
 },
 {
@@ -112,7 +112,7 @@ registerTopic("jvm", [
 <tr><td>Shenandoah</td><td><code>-XX:+UseShenandoahGC</code></td><td>Low latency, Red Hat builds</td><td>Concurrent compaction</td></tr>
 </table>
 <p><strong>G1 in one paragraph:</strong> it divides the heap into about 2,048 equal regions, and labels each one Eden, Survivor, Old or Humongous as needed. While the app runs, it marks which objects are alive, then collects the regions with the most garbage first (hence "garbage first"), copying the survivors and compacting as it goes. You set a goal, such as <code>-XX:MaxGCPauseMillis=200</code>, and it chooses how much to collect each time to try to meet it.</p>
-<p><strong>Practical advice for the interview:</strong> "G1 is the default, and right for almost everything. I would only move to ZGC if the p99 latency targets were tight and the heap was large, and I would decide from GC logs, not from reputation."</p>`
+<p>For the interview, a safe answer is: "G1 is the default, and right for almost everything. I would only move to ZGC if the p99 latency targets were tight and the heap was large, and I would decide from GC logs, not from reputation."</p>`
 },
 {
   q: "What is a stop-the-world pause and how do you reduce it?",
@@ -170,13 +170,13 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof</code></pre>
 <li><strong>Loop unrolling, removing dead code, and working out constants in advance.</strong></li>
 <li><strong>Guessing, with a way back</strong>: the JIT assumes a call site only ever sees one type, and inlines it. If a second implementation loads later, it throws that code away (deoptimises) and recompiles.</li>
 </ul>
-<p><strong>Why this matters in interviews:</strong> it is why naive microbenchmarks lie. The first thousand loops run in the interpreter, and code whose result is unused gets removed completely. Use <strong>JMH</strong>, which handles warm-up, dead-code removal and running in a fresh JVM.</p>
+<p>This matters in interviews because it is why naive microbenchmarks lie. The first thousand loops run in the interpreter, and code whose result is unused gets removed completely. Use <strong>JMH</strong>, which handles warm-up, dead-code removal and running in a fresh JVM.</p>
 <p>An ahead-of-time alternative worth naming: <strong>GraalVM native-image</strong>, which gives up top throughput and some dynamic features in exchange for millisecond startup and low memory. It is the reason Quarkus exists.</p>`
 },
 {
   q: "How do you tune JVM memory for a container (Docker/Kubernetes)?",
   level: "advanced", hot: true, tags: ["tuning", "docker"],
-  a: `<p><strong>The old problem:</strong> a JVM before Java 8u191 read the <em>host machine's</em> memory and cores, not the container's limit. So a 512 MB container would set a 4 GB heap and get killed by the kernel for using too much memory, with no Java stack trace at all.</p>
+  a: `<p>The old problem was that a JVM before Java 8u191 read the <em>host machine's</em> memory and cores, not the container's limit. So a 512 MB container would set a 4 GB heap and get killed by the kernel for using too much memory, with no Java stack trace at all.</p>
 <pre><code># Modern JVMs are container-aware (UseContainerSupport is on by default).
 # Size by percentage, not fixed values, so the same image works at any limit:
 -XX:MaxRAMPercentage=75.0
@@ -200,7 +200,7 @@ java -XX:+PrintFlagsFinal -version | grep -i maxheap</code></pre>
 <pre><code>ReferenceQueue&lt;LargeObject&gt; queue = new ReferenceQueue&lt;&gt;();
 WeakReference&lt;LargeObject&gt; ref = new WeakReference&lt;&gt;(obj, queue);
 LargeObject o = ref.get();     // may be null at any time — always check</code></pre>
-<p><strong>A practical warning:</strong> soft references sound perfect for caches, but in practice the JVM clears them in a rough, unpredictable way, and they add GC pressure. A cache with a size limit and a clear eviction policy (Caffeine) is almost always the better engineering choice. Say that, instead of recommending soft references.</p>`
+<p>A word of warning: soft references sound perfect for caches, but in practice the JVM clears them in a rough, unpredictable way, and they add GC pressure. A cache with a size limit and a clear eviction policy (Caffeine) is almost always the better engineering choice. Say that, instead of recommending soft references.</p>`
 },
 {
   q: "How do you read a GC log and decide whether GC is your problem?",
@@ -251,7 +251,7 @@ LargeObject o = ref.get();     // may be null at any time — always check</code
 # Misc
 -Djava.security.egd=file:/dev/./urandom   # avoids startup entropy stalls
 -Duser.timezone=UTC</code></pre>
-<p><strong>The approach to describe:</strong> start with the defaults plus flags that let you see what is going on, measure, then change one thing at a time. Copying a list of flags from a tuning blog into your service is how people make things slower and never find out.</p>`
+<p>The approach worth describing is to start with the defaults plus flags that let you see what is going on, measure, then change one thing at a time. Copying a list of flags from a tuning blog into your service is how people make things slower and never find out.</p>`
 },
 {
   q: "What is a memory leak in Java if there is a garbage collector?",
@@ -311,7 +311,7 @@ public class Stack {
     return a.distanceTo(b);           // after inlining, both objects vanish
 }</code></pre>
 <p>It also allows <strong>lock elision</strong>: locking an object no other thread can see does nothing, so the lock is removed. That is why a <code>StringBuffer</code> used locally costs almost nothing today.</p>
-<p><strong>The practical point for interviews:</strong> this is why "avoid allocation by writing your own object pools" is usually the wrong instinct in modern Java. Short-lived local objects are often free.</p>`
+<p>This is why this is why "avoid allocation by writing your own object pools" is usually the wrong instinct in modern Java. Short-lived local objects are often free.</p>`
 },
 {
   q: "Explain how you would profile a slow Java application end to end",
@@ -338,7 +338,7 @@ public class Stack {
 <tr><td>Contained</td><td>Class metadata, interned strings, static fields</td><td>Class metadata only (strings moved to heap in Java 7, statics to the class object)</td></tr>
 <tr><td>Collection</td><td>Only on full GC, often ineffective</td><td>Per class loader, when a loader dies, all its metadata is freed together</td></tr>
 </table>
-<p><strong>Why it changed:</strong> PermGen was impossible to size correctly. Application servers with many redeploys hit <code>OutOfMemoryError: PermGen space</code> all the time. Metaspace grows as needed and frees metadata per class loader, which matches how classes really get unloaded.</p>
-<p><strong>The new trap:</strong> because it has no limit by default, a class loader leak now uses up the <em>machine's</em> memory instead of throwing a clear error. Always set <code>-XX:MaxMetaspaceSize</code> in production.</p>`
+<p>It changed because permGen was impossible to size correctly. Application servers with many redeploys hit <code>OutOfMemoryError: PermGen space</code> all the time. Metaspace grows as needed and frees metadata per class loader, which matches how classes really get unloaded.</p>
+<p>There is a new trap, though: because it has no limit by default, a class loader leak now uses up the <em>machine's</em> memory instead of throwing a clear error. Always set <code>-XX:MaxMetaspaceSize</code> in production.</p>`
 }
 ]);

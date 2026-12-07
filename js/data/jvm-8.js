@@ -128,7 +128,7 @@ Where the memory really goes, for a typical Spring Boot service:
                                              ~2156 MB   &gt; 2048 MB -&gt; OOMKilled
 
 The heap never filled up. Everything AROUND it pushed the process over.</code></pre>
-<p><strong>How to find out instead of guessing:</strong> turn on Native Memory Tracking, which makes the JVM report how much each area uses.</p>
+<p>Instead of guessing, turn on Native Memory Tracking, which makes the JVM report how much each area uses.</p>
 <pre><code>java -XX:NativeMemoryTracking=summary -jar app.jar
 jcmd &lt;pid&gt; VM.native_memory summary
 
@@ -156,7 +156,7 @@ JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:MaxMetaspaceSize=256m \\
                    -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps"
 # ExitOnOutOfMemoryError: a JVM that has hit OOM is in an unknown state.
 # Exit, let Kubernetes restart it cleanly, and keep the heap dump.</code></pre>
-<p><strong>The difference to state clearly:</strong> <code>OutOfMemoryError</code> is the <em>JVM</em> saying the heap (or metaspace) is full, and you get a stack trace. Exit code 137 is the <em>kernel</em> killing the process from outside, and you get nothing in the logs. They are different problems with different fixes.</p>`
+<p>Be clear about the difference: <code>OutOfMemoryError</code> is the <em>JVM</em> saying the heap (or metaspace) is full, and you get a stack trace. Exit code 137 is the <em>kernel</em> killing the process from outside, and you get nothing in the logs. They are different problems with different fixes.</p>`
 },
 {
   q: "Why did adding one more implementation slow down a hot method? Explain inlining and megamorphic calls",

@@ -17,8 +17,8 @@ appendTopic("jvm", [
     Order order = new Order();        // reference on the stack, OBJECT on the heap
     int[] data = new int[100];        // reference on stack, array on heap
 }   // frame popped: count and the references vanish; the objects become garbage</code></pre>
-<p><strong>The key consequence:</strong> local variables and parameters belong to one thread automatically, which is why a method that only touches local variables is always thread-safe. The moment a reference escapes into a field, a static, or another thread, you need to think about synchronisation.</p>
-<p><strong>A detail worth adding:</strong> escape analysis softens this rule. If the JIT can prove an object never leaves the method, it may break it into plain values and, in effect, put it on the stack, so it never touches the heap at all.</p>`
+<p>This has a useful consequence: local variables and parameters belong to one thread automatically, which is why a method that only touches local variables is always thread-safe. The moment a reference escapes into a field, a static, or another thread, you need to think about synchronisation.</p>
+<p>There is one refinement. Modern JVMs use escape analysis, which softens this rule: escape analysis softens this rule. If the JIT can prove an object never leaves the method, it may break it into plain values and, in effect, put it on the stack, so it never touches the heap at all.</p>`
 },
 {
   q: "What is a TLAB and how does object allocation actually work?",
@@ -31,14 +31,14 @@ if (tlabTop + objectSize &lt;= tlabEnd) {
 } else {
     address = allocateSlowPath(); // request a new TLAB, or allocate directly in Eden
 }</code></pre>
-<p><strong>Why this matters:</strong> without TLABs, every allocation from every thread would fight over one shared pointer using CAS. TLABs make allocation in Java really cheap, often cheaper than <code>malloc</code> in C, because there is no searching for free space and no locking.</p>
+<p>This matters because without TLABs, every allocation from every thread would fight over one shared pointer using CAS. TLABs make allocation in Java really cheap, often cheaper than <code>malloc</code> in C, because there is no searching for free space and no locking.</p>
 <p><strong>Consequences to state:</strong></p>
 <ul>
 <li>Large objects that do not fit in a TLAB go straight into Eden (or straight into Old if they are bigger than <code>-XX:PretenureSizeThreshold</code>), which is slower and can leave gaps.</li>
 <li>Each thread's TLAB size adjusts itself: a thread that allocates a lot gets a bigger one.</li>
 <li>Some space at the end of each TLAB is wasted, but only a little; <code>-XX:+PrintTLAB</code> or JFR shows how much.</li>
 </ul>
-<p><strong>The practical point for interviews:</strong> "allocating is cheap, and collecting short-lived objects is nearly free". A generational collector's cost depends on the objects that <em>survive</em>, not on the garbage. That is why the old advice to pool objects is wrong in modern Java, and why the real problem is objects that live longer than they should.</p>`
+<p>If an interviewer asks about allocation cost, the short answer is "allocating is cheap, and collecting short-lived objects is nearly free". A generational collector's cost depends on the objects that <em>survive</em>, not on the garbage. That is why the old advice to pool objects is wrong in modern Java, and why the real problem is objects that live longer than they should.</p>`
 },
 {
   q: "How do you analyse a heap dump?",
@@ -61,8 +61,8 @@ jmap -histo:live &lt;pid&gt; | head -30</code></pre>
 <li><strong>OQL</strong> for targeted queries, such as finding every map above a certain size.</li>
 </ol>
 <p><strong>Shallow versus retained size</strong> is the difference interviewers listen for. Shallow size is the object itself. Retained size is the object plus everything that only it keeps alive. Only retained size tells you how much freeing it would win back.</p>
-<p><strong>The usual culprits found this way:</strong> a collection held by a static or a singleton with no eviction, ThreadLocals never removed on pooled threads, listeners never unregistered, a cache with no size limit, duplicate <code>String</code>s (MAT has a report just for these), and oversized session state.</p>
-<p><strong>A practical warning:</strong> taking a heap dump pauses the JVM and writes a file as big as your heap. Do it on one instance taken out of the load balancer, not across every server at peak time.</p>`
+<p>The things you usually find this way are a collection held by a static or a singleton with no eviction, ThreadLocals never removed on pooled threads, listeners never unregistered, a cache with no size limit, duplicate <code>String</code>s (MAT has a report just for these), and oversized session state.</p>
+<p>Be careful in production, though: taking a heap dump pauses the JVM and writes a file as big as your heap. Do it on one instance taken out of the load balancer, not across every server at peak time.</p>`
 },
 {
   q: "What are the JVM's just-in-time deoptimisation and OSR?",
@@ -129,7 +129,7 @@ a == b.intern();                      // true
 // Tuning the pool
 -XX:StringTableSize=1000003           // prime number; default is 65536
 -XX:+PrintStringTableStatistics</code></pre>
-<p><strong>When interning by hand helps, and when it hurts:</strong> it helps when you parse millions of records with a small set of repeated values (country codes, statuses), because it merges the duplicates. It hurts when values are mostly unique, because you fill the pool with strings that are never reused, and the pool itself becomes a memory problem. Note that the pool moved from PermGen to the heap in Java 7, so interned strings <em>can</em> be collected once nothing refers to them.</p>
+<p>So when should you intern strings yourself? It it helps when you parse millions of records with a small set of repeated values (country codes, statuses), because it merges the duplicates. It hurts when values are mostly unique, because you fill the pool with strings that are never reused, and the pool itself becomes a memory problem. Note that the pool moved from PermGen to the heap in Java 7, so interned strings <em>can</em> be collected once nothing refers to them.</p>
 <p><strong>Usually better options:</strong> an enum for a fixed set of values, or <code>-XX:+UseStringDeduplication</code> with G1, which lets the GC quietly share identical <code>byte[]</code> arrays without you calling <code>intern()</code> anywhere.</p>`
 },
 {
@@ -147,8 +147,8 @@ jcmd &lt;pid&gt; JFR.stop  name=diag
 # Read it: JDK Mission Control (GUI), or the CLI
 jfr summary /tmp/diag.jfr
 jfr print --events CPULoad,GarbageCollection /tmp/diag.jfr</code></pre>
-<p><strong>What it captures that logs and metrics cannot:</strong> CPU sampling per method with full stacks; <strong>allocation profiling</strong> (which line allocates the most, which is usually more useful than CPU); every GC event with its cause and pause time; lock contention and blocking; exceptions thrown (including ones you catch and swallow); thread parks; socket and file I/O with durations; and JVM-internal events like safepoints and compilation.</p>
-<p><strong>Why this is the right answer to "how do you profile production":</strong> it is already in the JVM, needs no restart or agent, has limited overhead, and captures the time <em>before</em> an incident if you run it continuously with <code>maxage</code>. Being able to say "we had JFR running with a 6-hour rolling buffer, so when latency spiked I dumped the recording and had the allocation stack within minutes" is a strong, concrete answer.</p>
+<p>It records things that logs and metrics cannot: CPU sampling per method with full stacks; <strong>allocation profiling</strong> (which line allocates the most, which is usually more useful than CPU); every GC event with its cause and pause time; lock contention and blocking; exceptions thrown (including ones you catch and swallow); thread parks; socket and file I/O with durations; and JVM-internal events like safepoints and compilation.</p>
+<p>This is a strong answer to "how do you profile in production?" because it is already in the JVM, needs no restart or agent, has limited overhead, and captures the time <em>before</em> an incident if you run it continuously with <code>maxage</code>. Being able to say "we had JFR running with a 6-hour rolling buffer, so when latency spiked I dumped the recording and had the allocation stack within minutes" is a strong, concrete answer.</p>
 <p>You can also record your own events with the <code>jdk.jfr.Event</code> API, so business timings appear on the same timeline as GC and I/O.</p>`
 },
 {
@@ -182,7 +182,7 @@ while (!stack.isEmpty()) {
     if (node.right != null) stack.push(node.right);
     if (node.left  != null) stack.push(node.left);
 }</code></pre>
-<p><strong>Important point:</strong> <strong>Java has no tail-call optimisation.</strong> Writing a method in tail-recursive form does not help, because every call still uses up a frame. Raising <code>-Xss</code> is a stopgap that also multiplies memory across every thread; turning the recursion into a loop is the real fix. Read the stack trace for the repeating cycle: it names the loop straight away.</p>`
+<p>Keep one thing in mind: <strong>Java has no tail-call optimisation.</strong> Writing a method in tail-recursive form does not help, because every call still uses up a frame. Raising <code>-Xss</code> is a stopgap that also multiplies memory across every thread; turning the recursion into a loop is the real fix. Read the stack trace for the repeating cycle: it names the loop straight away.</p>`
 },
 {
   q: "What is the difference between G1 and ZGC in practical terms?",
@@ -196,13 +196,13 @@ while (!stack.isEmpty()) {
 <tr><td>Throughput</td><td>Higher</td><td>~5–15% lower: concurrent work costs CPU</td></tr>
 <tr><td>Memory overhead</td><td>Lower</td><td>Higher (coloured pointers, load barriers)</td></tr>
 </table>
-<p><strong>How they work differently:</strong> G1 divides the heap into about 2,048 regions and does most of its marking while the app runs, but <em>evacuation</em> (copying the survivors) stops the world, so pause time grows with how much live data it moves. ZGC uses <strong>coloured pointers and load barriers</strong> to move objects <em>while the application keeps running</em>, so almost nothing stops the world, and pause time does not depend on heap size.</p>
+<p>The two collectors work in very different ways. G1 divides the heap into about 2,048 regions and does most of its marking while the app runs, but <em>evacuation</em> (copying the survivors) stops the world, so pause time grows with how much live data it moves. ZGC uses <strong>coloured pointers and load barriers</strong> to move objects <em>while the application keeps running</em>, so almost nothing stops the world, and pause time does not depend on heap size.</p>
 <pre><code># G1, the sensible default for most services
 -XX:+UseG1GC -XX:MaxGCPauseMillis=200
 
 # ZGC, when p99 latency matters more than raw throughput
 -XX:+UseZGC -XX:+ZGenerational</code></pre>
-<p><strong>How to choose, honestly:</strong> "G1 is the default and the right choice for the vast majority of services. I would only move to ZGC with evidence: GC logs showing pauses that break our latency target, or a heap so large that G1's evacuation pauses grow. And I would test it under load, because ZGC gives up some throughput to get low latency, so a batch job might get slower."</p>
+<p>If you are asked how to choose, an honest answer sounds like this: "G1 is the default and the right choice for the vast majority of services. I would only move to ZGC with evidence: GC logs showing pauses that break our latency target, or a heap so large that G1's evacuation pauses grow. And I would test it under load, because ZGC gives up some throughput to get low latency, so a batch job might get slower."</p>
 <p>Also mention that <strong>Parallel GC</strong> is still the right choice for batch work that cares about throughput and not pauses, and <strong>Serial GC</strong> for small containers, where extra GC threads would only add overhead.</p>`
 },
 {
@@ -236,7 +236,7 @@ module com.acme.orders {
     opens com.acme.orders.dto to com.fasterxml.jackson.databind;  // reflection access
     provides OrderExporter with PdfExporter; // ServiceLoader
 }</code></pre>
-<p><strong>What it gives you:</strong> real encapsulation beyond <code>public</code> (a public class in a package that is not exported cannot be reached from outside the module); dependencies that are written down and checked at compile time; dependable configuration (missing or duplicate modules fail at startup, not later at runtime); and <code>jlink</code>, which builds a small runtime image containing only the modules you use, which is very handy for small container images.</p>
+<p>In return you get real encapsulation beyond <code>public</code> (a public class in a package that is not exported cannot be reached from outside the module); dependencies that are written down and checked at compile time; dependable configuration (missing or duplicate modules fail at startup, not later at runtime); and <code>jlink</code>, which builds a small runtime image containing only the modules you use, which is very handy for small container images.</p>
 <p><strong>The honest assessment</strong>, which is what interviewers want:</p>
 <ul>
 <li><strong>Few applications have adopted it.</strong> Most Spring Boot services never write a <code>module-info.java</code>; they run everything on the classpath as the "unnamed module".</li>

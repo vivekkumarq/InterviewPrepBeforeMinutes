@@ -30,8 +30,8 @@ jmap -histo:live &lt;pid&gt; | head -30
 
 # The real evidence
 jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof</code></pre>
-<p><strong>Then, in Eclipse MAT:</strong> run Leak Suspects, open the <strong>dominator tree</strong> (sorted by <em>retained</em> heap, not shallow), and on the biggest holder use "path to GC roots, excluding weak/soft references". That chain <em>is</em> the bug.</p>
-<p><strong>The usual culprits, roughly from most to least common:</strong> a cache or <code>static</code> collection with no size limit; a <code>ThreadLocal</code> never removed on a pooled thread; listeners registered and never removed; a queue with no limit feeding a slow consumer; and a query loading a whole table because someone forgot pagination.</p>
+<p>Then open the dump in Eclipse MAT: run Leak Suspects, open the <strong>dominator tree</strong> (sorted by <em>retained</em> heap, not shallow), and on the biggest holder use "path to GC roots, excluding weak/soft references". That chain <em>is</em> the bug.</p>
+<p>Roughly from most to least common, the usual culprits are a cache or <code>static</code> collection with no size limit; a <code>ThreadLocal</code> never removed on a pooled thread; listeners registered and never removed; a queue with no limit feeding a slow consumer; and a query loading a whole table because someone forgot pagination.</p>
 <p><strong>Finish with prevention:</strong> <code>-XX:+HeapDumpOnOutOfMemoryError</code> and <code>-XX:+ExitOnOutOfMemoryError</code> should already be set, so the dump exists and the orchestrator restarts the pod. If they were not set, that is the first fix.</p>`
 },
 {
@@ -60,12 +60,12 @@ jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof</code></pre>
 </svg>
 <figcaption>The diagnostic is the trough after each full GC, not the peak.</figcaption>
 </figure>
-<p><strong>The single most useful thing to look at:</strong> the <em>lowest points</em> of the graph, not the peaks. A healthy app goes up and down between the same two levels forever, like a saw blade. A leaking app has a rising floor: each full GC frees less than the last, until GC runs all the time and the app stops getting work done ("GC overhead limit exceeded").</p>
+<p>The most useful thing to look at is the <em>lowest points</em> of the graph, not the peaks. A healthy app goes up and down between the same two levels forever, like a saw blade. A leaking app has a rising floor: each full GC frees less than the last, until GC runs all the time and the app stops getting work done ("GC overhead limit exceeded").</p>
 <pre><code># The one command that distinguishes them
 jstat -gcutil &lt;pid&gt; 5000 100
 # O column: 45 → 78 → 46 → 80 → 47   (healthy, returns to ~46)
 # O column: 45 → 78 → 62 → 85 → 71   (leaking, floor rising)</code></pre>
-<p><strong>Why the difference matters in practice:</strong> raising <code>-Xmx</code> "fixes" a leak only until the extra space fills up, so you get paged again next week, and you have wasted the memory too. On the other hand, hunting for a leak that does not exist wastes days, when the real answer was that the working data really does need more heap.</p>`
+<p>Telling the two apart matters, because raising <code>-Xmx</code> "fixes" a leak only until the extra space fills up, so you get paged again next week, and you have wasted the memory too. On the other hand, hunting for a leak that does not exist wastes days, when the real answer was that the working data really does need more heap.</p>`
 },
 {
   q: "What JVM flags would you set for a Spring Boot service in Kubernetes?",
@@ -96,8 +96,8 @@ jstat -gcutil &lt;pid&gt; 5000 100
 -Dfile.encoding=UTF-8
 -Djava.security.egd=file:/dev/./urandom     # avoids entropy stalls on some hosts</code></pre>
 <p><strong>Why <code>MaxRAMPercentage</code> and not <code>-Xmx</code>:</strong> the same image runs in development with 512 MB and in production with 4 GB. A fixed <code>-Xmx</code> either wastes the bigger limit or goes over the smaller one. A percentage adjusts automatically.</p>
-<p><strong>Why 75% and not 100%:</strong> the heap is not all the memory Java uses. Metaspace, thread stacks (about 1 MB each), the JIT code cache, GC bookkeeping and direct byte buffers all live outside it. Setting <code>-Xmx</code> equal to the container limit guarantees that the kernel will kill the process sooner or later: <strong>exit code 137, with no Java stack trace</strong>. That is confusing exactly because the heap looked healthy.</p>
-<p><strong>The flag most people have never heard of:</strong> <code>-XX:-OmitStackTraceInFastThrow</code>. After the same exception is thrown thousands of times from one place, the JIT swaps it for a ready-made one with <em>no stack trace</em>. Your logs then show a bare <code>NullPointerException: null</code>, with nothing to debug. Switching that optimisation off in production is worth the tiny cost.</p>
+<p>Why 75% and not 100%? Because the heap is not all the memory Java uses. Metaspace, thread stacks (about 1 MB each), the JIT code cache, GC bookkeeping and direct byte buffers all live outside it. Setting <code>-Xmx</code> equal to the container limit guarantees that the kernel will kill the process sooner or later: <strong>exit code 137, with no Java stack trace</strong>. That is confusing exactly because the heap looked healthy.</p>
+<p>One flag most people have never heard of is <code>-XX:-OmitStackTraceInFastThrow</code>. After the same exception is thrown thousands of times from one place, the JIT swaps it for a ready-made one with <em>no stack trace</em>. Your logs then show a bare <code>NullPointerException: null</code>, with nothing to debug. Switching that optimisation off in production is worth the tiny cost.</p>
 <p><strong>Something like:</strong> "I start with these defaults plus monitoring, then tune using GC logs and JFR, instead of copying a list of flags from a blog. Most flag tuning I have seen made things slower, and nobody measured it."</p>`
 },
 {
@@ -119,8 +119,8 @@ Desired survivor size 8388608 bytes, new threshold 3 (max 15)
 - age   1:    4194304 bytes,    4194304 total
 - age   2:    3145728 bytes,    7340032 total
 - age   3:    2097152 bytes,    9437184 total   &lt;- exceeds desired, threshold DROPS to 3</code></pre>
-<p><strong>Why premature promotion matters:</strong> objects that would have died young end up in the old generation, where only an expensive major GC can clean them up. The symptom is frequent full GCs in an app that has no real leak. The fix is usually a bigger young generation (<code>-XX:NewRatio</code>, or with G1 simply more heap), so short-lived objects have time to die in Eden.</p>
-<p><strong>The G1 detail worth adding:</strong> G1 has no fixed line between young and old. Regions are labelled as needed, and it sizes the young generation itself to meet <code>MaxGCPauseMillis</code>. So tuning <code>NewRatio</code> by hand with G1 usually fights the collector instead of helping it. That is why the modern advice is to set a pause goal and leave generation sizes alone.</p>`
+<p>Premature promotion matters because objects that would have died young end up in the old generation, where only an expensive major GC can clean them up. The symptom is frequent full GCs in an app that has no real leak. The fix is usually a bigger young generation (<code>-XX:NewRatio</code>, or with G1 simply more heap), so short-lived objects have time to die in Eden.</p>
+<p>With G1 there is an extra detail: G1 has no fixed line between young and old. Regions are labelled as needed, and it sizes the young generation itself to meet <code>MaxGCPauseMillis</code>. So tuning <code>NewRatio</code> by hand with G1 usually fights the collector instead of helping it. That is why the modern advice is to set a pause goal and leave generation sizes alone.</p>`
 },
 {
   q: "What is the difference between -Xmx, -Xms and why set them equal?",
@@ -142,14 +142,14 @@ java -Xms512m -Xmx4g -jar app.jar      # grows on demand</code></pre>
 <li><strong>Fail fast.</strong> If the machine cannot provide the memory, the JVM fails to start, instead of dying under load three hours later.</li>
 <li><strong>Less back and forth with the OS</strong>: the JVM does not keep claiming and releasing memory pages.</li>
 </ol>
-<p><strong>The counterargument:</strong> a small <code>-Xms</code> lets many low-traffic services share one machine efficiently. That matters on shared VMs. In a container with its own memory limit it does not, because that memory is set aside for you anyway.</p>
+<p>The argument the other way is that a small <code>-Xms</code> lets many low-traffic services share one machine efficiently. That matters on shared VMs. In a container with its own memory limit it does not, because that memory is set aside for you anyway.</p>
 <pre><code># In containers, prefer percentages so one image works everywhere
 -XX:InitialRAMPercentage=50.0
 -XX:MaxRAMPercentage=75.0
 
 # Verify what the JVM actually chose
 java -XX:+PrintFlagsFinal -version | grep -Ei 'InitialHeapSize|MaxHeapSize'</code></pre>
-<p><strong>The point to finish on:</strong> <code>-Xmx</code> is <em>not</em> the total memory the process uses. Metaspace, thread stacks, the code cache and direct buffers sit outside it, so a 1 GB container with <code>-Xmx1g</code> will be killed by the kernel. Leave about 25% spare.</p>`
+<p>Finish by pointing out that <code>-Xmx</code> is <em>not</em> the total memory the process uses. Metaspace, thread stacks, the code cache and direct buffers sit outside it, so a 1 GB container with <code>-Xmx1g</code> will be killed by the kernel. Leave about 25% spare.</p>`
 },
 {
   q: "What happens during a full GC and why is it expensive?",
@@ -162,7 +162,7 @@ java -XX:+PrintFlagsFinal -version | grep -Ei 'InitialHeapSize|MaxHeapSize'</cod
 2. Sweep   — identify unreachable objects.
 3. Compact — move survivors together to eliminate fragmentation.
              Every reference to a moved object must be updated -> stop-the-world.</code></pre>
-<p><strong>Why it is expensive:</strong> a minor GC only scans the young generation and copies the few survivors, so its cost depends on how many <em>survive</em>, not on the amount of garbage. A full GC must walk the whole graph of live objects (millions of them in a large heap) and then physically move them. That is why a full GC on a 16 GB heap can pause for seconds, while a minor GC takes milliseconds.</p>
+<p>Compare it with a minor GC. A minor GC only scans the young generation and copies the few survivors, so its cost depends on how many <em>survive</em>, not on the amount of garbage. A full GC must walk the whole graph of live objects (millions of them in a large heap) and then physically move them. That is why a full GC on a 16 GB heap can pause for seconds, while a minor GC takes milliseconds.</p>
 <p><strong>What triggers one:</strong></p>
 <ul>
 <li>The old generation is full (promotion fails).</li>
@@ -174,7 +174,7 @@ java -XX:+PrintFlagsFinal -version | grep -Ei 'InitialHeapSize|MaxHeapSize'</cod
 <pre><code># Find them in the log
 grep "Pause Full" gc.log
 [45.231s][info][gc] GC(87) Pause Full (G1 Evacuation Pause) 3891M-&gt;2104M(4096M) 2841.394ms</code></pre>
-<p><strong>How to reduce them, most effective first:</strong> allocate less (most GC problems are allocation problems); size the heap so the old generation is not always nearly full; make the young generation big enough that short-lived objects die there instead of being promoted too early; start G1's background cycle earlier with <code>-XX:InitiatingHeapOccupancyPercent</code>; and only then think about a low-pause collector like ZGC.</p>
+<p>To reduce them, start with what helps most: allocate less (most GC problems are allocation problems); size the heap so the old generation is not always nearly full; make the young generation big enough that short-lived objects die there instead of being promoted too early; start G1's background cycle earlier with <code>-XX:InitiatingHeapOccupancyPercent</code>; and only then think about a low-pause collector like ZGC.</p>
 <p>Under 5% of real time spent in GC is healthy; above 10% is worth fixing. And alert on the <em>p99 pause</em>, not the average. One 3-second full GC breaks your latency target, however good the average looks.</p>`
 },
 {
@@ -228,7 +228,7 @@ jfr print --events CPULoad,GarbageCollection,JavaMonitorEnter /tmp/r.jfr</code><
 <tr><td>Memory</td><td>Higher (JVM + code cache)</td><td>Much lower</td></tr>
 <tr><td>Dynamic features</td><td>Full reflection, class loading</td><td>Restricted: needs configuration</td></tr>
 </table>
-<p><strong>Why the JIT can beat AOT at top speed:</strong> it sees what really happens. It knows this call site only ever gets one type, so it inlines the method and removes the virtual call. It knows this branch is never taken, so it compiles in a rare-case trap instead. It does escape analysis and removes allocations completely. A static compiler has none of that information, so it has to play safe.</p>
+<p>How can a JIT beat ahead-of-time compilation at top speed? Because it sees what really happens. It knows this call site only ever gets one type, so it inlines the method and removes the virtual call. It knows this branch is never taken, so it compiles in a rare-case trap instead. It does escape analysis and removes allocations completely. A static compiler has none of that information, so it has to play safe.</p>
 <pre><code># The cost is WARM-UP: the first thousands of requests run interpreted or C1-compiled
 -XX:+PrintCompilation          # watch methods being compiled
 -XX:TieredStopAtLevel=1        # C1 only — faster startup, lower peak (good for CLI/tests)
@@ -243,7 +243,7 @@ native-image -jar app.jar
 <li><strong>Load balancers should send traffic gradually</strong> to a newly started instance, instead of full load straight away.</li>
 <li><strong>AOT suits serverless and scale-to-zero</strong>, where users notice cold starts. The JVM suits long-running services, where the warm-up cost is spread over hours.</li>
 </ul>
-<p><strong>The middle ground worth naming:</strong> Class Data Sharing plus Spring AOT gives a real startup improvement on a normal JVM, with none of native image's reflection limits. For a typical microservice, that is often the better deal.</p>`
+<p>There is a middle ground worth naming: Class Data Sharing plus Spring AOT gives a real startup improvement on a normal JVM, with none of native image's reflection limits. For a typical microservice, that is often the better deal.</p>`
 },
 {
   q: "Explain the Java memory model in terms of what a developer must actually know",
@@ -277,7 +277,7 @@ private volatile boolean ready;
 data = compute();          // ordinary write
 ready = true;              // volatile write = release barrier
 // Thread B reading 'ready' as true is GUARANTEED to see the computed 'data'.</code></pre>
-<p><strong>A good way to put it:</strong> "If two threads touch the same variable and at least one of them writes, you need <code>volatile</code>, a lock, an atomic or a concurrent collection. Without one of those, the JMM promises nothing at all, and the failure comes and goes, depends on load, and is almost impossible to reproduce in a debugger. That is what makes it dangerous."</p>
-<p><strong>The design ladder:</strong> immutability and keeping data to one thread remove the problem; atomics handle single variables; locks handle rules that involve several. Use the simplest one that does what you need.</p>`
+<p>You could sum it up like this: "If two threads touch the same variable and at least one of them writes, you need <code>volatile</code>, a lock, an atomic or a concurrent collection. Without one of those, the JMM promises nothing at all, and the failure comes and goes, depends on load, and is almost impossible to reproduce in a debugger. That is what makes it dangerous."</p>
+<p>Think of the options as a ladder: immutability and keeping data to one thread remove the problem; atomics handle single variables; locks handle rules that involve several. Use the simplest one that does what you need.</p>`
 }
 ]);

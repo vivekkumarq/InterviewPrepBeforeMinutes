@@ -39,7 +39,7 @@ appendTopic("jvm", [
 #                                          at a call site the JIT had assumed
 #                                          was monomorphic
 # - "My microbenchmark says 0 ns"       -> dead code elimination. Use JMH.</code></pre>
-<p><strong>The practical consequences to name:</strong> benchmark <em>after</em> warm-up, or the numbers mean nothing. Keep busy methods small, so they can still be inlined (the default limit is a few hundred bytecodes). And call sites that see many types (the same interface call reaching many implementations) block inlining and cost real throughput.</p>
+<p>In practice this means three things. First, benchmark <em>after</em> warm-up, or the numbers mean nothing. Keep busy methods small, so they can still be inlined (the default limit is a few hundred bytecodes). And call sites that see many types (the same interface call reaching many implementations) block inlining and cost real throughput.</p>
 <p><strong>Newer additions:</strong> Class Data Sharing (<code>-XX:SharedArchiveFile</code>) maps in class metadata that was parsed ahead of time, to cut startup. On Java 24 and later, AOT class loading and linking moves even more of that work to build time. Both cut warm-up without giving up the JIT.</p>`
 },
 {
@@ -78,7 +78,7 @@ jcmd &lt;pid&gt; JFR.dump name=rec filename=/tmp/rec.jfr
 @Benchmark public void measure(Blackhole bh) { bh.consume(work()); }
 # JMH handles warm-up, forking, and consuming results so the JIT cannot
 # delete the code you are trying to measure.</code></pre>
-<p><strong>The surprising one to name:</strong> a CPU profiler says nothing about the most common production problem. If threads are <em>blocked</em> waiting on a database, a lock or a connection pool that has run out, CPU use is near zero and the flame graph shows nothing interesting. That is why I start with JFR or a thread dump, which show blocked threads, instead of a CPU flame graph.</p>
+<p>One point surprises people: a CPU profiler says nothing about the most common production problem. If threads are <em>blocked</em> waiting on a database, a lock or a connection pool that has run out, CPU use is near zero and the flame graph shows nothing interesting. That is why I start with JFR or a thread dump, which show blocked threads, instead of a CPU flame graph.</p>
 <p><strong>And the cheapest tool of all:</strong> three thread dumps ten seconds apart (<code>jcmd &lt;pid&gt; Thread.print</code>). If the same stack shows up in all three, that is your bottleneck. No profiler needed.</p>`
 }
 ]);

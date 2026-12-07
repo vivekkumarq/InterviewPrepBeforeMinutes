@@ -62,7 +62,7 @@ jmap -histo:live &lt;pid&gt; | head -30      # top classes by retained count
 <tr><td><code>Direct buffer memory</code></td><td>NIO or Netty off-heap buffers not released</td></tr>
 <tr><td><code>Requested array size exceeds VM limit</code></td><td>An array over about 2^31 elements, usually a bad size calculation</td></tr>
 </table>
-<p><strong>The habit to describe:</strong> "I collect evidence before restarting: a thread dump, a heap dump and a JFR recording. A restart destroys the only thing that can tell me what happened. Then I work from the top down: is it GC or the application, which thread, which stack. Jumping into the code on a guess is how people spend a day speeding up something that was never the bottleneck."</p>`
+<p>The habit worth describing is this: "I collect evidence before restarting: a thread dump, a heap dump and a JFR recording. A restart destroys the only thing that can tell me what happened. Then I work from the top down: is it GC or the application, which thread, which stack. Jumping into the code on a guess is how people spend a day speeding up something that was never the bottleneck."</p>`
 },
 {
   q: "Which garbage collector would you choose, and how do you tune it?",
@@ -122,6 +122,6 @@ Eden -> Survivor 0 / Survivor 1 -> (after MaxTenuringThreshold) -> Old
 
 # Never copy a set of GC flags from a blog post. They encode someone else's
 # heap size, allocation rate, core count and JDK version.</code></pre>
-<p><strong>A good way to put it:</strong> "I start by asking what the requirement really is. If it is throughput on a batch job, Parallel GC may really be the best choice, and G1 would be a step down. If it is a p99 latency target on an API, ZGC takes GC out of the latency budget almost completely. Picking a collector before measuring which one you need is how people end up tuning the wrong thing."</p>`
+<p>You could put it like this: "I start by asking what the requirement really is. If it is throughput on a batch job, Parallel GC may really be the best choice, and G1 would be a step down. If it is a p99 latency target on an API, ZGC takes GC out of the latency budget almost completely. Picking a collector before measuring which one you need is how people end up tuning the wrong thing."</p>`
 }
 ]);
