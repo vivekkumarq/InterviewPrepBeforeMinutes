@@ -109,8 +109,8 @@ return 1                                               -- allow
 <tr><td>Per-node or global?</td><td>Per-node is cheap and approximate; global needs shared state and adds a network hop</td></tr>
 <tr><td>Different costs per endpoint?</td><td>Charge more tokens for expensive operations. The right model for GraphQL and search</td></tr>
 </table>
-<p><strong>The distributed-systems catch:</strong> with N app servers each enforcing limit/N on their own, a client whose requests land unevenly gets throttled too early. Shared state in Redis fixes that, but adds a round trip to every request and makes Redis a single point of failure. A common middle ground is a local token bucket synced from time to time with a global count: approximate, but it keeps working when Redis is down.</p>
-<p><strong>You could say:</strong> "I would use a token bucket in Redis with a Lua script so each check is atomic, keyed by API key. Token bucket, because real clients send in bursts, and a fixed window either punishes honest bursts or allows a 2× spike at the window edge. And if Redis cannot be reached, I would let traffic through: losing rate limiting is better than losing the API, unless the limiter is there to stop abuse rather than to protect capacity."</p>`
+<p>There is a distributed-systems catch: with N app servers each enforcing limit/N on their own, a client whose requests land unevenly gets throttled too early. Shared state in Redis fixes that, but adds a round trip to every request and makes Redis a single point of failure. A common middle ground is a local token bucket synced from time to time with a global count: approximate, but it keeps working when Redis is down.</p>
+<p>You could say: "I would use a token bucket in Redis with a Lua script so each check is atomic, keyed by API key. Token bucket, because real clients send in bursts, and a fixed window either punishes honest bursts or allows a 2× spike at the window edge. And if Redis cannot be reached, I would let traffic through: losing rate limiting is better than losing the API, unless the limiter is there to stop abuse rather than to protect capacity."</p>`
 },
 {
   q: "How do you scale a database: replication, sharding and caching?",
@@ -164,6 +164,6 @@ return 1                                               -- allow
 <tr><td>Directory / lookup table</td><td>Fully flexible, easy rebalancing</td><td>The lookup service becomes a dependency</td></tr>
 </table>
 <p><strong>What sharding really costs</strong> (say this before proposing it): joins across shards stop working, so you denormalise or join in the application; transactions no longer cover several shards, so you need sagas; unique constraints across shards need a separate service; and <em>resharding is truly hard</em>. That is why consistent hashing exists: it moves only K/N keys when a node is added, instead of reshuffling everything.</p>
-<p><strong>A good way to put it:</strong> "I would use up caching, replicas and bigger machines first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the data really is too big for one machine, and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
+<p>You could put it like this: "I would use up caching, replicas and bigger machines first, because sharding permanently changes how the application is written. The right time to shard is when the write volume or the data really is too big for one machine, and by then I want the shard key chosen from real access patterns, because changing it later is a migration nobody enjoys."</p>`
 }
 ]);

@@ -64,7 +64,7 @@ maxmemory-policy allkeys-lru       # or allkeys-lfu, volatile-ttl, noeviction</c
  -&gt; autocomplete service -&gt; in-memory trie shard -&gt; top 10 completions</code></pre>
 <p><strong>Full-text search:</strong> use an <strong>inverted index</strong>: a map from each word to the list of documents that contain it, which is exactly what Elasticsearch/Lucene builds. Ranking is usually BM25, plus business signals. Handle typos with edit-distance (fuzzy) matching and n-grams, and use analyzers for stemming and stop words.</p>
 <p><strong>Keeping the index up to date:</strong> do not write to the search index while handling the request. Publish domain events, and let an indexer read them and update Elasticsearch in the background, accepting a second or two of delay. That also gives you an easy way to rebuild the index: replay the topic.</p>
-<p><strong>What to offer:</strong> for many applications, PostgreSQL full-text search plus a <code>pg_trgm</code> index for fuzzy matching is all you need, and saves you running a second datastore. Reach for Elasticsearch when you need facets, relevance tuning and scale that really are beyond the database.</p>`
+<p>It is worth offering a simpler option: for many applications, PostgreSQL full-text search plus a <code>pg_trgm</code> index for fuzzy matching is all you need, and saves you running a second datastore. Reach for Elasticsearch when you need facets, relevance tuning and scale that really are beyond the database.</p>`
 },
 {
   q: "Design a payment processing system",
@@ -93,7 +93,7 @@ CREATE TABLE ledger_entry (
 );
 -- Invariant, checkable at any time:
 -- SELECT sum(CASE direction WHEN 'DEBIT' THEN amount_minor ELSE -amount_minor END) = 0</code></pre>
-<p><strong>You could say:</strong> "In payments I would rather be slow and correct than fast and wrong. Every choice here (idempotency, an append-only ledger, clear states, reconciliation) exists so that after a failure I can always work out exactly what happened, and fix it."</p>`
+<p>You could say: "In payments I would rather be slow and correct than fast and wrong. Every choice here (idempotency, an append-only ledger, clear states, reconciliation) exists so that after a failure I can always work out exactly what happened, and fix it."</p>`
 },
 {
   q: "How do you design for observability from the start?",
@@ -114,7 +114,7 @@ CREATE TABLE ledger_entry (
  "orderId":"ORD-42","durationMs":3021,"error":"PaymentTimeoutException",
  "downstream":"payment-gateway"}</code></pre>
 <p><strong>Alert on symptoms, not causes.</strong> Page people on SLO burn rate, error rate and p99 latency: things users feel. High CPU is not an incident; slow checkout is. Every alert needs a runbook, and an alert nobody acts on should be deleted, because alert fatigue is how real incidents get missed.</p>
-<p><strong>The test of whether you have it:</strong> can you answer "why was this particular user's request slow at 14:32 yesterday?" If that means adding logging and redeploying, you have monitoring, not observability.</p>`
+<p>Here is the test of whether you have it: can you answer "why was this particular user's request slow at 14:32 yesterday?" If that means adding logging and redeploying, you have monitoring, not observability.</p>`
 },
 {
   q: "Design a ride-hailing / delivery matching system",

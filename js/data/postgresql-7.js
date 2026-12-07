@@ -208,6 +208,6 @@ CREATE INDEX orders_by_customer ON orders (customer_id, created_at DESC)
 <tr><td><strong>Covering (INCLUDE)</strong></td><td>Hot queries that read a few columns</td><td>A bigger index; only worth it for frequent queries</td></tr>
 <tr><td><strong>Multi-column order</strong></td><td>Filter and sort in one pass</td><td>Equality columns first, then the range or sort column</td></tr>
 </table>
-<p><strong>How to prove it worked:</strong> run <code>EXPLAIN (ANALYZE, BUFFERS)</code> before and after, and compare the plan step (<em>Seq Scan</em> turning into <em>Index Scan</em> or <em>Index Only Scan</em>), the actual time, and the buffers read. Then check <code>pg_stat_user_indexes</code> a week later: an index with <code>idx_scan = 0</code> slows every write and helps no read, so drop it.</p>`
+<p>To prove it worked, run <code>EXPLAIN (ANALYZE, BUFFERS)</code> before and after, and compare the plan step (<em>Seq Scan</em> turning into <em>Index Scan</em> or <em>Index Only Scan</em>), the actual time, and the buffers read. Then check <code>pg_stat_user_indexes</code> a week later: an index with <code>idx_scan = 0</code> slows every write and helps no read, so drop it.</p>`
 }
 ]);

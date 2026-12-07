@@ -3,7 +3,7 @@ registerTopic("postgresql", [
   q: "What is MVCC and how does PostgreSQL implement it?",
   level: "advanced", hot: true, tags: ["mvcc", "internals"],
   a: `<p><strong>Multi-Version Concurrency Control</strong>: instead of locking rows while they are read, PostgreSQL keeps several versions of each row. Every transaction sees a consistent snapshot of the data as it was when the transaction started.</p>
-<p><strong>The key benefit:</strong> <em>readers never block writers, and writers never block readers.</em> That is the single most important thing to say.</p>
+<p>The big benefit is that <em>readers never block writers, and writers never block readers.</em> That is the single most important thing to say.</p>
 <p><strong>How it works:</strong> every row version (tuple) carries hidden system columns:</p>
 <ul>
 <li><code>xmin</code>: the ID of the transaction that inserted it.</li>
@@ -11,7 +11,7 @@ registerTopic("postgresql", [
 </ul>
 <pre><code>SELECT xmin, xmax, ctid, * FROM orders WHERE id = 1;</code></pre>
 <p>An <code>UPDATE</code> does not change the row where it sits. It writes a <strong>new tuple</strong> and sets the old one's <code>xmax</code>. A transaction only sees a tuple if its <code>xmin</code> is committed and visible to that transaction's snapshot, and its <code>xmax</code> is not.</p>
-<p><strong>The consequence:</strong> dead tuples pile up, which is exactly why <code>VACUUM</code> exists. It also means an <code>UPDATE</code> in PostgreSQL costs as much as a delete plus an insert, and changing an indexed column means updating every index. (HOT updates soften this when no indexed column changes and the new tuple fits on the same page.)</p>`
+<p>As a result, dead tuples pile up, which is exactly why <code>VACUUM</code> exists. It also means an <code>UPDATE</code> in PostgreSQL costs as much as a delete plus an insert, and changing an indexed column means updating every index. (HOT updates soften this when no indexed column changes and the new tuple fits on the same page.)</p>`
 },
 {
   q: "What is VACUUM and why is it necessary?",
@@ -39,7 +39,7 @@ FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 20;
 -- Tune autovacuum for a hot table (defaults are too lazy for high-churn tables)
 ALTER TABLE events SET (autovacuum_vacuum_scale_factor = 0.02,
                         autovacuum_vacuum_cost_delay = 2);</code></pre>
-<p><strong>Practical advice:</strong> never switch off autovacuum; tune it to run more often on tables with lots of changes; avoid <code>VACUUM FULL</code> in production (use <code>pg_repack</code>, which does the same job while the table stays online); and watch out for long-running transactions and abandoned replication slots, which hold vacuum back and cause bloat even when autovacuum is running.</p>`
+<p>In practice, never switch off autovacuum; tune it to run more often on tables with lots of changes; avoid <code>VACUUM FULL</code> in production (use <code>pg_repack</code>, which does the same job while the table stays online); and watch out for long-running transactions and abandoned replication slots, which hold vacuum back and cause bloat even when autovacuum is running.</p>`
 },
 {
   q: "What index types does PostgreSQL support?",
@@ -69,7 +69,7 @@ CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
 
 -- Always CONCURRENTLY in production — no table lock
 CREATE INDEX CONCURRENTLY idx_x ON t (col);</code></pre>
-<p><strong>Two things to mention without being asked:</strong> <code>CREATE INDEX CONCURRENTLY</code> avoids an <code>ACCESS EXCLUSIVE</code> lock (it takes longer, and if it fails it can leave an invalid index behind, which you drop and try again). And PostgreSQL does <strong>not</strong> index foreign keys for you, which is a very common cause of slow deletes and joins.</p>`
+<p>Mention two things without being asked. <code>CREATE INDEX CONCURRENTLY</code> avoids an <code>ACCESS EXCLUSIVE</code> lock (it takes longer, and if it fails it can leave an invalid index behind, which you drop and try again). And PostgreSQL does <strong>not</strong> index foreign keys for you, which is a very common cause of slow deletes and joins.</p>`
 },
 {
   q: "How does PostgreSQL handle JSON and JSONB?",
@@ -114,7 +114,7 @@ FROM orders o, jsonb_array_elements(o.data-&gt;'items') AS item;</code></pre>
 <pre><code>BEGIN ISOLATION LEVEL REPEATABLE READ;
 -- ...
 COMMIT;</code></pre>
-<p><strong>The critical practical point:</strong> at REPEATABLE READ and SERIALIZABLE, PostgreSQL does not make you wait. It <strong>aborts</strong> with a serialization failure (SQLSTATE 40001). Your application <em>must</em> catch that and retry the whole transaction. Code written for MySQL's locking behaviour will break here.</p>
+<p>The critical practical point is that at REPEATABLE READ and SERIALIZABLE, PostgreSQL does not make you wait. It <strong>aborts</strong> with a serialization failure (SQLSTATE 40001). Your application <em>must</em> catch that and retry the whole transaction. Code written for MySQL's locking behaviour will break here.</p>
 <pre><code>@Retryable(retryFor = CannotSerializeTransactionException.class,
            maxAttempts = 3, backoff = @Backoff(delay = 50, multiplier = 2))
 @Transactional(isolation = Isolation.REPEATABLE_READ)
@@ -166,7 +166,7 @@ SELECT client_addr, state, sent_lsn, replay_lsn,
        pg_wal_lsn_diff(sent_lsn, replay_lsn) AS lag_bytes,
        replay_lag
 FROM pg_stat_replication;</code></pre>
-<p><strong>What this means for the application:</strong> reading from a replica means <strong>replication lag</strong>, so a user may not see their own write. Send reads of a user's own changes to the primary, or use a session token to wait until the replica has caught up.</p>
+<p>For the application, this means that reading from a replica means <strong>replication lag</strong>, so a user may not see their own write. Send reads of a user's own changes to the primary, or use a session token to wait until the replica has caught up.</p>
 <p><strong>For automatic failover</strong>, PostgreSQL itself does nothing. You need an outside tool: <strong>Patroni</strong> (the usual choice, using etcd or Consul to pick a leader), repmgr, or a managed service (RDS, Cloud SQL). Mention connection routing too: PgBouncer or HAProxy, so the application follows the new primary. And always keep real backups (<code>pgBackRest</code>, or WAL archiving with point-in-time recovery). A replica is not a backup, because a dropped table is copied to it instantly.</p>`
 },
 {
@@ -184,7 +184,7 @@ FROM pg_stat_replication;</code></pre>
   leak-detection-threshold: 60000</code></pre></li>
 <li><strong>On the server side (PgBouncer)</strong>: shares a few database connections among many application connections. Essential when you run many service instances, since 20 pods × 20 connections = 400 database processes.</li>
 </ol>
-<p><strong>The surprising sizing rule:</strong> the right pool size is small. A common formula is <code>connections = cores × 2 + effective_spindles</code>, which is often 10 to 20, not 100. Once the database is fully busy, more connections only add context switching and lock contention, and make <em>everything</em> slower. Waiting in the application's pool is better than thrashing inside the database.</p>
+<p>Surprisingly, the right pool size is small. A common formula is <code>connections = cores × 2 + effective_spindles</code>, which is often 10 to 20, not 100. Once the database is fully busy, more connections only add context switching and lock contention, and make <em>everything</em> slower. Waiting in the application's pool is better than thrashing inside the database.</p>
 <p><strong>PgBouncer pool modes:</strong> <code>session</code> (one connection for the client's whole session), <code>transaction</code> (the connection is handed back after each transaction; the most efficient and the usual choice), and <code>statement</code> (aggressive, and breaks transactions with several statements). In transaction mode, note that session-level features such as prepared statements, advisory locks and <code>SET</code> behave differently. That warning is a good detail to mention.</p>`
 },
 {
@@ -202,7 +202,7 @@ RETURNING id, (xmax = 0) AS was_inserted;             -- neat trick: did it inse
 
 -- Ignore duplicates instead of updating
 INSERT INTO processed_event (event_id) VALUES (:id) ON CONFLICT DO NOTHING;</code></pre>
-<p><strong>Why this beats the simple approach:</strong> "SELECT, then INSERT or UPDATE" is a check-then-act race. Two requests at the same moment both see no row and both insert, and one fails with a constraint violation. <code>ON CONFLICT</code> is a single atomic statement that the database engine handles.</p>
+<p>This beats the simple approach because "SELECT, then INSERT or UPDATE" is a check-then-act race. Two requests at the same moment both see no row and both insert, and one fails with a constraint violation. <code>ON CONFLICT</code> is a single atomic statement that the database engine handles.</p>
 <p><strong>Details worth mentioning:</strong> the conflict target must match a unique index or constraint; <code>EXCLUDED</code> means the row you tried to insert; <code>DO NOTHING</code> is the cleanest way to make event consumers idempotent; and a <code>WHERE</code> clause on <code>DO UPDATE</code> avoids writing a new tuple (and so avoids bloat and a WAL record) when nothing has actually changed.</p>
 <p>The SQL-standard <code>MERGE</code> arrived in PostgreSQL 15, but <code>ON CONFLICT</code> is still the usual choice for upserting a single row.</p>`
 },
@@ -242,13 +242,13 @@ SELECT sum(heap_blks_hit) / NULLIF(sum(heap_blks_hit + heap_blks_read),0) FROM p
 -- 7. Kill a runaway query
 SELECT pg_cancel_backend(pid);      -- polite
 SELECT pg_terminate_backend(pid);   -- forceful</code></pre>
-<p><strong>The order to investigate in:</strong> is it one query, or everything? Is it waiting on a lock, or working hard? Is the plan wrong (out-of-date statistics), or is an index missing? Is it bloat or a vacuum problem? Has it run out of connections? Each of the queries above answers one of those questions, which is why presenting it as a <em>step-by-step procedure</em> scores much better than listing tools.</p>
+<p>Investigate in order: is it one query, or everything? Is it waiting on a lock, or working hard? Is the plan wrong (out-of-date statistics), or is an index missing? Is it bloat or a vacuum problem? Has it run out of connections? Each of the queries above answers one of those questions, which is why presenting it as a <em>step-by-step procedure</em> scores much better than listing tools.</p>
 <p>Also mention <code>log_min_duration_statement</code>, <code>auto_explain</code> to capture the plans of slow queries automatically, and monitoring with pgwatch2 or a managed dashboard.</p>`
 },
 {
   q: "What is a CTE optimisation fence, and how do LATERAL joins work?",
   level: "advanced", tags: ["queries"],
-  a: `<p><strong>The CTE fence:</strong> before PostgreSQL 12, a <code>WITH</code> clause was <em>always materialised</em>. The planner could not push filters into it, which sometimes made a nicely readable query much slower. Since 12, a CTE that is used once and has no side effects is inlined by default, and you can choose explicitly:</p>
+  a: `<p>Watch out for the old CTE fence: before PostgreSQL 12, a <code>WITH</code> clause was <em>always materialised</em>. The planner could not push filters into it, which sometimes made a nicely readable query much slower. Since 12, a CTE that is used once and has no side effects is inlined by default, and you can choose explicitly:</p>
 <pre><code>WITH recent AS MATERIALIZED (...)      -- force materialisation (compute once, reuse)
 WITH recent AS NOT MATERIALIZED (...)  -- force inlining (allow predicate pushdown)</code></pre>
 <p><strong><code>LATERAL</code></strong> lets a subquery in the <code>FROM</code> clause use columns from the tables to its left. In effect it is a correlated subquery that can return several rows and columns. It is the clean answer to "top N per group":</p>
@@ -262,7 +262,7 @@ CROSS JOIN LATERAL (
     ORDER BY o.created_at DESC
     LIMIT 3
 ) o;</code></pre>
-<p><strong>Why LATERAL often beats a window function here:</strong> with an index on <code>orders (customer_id, created_at DESC)</code>, the database uses the index to fetch exactly 3 rows per customer. The window-function version must read <em>every</em> order, rank them all, and then throw most of them away. On a large orders table, that difference is huge.</p>
+<p>LATERAL often beats a window function here, because with an index on <code>orders (customer_id, created_at DESC)</code>, the database uses the index to fetch exactly 3 rows per customer. The window-function version must read <em>every</em> order, rank them all, and then throw most of them away. On a large orders table, that difference is huge.</p>
 <p>Use <code>LEFT JOIN LATERAL ... ON true</code> when you want to keep customers who have no orders.</p>`
 },
 {
@@ -282,12 +282,12 @@ This is a really neat feature that nothing else offers as cleanly.</li>
 <li><strong>Transactional DDL</strong>: you can wrap <code>ALTER TABLE</code> in a transaction and roll it back. MySQL cannot, which makes failed migrations much messier there.</li>
 <li><strong>Generated columns, materialised views, custom types, custom aggregates and foreign data wrappers.</strong></li>
 </ul>
-<blockquote><p><strong>You could say:</strong> "Because PostgreSQL covers so much, my default answer to 'which database?' is PostgreSQL, until there is a measured reason to add another one. Document storage, search, geospatial and vector workloads can all live there before they justify a separate system to run."</p></blockquote>`
+<blockquote><p>You could say: "Because PostgreSQL covers so much, my default answer to 'which database?' is PostgreSQL, until there is a measured reason to add another one. Document storage, search, geospatial and vector workloads can all live there before they justify a separate system to run."</p></blockquote>`
 },
 {
   q: "How do you do zero-downtime schema migrations in PostgreSQL?",
   level: "advanced", hot: true, tags: ["migrations", "production"],
-  a: `<p><strong>The core limit:</strong> during a rolling deploy, the old and new versions of the application run at the same time against one schema. Every migration must work with both.</p>
+  a: `<p>The core limit is that during a rolling deploy, the old and new versions of the application run at the same time against one schema. Every migration must work with both.</p>
 <p><strong>The expand–contract pattern, for renaming a column:</strong></p>
 <ol>
 <li><strong>Expand:</strong> add the new column, allowing nulls. Deploy.</li>
@@ -370,7 +370,7 @@ class TenantConnectionCustomizer {
         }
     }
 }</code></pre>
-<p><strong>Why this is stronger than filtering in the application:</strong> it is a second layer of defence. Any developer forgetting <code>WHERE tenant_id = ?</code> means a data breach; with RLS the database refuses no matter what. It also protects one-off queries, reporting tools and background jobs.</p>
-<p><strong>Warnings to raise:</strong> always take the tenant from the JWT, never from what the client sends; use <code>SET LOCAL</code> so the setting only lasts for the transaction (critical with connection pooling, because a session variable leaking to the next user would be a disaster); be careful with PgBouncer's transaction mode; add an index on <code>(tenant_id, ...)</code>, since the policy adds a filter to every query; and note there is a small extra cost when planning.</p>`
+<p>This is stronger than filtering in the application, because it is a second layer of defence. Any developer forgetting <code>WHERE tenant_id = ?</code> means a data breach; with RLS the database refuses no matter what. It also protects one-off queries, reporting tools and background jobs.</p>
+<p>Raise a few warnings: always take the tenant from the JWT, never from what the client sends; use <code>SET LOCAL</code> so the setting only lasts for the transaction (critical with connection pooling, because a session variable leaking to the next user would be a disaster); be careful with PgBouncer's transaction mode; add an index on <code>(tenant_id, ...)</code>, since the policy adds a filter to every query; and note there is a small extra cost when planning.</p>`
 }
 ]);

@@ -53,14 +53,14 @@ reads       = 100:1 ratio -> 200,000 read QPS   <- THIS is the design driver
 <tr><td>Kafka broker</td><td>100,000+ msg/sec</td></tr>
 <tr><td>RAM on one box</td><td>128 GB–2 TB</td></tr>
 </table>
-<p><strong>Why these matter:</strong> if your estimate says 5,000 writes a second, one database still handles it, so proposing sharding is over-engineering, and the interviewer will say so. If it says 200,000 reads a second, you need caching and replicas, and reaching that conclusion <em>from the number</em> is the whole point of the exercise.</p>
+<p>These numbers matter because if your estimate says 5,000 writes a second, one database still handles it, so proposing sharding is over-engineering, and the interviewer will say so. If it says 200,000 reads a second, you need caching and replicas, and reaching that conclusion <em>from the number</em> is the whole point of the exercise.</p>
 <p><strong>Something like:</strong> "I'll round boldly: 100k seconds in a day, 100 reads per write, peak at 3× the average. I'd rather be within a factor of ten in thirty seconds than exact in ten minutes, because the number only has to be good enough to choose the architecture."</p>`
 },
 {
   q: "Design a chat system like WhatsApp or Slack",
   level: "advanced", hot: true, tags: ["design-question", "realtime", "must-know"],
   companies: ["Amazon", "Meta", "Google", "Microsoft", "Flipkart", "Swiggy", "Uber", "Salesforce"],
-  a: `<p><strong>Clarify first:</strong> one-to-one only, or groups too? Is there a limit on group size? Delivery receipts? How long is message history kept? Online status? Assume one-to-one plus groups of up to 500, with read receipts.</p>
+  a: `<p>Clarify first: one-to-one only, or groups too? Is there a limit on group size? Delivery receipts? How long is message history kept? Online status? Assume one-to-one plus groups of up to 500, with read receipts.</p>
 <figure class="fig">
 <svg viewBox="0 0 620 165" role="img" aria-label="Chat architecture with websocket servers and a message store">
   <rect class="dg-box" x="12" y="26" width="76" height="30" rx="6"/><text class="dg-s" x="50" y="46" text-anchor="middle">client A</text>
@@ -102,13 +102,13 @@ reads       = 100:1 ratio -> 200,000 read QPS   <- THIS is the design driver
 <tr><td>Write to one conversation log, readers pull</td><td><strong>Best for large groups</strong>: one write regardless of size</td></tr>
 <tr><td>Copy into every member's inbox</td><td>Fast reads, but 500 writes per message</td></tr>
 </table>
-<p><strong>Follow-ups to be ready for:</strong> end-to-end encryption means the server cannot search messages or fan out readable text; the clients hold the keys, and the server only passes encrypted messages along. And "sent / delivered / read" are three separate acknowledgements, each a small write of its own, which is why read receipts are expensive at scale.</p>`
+<p>Be ready for follow-ups. For example, end-to-end encryption means the server cannot search messages or fan out readable text; the clients hold the keys, and the server only passes encrypted messages along. And "sent / delivered / read" are three separate acknowledgements, each a small write of its own, which is why read receipts are expensive at scale.</p>`
 },
 {
   q: "Design a ride-hailing service like Uber",
   level: "advanced", hot: true, tags: ["design-question", "geospatial", "realtime"],
   companies: ["Uber", "Amazon", "Google", "Swiggy", "Flipkart", "Walmart", "Microsoft"],
-  a: `<p><strong>The hard part is matching by location:</strong> given a rider's position, find available drivers nearby within milliseconds, while millions of drivers are constantly moving.</p>
+  a: `<p>The hard part is matching by location: given a rider's position, find available drivers nearby within milliseconds, while millions of drivers are constantly moving.</p>
 <table>
 <tr><th>Approach</th><th>Problem</th></tr>
 <tr><td><code>WHERE lat BETWEEN ... AND lng BETWEEN ...</code></td><td>Two independent B-tree ranges: the database still scans a huge box</td></tr>
@@ -158,13 +158,13 @@ UPDATE driver SET status='ASSIGNED', trip_id=:t
 WHERE id=:d AND status='AVAILABLE';     -- 0 rows updated = someone else won
 // Or Redis: SET driver:421:lock &lt;tripId&gt; NX EX 30
 // Without this you double-book, and it only shows up under load.</code></pre>
-<p><strong>You could say:</strong> "Location updates and trip records need completely different things. One is 200k writes a second, short-lived and approximate; the other is low-volume, durable and about money. Putting both in the same store is the mistake. Redis for the location index, a relational database for trips."</p>`
+<p>You could say: "Location updates and trip records need completely different things. One is 200k writes a second, short-lived and approximate; the other is low-volume, durable and about money. Putting both in the same store is the mistake. Redis for the location index, a relational database for trips."</p>`
 },
 {
   q: "Design a distributed job scheduler",
   level: "advanced", tags: ["design-question", "distributed", "reliability"],
   companies: ["Amazon", "Google", "Flipkart", "Walmart", "Optum", "Uber", "Maersk", "Goldman Sachs"],
-  a: `<p><strong>Requirements to pin down:</strong> one-off or recurring jobs? At-least-once or exactly-once? Must a job run at its exact time, or is "within a minute" fine? How long can a job run for?</p>
+  a: `<p>Pin down the requirements first: one-off or recurring jobs? At-least-once or exactly-once? Must a job run at its exact time, or is "within a minute" fine? How long can a job run for?</p>
 <pre><code>-- The single-node version, which is already most of the answer
 CREATE TABLE job (
     id           bigserial PRIMARY KEY,
