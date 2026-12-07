@@ -11,7 +11,7 @@ registerTopic("rest-api", [
 <li><strong>Layered system</strong>: a client cannot tell whether it is talking to the real server, a gateway or a cache.</li>
 <li><strong>Code on demand</strong> (optional): the server may send code to run.</li>
 </ol>
-<p><strong>Be honest in the interview:</strong> almost no production API is fully RESTful; HATEOAS in particular is rarely built. What people call "REST" is usually "HTTP + JSON + resource URLs", and saying so shows you understand the difference instead of reciting a definition.</p>`
+<p>Be honest in the interview: almost no production API is fully RESTful; HATEOAS in particular is rarely built. What people call "REST" is usually "HTTP + JSON + resource URLs", and saying so shows you understand the difference instead of reciting a definition.</p>`
 },
 {
   q: "Explain the HTTP methods and their properties",
@@ -55,7 +55,7 @@ registerTopic("rest-api", [
 <tr><td>500 Internal Server Error</td><td>Unhandled fault</td><td>Never leak a stack trace</td></tr>
 <tr><td>502 / 503 / 504</td><td>Bad gateway / unavailable / timeout</td><td>Downstream failure, maintenance</td></tr>
 </table>
-<blockquote><p><strong>The worst mistake:</strong> returning <code>200 OK</code> with <code>{"success": false}</code>. It breaks every client, proxy, retry policy and monitoring dashboard that relies on status codes.</p></blockquote>`
+<blockquote><p>The worst mistake is returning <code>200 OK</code> with <code>{"success": false}</code>. It breaks every client, proxy, retry policy and monitoring dashboard that relies on status codes.</p></blockquote>`
 },
 {
   q: "What is idempotency and how do you implement an idempotent POST?",
@@ -102,8 +102,8 @@ public ResponseEntity&lt;PaymentDto&gt; pay(
 ✘  POST /api/orders/42/delete            verb + wrong method
 ✘  GET  /api/order                       inconsistent singular
 ✘  GET  /api/v1/Orders/42                mixed case</code></pre>
-<p><strong>Rules:</strong> plural nouns for collections, lowercase with hyphens (<code>/purchase-orders</code>), no verbs (the HTTP method is the verb), no file extensions (use <code>Accept</code>), filtering and paging in the query string, and no more than one level of nesting: <code>/customers/1/orders/42/items/7</code> should be <code>/order-items/7</code>.</p>
-<p><strong>The honest exception:</strong> some operations really are not create/read/update/delete: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>. Purists dislike them, but every real API has them. Model them as sub-resources that stand for the action or its result, and be consistent.</p>`
+<p>A few naming rules: plural nouns for collections, lowercase with hyphens (<code>/purchase-orders</code>), no verbs (the HTTP method is the verb), no file extensions (use <code>Accept</code>), filtering and paging in the query string, and no more than one level of nesting: <code>/customers/1/orders/42/items/7</code> should be <code>/order-items/7</code>.</p>
+<p>There is an honest exception: some operations really are not create/read/update/delete: <code>POST /orders/42/cancel</code>, <code>POST /invoices/9/send</code>. Purists dislike them, but every real API has them. Model them as sub-resources that stand for the action or its result, and be consistent.</p>`
 },
 {
   q: "What is HATEOAS and is it worth implementing?",
@@ -255,7 +255,7 @@ return ResponseEntity.ok()
         .eTag(String.valueOf(order.getVersion()))
         .cacheControl(CacheControl.maxAge(1, HOURS).cachePublic())
         .body(dto);</code></pre>
-<p><strong>Two things worth adding:</strong> a <em>shallow</em> ETag filter still runs your whole handler and only saves bandwidth; working out the ETag from a version column lets you return 304 before touching the database. And ETags give you <strong>optimistic concurrency over HTTP</strong>: send <code>If-Match: "a3f5c9"</code> with a PUT, and the server returns <strong>412 Precondition Failed</strong> if someone else changed the resource in the meantime. That is the cleanest way to stop lost updates in an API.</p>`
+<p>Two things are worth adding: a <em>shallow</em> ETag filter still runs your whole handler and only saves bandwidth; working out the ETag from a version column lets you return 304 before touching the database. And ETags give you <strong>optimistic concurrency over HTTP</strong>: send <code>If-Match: "a3f5c9"</code> with a PUT, and the server returns <strong>412 Precondition Failed</strong> if someone else changed the resource in the meantime. That is the cleanest way to stop lost updates in an API.</p>`
 },
 {
   q: "REST vs GraphQL vs gRPC. How do you choose?",
@@ -324,7 +324,7 @@ Bucket bucket = proxyManager.builder().build(userId, () -&gt;
         .build());
 
 if (!bucket.tryConsume(1)) throw new TooManyRequestsException();</code></pre>
-<p><strong>Design points:</strong> the limit must be <em>shared across servers</em> (Redis), or each replica allows the full quota; key it by user or API key, not IP, where possible (because of NAT, many users can share one IP); set different limits depending on how expensive each endpoint is; leave health checks out; and always return the headers, so well-behaved clients can slow themselves down instead of hammering you. In many architectures this belongs in the API gateway (Kong, Nginx, Spring Cloud Gateway), not in each service.</p>`
+<p>A few design points: the limit must be <em>shared across servers</em> (Redis), or each replica allows the full quota; key it by user or API key, not IP, where possible (because of NAT, many users can share one IP); set different limits depending on how expensive each endpoint is; leave health checks out; and always return the headers, so well-behaved clients can slow themselves down instead of hammering you. In many architectures this belongs in the API gateway (Kong, Nginx, Spring Cloud Gateway), not in each service.</p>`
 },
 {
   q: "How do you test a REST API?",
@@ -357,7 +357,7 @@ class OrderControllerTest {
 // 2. Full integration with a real database
 @SpringBootTest(webEnvironment = RANDOM_PORT) @Testcontainers
 class OrderApiIT { @Autowired TestRestTemplate rest; }</code></pre>
-<p><strong>The layers to name:</strong> unit tests for logic, slice tests for the web layer, integration tests with Testcontainers for the real database, <strong>contract tests</strong> (Spring Cloud Contract or Pact) so a change by the provider breaks the build instead of the consumer's production, and a few end-to-end smoke tests. Add security tests too (check that a call without login gets 401, and that another user's resource gets 403/404), because that is exactly the test people forget, and exactly the bug that matters.</p>
+<p>Name the layers: unit tests for logic, slice tests for the web layer, integration tests with Testcontainers for the real database, <strong>contract tests</strong> (Spring Cloud Contract or Pact) so a change by the provider breaks the build instead of the consumer's production, and a few end-to-end smoke tests. Add security tests too (check that a call without login gets 401, and that another user's resource gets 403/404), because that is exactly the test people forget, and exactly the bug that matters.</p>
 <p>Two more things worth mentioning: <strong>WireMock</strong> for stubbing the services you call, and checking that the OpenAPI spec has not changed in a breaking way.</p>`
 },
 {

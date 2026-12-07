@@ -55,8 +55,8 @@ BEGIN
     PERFORM pg_sleep(0.1);          -- let replicas and autovacuum keep up
   END LOOP;
 END $$;</code></pre>
-<p><strong>Tools:</strong> Flyway or Liquibase, for versioned, repeatable migrations that run on startup or in the pipeline. The rule that matters more than the tool: <strong>migrations are only ever added</strong>. Never edit a migration that has run anywhere; write a new one. The old one's checksum is recorded, and editing it breaks every environment that has already run it.</p>
-<p><strong>You could say:</strong> "I treat a rename as three releases, not one. It feels slow, but it is the only way I can roll back at any point, and a migration you cannot roll back is what turns a bad deploy into an incident."</p>`
+<p>Tools for this are flyway or Liquibase, for versioned, repeatable migrations that run on startup or in the pipeline. The rule that matters more than the tool: <strong>migrations are only ever added</strong>. Never edit a migration that has run anywhere; write a new one. The old one's checksum is recorded, and editing it breaks every environment that has already run it.</p>
+<p>You could say: "I treat a rename as three releases, not one. It feels slow, but it is the only way I can roll back at any point, and a migration you cannot roll back is what turns a bad deploy into an incident."</p>`
 },
 {
   q: "When would you choose NoSQL over a relational database?",
@@ -95,6 +95,6 @@ END $$;</code></pre>
 // 1000 rupees last month" needs a new index — or a full scan. The flexibility
 // you gave up is the price of the speed you bought.</code></pre>
 <p><strong>Using several kinds of store, with a warning:</strong> picking the right store for each job is reasonable: Postgres as the system of record, Redis for sessions, Elasticsearch for search. The cost is that every store is one more thing to back up, monitor, patch and staff, and keeping them in sync is your problem. So each extra store has to earn its place.</p>
-<p><strong>A good way to put it:</strong> "I would start with Postgres and stay there until a concrete limit forces a move, because being able to run any query you like is the thing you miss most, and you only notice once it is gone. When I do move, it is for one specific access pattern at one specific scale, and usually alongside Postgres, not instead of it."</p>`
+<p>You could put it like this: "I would start with Postgres and stay there until a concrete limit forces a move, because being able to run any query you like is the thing you miss most, and you only notice once it is gone. When I do move, it is for one specific access pattern at one specific scale, and usually alongside Postgres, not instead of it."</p>`
 }
 ]);

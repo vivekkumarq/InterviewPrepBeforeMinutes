@@ -44,7 +44,7 @@ const count = useCart((s) =&gt; s.items.length);    // re-renders ONLY when the
 <tr><td>One source of truth per value</td><td>Two copies will disagree</td></tr>
 <tr><td>Put filters and pagination in the URL</td><td>Free sharing, refresh and back-button behaviour</td></tr>
 </table>
-<p><strong>You could say:</strong> "Most apps that reach for Redux are really solving a server-cache problem. Adding a query library usually removes 60–70% of the store straight away, and what is left is small enough for <code>useState</code> plus one lightweight store. I would only choose Redux Toolkit for a large team, where the enforced pattern and the time-travel devtools are worth the boilerplate."</p>`
+<p>You could say: "Most apps that reach for Redux are really solving a server-cache problem. Adding a query library usually removes 60–70% of the store straight away, and what is left is small enough for <code>useState</code> plus one lightweight store. I would only choose Redux Toolkit for a large team, where the enforced pattern and the time-travel devtools are worth the boilerplate."</p>`
 },
 {
   q: "How do you find and fix React performance problems?",
@@ -82,7 +82,7 @@ const deferred = useDeferredValue(query);      // the input stays responsive;
                                                 // the heavy list lags behind
 const [isPending, startTransition] = useTransition();
 startTransition(() =&gt; setTab(next));           // mark it non-urgent</code></pre>
-<p><strong>The React Compiler is worth naming:</strong> it memoises automatically when the app is built, which removes most hand-written <code>useMemo</code> and <code>useCallback</code>. Where a team uses it, the advice changes from "memoise carefully" to "write plain code and let the compiler handle it", so find out whether the team uses it before optimising by hand.</p>
-<p><strong>A good way to put it:</strong> "I profile before changing anything, because the obvious suspect is usually wrong. The biggest wins are almost never tiny bits of memoisation. They come from virtualising a long list, splitting a bundle, or finding that a Context was re-rendering the whole tree."</p>`
+<p>The React Compiler is worth naming: it memoises automatically when the app is built, which removes most hand-written <code>useMemo</code> and <code>useCallback</code>. Where a team uses it, the advice changes from "memoise carefully" to "write plain code and let the compiler handle it", so find out whether the team uses it before optimising by hand.</p>
+<p>You could put it like this: "I profile before changing anything, because the obvious suspect is usually wrong. The biggest wins are almost never tiny bits of memoisation. They come from virtualising a long list, splitting a bundle, or finding that a Context was re-rendering the whole tree."</p>`
 }
 ]);

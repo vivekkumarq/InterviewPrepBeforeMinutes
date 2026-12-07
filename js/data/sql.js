@@ -21,7 +21,7 @@ WHERE o.id IS NULL;                      -- the giveaway line
 SELECT e.name AS employee, m.name AS manager
 FROM employee e
 LEFT JOIN employee m ON e.manager_id = m.id;</code></pre>
-<blockquote><p><strong>The classic trap:</strong> putting a condition on the right-hand table in the <code>WHERE</code> clause of a LEFT JOIN quietly turns it into an INNER JOIN, because <code>NULL = 'X'</code> is never true. Put such conditions in the <code>ON</code> clause instead:</p>
+<blockquote><p>Here is the classic trap: putting a condition on the right-hand table in the <code>WHERE</code> clause of a LEFT JOIN quietly turns it into an INNER JOIN, because <code>NULL = 'X'</code> is never true. Put such conditions in the <code>ON</code> clause instead:</p>
 <pre><code>-- WRONG: behaves like an inner join
 LEFT JOIN orders o ON o.customer_id = c.id WHERE o.status = 'PAID'
 -- RIGHT: keeps customers with no paid orders
@@ -108,7 +108,7 @@ WHERE 1 = (SELECT COUNT(DISTINCT salary) FROM employee e2 WHERE e2.salary &gt; e
 -- 4. Self-join variant
 SELECT MAX(salary) FROM employee
 WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</code></pre>
-<p><strong>What the interviewer is really testing:</strong> whether you ask about <em>ties</em>. If two people share the top salary, is the "2nd highest" that same value, or the next different one? Say this out loud, then pick <code>DENSE_RANK</code> for distinct salary levels, or <code>ROW_NUMBER</code> for the Nth <em>person</em>.</p>
+<p>The interviewer is really testing whether you ask about <em>ties</em>. If two people share the top salary, is the "2nd highest" that same value, or the next different one? Say this out loud, then pick <code>DENSE_RANK</code> for distinct salary levels, or <code>ROW_NUMBER</code> for the Nth <em>person</em>.</p>
 <p>Also mention the edge case: if there is no Nth salary, the window version returns no rows while the <code>MAX</code> subquery returns <code>NULL</code>. Which one the caller wants matters.</p>`
 },
 {
@@ -142,7 +142,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</cod
   q: "What is a composite index and why does column order matter?",
   level: "advanced", hot: true, tags: ["indexes"],
   a: `<p>A composite index on <code>(a, b, c)</code> is sorted by <code>a</code>, then by <code>b</code> among equal values of <code>a</code>, then by <code>c</code>: exactly like a phone book sorted by surname, then by first name.</p>
-<p><strong>The leftmost-prefix rule:</strong> a query can only use the index if it filters on the first columns, in order, with no gaps.</p>
+<p>Remember the leftmost-prefix rule: a query can only use the index if it filters on the first columns, in order, with no gaps.</p>
 <pre><code>CREATE INDEX idx ON orders (customer_id, status, created_at);
 
 ✔ WHERE customer_id = 1                                    -- prefix (a)
@@ -158,7 +158,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employee);   -- 2nd highest only</cod
 <li>When everything else is equal, put the column that narrows things down most first, although the equality-before-range rule matters more.</li>
 <li>Match your <code>ORDER BY</code>, so the database can skip sorting altogether.</li>
 </ul>
-<p><strong>A practical result:</strong> one well-designed composite index often replaces three single-column ones, giving fewer indexes to maintain and better plans. Interviewers like candidates who realise that "add an index on each column in the WHERE clause" is usually wrong.</p>`
+<p>In practice, one well-designed composite index often replaces three single-column ones, giving fewer indexes to maintain and better plans. Interviewers like candidates who realise that "add an index on each column in the WHERE clause" is usually wrong.</p>`
 },
 {
   q: "What is the difference between WHERE and HAVING?",
@@ -175,7 +175,7 @@ FROM employee
 WHERE active = true              -- filter rows BEFORE grouping (fast, uses index)
 GROUP BY department
 HAVING AVG(salary) &gt; 50000;      -- filter groups AFTER aggregation</code></pre>
-<p><strong>The performance rule:</strong> move every condition you can into <code>WHERE</code>. Filtering a million rows down to a thousand before grouping is far cheaper than grouping a million rows and then throwing groups away. A <code>HAVING</code> clause that does not use an aggregate should almost always be a <code>WHERE</code>.</p>`
+<p>As a performance rule, move every condition you can into <code>WHERE</code>. Filtering a million rows down to a thousand before grouping is far cheaper than grouping a million rows and then throwing groups away. A <code>HAVING</code> clause that does not use an aggregate should almost always be a <code>WHERE</code>.</p>`
 },
 {
   q: "Explain ACID properties",
@@ -186,7 +186,7 @@ HAVING AVG(salary) &gt; 50000;      -- filter groups AFTER aggregation</code></p
 <li><strong>Isolation</strong>: transactions running at the same time do not get in each other's way; the result is as if they ran one after another in some order. Built using locks or MVCC, and adjustable through the isolation level.</li>
 <li><strong>Durability</strong>: once committed, the data survives a crash. Built using write-ahead logging: the log is flushed to disk before the commit returns.</li>
 </ul>
-<p><strong>A point worth adding:</strong> the "C" is the odd one out. It is not something the database guarantees on its own, and in distributed systems the "C" in CAP means something different (linearizability). Telling those two Cs apart is a good senior signal.</p>
+<p>It is worth adding that the "C" is the odd one out. It is not something the database guarantees on its own, and in distributed systems the "C" in CAP means something different (linearizability). Telling those two Cs apart is a good senior signal.</p>
 <p>Also worth saying: isolation is the property you regularly <em>weaken</em> for speed, which is exactly why it is worth knowing the isolation levels and the problems each one allows.</p>`
 },
 {
@@ -206,7 +206,7 @@ HAVING AVG(salary) &gt; 50000;      -- filter groups AFTER aggregation</code></p
 <li><strong>Lost update</strong>: two transactions read, change and write the same thing, and one overwrites the other. It is not in the standard table, but it is the one that really causes production bugs.</li>
 </ul>
 <p><strong>Defaults:</strong> PostgreSQL and Oracle → READ COMMITTED. MySQL InnoDB → REPEATABLE READ. SQL Server → READ COMMITTED.</p>
-<p><strong>The practical answer:</strong> raising the isolation level costs concurrency and causes more deadlocks. Most systems stay at READ COMMITTED and deal with the specific problem they have: optimistic locking with a version column for lost updates, or a single atomic statement like <code>UPDATE account SET balance = balance - 100 WHERE id = ? AND balance &gt;= 100</code>, which needs no higher isolation at all.</p>`
+<p>In practice, raising the isolation level costs concurrency and causes more deadlocks. Most systems stay at READ COMMITTED and deal with the specific problem they have: optimistic locking with a version column for lost updates, or a single atomic statement like <code>UPDATE account SET balance = balance - 100 WHERE id = ? AND balance &gt;= 100</code>, which needs no higher isolation at all.</p>`
 },
 {
   q: "What is normalization? Explain 1NF, 2NF, 3NF",
@@ -224,7 +224,7 @@ employee(emp_id PK, name, dept_id, dept_name, dept_location)
 -- 3NF
 employee(emp_id PK, name, dept_id FK)
 department(dept_id PK, dept_name, dept_location)</code></pre>
-<p><strong>Why it matters:</strong> in the un-normalised version, renaming a department means updating thousands of rows (an update anomaly), a department with no employees cannot exist (an insertion anomaly), and deleting the last employee loses the department (a deletion anomaly).</p>
+<p>It matters because in the un-normalised version, renaming a department means updating thousands of rows (an update anomaly), a department with no employees cannot exist (an insertion anomaly), and deleting the last employee loses the department (a deletion anomaly).</p>
 <p><strong>Denormalisation</strong> is doing the opposite on purpose: copying data to avoid joins on paths that are read a lot. It is fine when you have measured the cost of the join, and it always leaves you responsible for keeping the copies in sync (triggers, application logic, or a background projection). The standard advice: <em>normalise until it hurts, denormalise until it works.</em></p>`
 },
 {
@@ -279,7 +279,7 @@ WHERE a.id &gt; b.id AND a.email = b.email;
 
 -- Then prevent it happening again — the answer they actually want
 CREATE UNIQUE INDEX CONCURRENTLY uq_users_email ON users (lower(email));</code></pre>
-<p><strong>What makes a good answer stand out:</strong> after cleaning up, add the unique constraint. Removing duplicates without fixing the cause means you will be doing it again next quarter. Mention that <code>CONCURRENTLY</code> avoids locking the table in PostgreSQL, that you would run the <code>SELECT</code> first to check what will be affected, and that on a large table you would delete in batches, to avoid a long transaction and replication lag.</p>`
+<p>What makes a good answer stand out: after cleaning up, add the unique constraint. Removing duplicates without fixing the cause means you will be doing it again next quarter. Mention that <code>CONCURRENTLY</code> avoids locking the table in PostgreSQL, that you would run the <code>SELECT</code> first to check what will be affected, and that on a large table you would delete in batches, to avoid a long transaction and replication lag.</p>`
 },
 {
   q: "What is the difference between DELETE, TRUNCATE and DROP?",
@@ -294,7 +294,7 @@ CREATE UNIQUE INDEX CONCURRENTLY uq_users_email ON users (lower(email));</code><
 <tr><td>Triggers</td><td>Fire</td><td>Do not fire</td><td>N/A</td></tr>
 <tr><td>Identity/sequence</td><td>Not reset</td><td>Usually reset</td><td>Gone</td></tr>
 </table>
-<p><strong>Practical advice:</strong> use <code>DELETE</code> to remove some rows, and when triggers or auditing must run; <code>TRUNCATE</code> to empty a staging table quickly; and <code>DROP</code> only in migrations. On a huge table, one <code>DELETE</code> of millions of rows creates a long transaction, bloats the undo log and blocks vacuum. Do it in chunks of a few thousand rows, with a commit after each.</p>`
+<p>In practice, use <code>DELETE</code> to remove some rows, and when triggers or auditing must run; <code>TRUNCATE</code> to empty a staging table quickly; and <code>DROP</code> only in migrations. On a huge table, one <code>DELETE</code> of millions of rows creates a long transaction, bloats the undo log and blocks vacuum. Do it in chunks of a few thousand rows, with a commit after each.</p>`
 },
 {
   q: "What are CTEs and recursive queries?",
@@ -323,7 +323,7 @@ SELECT month, customer_id, revenue FROM ranked WHERE r &lt;= 5;</code></pre>
 )
 SELECT repeat('  ', level - 1) || name AS tree, level FROM org ORDER BY level;</code></pre>
 <p><strong>Uses:</strong> org charts, category trees, bills of materials, walking a graph, and generating a series of dates to fill gaps in reports.</p>
-<p><strong>Warnings:</strong> always limit the recursion (<code>WHERE level &lt; 20</code>), or a loop in the data becomes an infinite loop. And note that in PostgreSQL before version 12, a CTE was an <em>optimisation fence</em> (always materialised); since 12 it can be inlined, and <code>MATERIALIZED</code>/<code>NOT MATERIALIZED</code> let you choose explicitly.</p>`
+<p>A warning: always limit the recursion (<code>WHERE level &lt; 20</code>), or a loop in the data becomes an infinite loop. And note that in PostgreSQL before version 12, a CTE was an <em>optimisation fence</em> (always materialised); since 12 it can be inlined, and <code>MATERIALIZED</code>/<code>NOT MATERIALIZED</code> let you choose explicitly.</p>`
 },
 {
   q: "How do you optimise a slow SQL query?",
@@ -434,7 +434,7 @@ LIMIT 50;</code></pre>
 <tr><td>Useful for bulk data operations</td><td>Poor debugging and observability tooling</td></tr>
 <tr><td>—</td><td>Scaling the database is much harder than scaling stateless app servers</td></tr>
 </table>
-<p><strong>My position, stated honestly:</strong> business logic belongs in the application, where it is versioned, tested, reviewed and observable, and where it can scale out across servers. I would use a stored procedure for jobs that really are data-heavy, where moving the data to the application is the bottleneck (a big batch update, a complex ETL step, or a bulk merge), and keep the business rules in code.</p>
-<p><strong>Related terms to tell apart:</strong> a <strong>function</strong> returns a value and can be used inside a query; a <strong>trigger</strong> runs automatically on inserts, updates or deletes, and is powerful but notorious for hidden behaviour that surprises whoever is debugging six months later; a <strong>view</strong> is a stored query, and a <strong>materialised view</strong> stores the result and has to be refreshed.</p>`
+<p>Honestly, my position is that business logic belongs in the application, where it is versioned, tested, reviewed and observable, and where it can scale out across servers. I would use a stored procedure for jobs that really are data-heavy, where moving the data to the application is the bottleneck (a big batch update, a complex ETL step, or a bulk merge), and keep the business rules in code.</p>
+<p>Tell apart a few related terms: a <strong>function</strong> returns a value and can be used inside a query; a <strong>trigger</strong> runs automatically on inserts, updates or deletes, and is powerful but notorious for hidden behaviour that surprises whoever is debugging six months later; a <strong>view</strong> is a stored query, and a <strong>materialised view</strong> stores the result and has to be refreshed.</p>`
 }
 ]);

@@ -32,7 +32,7 @@ spec:
 <li><strong><code>backoffLimit</code></strong>: otherwise a job that fails instantly retries, with growing delays, up to six times by default.</li>
 </ul>
 <p><strong>Why a CronJob beats <code>@Scheduled</code> inside the app:</strong> with three replicas of a Deployment, all three run the scheduled method, and you need a distributed lock (ShedLock) to stop that. A CronJob runs exactly one pod, with its own resource limits, its own logs and its own retry rules, and a failure shows up as a failed Job object instead of a log line nobody reads.</p>
-<p><strong>Two warnings to raise:</strong> a CronJob guarantees the job runs <em>at least once</em>, not exactly once. If the controller restarts at the wrong moment, the job can run twice, so it should be idempotent. And <code>parallelism</code> with <code>completions</code> lets a Job spread work across many pods, like a work queue, which is worth knowing for large batch imports.</p>`
+<p>Raise two warnings. First, a CronJob guarantees the job runs <em>at least once</em>, not exactly once. If the controller restarts at the wrong moment, the job can run twice, so it should be idempotent. And <code>parallelism</code> with <code>completions</code> lets a Job spread work across many pods, like a work queue, which is worth knowing for large batch imports.</p>`
 },
 {
   q: "How does Kubernetes DNS and service discovery work internally?",
@@ -50,7 +50,7 @@ kafka-1.kafka-headless.default.svc.cluster.local
 
 # SRV records expose ports
 _http._tcp.api.orders.svc.cluster.local</code></pre>
-<p><strong>How names really get resolved:</strong> <strong>CoreDNS</strong> runs as a Deployment and is registered as the cluster's DNS. Every pod's <code>/etc/resolv.conf</code> points at the CoreDNS Service IP and includes a <code>search</code> list, which is why the short name <code>api</code> works.</p>
+<p>Here is how names really get resolved. <strong>CoreDNS</strong> runs as a Deployment and is registered as the cluster's DNS. Every pod's <code>/etc/resolv.conf</code> points at the CoreDNS Service IP and includes a <code>search</code> list, which is why the short name <code>api</code> works.</p>
 <pre><code>cat /etc/resolv.conf
 nameserver 10.96.0.10
 search default.svc.cluster.local svc.cluster.local cluster.local
@@ -84,7 +84,7 @@ kubectl rollout undo   deployment/api          # previous revision
 kubectl rollout undo   deployment/api --to-revision=3
 kubectl rollout history deployment/api</code></pre>
 <p><strong>Pause and resume make a really useful manual canary:</strong> update the image, let one or two new pods start, pause, watch the metrics for ten minutes, then resume or undo. That gives you gradual delivery without installing Argo Rollouts.</p>
-<p><strong>The requirement people forget:</strong> during a rolling update, both versions serve traffic at the same time. So the new version must work with the old database schema, and the old version must cope with anything the new one writes. If that is not true, a rolling update is not safe, and no strategy setting fixes it. The fix is migrations that stay backwards-compatible.</p>
+<p>People forget one requirement: during a rolling update, both versions serve traffic at the same time. So the new version must work with the old database schema, and the old version must cope with anything the new one writes. If that is not true, a rolling update is not safe, and no strategy setting fixes it. The fix is migrations that stay backwards-compatible.</p>
 <p>Note that <code>kubectl rollout undo</code> works because the previous <code>ReplicaSet</code> is kept (scaled to zero); <code>revisionHistoryLimit</code> sets how many are kept.</p>`
 },
 {
@@ -122,7 +122,7 @@ kind: RoleBinding                         # 4. RBAC scoped to this namespace onl
 metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted</code></pre>
-<p><strong>The critical point about namespaces:</strong> a namespace is a boundary for <em>organising</em> things, not a security boundary. Without a NetworkPolicy, a pod in tenant A's namespace can open a connection to any pod in tenant B's. Without a ResourceQuota, one tenant can use up the whole cluster. And all tenants still share the same kernel, so a container escape crosses every namespace.</p>
+<p>The critical point about namespaces is that a namespace is a boundary for <em>organising</em> things, not a security boundary. Without a NetworkPolicy, a pod in tenant A's namespace can open a connection to any pod in tenant B's. Without a ResourceQuota, one tenant can use up the whole cluster. And all tenants still share the same kernel, so a container escape crosses every namespace.</p>
 <p><strong>Something like:</strong> "For internal teams, namespaces with quotas, RBAC and network policies are enough. For untrusted or regulated workloads, I would use separate clusters, or at least sandboxed runtimes like gVisor or Kata, because a shared kernel means shared damage when something breaks. That is a decision to make on purpose, not one to discover during an audit."</p>`
 },
 {
@@ -153,8 +153,8 @@ spec:
               - resources:
                   requests: { memory: "?*", cpu: "?*" }</code></pre>
 <p><strong>Policies worth enforcing in any real cluster:</strong> resource requests must be set (otherwise pods land in the BestEffort class and are evicted first); no <code>:latest</code> image tags; images only from approved registries; containers must not run as root or privileged; no <code>hostPath</code> mounts or host networking; required labels for cost tracking and ownership; and the strong one, <strong>only signed images may run</strong>, checked with Cosign.</p>
-<p><strong>Why this beats documentation and code review:</strong> a policy in a wiki is only advice; an admission controller is a guarantee. It applies the same way to every team, every deployment method, and every emergency hotfix at 2am, which is exactly when people take shortcuts.</p>
-<p><strong>Tools:</strong> Kyverno (policies written in Kubernetes-style YAML, easier to learn), OPA/Gatekeeper (Rego, more powerful), and the built-in <strong>Validating Admission Policy</strong> using CEL (1.30+), which avoids running a webhook at all. Mention the operational risk too: a broken webhook with <code>failurePolicy: Fail</code> can block <em>every</em> deployment, so exempt the system namespaces and monitor webhook latency.</p>`
+<p>This beats documentation and code review, because a policy in a wiki is only advice; an admission controller is a guarantee. It applies the same way to every team, every deployment method, and every emergency hotfix at 2am, which is exactly when people take shortcuts.</p>
+<p>Tools for this include kyverno (policies written in Kubernetes-style YAML, easier to learn), OPA/Gatekeeper (Rego, more powerful), and the built-in <strong>Validating Admission Policy</strong> using CEL (1.30+), which avoids running a webhook at all. Mention the operational risk too: a broken webhook with <code>failurePolicy: Fail</code> can block <em>every</em> deployment, so exempt the system namespaces and monitor webhook latency.</p>`
 },
 {
   q: "How do you plan and execute a Kubernetes version upgrade?",
@@ -178,7 +178,7 @@ spec:
 Without one, a drain can evict every replica of a service at once.</li>
 <li><strong>Practise on a non-production cluster</strong> with the same add-ons and manifests.</li>
 </ol>
-<p><strong>The two things that really go wrong:</strong> a removed API version breaking a deployment halfway through the upgrade, and a PodDisruptionBudget that can never be satisfied (<code>minAvailable</code> equal to <code>replicas</code>), which makes the drain hang forever. Practising finds both.</p>
-<p><strong>Worth saying:</strong> on a managed service (EKS, GKE, AKS), the control plane upgrade is one API call, so the real work is checking compatibility and rotating nodes. Staying up to date is also a security requirement: an unsupported version stops getting patches.</p>`
+<p>Two things really go wrong: a removed API version breaking a deployment halfway through the upgrade, and a PodDisruptionBudget that can never be satisfied (<code>minAvailable</code> equal to <code>replicas</code>), which makes the drain hang forever. Practising finds both.</p>
+<p>It is worth saying that on a managed service (EKS, GKE, AKS), the control plane upgrade is one API call, so the real work is checking compatibility and rotating nodes. Staying up to date is also a security requirement: an unsupported version stops getting patches.</p>`
 }
 ]);

@@ -32,7 +32,7 @@ GET    /api/v1/orders/{id}/payments/{paymentId}</code></pre>
 <pre><code># Status transitions are explicit, not free-form updates
 PATCH /api/v1/orders/{id}  { "status": "SHIPPED" }    # ✘ lets a client set any state
 POST  /api/v1/orders/{id}/shipments                    # ✔ the state machine is server-side</code></pre>
-<p><strong>The follow-up they always ask:</strong> "what happens if payment succeeds but confirming the order fails?" That is the dual-write problem. Answer with the <strong>transactional outbox</strong>: write the order state and the event in one database transaction, publish in the background, and make the consumer idempotent. Never call the payment gateway inside your database transaction.</p>`
+<p>They always follow up with "what happens if payment succeeds but confirming the order fails?" That is the dual-write problem. Answer with the <strong>transactional outbox</strong>: write the order state and the event in one database transaction, publish in the background, and make the consumer idempotent. Never call the payment gateway inside your database transaction.</p>`
 },
 {
   q: "What is the difference between 401, 403, 404 and 409. When do you use each?",
@@ -61,9 +61,9 @@ POST /api/users  { email: "taken@x.com" } -&gt; 409  { "title": "Email already r
 
 // 422 — valid JSON, valid types, but the business rejects it
 POST /api/orders { total: 500, balance: 120 } -&gt; 422 { "title": "Insufficient funds" }</code></pre>
-<p><strong>The security decision worth explaining:</strong> for a resource that exists but belongs to another user, <strong>404 is better than 403</strong>. A 403 confirms the ID is real, which lets an attacker list valid order IDs and learn how many orders you get. Keep 403 for "you cannot do this <em>action</em>", and use 404 for "this is none of your business".</p>
+<p>One security decision is worth explaining: for a resource that exists but belongs to another user, <strong>404 is better than 403</strong>. A 403 confirms the ID is real, which lets an attacker list valid order IDs and learn how many orders you get. Keep 403 for "you cannot do this <em>action</em>", and use 404 for "this is none of your business".</p>
 <p><strong>400 vs 422:</strong> 400 for broken input the server cannot read (bad JSON, wrong type). 422 for well-formed input that breaks a business rule. Some teams use 400 for both. That is defensible, but be consistent across the whole API.</p>
-<p><strong>The worst mistake:</strong> returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy, load balancer health check and monitoring dashboard that reads status codes.</p>`
+<p>The worst mistake is returning <code>200 OK</code> with <code>{"success": false}</code>. It defeats every proxy, cache, retry policy, load balancer health check and monitoring dashboard that reads status codes.</p>`
 },
 {
   q: "How do you design an API that supports both filtering and full-text search?",
@@ -99,8 +99,8 @@ GET /api/v1/products?filter=category==shoes;price&gt;2000;(brand==nike,brand==ad
 POST /api/v1/products/search
 { "filters": [{ "field": "price", "op": "between", "value": [2000, 8000] }],
   "sort": [{ "field": "rating", "dir": "desc" }], "page": 0, "size": 20 }</code></pre>
-<p><strong>The trade-off to state:</strong> <code>POST /search</code> bends REST's rules (a read that uses POST) and loses HTTP caching, but URLs have a practical length limit of about 2000 characters, and a filter with twenty conditions does not fit. Most large APIs end up offering both: query parameters for the common case, and a search endpoint for the complex one.</p>
-<p><strong>The security points you must mention:</strong> check sort fields against an allowlist (they cannot be passed as bound parameters and go straight into <code>ORDER BY</code>, which is a real SQL injection route); limit the page size on the server, or <code>?size=1000000</code> becomes a free denial of service; and rate-limit search endpoints separately, because full-text queries cost far more than looking up a key.</p>`
+<p>The trade-off is that <code>POST /search</code> bends REST's rules (a read that uses POST) and loses HTTP caching, but URLs have a practical length limit of about 2000 characters, and a filter with twenty conditions does not fit. Most large APIs end up offering both: query parameters for the common case, and a search endpoint for the complex one.</p>
+<p>You must mention a few security points: check sort fields against an allowlist (they cannot be passed as bound parameters and go straight into <code>ORDER BY</code>, which is a real SQL injection route); limit the page size on the server, or <code>?size=1000000</code> becomes a free denial of service; and rate-limit search endpoints separately, because full-text queries cost far more than looking up a key.</p>`
 },
 {
   q: "What is the difference between synchronous request-response and webhooks for integration?",
@@ -152,8 +152,8 @@ public ResponseEntity&lt;Void&gt; handle(@RequestHeader("X-Signature") String si
     queue.publish(event);
     return ok().build();
 }</code></pre>
-<p><strong>The four rules for receiving webhooks:</strong> check the signature over the <em>raw</em> body before parsing it; reject old timestamps to stop replays; drop duplicates by event ID, because providers retry; and reply 2xx straight away, doing the processing in the background. A handler that takes 30 seconds will be retried while it is still running.</p>
-<p><strong>For sending them:</strong> sign every payload, retry with exponential backoff into a dead-letter store, deliver from an outbox instead of inside the business transaction, and offer a replay endpoint plus a delivery log the subscriber can look at.</p>`
+<p>There are four rules for receiving webhooks: check the signature over the <em>raw</em> body before parsing it; reject old timestamps to stop replays; drop duplicates by event ID, because providers retry; and reply 2xx straight away, doing the processing in the background. A handler that takes 30 seconds will be retried while it is still running.</p>
+<p>When sending them, sign every payload, retry with exponential backoff into a dead-letter store, deliver from an outbox instead of inside the business transaction, and offer a replay endpoint plus a delivery log the subscriber can look at.</p>`
 },
 {
   q: "How do you version an API when a breaking change is unavoidable?",
@@ -197,8 +197,8 @@ class OrderControllerV2 {
 <tr><td>Tighten validation</td><td><strong>Yes</strong>: previously accepted requests now fail</td></tr>
 <tr><td>Add an enum value</td><td><strong>Usually</strong>: clients often switch exhaustively</td></tr>
 </table>
-<p><strong>The operational need people miss:</strong> "watch usage of the deprecated field" needs numbers <em>per client, per field</em>. Without them, removing it is a guess. Log which API key asked for which deprecated field, and you can contact the three clients still using it instead of breaking everyone.</p>
-<p><strong>The habit that avoids most versioning altogether:</strong> the <em>tolerant reader</em> rule. Consumers ignore fields they do not know (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and cope with enum values they have not seen. If every client does that, adding things is free forever, and you only need a new version when the meaning really changes.</p>
+<p>People miss an operational need: "watch usage of the deprecated field" needs numbers <em>per client, per field</em>. Without them, removing it is a guess. Log which API key asked for which deprecated field, and you can contact the three clients still using it instead of breaking everyone.</p>
+<p>One habit avoids most versioning altogether: the <em>tolerant reader</em> rule. Consumers ignore fields they do not know (<code>@JsonIgnoreProperties(ignoreUnknown = true)</code>) and cope with enum values they have not seen. If every client does that, adding things is free forever, and you only need a new version when the meaning really changes.</p>
 <p><strong>Never run more than two versions</strong> at the same time. Each one is a permanent cost in maintenance, testing and support.</p>`
 },
 {

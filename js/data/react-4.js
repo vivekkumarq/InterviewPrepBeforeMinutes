@@ -40,8 +40,8 @@ function Wrapper({ children }) {
 <tr><td><code>useCallback</code></td><td>A function identity</td><td>Same, only useful if the consumer is memoised</td></tr>
 <tr><td><code>useTransition</code></td><td>—</td><td>Marks an update non-urgent so typing stays responsive</td></tr>
 </table>
-<p><strong>The context trap:</strong> every component that reads a context re-renders when the provider's <em>value</em> changes, and <code>value={{ user, setUser }}</code> is a new object on every render. Memoise the value, or split it into two contexts (one for the data that rarely changes, one for the setters, which never change).</p>
-<p><strong>What to say about React 19:</strong> "The React Compiler memoises for you, so most hand-written <code>useMemo</code>/<code>useCallback</code> becomes unnecessary. Until the project uses it, my rule is still to measure with the Profiler first. Memoising everything adds real overhead and lots of dependency-array bugs for no gain. The honest answer is that most re-renders are cheap, and only the ones the Profiler points out are worth fixing."</p>`
+<p>Watch out for the context trap: every component that reads a context re-renders when the provider's <em>value</em> changes, and <code>value={{ user, setUser }}</code> is a new object on every render. Memoise the value, or split it into two contexts (one for the data that rarely changes, one for the setters, which never change).</p>
+<p>On React 19, you could say: "The React Compiler memoises for you, so most hand-written <code>useMemo</code>/<code>useCallback</code> becomes unnecessary. Until the project uses it, my rule is still to measure with the Profiler first. Memoising everything adds real overhead and lots of dependency-array bugs for no gain. The honest answer is that most re-renders are cheap, and only the ones the Profiler points out are worth fixing."</p>`
 },
 {
   q: "How do you fetch data in React without race conditions or memory leaks?",
@@ -117,7 +117,7 @@ const { mutate } = useMutation({
 <tr><td><strong>Form state</strong></td><td>The in-progress values</td><td>React Hook Form: uncontrolled, avoids per-keystroke renders</td></tr>
 <tr><td><strong>Global client state</strong></td><td>Theme, auth session, cart</td><td>Context (rarely changing) or Zustand/Jotai</td></tr>
 </table>
-<p><strong>The point that matters:</strong> most of what teams put in Redux is server cache. Once that moves to a query library, the truly global client state that is left is usually small enough for Context or Zustand, and the Redux boilerplate disappears.</p>
+<p>The point that matters is that most of what teams put in Redux is server cache. Once that moves to a query library, the truly global client state that is left is usually small enough for Context or Zustand, and the Redux boilerplate disappears.</p>
 <pre><code>// Zustand — no provider, no boilerplate, selectors prevent over-rendering
 const useCart = create&lt;CartState&gt;((set) =&gt; ({
   items: [],
@@ -186,6 +186,6 @@ const [items, setItems] = useState(['Apple', 'Banana', 'Cherry']);
 <tr><td>Array index</td><td>Only if the list never reorders, filters or deletes</td></tr>
 <tr><td><code>Math.random()</code></td><td>Never: remounts every row on every render, the worst case</td></tr>
 </table>
-<p><strong>The trick worth knowing:</strong> because changing a key remounts a component, you can use it on purpose: <code>&lt;ProfileForm key={userId} /&gt;</code> resets the whole form when you switch user, with no reset code at all.</p>`
+<p>There is a trick worth knowing: because changing a key remounts a component, you can use it on purpose: <code>&lt;ProfileForm key={userId} /&gt;</code> resets the whole form when you switch user, with no reset code at all.</p>`
 }
 ]);

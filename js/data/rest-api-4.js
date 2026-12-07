@@ -114,7 +114,7 @@ Link: &lt;https://api.example.com/docs/v2&gt;; rel="successor-version"
 // And instrument it, so you know when removal is safe
 meterRegistry.counter("api.deprecated", "endpoint", "/v1/orders",
                       "client", clientId).increment();</code></pre>
-<p><strong>You could say:</strong> "Every version you keep alive is a branch of code, tests and support that you pay for forever. So I try hard to make changes that only add things, and only create a new version for changes that really break clients. When I do, I set an end date, measure usage per client, and contact the remaining callers directly. An API version with no plan for removing it is not a version; it is permanent technical debt."</p>`
+<p>You could say: "Every version you keep alive is a branch of code, tests and support that you pay for forever. So I try hard to make changes that only add things, and only create a new version for changes that really break clients. When I do, I set an end date, measure usage per client, and contact the remaining callers directly. An API version with no plan for removing it is not a version; it is permanent technical debt."</p>`
 },
 {
   q: "How do you make an API idempotent and safe to retry?",
@@ -179,7 +179,7 @@ public ResponseEntity&lt;Payment&gt; pay(@RequestHeader("Idempotency-Key") Strin
 <tr><td>Expire keys (24–48h)</td><td>The table would grow forever otherwise</td></tr>
 <tr><td>Store the key in the <strong>same transaction</strong> as the effect</td><td>Otherwise a crash between them leaves the key recorded and the work undone</td></tr>
 </table>
-<p><strong>Related patterns to name:</strong> a natural idempotency key from the business data (order ID + attempt number) avoids the header altogether; a conditional update (<code>UPDATE … WHERE status = 'PENDING'</code>) is idempotent by design; and when consuming from a message queue you need the same mechanism, because every broker that promises at-least-once delivery <em>will</em> deliver duplicates.</p>
-<p><strong>A good way to put it:</strong> "Retries are not optional in a distributed system. The network will time out and the client will retry. Idempotency is what makes that safe, and the alternative is charging a customer twice."</p>`
+<p>Related patterns include a natural idempotency key from the business data (order ID + attempt number) avoids the header altogether; a conditional update (<code>UPDATE … WHERE status = 'PENDING'</code>) is idempotent by design; and when consuming from a message queue you need the same mechanism, because every broker that promises at-least-once delivery <em>will</em> deliver duplicates.</p>
+<p>You could put it like this: "Retries are not optional in a distributed system. The network will time out and the client will retry. Idempotency is what makes that safe, and the alternative is charging a customer twice."</p>`
 }
 ]);

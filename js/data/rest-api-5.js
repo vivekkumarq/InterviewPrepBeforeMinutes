@@ -92,7 +92,7 @@ spring.jackson.default-property-inclusion: non_null   // never serialise nulls,
 // the consumer publishes its expectations (Pact / Spring Cloud Contract),
 // and the provider's build fails if it stops meeting them. That is stronger
 // than "we documented it" because it runs on every commit.</code></pre>
-<p><strong>The operational extras that separate a real API from a demo:</strong> a correlation ID sent back on every response; <code>Retry-After</code> on 429 and 503; the same pagination on every collection; a health endpoint the load balancer actually uses; and rate-limit headers, so a client can slow down before you have to reject it.</p>
-<p><strong>You could say:</strong> "I design the contract first and review it like code, because once a client has integrated, the shape is effectively permanent. The single most valuable convention is the tolerant reader: if clients ignore fields they do not know, almost every future change only adds things, and I never need a v2."</p>`
+<p>A few operational extras separate a real API from a demo: a correlation ID sent back on every response; <code>Retry-After</code> on 429 and 503; the same pagination on every collection; a health endpoint the load balancer actually uses; and rate-limit headers, so a client can slow down before you have to reject it.</p>
+<p>You could say: "I design the contract first and review it like code, because once a client has integrated, the shape is effectively permanent. The single most valuable convention is the tolerant reader: if clients ignore fields they do not know, almost every future change only adds things, and I never need a v2."</p>`
 }
 ]);

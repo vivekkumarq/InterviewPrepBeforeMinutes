@@ -219,7 +219,7 @@ spec:
 <tr><td>PodDisruptionBudget</td><td>A node upgrade can drain all replicas at the same moment</td></tr>
 <tr><td>Topology spread</td><td>All replicas on one node: one node failure is a full outage</td></tr>
 </table>
-<p><strong>The Spring side of it:</strong> <code>management.endpoint.health.probes.enabled=true</code> turns on the <code>/liveness</code> and <code>/readiness</code> groups (they are on by default when Boot detects Kubernetes). And <code>server.shutdown=graceful</code> with <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code> lets requests already in progress finish within the 45-second grace period.</p>`
+<p>On the Spring side, <code>management.endpoint.health.probes.enabled=true</code> turns on the <code>/liveness</code> and <code>/readiness</code> groups (they are on by default when Boot detects Kubernetes). And <code>server.shutdown=graceful</code> with <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code> lets requests already in progress finish within the 45-second grace period.</p>`
 },
 {
   q: "How do you keep a service up while nodes are drained for maintenance? PodDisruptionBudgets explained",

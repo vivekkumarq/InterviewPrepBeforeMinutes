@@ -57,8 +57,8 @@ pool.submit(() -&gt; { throw new RuntimeException("boom"); });
 // NOTHING is printed. The exception is captured in the Future. If you never
 // call future.get(), it vanishes. Use execute() for fire-and-forget, or
 // always inspect the Future, or set an UncaughtExceptionHandler.</code></pre>
-<p><strong>The sizing formula to quote:</strong> <code>threads = cores × targetUtilisation × (1 + waitTime/serviceTime)</code>. A service that spends 90 ms waiting on a database and 10 ms computing has a ratio of 9, so on 8 cores you want about 80 threads, not 8. For pure computation, having more threads than cores only adds the cost of switching between them.</p>
-<p><strong>What to say about virtual threads:</strong> "On Java 21 I would use <code>Executors.newVirtualThreadPerTaskExecutor()</code> for work that waits on I/O. Blocking is cheap, so sizing a pool stops being a tuning problem. But pools still matter for CPU-heavy tasks, and for anything that needs to <em>limit</em> how many calls go to another system at once, where a semaphore takes the pool's place."</p>`
+<p>A sizing formula worth quoting is <code>threads = cores × targetUtilisation × (1 + waitTime/serviceTime)</code>. A service that spends 90 ms waiting on a database and 10 ms computing has a ratio of 9, so on 8 cores you want about 80 threads, not 8. For pure computation, having more threads than cores only adds the cost of switching between them.</p>
+<p>On virtual threads, you could say: "On Java 21 I would use <code>Executors.newVirtualThreadPerTaskExecutor()</code> for work that waits on I/O. Blocking is cheap, so sizing a pool stops being a tuning problem. But pools still matter for CPU-heavy tasks, and for anything that needs to <em>limit</em> how many calls go to another system at once, where a semaphore takes the pool's place."</p>`
 },
 {
   q: "What is the difference between synchronized, ReentrantLock, and the Atomic classes?",
@@ -121,7 +121,7 @@ rw.readLock().lock();  try { return cache.get(k); } finally { rw.readLock().unlo
 // StampedLock (Java 8) adds OPTIMISTIC reads that do not block writers at all,
 // but it is not reentrant — a real trap if you call back into yourself.</code></pre>
 <p><strong>Why <code>synchronized</code> is no longer slow:</strong> the JVM uses lock coarsening and lock elision (and, in older versions, biased locking), and an uncontended <code>synchronized</code> block costs almost nothing. The old advice to prefer <code>ReentrantLock</code> for speed is out of date: choose it for its <em>features</em>, not its speed.</p>
-<p><strong>You could say:</strong> "Atomics for a single variable, <code>synchronized</code> for a combined operation on shared state, and <code>ReentrantLock</code> only when I need a timeout, the ability to be interrupted, fairness, or several conditions. And before any of them, I ask whether the state needs to be shared at all. An unchangeable object, or one kept to a single thread, removes the problem completely."</p>`
+<p>You could say: "Atomics for a single variable, <code>synchronized</code> for a combined operation on shared state, and <code>ReentrantLock</code> only when I need a timeout, the ability to be interrupted, fairness, or several conditions. And before any of them, I ask whether the state needs to be shared at all. An unchangeable object, or one kept to a single thread, removes the problem completely."</p>`
 },
 {
   q: "Explain CompletableFuture: composing, combining and handling failures",
@@ -183,7 +183,7 @@ CompletableFuture&lt;Quote&gt; quote = CompletableFuture
 <tr><td>Losing the exception</td><td>Without <code>exceptionally</code> or <code>handle</code>, a failure is silent until someone joins</td></tr>
 <tr><td><code>allOf</code> returns <code>Void</code></td><td>You must still call <code>join()</code> on each future to collect the results</td></tr>
 </table>
-<p><strong>What to say about Java 21:</strong> "Structured concurrency (<code>StructuredTaskScope</code>) makes this much cleaner. The scope owns the subtasks, cancellation spreads automatically, and the code reads top to bottom while running in parallel. <code>CompletableFuture</code> chains get hard to read after three or four steps, and that is exactly the problem structured concurrency was built to fix."</p>`
+<p>On Java 21, you could say: "Structured concurrency (<code>StructuredTaskScope</code>) makes this much cleaner. The scope owns the subtasks, cancellation spreads automatically, and the code reads top to bottom while running in parallel. <code>CompletableFuture</code> chains get hard to read after three or four steps, and that is exactly the problem structured concurrency was built to fix."</p>`
 },
 {
   q: "What causes a deadlock, and how do you detect and prevent one?",

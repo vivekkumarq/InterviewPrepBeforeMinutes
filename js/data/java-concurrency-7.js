@@ -188,7 +188,7 @@ boolean allow(String apiKey) {
 <tr><td>Sliding window log</td><td>No</td><td>Stores every timestamp; memory heavy</td></tr>
 <tr><td>Sliding window counter</td><td>A little</td><td>An approximation, but cheap and good enough almost everywhere</td></tr>
 </table>
-<p><strong>The follow-up you will get:</strong> "Now you have ten servers." With a separate in-memory bucket on each server, a client can make ten times the limit. The usual answer is to keep the bucket in <strong>Redis</strong> and do the refill-and-take in one Lua script, so it is atomic across servers. Or put the limit in the API gateway, which is where most teams end up.</p>`
+<p>Expect the follow-up: "Now you have ten servers." With a separate in-memory bucket on each server, a client can make ten times the limit. The usual answer is to keep the bucket in <strong>Redis</strong> and do the refill-and-take in one Lua script, so it is atomic across servers. Or put the limit in the API gateway, which is where most teams end up.</p>`
 },
 {
   q: "Read this thread dump: why is the service stuck?",
@@ -236,6 +236,6 @@ grep -A 12 "http-nio" dump1.txt | grep "at com.shop" | sort | uniq -c | sort -rn
 # something is holding them: a slow query, or a connection leaked by code
 # that opens one outside a transaction and never closes it.</code></pre>
 <p><strong>Fixing the deadlock above:</strong> make every code path take the two locks in the <strong>same order</strong> (say, always Order before Stock), or use <code>ReentrantLock.tryLock(timeout)</code>, so a thread gives up and retries instead of waiting forever. Better still, shrink the synchronised sections, so no code holds one lock while asking for another.</p>
-<p><strong>A good way to put it:</strong> "Three dumps a few seconds apart. Then look for the deadlock message, then count the thread states, then group the request threads by which line of our own code they are stuck on. The pattern is almost always one of three things: a deadlock, everyone waiting on a pool, or everyone waiting on one slow call to another service."</p>`
+<p>You could put it like this: "Three dumps a few seconds apart. Then look for the deadlock message, then count the thread states, then group the request threads by which line of our own code they are stuck on. The pattern is almost always one of three things: a deadlock, everyone waiting on a pool, or everyone waiting on one slow call to another service."</p>`
 }
 ]);
