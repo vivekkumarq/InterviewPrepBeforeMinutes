@@ -130,8 +130,8 @@ public class GlobalExceptionHandler {
   <defs><marker id="eh1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="currentColor" stroke="none" class="dg-line"/></marker></defs>
 </svg>
 </figure>
-<p><strong>The security rule to state clearly:</strong> never return a stack trace, a piece of SQL, or an internal class name to a client. They help an attacker learn about your system. Log the full detail on the server with a correlation ID, and send that ID back to the caller. Support can then find the exact request, and the client learns nothing about your internals.</p>
-<p><strong>The design rule:</strong> throw domain exceptions from the service layer (<code>OrderNotFoundException</code>), not <code>ResponseStatusException</code>. HTTP status codes belong to the web layer. Keeping them in the advice means the same service can be called from a message listener or a scheduled job without dragging web details along.</p>`
+<p>State the security rule clearly: never return a stack trace, a piece of SQL, or an internal class name to a client. They help an attacker learn about your system. Log the full detail on the server with a correlation ID, and send that ID back to the caller. Support can then find the exact request, and the client learns nothing about your internals.</p>
+<p>The design rule is to throw domain exceptions from the service layer (<code>OrderNotFoundException</code>), not <code>ResponseStatusException</code>. HTTP status codes belong to the web layer. Keeping them in the advice means the same service can be called from a message listener or a scheduled job without dragging web details along.</p>`
 },
 {
   q: "What does Actuator give you, and how do you make a Spring Boot service production-ready?",
@@ -177,7 +177,7 @@ public Order process(OrderRequest req) { }
 
 meterRegistry.counter("orders.created", "channel", channel).increment();
 meterRegistry.gauge("queue.depth", queue, Queue::size);</code></pre>
-<p><strong>The liveness rule that causes real outages:</strong> a liveness probe must only answer "is this process alive?". If it checks the database and the database has a hiccup, Kubernetes restarts <em>every</em> pod at the same time, turning a slow dependency into a full outage. Dependency checks belong in <strong>readiness</strong>, which only takes the pod out of load balancing.</p>
+<p>This liveness rule matters, because getting it wrong causes real outages: a liveness probe must only answer "is this process alive?". If it checks the database and the database has a hiccup, Kubernetes restarts <em>every</em> pod at the same time, turning a slow dependency into a full outage. Dependency checks belong in <strong>readiness</strong>, which only takes the pod out of load balancing.</p>
 <pre><code>// Graceful shutdown, so a rolling deploy drops no requests
 server.shutdown=graceful
 spring.lifecycle.timeout-per-shutdown-phase=30s
@@ -194,6 +194,6 @@ logging.structured.format.console=ecs        # Boot 3.4+
 <tr><td><code>-XX:MaxRAMPercentage</code>, heap dump on OOM</td><td>Container-aware sizing and post-mortem evidence</td></tr>
 <tr><td>The four golden signals: latency, traffic, errors, saturation</td><td>Alert on these, not on CPU</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Observability is not the same as monitoring. Monitoring tells me a known thing broke; observability lets me ask a question I had not thought of before the incident. That is why I want metrics, structured logs and distributed traces linked by a trace ID, so I can go from an alert to the exact failing request in one step."</p>`
+<p>You could put it like this: "Observability is not the same as monitoring. Monitoring tells me a known thing broke; observability lets me ask a question I had not thought of before the incident. That is why I want metrics, structured logs and distributed traces linked by a trace ID, so I can go from an alert to the exact failing request in one step."</p>`
 }
 ]);

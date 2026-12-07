@@ -111,7 +111,7 @@ zdt.plus(Duration.ofDays(1));    // ✗ exactly 24 hours — off by an hour twic
 </svg>
 </figure>
 <p><strong>Why <code>java.util.Date</code> was replaced:</strong> it could be changed, its months started at 0, it mixed up dates and moments in time, and <code>SimpleDateFormat</code> was not thread-safe. <code>java.time</code> (JSR-310) cannot be changed, is thread-safe, and is clear about whether a value has a time zone.</p>
-<p><strong>The testing point worth adding:</strong> inject a <code>Clock</code> instead of calling <code>Instant.now()</code> directly. Then <code>Clock.fixed(...)</code> turns "does this expire after 30 days?" into a one-line test instead of an impossible one.</p>`
+<p>For testing, it helps to inject a <code>Clock</code> instead of calling <code>Instant.now()</code> directly. Then <code>Clock.fixed(...)</code> turns "does this expire after 30 days?" into a one-line test instead of an impossible one.</p>`
 },
 {
   q: "What is the difference between an Error, a RuntimeException and a checked Exception in production?",
@@ -161,6 +161,6 @@ class NotFound extends RuntimeException {
 }                                                          // NO stack trace
 // Filling in the stack trace is the expensive part — this makes throwing
 // roughly as cheap as returning. Only do it where the trace adds nothing.</code></pre>
-<p><strong>You could say:</strong> "Throw early, catch late. I check arguments at the edge, and let everything else travel up to one place that knows how to respond, like a <code>@RestControllerAdvice</code> or the message listener's error handler. Catching in the middle just to log and rethrow only produces duplicate log lines, and hides where the failure was really handled."</p>`
+<p>You could say: "Throw early, catch late. I check arguments at the edge, and let everything else travel up to one place that knows how to respond, like a <code>@RestControllerAdvice</code> or the message listener's error handler. Catching in the middle just to log and rethrow only produces duplicate log lines, and hides where the failure was really handled."</p>`
 }
 ]);

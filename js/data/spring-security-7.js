@@ -176,7 +176,7 @@ void cannotReadSomeoneElsesOrder() throws Exception {
     long alicesOrder = givenOrderOwnedBy("alice");
     mvc.perform(get("/orders/" + alicesOrder)).andExpect(status().isNotFound());
 }</code></pre>
-<p><strong>Where else the same bug hides:</strong> updates and deletes (<code>PUT /orders/{id}</code>), file downloads (<code>/invoices/{id}.pdf</code>), nested resources (<code>/users/{userId}/addresses</code>, where the userId in the path is trusted), and bulk endpoints that take a list of IDs. The rule is always the same: <strong>never trust an ID from the client to decide who owns something. Take the owner from the logged-in user.</strong></p>`
+<p>The same bug hides in other places too: updates and deletes (<code>PUT /orders/{id}</code>), file downloads (<code>/invoices/{id}.pdf</code>), nested resources (<code>/users/{userId}/addresses</code>, where the userId in the path is trusted), and bulk endpoints that take a list of IDs. The rule is always the same: <strong>never trust an ID from the client to decide who owns something. Take the owner from the logged-in user.</strong></p>`
 },
 {
   q: "Every request returns 403 after you add Spring Security. How do you debug it?",
@@ -224,6 +224,6 @@ http.csrf(csrf -&gt; csrf.disable());
 <tr><td>Works in Postman, fails in the browser</td><td>CORS preflight</td></tr>
 <tr><td>401 rather than 403</td><td>Not authenticated at all: missing or invalid token, wrong issuer, expired</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Turn on TRACE logging for Spring Security, which names the filter that rejected the request. Nine times out of ten it is CSRF on a POST, or a role-prefix mismatch between <code>hasRole</code> and the authorities in the token."</p>`
+<p>You could put it like this: "Turn on TRACE logging for Spring Security, which names the filter that rejected the request. Nine times out of ten it is CSRF on a POST, or a role-prefix mismatch between <code>hasRole</code> and the authorities in the token."</p>`
 }
 ]);

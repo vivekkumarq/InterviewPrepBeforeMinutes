@@ -29,8 +29,8 @@ type Customer {
   email: String! @auth(requires: ADMIN)      # enforced by instrumentation
   ssn: String!   @auth(requires: COMPLIANCE)
 }</code></pre>
-<p><strong>What makes GraphQL authorization different from REST:</strong> one query can reach deeply nested data through paths you never planned for. <code>order → customer → orders → customer → email</code> may expose a field the caller could not reach by any intended route. So permissions must be checked <strong>at every field that returns sensitive data</strong>, not just at the entry point.</p>
-<p><strong>Two practical points:</strong> field-level checks run once for every parent object, so an expensive permission lookup inside a resolver turns into N calls. Cache the decision for the length of the request. And permission errors should not reveal that something exists: return <code>null</code> with an error entry, not "you are not allowed to see order 42", which confirms that order 42 exists.</p>`
+<p>Authorization in GraphQL is different from REST, because one query can reach deeply nested data through paths you never planned for. <code>order → customer → orders → customer → email</code> may expose a field the caller could not reach by any intended route. So permissions must be checked <strong>at every field that returns sensitive data</strong>, not just at the entry point.</p>
+<p>Two practical points: field-level checks run once for every parent object, so an expensive permission lookup inside a resolver turns into N calls. Cache the decision for the length of the request. And permission errors should not reveal that something exists: return <code>null</code> with an error entry, not "you are not allowed to see order 42", which confirms that order 42 exists.</p>`
 },
 {
   q: "How do GraphQL subscriptions work?",
@@ -60,9 +60,9 @@ public class OrderSubscriptionController {
 <pre><code>spring.graphql:
   websocket.path: /graphql          # subscriptions use WebSocket (graphql-transport-ws)
   websocket.connection-init-timeout: 60s</code></pre>
-<p><strong>The scaling problem, which is the real point of this question:</strong> WebSocket connections hold state and are tied to one server instance. With three copies of the server, a client connected to instance A will not get an event published on instance B. You need a shared channel behind them, <strong>Redis pub/sub or Kafka</strong>, which every instance listens to and passes on to its own connections.</p>
+<p>The real point of this question is scaling: WebSocket connections hold state and are tied to one server instance. With three copies of the server, a client connected to instance A will not get an event published on instance B. You need a shared channel behind them, <strong>Redis pub/sub or Kafka</strong>, which every instance listens to and passes on to its own connections.</p>
 <p><strong>Other production concerns:</strong> check who the user is in the WebSocket <em>connection init</em> message, not just during the HTTP upgrade. Limit how many subscriptions one connection can have. Apply backpressure, so a slow client cannot use up all the server's memory. Handle reconnecting with a resume cursor if missed events matter. And remember that load balancers need sticky sessions and long idle timeouts.</p>
-<p><strong>Worth saying:</strong> for simple one-way push, Server-Sent Events over plain HTTP is often the better engineering choice: it is simpler, reconnects by itself and works well with proxies. Save subscriptions for features that really are interactive.</p>`
+<p>It is worth saying that for simple one-way push, Server-Sent Events over plain HTTP is often the better engineering choice: it is simpler, reconnects by itself and works well with proxies. Save subscriptions for features that really are interactive.</p>`
 },
 {
   q: "What is schema stitching versus federation?",
@@ -91,7 +91,7 @@ type Customer @key(fields: "id") {
   email: String!
 }</code></pre>
 <p>One client query for <code>order { total customer { name } }</code> is split by the gateway into two subgraph calls, and the gateway joins the results using the <code>@key</code>. Neither team had to know about the other team's fields.</p>
-<p><strong>Why federation is the microservices answer:</strong> it settles who owns what. Without it, either one team owns a giant schema that everyone has to go through (a bottleneck), or clients call several GraphQL endpoints (which defeats the point). Federation gives clients one graph while letting each team deploy on its own.</p>
+<p>Federation is the microservices answer, because it settles who owns what. Without it, either one team owns a giant schema that everyone has to go through (a bottleneck), or clients call several GraphQL endpoints (which defeats the point). Federation gives clients one graph while letting each team deploy on its own.</p>
 <p>The gateway is now critical infrastructure and a single point of failure. Planning the query adds delay. Debugging spans several services. And you need schema composition checks in CI, because one subgraph can break the whole supergraph. For two or three services, a single GraphQL service in front of REST backends is simpler and works perfectly well.</p>`
 },
 {
@@ -115,7 +115,7 @@ public List&lt;Order&gt; orders(DataFetchingFieldSelectionSet selection) {
 <li><strong>Cost budgets</strong>: reject expensive queries instead of serving them slowly.</li>
 <li><strong>Async resolvers</strong>: return <code>CompletableFuture</code> so sibling fields are resolved at the same time instead of one after another.</li>
 </ol>
-<p><strong>The measurement point:</strong> record how long each resolver takes and how many data-source calls each request makes. The problem is almost always "one field quietly makes 400 calls", and only per-field metrics show which one.</p>`
+<p>Measure it: record how long each resolver takes and how many data-source calls each request makes. The problem is almost always "one field quietly makes 400 calls", and only per-field metrics show which one.</p>`
 },
 {
   q: "How do you test a GraphQL API?",

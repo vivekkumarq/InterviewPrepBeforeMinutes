@@ -41,7 +41,7 @@ public IssuedKey create(String clientId, Set&lt;String&gt; scopes) {
 <li><strong>Expiry and rotation</strong>: allow two active keys per client, so rotating needs no downtime.</li>
 <li><strong>Rate-limit each key</strong>, and record when it was last used, so unused keys can be revoked.</li>
 </ul>
-<p><strong>When to use API keys and when to use OAuth2:</strong> API keys are simple, and suit low-risk integrations between servers and partner APIs. For anything acting <em>for a user</em>, or where you need short-lived credentials and detailed consent, OAuth2 client credentials or mTLS is the better answer. Say so: using API keys for everything is a common weakness.</p>`
+<p>When should you use API keys, and when OAuth2? API keys are simple, and suit low-risk integrations between servers and partner APIs. For anything acting <em>for a user</em>, or where you need short-lived credentials and detailed consent, OAuth2 client credentials or mTLS is the better answer. Say so: using API keys for everything is a common weakness.</p>`
 },
 {
   q: "How do you handle security in a reactive (WebFlux) application?",
@@ -76,7 +76,7 @@ public Mono&lt;UserDto&gt; me() {
 // Or injected directly
 @GetMapping("/orders")
 public Flux&lt;Order&gt; orders(@AuthenticationPrincipal Mono&lt;Jwt&gt; principal) { ... }</code></pre>
-<p><strong>The basic difference:</strong> the servlet stack keeps the <code>SecurityContext</code> in a <strong>ThreadLocal</strong>, which works because one thread handles a request from start to finish. In WebFlux a request is not tied to one thread (it hops between event-loop threads), so the context lives in the <strong>Reactor Context</strong>, carried along the reactive chain instead of attached to a thread.</p>
+<p>The basic difference is that the servlet stack keeps the <code>SecurityContext</code> in a <strong>ThreadLocal</strong>, which works because one thread handles a request from start to finish. In WebFlux a request is not tied to one thread (it hops between event-loop threads), so the context lives in the <strong>Reactor Context</strong>, carried along the reactive chain instead of attached to a thread.</p>
 <p><strong>What this means in practice:</strong></p>
 <ul>
 <li><code>SecurityContextHolder.getContext()</code> returns <strong>nothing</strong> in WebFlux. Every access must go through <code>ReactiveSecurityContextHolder</code> or an injected parameter.</li>

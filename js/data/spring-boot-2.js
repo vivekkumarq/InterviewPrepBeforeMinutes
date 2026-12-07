@@ -79,7 +79,7 @@ com.acme.audit.AuditAutoConfiguration</code></pre>
                       .isEqualTo(Duration.ofSeconds(10)));
     }
 }</code></pre>
-<p><strong>Why this is the right tool:</strong> each <code>run()</code> builds a tiny context with exactly the configuration being tested, in milliseconds. No <code>@SpringBootTest</code>, no database and no web server. It also lets you test <em>failures</em>, which is otherwise awkward, and the "step aside when the user has their own bean" behaviour that is the whole point of an auto-configuration.</p>
+<p>This is the right tool because each <code>run()</code> builds a tiny context with exactly the configuration being tested, in milliseconds. No <code>@SpringBootTest</code>, no database and no web server. It also lets you test <em>failures</em>, which is otherwise awkward, and the "step aside when the user has their own bean" behaviour that is the whole point of an auto-configuration.</p>
 <p>Variants: <code>WebApplicationContextRunner</code> and <code>ReactiveWebApplicationContextRunner</code> for web-specific conditions. <code>withClassLoader(new FilteredClassLoader(SomeLib.class))</code> pretends a dependency is missing, to test <code>@ConditionalOnClass</code>.</p>`
 },
 {
@@ -112,7 +112,7 @@ logging.level.com.acme: DEBUG</code></pre>
 <tr><td>Whitespace sensitive</td><td>No</td><td><strong>Yes</strong>: a real source of bugs</td></tr>
 <tr><td><code>@PropertySource</code></td><td>Supported</td><td><strong>Not supported</strong></td></tr>
 </table>
-<p><strong>Practical advice:</strong> use YAML because it is easier to read, but keep secrets for each environment out of both, and pass them in as environment variables from a secret manager. Prefer <code>@ConfigurationProperties</code> over <code>@Value</code> scattered around, so configuration is checked and typed. And remember that if both a <code>.properties</code> and a <code>.yml</code> file exist, <code>.properties</code> wins.</p>
+<p>In practice, use YAML because it is easier to read, but keep secrets for each environment out of both, and pass them in as environment variables from a secret manager. Prefer <code>@ConfigurationProperties</code> over <code>@Value</code> scattered around, so configuration is checked and typed. And remember that if both a <code>.properties</code> and a <code>.yml</code> file exist, <code>.properties</code> wins.</p>
 <p>Spring Boot 2.4+ also supports <code>spring.config.import</code> for pulling in extra files, Vault, Consul or Kubernetes ConfigMaps.</p>`
 },
 {
@@ -221,7 +221,7 @@ public record OrderDto(
         @JsonIgnore String internalNote,
         @JsonInclude(NON_EMPTY) List&lt;String&gt; tags) { }</code></pre>
 <p><strong>Why customise it instead of defining your own <code>ObjectMapper</code> bean:</strong> replacing it completely throws away the configuration Spring Boot has carefully put together: module registration, parameter names, the <code>JavaTimeModule</code>, and consistency with the rest of the framework. <code>Jackson2ObjectMapperBuilderCustomizer</code> adds your changes on top instead.</p>
-<p><strong>Two things that bite in practice:</strong> keeping <code>fail-on-unknown-properties</code> <em>turned off</em> is what lets a producer add a field without breaking every consumer (the tolerant reader rule). And sending <code>BigDecimal</code> money as a JSON number can lose precision in JavaScript clients, so send it as a string, or as an integer in the smallest unit.</p>`
+<p>Two things bite in practice: keeping <code>fail-on-unknown-properties</code> <em>turned off</em> is what lets a producer add a field without breaking every consumer (the tolerant reader rule). And sending <code>BigDecimal</code> money as a JSON number can lose precision in JavaScript clients, so send it as a string, or as an integer in the smallest unit.</p>`
 },
 {
   q: "How do you implement file upload and download in Spring Boot?",
@@ -301,7 +301,7 @@ startupProbe:                       # JVM apps boot slowly — prevents restart 
   httpGet: { path: /actuator/health/liveness, port: 9090 }
   failureThreshold: 30
   periodSeconds: 5</code></pre>
-<p><strong>The mistake that causes outages:</strong> including the database in the <strong>liveness</strong> probe. When the database has a short hiccup, every pod reports unhealthy, Kubernetes restarts all of them at once, and a blip you could have recovered from becomes a full outage. Restarting your pod does not fix someone else's database.</p>
+<p>One mistake causes outages: including the database in the <strong>liveness</strong> probe. When the database has a short hiccup, every pod reports unhealthy, Kubernetes restarts all of them at once, and a blip you could have recovered from becomes a full outage. Restarting your pod does not fix someone else's database.</p>
 <p>Liveness answers "is this process stuck beyond recovery?" and should be cheap and local. Readiness answers "should I get traffic right now?" and may check dependencies, because taking a pod out of load balancing is safe and reversible.</p>
 <p>Spring Boot also switches readiness to <code>OUT_OF_SERVICE</code> automatically during graceful shutdown, so traffic stops arriving before the application stops accepting it.</p>`
 },
@@ -344,8 +344,8 @@ public Report generate(Long id) { ... }</code></pre>
   endpoints.web.exposure.include: health,info,prometheus
   metrics.tags.application: \${spring.application.name}
   metrics.distribution.percentiles-histogram.http.server.requests: true</code></pre>
-<p><strong>The critical rule about tags:</strong> every different combination of tag values creates a new time series. Tagging with a user ID, order ID, email or full URL path causes a <strong>cardinality explosion</strong>. It will take down your Prometheus server, not just slow it down. Only use tags with a small, fixed set of values: status, endpoint template, provider, region.</p>
-<p><strong>What to measure:</strong> business events (orders placed, payments failed), the RED metrics for each endpoint (rate, errors, duration), and signs of saturation (queue depth, pool usage). Alert on p95/p99 latency and error rate, never on averages, which hide exactly the users who are having a bad time.</p>`
+<p>The critical rule about tags is that every different combination of tag values creates a new time series. Tagging with a user ID, order ID, email or full URL path causes a <strong>cardinality explosion</strong>. It will take down your Prometheus server, not just slow it down. Only use tags with a small, fixed set of values: status, endpoint template, provider, region.</p>
+<p>Measure business events (orders placed, payments failed), the RED metrics for each endpoint (rate, errors, duration), and signs of saturation (queue depth, pool usage). Alert on p95/p99 latency and error rate, never on averages, which hide exactly the users who are having a bad time.</p>`
 },
 {
   q: "How do you handle CORS, filters and interceptors in Spring Boot?",
@@ -387,6 +387,6 @@ class WebConfig implements WebMvcConfigurer {
     }
 }</code></pre>
 <p><strong>Clearing the MDC in a <code>finally</code> block is not optional</strong>: request threads are pooled and reused, so a leftover MDC value attaches the previous request's correlation ID (or worse, tenant ID) to the next request.</p>
-<p><strong>The CORS ordering trap:</strong> when Spring Security is on the classpath, its filter chain runs before MVC, so <code>@CrossOrigin</code> on its own is not enough: the preflight <code>OPTIONS</code> request is rejected as not logged in. Turn on CORS in the security chain (<code>http.cors(...)</code>) with a <code>CorsConfigurationSource</code> bean. That is the classic "works in Postman, fails in the browser" bug.</p>`
+<p>Watch out for the CORS ordering trap: when Spring Security is on the classpath, its filter chain runs before MVC, so <code>@CrossOrigin</code> on its own is not enough: the preflight <code>OPTIONS</code> request is rejected as not logged in. Turn on CORS in the security chain (<code>http.cors(...)</code>) with a <code>CorsConfigurationSource</code> bean. That is the classic "works in Postman, fails in the browser" bug.</p>`
 }
 ]);

@@ -51,14 +51,14 @@ type User @key(fields: "id") {
 <tr><td>BFF per client</td><td>Simpler and often enough: one backend per frontend, no federation machinery</td></tr>
 <tr><td>One monolithic graph</td><td>Simplest to operate; fine until several teams contend for it</td></tr>
 </table>
-<p><strong>What goes wrong in practice:</strong> a subgraph deploy that removes a field breaks the combined schema, so composition checks must run in CI, not at deploy time. Tracing gets harder, because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call. That is exactly what <code>@provides</code> and entity batching are there to reduce.</p>
-<p><strong>A good way to put it:</strong> "Federation solves a people problem: several teams adding to one graph. With two or three services I would use a BFF instead, because the gateway, the composition pipeline and the extra things to run all have a cost."</p>`
+<p>In practice, a subgraph deploy that removes a field breaks the combined schema, so composition checks must run in CI, not at deploy time. Tracing gets harder, because one query fans out to many services. And an N+1 across subgraph boundaries is worse than a local one, since each hop is a network call. That is exactly what <code>@provides</code> and entity batching are there to reduce.</p>
+<p>You could put it like this: "Federation solves a people problem: several teams adding to one graph. With two or three services I would use a BFF instead, because the gateway, the composition pipeline and the extra things to run all have a cost."</p>`
 },
 {
   q: "How do you cache and paginate a GraphQL API?",
   level: "advanced", tags: ["caching", "pagination", "performance", "graphql"],
   companies: ["Amazon", "Flipkart", "Adobe", "SAP", "Walmart", "Persistent", "Publicis Sapient"],
-  a: `<p><strong>Why HTTP caching does not work:</strong> every GraphQL request is a <code>POST</code> to one URL, with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to cache on. You lose the caching that REST gets for free.</p>
+  a: `<p>HTTP caching does not work because every GraphQL request is a <code>POST</code> to one URL, with the query in the body. CDNs and browsers cache by URL and method, so there is nothing to cache on. You lose the caching that REST gets for free.</p>
 <table>
 <tr><th>Layer</th><th>Approach</th></tr>
 <tr><td>CDN / HTTP</td><td><strong>Persisted queries over GET</strong>: the query hash becomes the URL, so it is cacheable again</td></tr>

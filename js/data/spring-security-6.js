@@ -55,7 +55,7 @@ spring.security.oauth2.client.registration.keycloak:
     return conv;
 }
 // Default prefixes: SCOPE_ from the "scope" claim, ROLE_ for hasRole().</code></pre>
-<p><strong>The two checks people skip:</strong> <code>aud</code>, because a token made for another service must not be accepted by yours; and the <code>alg</code> header, which must be <em>compared with what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
+<p>People skip two checks: <code>aud</code>, because a token made for another service must not be accepted by yours; and the <code>alg</code> header, which must be <em>compared with what you expect</em>, never trusted from the token. Accepting <code>alg: none</code>, or accepting HS256 where you expected RS256, is the classic JWT vulnerability.</p>`
 },
 {
   q: "How do you secure secrets and dependencies in a Java service?",
@@ -100,6 +100,6 @@ management.endpoint.env.show-values: never       # /actuator/env redacts by defa
 
 // And never log them. A logging filter that dumps request bodies will happily
 // log an Authorization header on the day you most regret it.</code></pre>
-<p><strong>You could say:</strong> "Most published breach reports are not about clever cryptography attacks. They come from a leaked credential, an unpatched dependency, or a role with too many permissions. So I put the effort into rotation, scanning and least privilege, and I treat 'we will remember not to commit it' as a control that does not exist."</p>`
+<p>You could say: "Most published breach reports are not about clever cryptography attacks. They come from a leaked credential, an unpatched dependency, or a role with too many permissions. So I put the effort into rotation, scanning and least privilege, and I treat 'we will remember not to commit it' as a control that does not exist."</p>`
 }
 ]);

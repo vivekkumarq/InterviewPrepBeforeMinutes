@@ -146,7 +146,7 @@ long wrong = 1_000_000 * 1_000_000;       // -727379968
 long right = 1_000_000L * 1_000_000;      // 1000000000000
 // 'wrong' multiplies two INTs, overflows, and only THEN widens the broken
 // result to long. The L on one operand makes the whole multiply happen in long.</code></pre>
-<p><strong>The bug that shipped in the JDK itself:</strong> binary search worked out the midpoint as <code>(low + high) / 2</code>. With arrays of over a billion items, <code>low + high</code> overflows to a negative number and the search throws. It sat in <code>Arrays.binarySearch</code> for about nine years before it was fixed in 2006.</p>
+<p>This bug even shipped in the JDK: binary search worked out the midpoint as <code>(low + high) / 2</code>. With arrays of over a billion items, <code>low + high</code> overflows to a negative number and the search throws. It sat in <code>Arrays.binarySearch</code> for about nine years before it was fixed in 2006.</p>
 <pre><code>int mid = (low + high) / 2;           // overflows for large low + high
 int mid = low + (high - low) / 2;     // safe: the difference always fits
 int mid = (low + high) &gt;&gt;&gt; 1;         // safe: unsigned shift treats the
@@ -170,7 +170,7 @@ long totalPaise = Math.addExact(balancePaise, depositPaise);   // throws rather
                                                                // than turning a
                                                                // rich customer
                                                                // into a debtor</code></pre>
-<p><strong>A good way to put it:</strong> "Integer overflow in Java wraps around silently, so I use the <code>Math.*Exact</code> methods wherever a wrong number is worse than an exception, I write midpoints as <code>low + (high - low) / 2</code>, and I put the <code>L</code> on the first number when the result is a long."</p>`
+<p>You could put it like this: "Integer overflow in Java wraps around silently, so I use the <code>Math.*Exact</code> methods wherever a wrong number is worse than an exception, I write midpoints as <code>low + (high - low) / 2</code>, and I put the <code>L</code> on the first number when the result is a long."</p>`
 },
 {
   q: "Why is 0.1 + 0.2 not equal to 0.3, and how do you compare doubles correctly?",
@@ -218,6 +218,6 @@ Double.isNaN(x)                       // the only reliable test
 Double.valueOf(0.0).equals(-0.0)      // false: equals() compares the bits
 (int) Double.NaN                      // 0
 (int) 1e20                            // 2147483647: casts clamp, they do not wrap</code></pre>
-<p><strong>In one sentence:</strong> "Doubles are binary approximations, so I compare them with a relative tolerance and never use them for money. Money goes in a <code>BigDecimal</code> built from a String and compared with <code>compareTo</code>, or in a <code>long</code> of the smallest unit."</p>`
+<p>In one sentence: "Doubles are binary approximations, so I compare them with a relative tolerance and never use them for money. Money goes in a <code>BigDecimal</code> built from a String and compared with <code>compareTo</code>, or in a <code>long</code> of the smallest unit."</p>`
 }
 ]);

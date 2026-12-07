@@ -82,9 +82,9 @@ int longestWithKDistinct(String s, int k) {
     }
     return best;
 }</code></pre>
-<p><strong>The template to recognise:</strong> always move the right edge forward. While the window is <em>not valid</em> (or while it is still valid, if you are looking for the smallest window), shrink it from the left. Record the answer at the right moment. Every sliding-window problem is that same outline with a different validity rule.</p>
-<p><strong>Why it is O(n) even with a loop inside a loop:</strong> each item enters the window once and leaves it once, so the inner <code>while</code> runs at most n times <em>in total</em> over the whole outer loop, not n times for each step. Being able to explain that averaging-out argument is what shows you understand the pattern instead of having memorised it.</p>
-<p><strong>Related problems:</strong> longest substring without repeating characters, permutation in string, minimum window substring, longest repeating character replacement, and fruit into baskets.</p>`
+<p>Learn to recognise the template: always move the right edge forward. While the window is <em>not valid</em> (or while it is still valid, if you are looking for the smallest window), shrink it from the left. Record the answer at the right moment. Every sliding-window problem is that same outline with a different validity rule.</p>
+<p>It is O(n) even with a loop inside a loop, because each item enters the window once and leaves it once, so the inner <code>while</code> runs at most n times <em>in total</em> over the whole outer loop, not n times for each step. Being able to explain that averaging-out argument is what shows you understand the pattern instead of having memorised it.</p>
+<p>Related problems include longest substring without repeating characters, permutation in string, minimum window substring, longest repeating character replacement, and fruit into baskets.</p>`
 },
 {
   q: "Solve: LRU cache and design questions with data structures",
@@ -124,7 +124,7 @@ class RandomizedSet {
 
     public int getRandom() { return values.get(random.nextInt(values.size())); }
 }</code></pre>
-<p><strong>The reasoning to say out loud:</strong> "getRandom needs an array for O(1) indexing. Removing from the middle of an array is O(n), unless the order does not matter, in which case I can swap the item with the last one and shrink the array. The map remembers where each value lives, so the swap is O(1)."</p>
+<p>Say your reasoning out loud: "getRandom needs an array for O(1) indexing. Removing from the middle of an array is O(n), unless the order does not matter, in which case I can swap the item with the last one and shrink the array. The map remembers where each value lives, so the swap is O(1)."</p>
 <p><strong>Have the two-heap median trick ready as well:</strong> keep a max-heap of the smaller half and a min-heap of the bigger half, and rebalance so their sizes differ by at most one. The median is then either the top of the bigger heap or the average of both tops.</p>`
 },
 {
@@ -173,7 +173,7 @@ class DSU {
         return true;
     }
 }</code></pre>
-<p><strong>Where these show up in real interview questions:</strong> topological sort is "course schedule", build systems and working out task dependencies, and spotting a cycle along the way is usually the real question. Union-Find is "number of connected components", "redundant connection" and merging accounts. Dijkstra shows up as "cheapest flights", "network delay time", and any shortest-path question where edges have <em>weights</em>, which is the clue that plain BFS is not enough.</p>`
+<p>These show up in real interview questions: topological sort is "course schedule", build systems and working out task dependencies, and spotting a cycle along the way is usually the real question. Union-Find is "number of connected components", "redundant connection" and merging accounts. Dijkstra shows up as "cheapest flights", "network delay time", and any shortest-path question where edges have <em>weights</em>, which is the clue that plain BFS is not enough.</p>`
 },
 {
   q: "Explain the common dynamic programming patterns with examples",
@@ -223,7 +223,7 @@ int lcs(String a, String b) {
 <li><strong>Decide the order to fill things in</strong>, so whatever a state depends on is worked out first.</li>
 <li><strong>Save space</strong> if you only need the last one or two rows. That is how the House Robber example goes from O(n) to O(1).</li>
 </ol>
-<p><strong>How to recognise a DP problem:</strong> it asks for a maximum, a minimum, or a <em>count of ways</em>. The same smaller problems come up more than once. And a greedy choice can be shown to fail. If a greedy solution works, DP is overkill, so mention that you would check greedy first.</p>`
+<p>You can recognise a DP problem when it asks for a maximum, a minimum, or a <em>count of ways</em>. The same smaller problems come up more than once. And a greedy choice can be shown to fail. If a greedy solution works, DP is overkill, so mention that you would check greedy first.</p>`
 },
 {
   q: "How do you handle system-scale problems: external sorting and streaming algorithms?",
@@ -253,7 +253,7 @@ for (Item item : stream) {
 <pre><code>// Bloom filter in practice: avoid an expensive lookup for keys that cannot exist
 if (!bloomFilter.mightContain(key)) return null;    // definitely absent — skip the database
 return database.get(key);                            // might be present — check properly</code></pre>
-<p><strong>Why these matter in real systems:</strong> Bloom filters sit in front of cache and database lookups (this is exactly how Cassandra avoids reading SSTables that cannot contain a key). HyperLogLog powers "unique visitors" dashboards, where an exact count would mean storing every visitor ID. And reservoir sampling gives a fair sample of logs without storing the whole stream.</p>
-<p><strong>You could say:</strong> "At this scale the right question is not 'which algorithm is fastest' but 'what am I willing to estimate'. A 2% error on a unique-visitor count is invisible to the business, and it cuts memory from gigabytes to kilobytes."</p>`
+<p>These matter in real systems: Bloom filters sit in front of cache and database lookups (this is exactly how Cassandra avoids reading SSTables that cannot contain a key). HyperLogLog powers "unique visitors" dashboards, where an exact count would mean storing every visitor ID. And reservoir sampling gives a fair sample of logs without storing the whole stream.</p>
+<p>You could say: "At this scale the right question is not 'which algorithm is fastest' but 'what am I willing to estimate'. A 2% error on a unique-visitor count is invisible to the business, and it cuts memory from gigabytes to kilobytes."</p>`
 }
 ]);

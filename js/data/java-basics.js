@@ -29,7 +29,7 @@ registerTopic("java-basics", [
 </svg>
 <figcaption>Write once, run anywhere. One bytecode, many JVMs.</figcaption>
 </figure>
-<blockquote><p><strong>The follow-up they always ask:</strong> "So Java is platform independent, but the JVM is platform dependent?" Yes, exactly. That is the whole trick.</p></blockquote>`
+<blockquote><p>They always follow up with "So Java is platform independent, but the JVM is platform dependent?" Yes, exactly. That is the whole trick.</p></blockquote>`
 },
 {
   q: "Difference between JDK, JRE and JVM",
@@ -84,7 +84,7 @@ System.out.println(a == c.intern()); // true</code></pre>`
 <tr><td>Speed</td><td>Slow for concatenation in loops</td><td>Fastest</td><td>Slower than StringBuilder</td></tr>
 <tr><td>Since</td><td>1.0</td><td>1.5</td><td>1.0</td></tr>
 </table>
-<p><strong>Rule of thumb:</strong> building a string on one thread, use <code>StringBuilder</code>. A shared, changeable buffer across threads usually means you need a different design, not <code>StringBuffer</code>.</p>
+<p>As a rule of thumb, when building a string on one thread, use <code>StringBuilder</code>. A shared, changeable buffer across threads usually means you need a different design, not <code>StringBuffer</code>.</p>
 <p>Joining with <code>+</code> inside a loop creates a new object on every pass, which means O(n²) copying:</p>
 <pre><code>// Bad: allocates a new String on every iteration
 String s = "";
@@ -100,7 +100,7 @@ String s = sb.toString();</code></pre>
   q: "== vs equals(), and the contract with hashCode()",
   level: "beginner", hot: true, tags: ["equals", "basics"],
   a: `<p><code>==</code> compares <strong>references</strong> for objects and <strong>values</strong> for primitives. <code>equals()</code> compares <strong>whether two objects mean the same thing</strong>, as the class defines it. The default <code>Object.equals()</code> is just <code>==</code>.</p>
-<p><strong>The contract:</strong> if <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> <em>must</em> be true. The reverse is not required (two different objects may share a hash).</p>
+<p>The contract is simple: if <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> <em>must</em> be true. The reverse is not required (two different objects may share a hash).</p>
 <p>Break it, and hash-based collections quietly go wrong:</p>
 <pre><code>class Point {
     int x, y;
@@ -209,7 +209,7 @@ reassign(sb);  // sb still "hello world"</code></pre>
     static { count = 10; System.out.println("class init"); }
     static void hello() { }
 }</code></pre>
-<p><strong>The method hiding trap:</strong> calling a static method through a reference uses the <em>declared</em> type, not the actual type at runtime.</p>`
+<p>Watch out for method hiding: calling a static method through a reference uses the <em>declared</em> type, not the actual type at runtime.</p>`
 },
 {
   q: "What are access modifiers and their visibility?",
@@ -373,7 +373,7 @@ System.out.println(s1 == s3.intern());// true</code></pre>
 <li><code>static</code> fields belong to the class, not the object, so they are never serialized.</li>
 <li>The constructor is <strong>not</strong> called during deserialization. The constructor of the first parent class that is not serializable is.</li>
 </ul>
-<blockquote><p><strong>What happens in real systems:</strong> Java's built-in serialization is a well-known security risk (deserialization gadget chains) and is being phased out. Modern systems use JSON (Jackson), Protobuf or Avro. Saying this earns points.</p></blockquote>`
+<blockquote><p>In real systems, Java's built-in serialization is a well-known security risk (deserialization gadget chains) and is being phased out. Modern systems use JSON (Jackson), Protobuf or Avro. Saying this earns points.</p></blockquote>`
 },
 {
   q: "Explain shallow immutability vs true immutability. How do you write a truly immutable class?",
@@ -461,14 +461,14 @@ static &lt;T&gt; void copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; s
 <tr><td>Local</td><td>Yes + captured effectively-final locals</td><td>One method's private helper</td></tr>
 <tr><td>Anonymous</td><td>Yes</td><td>One-off listener/callback (mostly replaced by lambdas)</td></tr>
 </table>
-<blockquote><p><strong>The memory-leak angle they are hoping you mention:</strong> an object of a non-static inner class keeps the whole outer object alive. Register such a listener somewhere long-lived, and the outer object, with all its fields, can never be collected. Prefer <code>static</code> nested classes unless you really need the outer object.</p></blockquote>
+<blockquote><p>They are hoping you mention memory leaks: an object of a non-static inner class keeps the whole outer object alive. Register such a listener somewhere long-lived, and the outer object, with all its fields, can never be collected. Prefer <code>static</code> nested classes unless you really need the outer object.</p></blockquote>
 <p>Note that lambdas are <em>not</em> anonymous classes. They compile to <code>invokedynamic</code> with a method handle, do not create a <code>.class</code> file for each lambda, and <code>this</code> inside a lambda means the surrounding object, not the lambda itself.</p>`
 },
 {
   q: "What does 'effectively final' mean and why do lambdas require it?",
   level: "advanced", tags: ["lambda", "concurrency"],
   a: `<p>A local variable is <em>effectively final</em> if it is never given a new value after it is first set, even without the <code>final</code> keyword. Lambdas and anonymous classes can only capture variables like that.</p>
-<p><strong>Why:</strong> local variables live on the thread's stack, which disappears when the method returns. So the lambda captures a <em>copy</em> of the value. If the original could change afterwards, the copy and the original would quietly drift apart, and if the lambda runs on another thread, you would have a data race with no synchronisation.</p>
+<p>The reason is that local variables live on the thread's stack, which disappears when the method returns. So the lambda captures a <em>copy</em> of the value. If the original could change afterwards, the copy and the original would quietly drift apart, and if the lambda runs on another thread, you would have a data race with no synchronisation.</p>
 <pre><code>int counter = 0;
 list.forEach(x -&gt; counter++);   // compile error
 

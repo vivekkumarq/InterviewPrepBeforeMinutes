@@ -23,7 +23,7 @@ query HomeScreen { customer(id:"42") { name orders(last:5) { total items { sku }
 <li><strong>Monitoring had to be redone.</strong> Every request is <code>POST /graphql</code> returning 200, so per-endpoint dashboards became meaningless until we tagged metrics with the operation name.</li>
 <li><strong>Error handling is not standard</strong>: a 200 response can be nothing but errors, so alerts had to read the <code>errors</code> array instead of the status code.</li>
 </ul>
-<p><strong>A good way to put it:</strong> "It was the right choice for a mobile client that really needed different data from the web app. I would <em>not</em> bring it in for a single frontend using a simple CRUD service. There, a well-designed REST endpoint solves the over-fetching problem without taking on schema management and query-cost analysis as permanent jobs."</p>`
+<p>You could put it like this: "It was the right choice for a mobile client that really needed different data from the web app. I would <em>not</em> bring it in for a single frontend using a simple CRUD service. There, a well-designed REST endpoint solves the over-fetching problem without taking on schema management and query-cost analysis as permanent jobs."</p>`
 },
 {
   q: "How do you handle authorization at the field level with performance in mind?",
@@ -61,9 +61,9 @@ registry.forTypePair(String.class, Customer.class)
 public List&lt;Order&gt; orders(@AuthenticationPrincipal Jwt jwt) {
     return repo.findByTenantId(jwt.getClaim("tenant"));   // the database enforces it
 }</code></pre>
-<p><strong>The structural point:</strong> GraphQL's flexibility means a client can reach sensitive data by a path you never designed: <code>order → customer → orders → customer → ssn</code>. So permission checks must live <strong>at the field or resolver level</strong>, not only at the entry point. But doing that naively multiplies the cost by the number of results.</p>
-<p><strong>The three techniques, in order of preference:</strong> push filtering into the data source, so rows the user may not see are never loaded. Check permissions once per batch inside the DataLoader. And cache decisions for the length of the request for anything left over.</p>
-<p><strong>The error-shape detail:</strong> when a field is denied, return <code>null</code> with an entry in the <code>errors</code> array, not a message naming the resource, because "not authorised to view order 42" confirms that order 42 exists. And remember that a denied field that <strong>cannot be null</strong> wipes out its whole parent object as the null spreads upwards, so make sensitive fields nullable in the schema.</p>`
+<p>There is a structural point: GraphQL's flexibility means a client can reach sensitive data by a path you never designed: <code>order → customer → orders → customer → ssn</code>. So permission checks must live <strong>at the field or resolver level</strong>, not only at the entry point. But doing that naively multiplies the cost by the number of results.</p>
+<p>In order of preference, the three techniques are to push filtering into the data source, so rows the user may not see are never loaded. Check permissions once per batch inside the DataLoader. And cache decisions for the length of the request for anything left over.</p>
+<p>Get the error shape right: when a field is denied, return <code>null</code> with an entry in the <code>errors</code> array, not a message naming the resource, because "not authorised to view order 42" confirms that order 42 exists. And remember that a denied field that <strong>cannot be null</strong> wipes out its whole parent object as the null spreads upwards, so make sensitive fields nullable in the schema.</p>`
 },
 {
   q: "How do you migrate a GraphQL schema without breaking mobile clients?",
@@ -100,7 +100,7 @@ graphql.field.usage{field="Order.total", client="android", version="4.8.0"} 0
 rover subgraph check acme@prod --schema ./schema.graphqls
 graphql-inspector diff schema-main.graphql schema-pr.graphql</code></pre>
 <p><strong>The enum problem deserves extra attention</strong>, because it catches people out. Adding <code>REFUNDED</code> to <code>OrderStatus</code> only adds to the schema, but it breaks a client whose switch has no default branch: it crashes on a value it does not know. The fix is to say from day one that clients must handle unknown enum values, and to introduce truly new states as a separate nullable field first.</p>
-<p><strong>The safety net for mobile:</strong> a minimum-supported-version check. When an app version is older than a change you have to make, the API returns a "please update" response instead of a broken screen. That gives you a limited compatibility window instead of an endless one.</p>`
+<p>For mobile, add a safety net: a minimum-supported-version check. When an app version is older than a change you have to make, the API returns a "please update" response instead of a broken screen. That gives you a limited compatibility window instead of an endless one.</p>`
 },
 {
   q: "What is the N+1 problem in GraphQL and how is it different from ORM N+1?",
@@ -136,7 +136,7 @@ graphql-inspector diff schema-main.graphql schema-pr.graphql</code></pre>
 <tr><td>Fix</td><td><code>JOIN FETCH</code>, entity graph</td><td>DataLoader batching</td></tr>
 <tr><td>Can amplify across</td><td>One database</td><td>Several downstream <em>services</em></td></tr>
 </table>
-<p><strong>Why the GraphQL version is harder:</strong> with an ORM you can read a method and see the loop. In GraphQL the resolver looks completely harmless: it fetches <em>one</em> customer. Whether it runs once or ten thousand times is decided by a query the client writes, possibly months after you shipped the resolver.</p>
+<p>The GraphQL version is harder, because with an ORM you can read a method and see the loop. In GraphQL the resolver looks completely harmless: it fetches <em>one</em> customer. Whether it runs once or ten thousand times is decided by a query the client writes, possibly months after you shipped the resolver.</p>
 <p><strong>And it adds up:</strong> in a GraphQL gateway over microservices, each of those N calls is an HTTP request to another service, so one client query turns into a flood of requests across all your systems, not just extra database round trips.</p>
 <pre><code>// The fix, plus the test that stops it regressing
 @Test
@@ -145,6 +145,6 @@ void fetchingOrdersWithCustomersIssuesTwoQueries() {
     tester.document("{ orders(first:100) { customer { name } } }").execute();
     SQLStatementCountValidator.assertSelectCount(2);   // fails the build if batching breaks
 }</code></pre>
-<p><strong>The extra defences only GraphQL needs:</strong> query <em>cost</em> analysis and depth limits. Unlike with an ORM, you cannot work out the maximum work by reading your own code. The cost depends on the incoming query, so it must be measured and capped when the request arrives.</p>`
+<p>GraphQL needs extra defences: query <em>cost</em> analysis and depth limits. Unlike with an ORM, you cannot work out the maximum work by reading your own code. The cost depends on the incoming query, so it must be measured and capped when the request arrives.</p>`
 }
 ]);

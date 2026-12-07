@@ -60,7 +60,7 @@ spring.autoconfigure.exclude=org.springframework...DataSourceAutoConfiguration</
 <tr><td><code>application.yml</code></td></tr>
 <tr><td><code>@PropertySource</code>, then defaults in code</td></tr>
 </table>
-<p><strong>A good way to put it:</strong> "Spring Boot is not magic. It is configuration with conditions, checked in a fixed order. Everything it decided is shown in the conditions report, which is where I look first when a bean is not what I expected." That turns it from a list of memorised annotations into a mechanism you can debug.</p>`
+<p>You could put it like this: "Spring Boot is not magic. It is configuration with conditions, checked in a fixed order. Everything it decided is shown in the conditions report, which is where I look first when a bean is not what I expected." That turns it from a list of memorised annotations into a mechanism you can debug.</p>`
 },
 {
   q: "How do you make a Spring Boot service production-ready?",

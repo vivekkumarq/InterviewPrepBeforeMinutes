@@ -50,7 +50,7 @@ if (k1 == k2) { }             // FALSE — both are objects, no unboxing happens
 
 // The rule that avoids all of it:
 // compare objects with equals(), primitives with ==, and never mix.</code></pre>
-<p><strong>The detail worth stating:</strong> when one side is a primitive <code>int</code>, the boxed side is <em>unboxed</em>, and it becomes a comparison of values. When both sides are wrappers, it compares references. That difference is why the bug is so hard to spot in a code review.</p>
+<p>One detail is worth stating: when one side is a primitive <code>int</code>, the boxed side is <em>unboxed</em>, and it becomes a comparison of values. When both sides are wrappers, it compares references. That difference is why the bug is so hard to spot in a code review.</p>
 <p><strong>And the null trap:</strong> <code>Integer i = map.get("missing"); if (i == 1)</code> throws <code>NullPointerException</code>, because unboxing <code>null</code> calls <code>intValue()</code> on it. It is one of the most common NPEs in production Java, and there is no visible method call or field access on that line.</p>`
 },
 {
@@ -94,8 +94,8 @@ String result = sb.toString();
 <tr><td>Speed</td><td>Slow for repeated edits</td><td><strong>Fastest</strong></td><td>Slower: lock overhead</td></tr>
 <tr><td>Use for</td><td>Keys, constants, anything shared</td><td>Building strings in a method</td><td>Almost never: a builder in a local variable is not shared</td></tr>
 </table>
-<p><strong>Two modern details worth adding:</strong> since Java 9, <code>String</code> stores a <code>byte[]</code> plus an encoding flag (compact strings) instead of a <code>char[]</code>, which roughly halves the memory for Latin-1 text. And since Java 15, text blocks (<code>"""</code>) give you multi-line strings, which are still immutable, and still pooled if they are constants.</p>
-<p><strong>The security follow-up:</strong> "then why is a password a <code>char[]</code> and not a <code>String</code>?" Because a String cannot be wiped. It stays in the pool until it is garbage collected, and could show up in a heap dump. A <code>char[]</code> can be overwritten with zeros right after use. That is why <code>JPasswordField.getPassword()</code> returns <code>char[]</code>.</p>`
+<p>Two modern details are worth adding: since Java 9, <code>String</code> stores a <code>byte[]</code> plus an encoding flag (compact strings) instead of a <code>char[]</code>, which roughly halves the memory for Latin-1 text. And since Java 15, text blocks (<code>"""</code>) give you multi-line strings, which are still immutable, and still pooled if they are constants.</p>
+<p>Expect the security follow-up: "then why is a password a <code>char[]</code> and not a <code>String</code>?" Because a String cannot be wiped. It stays in the pool until it is garbage collected, and could show up in a heap dump. A <code>char[]</code> can be overwritten with zeros right after use. That is why <code>JPasswordField.getPassword()</code> returns <code>char[]</code>.</p>`
 },
 {
   q: "What are checked and unchecked exceptions, and how do you design exception handling?",
@@ -202,7 +202,7 @@ void swap(String a, String b) { String t = a; a = b; b = t; }   // does nothing
 // It must go through a shared container instead
 void swap(String[] arr, int i, int j) { String t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
 Collections.swap(list, i, j);</code></pre>
-<p><strong>A good way to put it:</strong> "Java passes references by value. I can change what the object <em>contains</em>, but I cannot change what the caller's variable <em>points to</em>. C++ has real pass-by-reference with <code>&amp;</code>; Java has nothing like it."</p>
-<p><strong>The practical point to raise:</strong> a method that takes a collection and changes it has a hidden side effect on the caller. Either document that clearly, or take a copy with <code>List.copyOf(input)</code> and return a new collection. Copying at API boundaries prevents a whole family of "who changed my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
+<p>You could put it like this: "Java passes references by value. I can change what the object <em>contains</em>, but I cannot change what the caller's variable <em>points to</em>. C++ has real pass-by-reference with <code>&amp;</code>; Java has nothing like it."</p>
+<p>Raise a practical point: a method that takes a collection and changes it has a hidden side effect on the caller. Either document that clearly, or take a copy with <code>List.copyOf(input)</code> and return a new collection. Copying at API boundaries prevents a whole family of "who changed my list?" bugs, and mentioning it turns a trivia answer into a design answer.</p>`
 }
 ]);

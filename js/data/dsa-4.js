@@ -37,7 +37,7 @@ public int lengthOfLongestSubstring(String s) {
     }
     return best;
 }</code></pre>
-<p><strong>The detail interviewers dig into:</strong> <code>Math.max(left, ...)</code>. Without it, on <code>"abba"</code>, when the second <code>'a'</code> is reached, its old position would pull <code>left</code> backwards and the window would contain a duplicate. Being able to name that test case is what separates a memorised solution from an understood one.</p>
+<p>Interviewers dig into one detail: <code>Math.max(left, ...)</code>. Without it, on <code>"abba"</code>, when the second <code>'a'</code> is reached, its old position would pull <code>left</code> backwards and the window would contain a duplicate. Being able to name that test case is what separates a memorised solution from an understood one.</p>
 <table>
 <tr><th>Window type</th><th>Signal in the problem</th><th>Examples</th></tr>
 <tr><td><strong>Fixed size k</strong></td><td>"subarray of size k"</td><td>Max sum of size k; anagrams in a string</td></tr>
@@ -54,7 +54,7 @@ for (int right = 0; right &lt; n; right++) {
     best = Math.max(best, right - left + 1);   // longest
     // for SHORTEST: shrink while VALID and record inside that loop
 }</code></pre>
-<p><strong>When it applies:</strong> a continuous subarray or substring, with a property you can keep up to date as items enter and leave. It turns the obvious O(n²) check of every subarray into O(n), because each pointer only ever moves forward.</p>
+<p>It applies to a continuous subarray or substring, with a property you can keep up to date as items enter and leave. It turns the obvious O(n²) check of every subarray into O(n), because each pointer only ever moves forward.</p>
 <p>For the two-pointer version to work, the property must only move one way: shrinking the window must never make a bad window worse. With negative numbers, "subarray sum ≥ target" loses that property, and you need prefix sums plus a deque or a map instead. Saying this shows you know <em>why</em> the technique works.</p>`
 },
 {
@@ -167,7 +167,7 @@ while (!q.isEmpty()) {
 }
 return order.size() == n ? order : List.of();   // fewer than n -> a cycle exists</code></pre>
 <p>In an <em>undirected</em> graph you do not need three states. A neighbour you have already visited that is not your parent means there is a cycle, so two states plus a parent check is enough. Using the directed algorithm on an undirected graph wrongly reports a cycle on every single edge, which is a favourite trap.</p>
-<p><strong>Where this shows up in real interviews:</strong> course schedule, build dependency order, deadlock detection, and detecting circular imports. They are all the same algorithm with different names.</p>`
+<p>This shows up in real interviews as course schedule, build dependency order, deadlock detection, and detecting circular imports. They are all the same algorithm with different names.</p>`
 },
 {
   q: "How do you find the Kth largest element, and when do you use a heap versus sorting?",
@@ -212,6 +212,6 @@ public int quickSelect(int[] a, int k) {
 <li><em>"K closest points to the origin"</em>: the same, with a max-heap on the squared distance. Do not take the square root: it does not change the order, so it only wastes time.</li>
 <li><em>"Median of a data stream"</em>: two heaps, a max-heap for the lower half and a min-heap for the upper half, kept within one item of each other in size.</li>
 </ul>
-<p><strong>A good way to put it:</strong> "In an interview I would give the heap solution first. It is O(n log k), it is short, and it handles streams. Then I would mention quickselect as the O(n) average alternative, with the warning that its worst case is quadratic unless the pivot is random, and that it changes the input array."</p>`
+<p>You could put it like this: "In an interview I would give the heap solution first. It is O(n log k), it is short, and it handles streams. Then I would mention quickselect as the O(n) average alternative, with the warning that its worst case is quadratic unless the pivot is random, and that it changes the input array."</p>`
 }
 ]);

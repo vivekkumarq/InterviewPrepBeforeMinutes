@@ -11,7 +11,7 @@ registerTopic("spring-boot", [
 <li><strong>Configuration from outside the code</strong>: YAML, properties files and environment variables, with a clear order of priority.</li>
 <li><strong>No XML.</strong></li>
 </ul>
-<blockquote><p><strong>One-line answer:</strong> "Spring gives you the framework; Spring Boot gives you a runnable, configured, production-ready application with almost no boilerplate."</p></blockquote>`
+<blockquote><p>In one line: "Spring gives you the framework; Spring Boot gives you a runnable, configured, production-ready application with almost no boilerplate."</p></blockquote>`
 },
 {
   q: "How does @SpringBootApplication work?",
@@ -21,7 +21,7 @@ registerTopic("spring-boot", [
 @EnableAutoConfiguration   // triggers the auto-configuration machinery
 @ComponentScan             // scans this package and everything below it
 public @interface SpringBootApplication { }</code></pre>
-<p><strong>The consequence people trip over:</strong> <code>@ComponentScan</code> has no base package set, so it uses <em>the package of the annotated class</em>. Put your main class in <code>com.acme.app</code> and a service in <code>com.other</code>, and the service will never be found. Always keep the main class in the root package.</p>
+<p>People trip over the consequence: <code>@ComponentScan</code> has no base package set, so it uses <em>the package of the annotated class</em>. Put your main class in <code>com.acme.app</code> and a service in <code>com.other</code>, and the service will never be found. Always keep the main class in the root package.</p>
 <pre><code>@SpringBootApplication(
     scanBasePackages = "com.acme",
     exclude = DataSourceAutoConfiguration.class)   // opt out of a specific auto-config
@@ -46,7 +46,7 @@ public class Application {
 @ConditionalOnProperty(prefix="spring.datasource", name="url")
 @EnableConfigurationProperties(DataSourceProperties.class)
 public class DataSourceAutoConfiguration { ... }</code></pre>
-<p><strong>Common conditions:</strong> <code>@ConditionalOnClass</code> / <code>OnMissingClass</code>, <code>@ConditionalOnBean</code> / <code>OnMissingBean</code>, <code>@ConditionalOnProperty</code>, <code>@ConditionalOnWebApplication</code>, <code>@ConditionalOnResource</code>, <code>@ConditionalOnExpression</code>.</p>
+<p>Common conditions include <code>@ConditionalOnClass</code> / <code>OnMissingClass</code>, <code>@ConditionalOnBean</code> / <code>OnMissingBean</code>, <code>@ConditionalOnProperty</code>, <code>@ConditionalOnWebApplication</code>, <code>@ConditionalOnResource</code>, <code>@ConditionalOnExpression</code>.</p>
 <p><strong>Debugging it:</strong> run with <code>--debug</code> or set <code>debug=true</code>, and Boot prints the <em>Conditions Evaluation Report</em>: every auto-configuration that matched, and, for each one that did not, the exact condition that failed. That report answers "why is this bean not being created?" in seconds.</p>`
 },
 {
@@ -290,7 +290,7 @@ class OrderIntegrationTest {
 
     @Autowired TestRestTemplate rest;
 }</code></pre>
-<p><strong>Key points:</strong> slice tests start in a fraction of the time. The application context is <em>cached</em> and reused across tests with the same configuration, so needlessly varying <code>@MockitoBean</code> or properties in each test class quietly multiplies your build time. Testcontainers gives you the real database instead of H2, which matters because H2 does not behave like PostgreSQL.</p>`
+<p>The key points: slice tests start in a fraction of the time. The application context is <em>cached</em> and reused across tests with the same configuration, so needlessly varying <code>@MockitoBean</code> or properties in each test class quietly multiplies your build time. Testcontainers gives you the real database instead of H2, which matters because H2 does not behave like PostgreSQL.</p>`
 },
 {
   q: "How do you implement caching in Spring Boot?",
@@ -382,9 +382,9 @@ public class ReportService {
 // WebFlux
 @GetMapping("/{id}") Mono&lt;Order&gt; get(@PathVariable Long id) { return service.find(id); }
 @GetMapping(produces = TEXT_EVENT_STREAM_VALUE) Flux&lt;Event&gt; stream() { ... }</code></pre>
-<p><strong>When WebFlux really wins:</strong> very high numbers of requests at once that mostly wait on I/O, streaming/SSE/WebSocket workloads, and API gateways that call many services for each request.</p>
-<p><strong>The honest view today:</strong> with <strong>virtual threads in Java 21</strong>, plain MVC gets much of WebFlux's ability to scale, while keeping blocking, step-by-step code that is easy to debug. For a typical create/read/update/delete microservice, MVC + virtual threads is now the practical default, and WebFlux is kept for real streaming needs. Saying this shows you are up to date, not repeating advice from 2019.</p>
-<p><strong>The golden rule:</strong> one blocking call anywhere in a WebFlux chain blocks an event-loop thread and destroys throughput. If you cannot make the whole stack reactive, do not go reactive.</p>`
+<p>WebFlux really wins with very high numbers of requests at once that mostly wait on I/O, streaming/SSE/WebSocket workloads, and API gateways that call many services for each request.</p>
+<p>Honestly, today with <strong>virtual threads in Java 21</strong>, plain MVC gets much of WebFlux's ability to scale, while keeping blocking, step-by-step code that is easy to debug. For a typical create/read/update/delete microservice, MVC + virtual threads is now the practical default, and WebFlux is kept for real streaming needs. Saying this shows you are up to date, not repeating advice from 2019.</p>
+<p>The golden rule is that one blocking call anywhere in a WebFlux chain blocks an event-loop thread and destroys throughput. If you cannot make the whole stack reactive, do not go reactive.</p>`
 },
 {
   q: "How do you make a Spring Boot application start faster and use less memory?",
@@ -418,7 +418,7 @@ com.acme.payments
 
 com.acme.common                   // shared config, error handling, security
 └── config/</code></pre>
-<p><strong>Why:</strong> a change to "orders" touches one package instead of five. Package-private visibility can then make sure <code>OrderRepository</code> cannot be reached from <code>payments</code>. That is real encapsulation, which packaging by layer (<code>controller/</code>, <code>service/</code>, <code>repository/</code>) makes impossible, because everything has to be public.</p>
+<p>The reason is that a change to "orders" touches one package instead of five. Package-private visibility can then make sure <code>OrderRepository</code> cannot be reached from <code>payments</code>. That is real encapsulation, which packaging by layer (<code>controller/</code>, <code>service/</code>, <code>repository/</code>) makes impossible, because everything has to be public.</p>
 <p>For bigger systems, mention <strong>hexagonal/clean architecture</strong>: a <code>domain</code> with no framework code at the centre, <code>application</code> use cases around it, and <code>adapters</code> (web, persistence, messaging) at the edge, with dependencies pointing inwards. Then be honest about the trade-off: it is worth it for complex domains and overkill for a simple create/read/update/delete service. And mention <strong>ArchUnit</strong> for enforcing the rules in a test instead of in code review.</p>`
 },
 {
@@ -435,7 +435,7 @@ public Page&lt;OrderDto&gt; list(
 // Repository
 Page&lt;Order&gt; findByStatus(String status, Pageable pageable);</code></pre>
 <p><code>Page</code> runs a second <code>count</code> query to report <code>totalElements</code> and <code>totalPages</code>. If you do not need the total, return <code>Slice</code> instead. It just fetches one extra row to find out whether there is a next page, which avoids the expensive count on large tables.</p>
-<p><strong>An advanced point worth raising:</strong> offset pagination gets much worse the deeper you go. <code>OFFSET 100000</code> makes the database scan and throw away 100,000 rows, and rows shift under the user as data changes. For large or constantly changing data, use <strong>keyset (cursor) pagination</strong>:</p>
+<p>An advanced point is worth raising: offset pagination gets much worse the deeper you go. <code>OFFSET 100000</code> makes the database scan and throw away 100,000 rows, and rows shift under the user as data changes. For large or constantly changing data, use <strong>keyset (cursor) pagination</strong>:</p>
 <pre><code>-- stable and O(log n) regardless of depth
 SELECT * FROM orders
 WHERE (created_at, id) &lt; (:lastCreatedAt, :lastId)

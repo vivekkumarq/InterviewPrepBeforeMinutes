@@ -55,7 +55,7 @@ input CreateOrderInput {           # 'input' types are for arguments only
 interface Node { id: ID! }
 union SearchResult = Order | Customer | Product
 scalar DateTime                    # custom scalar</code></pre>
-<p><strong>Points worth making:</strong> <code>Query</code>, <code>Mutation</code> and <code>Subscription</code> are the three root types. Input types are kept separate from output types (they cannot contain interfaces or unions). And <code>[Order!]!</code> versus <code>[Order]</code> matters: whether something can be null is part of the contract, and it drives the code generated for clients.</p>`
+<p>A few points worth making: <code>Query</code>, <code>Mutation</code> and <code>Subscription</code> are the three root types. Input types are kept separate from output types (they cannot contain interfaces or unions). And <code>[Order!]!</code> versus <code>[Order]</code> matters: whether something can be null is part of the contract, and it drives the code generated for clients.</p>`
 },
 {
   q: "How do queries, mutations and subscriptions differ?",
@@ -101,7 +101,7 @@ public class OrderGraphQLController {
         return orderEventPublisher.streamFor(orderId);
     }
 }</code></pre>
-<p><strong>The order things happen in:</strong> parse, then check against the schema, then run the tree (level by level, with sibling fields in parallel), then put the response together. Every field has a default resolver: if you do not register one, it reads the property with the same name from the parent object, which is why simple scalar fields need no code.</p>
+<p>Things happen in this order: parse, then check against the schema, then run the tree (level by level, with sibling fields in parallel), then put the response together. Every field has a default resolver: if you do not register one, it reads the property with the same name from the parent object, which is why simple scalar fields need no code.</p>
 <p><strong>The performance consequence</strong> is the whole reason the next question exists: a nested field's resolver is called <em>once for every parent object</em>, so a list of 100 orders calls <code>Order.customer</code> 100 times.</p>`
 },
 {
@@ -164,7 +164,7 @@ public CompletableFuture&lt;Customer&gt; customer(Order order, DataLoader&lt;Str
     "extensions": { "code": "DOWNSTREAM_UNAVAILABLE", "traceId": "b7d3f1" }
   }]
 }</code></pre>
-<p><strong>How nulls spread matters:</strong> if the resolver for a field that cannot be null (<code>Customer!</code>) fails, the null moves <em>up</em> to the nearest parent that is allowed to be null, which could wipe out the whole <code>order</code>. So deciding what can be null in the schema is about how errors behave, not just about types.</p>
+<p>How nulls spread matters: if the resolver for a field that cannot be null (<code>Customer!</code>) fails, the null moves <em>up</em> to the nearest parent that is allowed to be null, which could wipe out the whole <code>order</code>. So deciding what can be null in the schema is about how errors behave, not just about types.</p>
 <pre><code>@Component
 public class GraphQLExceptionResolver extends DataFetcherExceptionResolverAdapter {
     @Override
@@ -179,7 +179,7 @@ public class GraphQLExceptionResolver extends DataFetcherExceptionResolverAdapte
         return null;   // fall through to the default handler
     }
 }</code></pre>
-<p><strong>An advanced pattern worth mentioning:</strong> model <em>expected</em> business failures as part of the schema, using union or result types, and keep the <code>errors</code> array for things that really are exceptional:</p>
+<p>An advanced pattern is worth mentioning: model <em>expected</em> business failures as part of the schema, using union or result types, and keep the <code>errors</code> array for things that really are exceptional:</p>
 <pre><code>union CreateOrderResult = Order | InsufficientStockError | PaymentDeclinedError</code></pre>
 <p>That makes failure handling type-safe and forces clients to deal with it, instead of reading error strings.</p>`
 },
@@ -228,7 +228,7 @@ Instrumentation depthInstrumentation() {
   total: Float! @deprecated(reason: "Use totalAmount, which carries currency")
   totalAmount: Money!
 }</code></pre>
-<p><strong>The process that makes this work in practice:</strong> deprecate instead of deleting. Measure <strong>how often each field is used</strong>, so you know exactly which clients still ask for the deprecated field. Only remove it when usage reaches zero. And run schema-diff checks in CI (Apollo Rover, GraphQL Inspector), so a breaking change fails the build.</p>
+<p>In practice, the process is simple: deprecate instead of deleting. Measure <strong>how often each field is used</strong>, so you know exactly which clients still ask for the deprecated field. Only remove it when usage reaches zero. And run schema-diff checks in CI (Apollo Rover, GraphQL Inspector), so a breaking change fails the build.</p>
 <p>Also worth naming for large organisations: <strong>schema federation</strong> (Apollo Federation), where each team owns a subgraph and a gateway combines them into one supergraph. That is the microservices answer to "who owns the schema?"</p>`
 },
 {
@@ -260,8 +260,8 @@ type Query {
     pageInfo { hasNextPage endCursor }
   }
 }</code></pre>
-<p><strong>Why edges and cursors instead of page numbers:</strong> cursors are based on the sort keys, so they stay O(log n) however far you page, and they stay stable when rows are added or removed while you are paging. The <code>edge</code> wrapper exists so you can attach information about the <em>relationship</em> (a <code>role</code> on a membership edge, for example), not just about the node.</p>
-<p><strong>Practical notes:</strong> make <code>totalCount</code> optional and only work it out when asked, because it forces an extra count query on every page. Set a maximum for <code>first</code>. And make cursors opaque (base64 of the sort keys), so you can change how they work without breaking clients.</p>`
+<p>Why edges and cursors instead of page numbers? Because cursors are based on the sort keys, so they stay O(log n) however far you page, and they stay stable when rows are added or removed while you are paging. The <code>edge</code> wrapper exists so you can attach information about the <em>relationship</em> (a <code>role</code> on a membership edge, for example), not just about the node.</p>
+<p>A few practical notes: make <code>totalCount</code> optional and only work it out when asked, because it forces an extra count query on every page. Set a maximum for <code>first</code>. And make cursors opaque (base64 of the sort keys), so you can change how they work without breaking clients.</p>`
 },
 {
   q: "What are fragments, variables and directives?",
@@ -403,6 +403,6 @@ public class TracingInstrumentation extends SimpleInstrumentation {
 <li><strong>Error handling is less standard</strong> than HTTP status codes, and every team makes up its own convention.</li>
 <li><strong>It moves complexity around, it does not remove it.</strong> The joining and shaping the client used to do now happens in your resolvers, against your database.</li>
 </ul>
-<blockquote><p><strong>Why this answer scores well:</strong> anyone can list GraphQL's benefits from its homepage. Being able to explain when <em>not</em> to use it shows you have run it in production, not just built a prototype with it.</p></blockquote>`
+<blockquote><p>This answer scores well because anyone can list GraphQL's benefits from its homepage. Being able to explain when <em>not</em> to use it shows you have run it in production, not just built a prototype with it.</p></blockquote>`
 }
 ]);
