@@ -134,7 +134,7 @@ class Bus&lt;E&gt; {
 const bus = new Bus&lt;Events&gt;();
 bus.on('order:created', p =&gt; p.total);      // p is fully typed
 bus.emit('user:login', { total: 5 });       // ✗ wrong payload, caught at compile time</code></pre>
-<p><strong>A good way to put it:</strong> "Programming with types is powerful, but it costs compile time and readability. I use it for library code and shared utilities, where it prevents whole kinds of bugs. In application code I keep types simple. A clever conditional type that nobody on the team can read is a problem, not an asset."</p>`
+<p>You could put it like this: "Programming with types is powerful, but it costs compile time and readability. I use it for library code and shared utilities, where it prevents whole kinds of bugs. In application code I keep types simple. A clever conditional type that nobody on the team can read is a problem, not an asset."</p>`
 },
 {
   q: "What is the difference between an interface and a type alias, and when do you use each?",
@@ -173,7 +173,7 @@ interface B extends A { x: number }     // ✗ Error, caught immediately
 type C = { x: string } &amp; { x: number };
 type X = C['x'];                        // never — silently, no error at the declaration
 // You only find out when a value fails to be assignable, far from the cause.</code></pre>
-<p><strong>A bonus point that impresses:</strong> "Interfaces are worked out lazily, so they can refer to themselves without extra effort, and the compiler caches them better. On very large codebases, using interfaces for object shapes makes type checking measurably faster. That is TypeScript's own written advice."</p>`
+<p>A bonus point that impresses: "Interfaces are worked out lazily, so they can refer to themselves without extra effort, and the compiler caches them better. On very large codebases, using interfaces for object shapes makes type checking measurably faster. That is TypeScript's own written advice."</p>`
 },
 {
   q: "How do you type an API response safely, and why is a type assertion not enough?",

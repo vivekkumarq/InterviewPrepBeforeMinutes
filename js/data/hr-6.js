@@ -138,7 +138,7 @@ RESULT     "Rolled back in about twelve minutes, so roughly thirty minutes
             for that endpoint. It would have failed in CI, and it has
             caught two more N+1s since."</code></pre>
 <p><strong>The last sentence is the whole answer.</strong> Fixing the bug is expected. Adding the thing that stops that whole kind of bug from shipping again is what gets remembered, and "it has caught two more since" is proof, not just a claim.</p>
-<p><strong>Avoid:</strong> blaming a teammate or saying "the requirements changed", claiming you found it straight away, and an incident with no lasting fix, which sounds like "this will happen again".</p>`
+<p>Avoid blaming a teammate or saying "the requirements changed", claiming you found it straight away, and an incident with no lasting fix, which sounds like "this will happen again".</p>`
 },
 {
   q: "Why are you leaving? And why this company?",

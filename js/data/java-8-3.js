@@ -33,7 +33,7 @@ static String describe(Object o) {
     };
 }</code></pre>
 <p><strong>Why <code>sealed</code> plus pattern matching is the key combination:</strong> the compiler knows every possible subtype, so it can check that the switch <strong>covers every case</strong>. Adding a fourth <code>Shape</code> breaks the build in every switch that does not handle it. That turns "someone forgot a case" from a runtime bug into a compile error. Without <code>sealed</code>, you need a <code>default</code> branch, which quietly swallows new cases.</p>
-<p><strong>The design trade-off worth mentioning:</strong> classic OOP would put <code>area()</code> on each shape as a polymorphic method. Pattern matching is better when the <em>operations</em> change more often than the types (you keep adding new things to do with shapes). Polymorphism is better when the <em>types</em> change more often. This is called the expression problem, and naming the trade-off, instead of declaring one style better, is what makes the answer stand out.</p>
+<p>There is a design trade-off worth mentioning: classic OOP would put <code>area()</code> on each shape as a polymorphic method. Pattern matching is better when the <em>operations</em> change more often than the types (you keep adding new things to do with shapes). Polymorphism is better when the <em>types</em> change more often. This is called the expression problem, and naming the trade-off, instead of declaring one style better, is what makes the answer stand out.</p>
 <p>Also note <code>case null</code>: before, a switch on a null value always threw <code>NullPointerException</code>. Now null can be handled directly, which removes a common guard check.</p>`
 },
 {
@@ -75,7 +75,7 @@ opt.orElse(expensiveDefault());            // use orElseGet(this::expensiveDefau
 
 // ✘ Optional&lt;List&lt;T&gt;&gt; — return an empty list instead
 // ✘ opt.isPresent() ? opt.get() : other   — that IS the null check you removed</code></pre>
-<p><strong>The rule that ties it together:</strong> <code>Optional</code> was designed as a <em>return type</em>, to make "may be missing" clear in an API. Used as a field, a parameter or a wrapper around a collection, it adds extra objects and extra code without that benefit. Brian Goetz, who designed it, said exactly that, which is a useful thing to be able to quote.</p>`
+<p>One rule ties it together: <code>Optional</code> was designed as a <em>return type</em>, to make "may be missing" clear in an API. Used as a field, a parameter or a wrapper around a collection, it adds extra objects and extra code without that benefit. Brian Goetz, who designed it, said exactly that, which is a useful thing to be able to quote.</p>`
 },
 {
   q: "What are the Java 9+ collection and stream API additions worth knowing?",
@@ -149,8 +149,8 @@ try {
 public long parallelSum(Blackhole bh) {
     return data.parallelStream().mapToLong(this::compute).sum();
 }</code></pre>
-<p><strong>How to decide (the NQ model):</strong> parallelism pays off when <em>N</em> (the number of items) × <em>Q</em> (the cost per item) is large. A rough rule is 10,000+ items with real work on each. Below that, the cost of splitting, scheduling and merging is bigger than the gain.</p>
-<p><strong>What quietly ruins it:</strong> a source that splits badly (<code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>). Any blocking I/O in the lambda, which starves the shared common pool and every other parallel stream in the JVM. Stateful operations like <code>sorted()</code> and <code>distinct()</code>, which have to hold everything. And running inside a web server, where each request already has its own thread.</p>
+<p>To decide, use the NQ model: parallelism pays off when <em>N</em> (the number of items) × <em>Q</em> (the cost per item) is large. A rough rule is 10,000+ items with real work on each. Below that, the cost of splitting, scheduling and merging is bigger than the gain.</p>
+<p>A few things quietly ruin it: a source that splits badly (<code>LinkedList</code>, <code>Stream.iterate</code>, <code>BufferedReader.lines()</code>). Any blocking I/O in the lambda, which starves the shared common pool and every other parallel stream in the JVM. Stateful operations like <code>sorted()</code> and <code>distinct()</code>, which have to hold everything. And running inside a web server, where each request already has its own thread.</p>
 <p><strong>Something like:</strong> "I use sequential by default and only go parallel after a JMH benchmark on realistic data shows a gain. In a web service I almost never use parallel streams, because the server already runs requests in parallel, and adding parallelism inside each request usually lowers total throughput."</p>`
 }
 ]);

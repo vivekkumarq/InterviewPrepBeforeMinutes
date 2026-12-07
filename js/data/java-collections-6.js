@@ -163,7 +163,7 @@ String d = desk.remove(asha);
 asha.email = "asha.k@corp.com";
 desk.put(asha, d);</code></pre>
 <p><strong>Part of the reason String, Integer and the other wrappers cannot be changed</strong> is exactly this. They are the most common map keys in Java, and a key that can change under the map is a key that can quietly disappear.</p>
-<p><strong>The JPA version of this bug:</strong> an entity whose <code>hashCode</code> uses its generated <code>id</code>. Put a new, unsaved entity in a <code>HashSet</code> (its id is null), save it (its id becomes 42), and the set can no longer find it. The usual fix is to base equals/hashCode on a natural business key, or to return the same constant hash code for every entity.</p>`
+<p>JPA has its own version of this bug: an entity whose <code>hashCode</code> uses its generated <code>id</code>. Put a new, unsaved entity in a <code>HashSet</code> (its id is null), save it (its id becomes 42), and the set can no longer find it. The usual fix is to base equals/hashCode on a natural business key, or to return the same constant hash code for every entity.</p>`
 },
 {
   q: "Count word frequencies three ways: merge, compute and groupingBy. Which do you use when?",
@@ -222,6 +222,6 @@ Arrays.stream(text.toLowerCase().split("[^a-z]+"))
 ConcurrentHashMap&lt;String, Long&gt; shared = new ConcurrentHashMap&lt;&gt;();
 shared.merge(word, 1L, Long::sum);    // atomic per key on ConcurrentHashMap.
                                       // counts.put(w, counts.get(w) + 1) is NOT.</code></pre>
-<p><strong>A good way to put it:</strong> "<code>merge</code> for counters, <code>computeIfAbsent</code> for maps of lists, and <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code>, the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe just by changing the map type."</p>`
+<p>You could put it like this: "<code>merge</code> for counters, <code>computeIfAbsent</code> for maps of lists, and <code>groupingBy</code> when it is already a stream. On a <code>ConcurrentHashMap</code>, the same <code>merge</code> call is atomic, so the single-threaded version becomes thread-safe just by changing the map type."</p>`
 }
 ]);

@@ -119,7 +119,7 @@ docker run --tmpfs /tmp:size=64m               alpine       # RAM only
 docker volume ls
 docker volume inspect pgdata
 docker volume prune          # deletes every volume no container references — careful</code></pre>
-<p><strong>The core fact:</strong> a container's writable layer is deleted together with the container. Anything written outside a volume is gone the moment you run <code>docker rm</code>, and, less obviously, gone on every redeploy, because deploying a new image means a new container.</p>
+<p>The core fact is that a container's writable layer is deleted together with the container. Anything written outside a volume is gone the moment you run <code>docker rm</code>, and, less obviously, gone on every redeploy, because deploying a new image means a new container.</p>
 <pre><code># Backing up a volume without stopping to think about where it lives
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar czf /backup/pgdata-$(date +%F).tar.gz -C /data .
@@ -127,7 +127,7 @@ docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
 # Restore
 docker run --rm -v pgdata:/data -v "$PWD:/backup" alpine \\
   tar xzf /backup/pgdata-2026-09-08.tar.gz -C /data</code></pre>
-<p><strong>Worth adding:</strong> in Kubernetes the same difference shows up as <code>emptyDir</code> (memory or node disk, gone when the pod goes) versus a <code>PersistentVolumeClaim</code> (survives the pod moving to another machine). And the honest production answer is that databases usually live outside the container platform completely (a managed RDS or Cloud SQL), because managing storage for containers is a problem you rarely want to own.</p>`
+<p>It is worth adding that in Kubernetes the same difference shows up as <code>emptyDir</code> (memory or node disk, gone when the pod goes) versus a <code>PersistentVolumeClaim</code> (survives the pod moving to another machine). And the honest production answer is that databases usually live outside the container platform completely (a managed RDS or Cloud SQL), because managing storage for containers is a problem you rarely want to own.</p>`
 },
 {
   q: "How do you debug a container that keeps crashing or exits immediately?",
@@ -166,7 +166,7 @@ docker top &lt;c&gt;</code></pre>
 <tr><td><strong>137</strong></td><td>SIGKILL (128+9)</td><td><strong>OOM-killed</strong>: check <code>.State.OOMKilled</code> and raise the memory limit</td></tr>
 <tr><td>143</td><td>SIGTERM (128+15)</td><td>Normal stop, or a healthcheck/orchestrator killed it</td></tr>
 </table>
-<p><strong>The two Java-specific ones worth naming:</strong> exit 137 on a JVM almost always means the heap was sized from the <em>host's</em> memory instead of the container's limit. Fix it with <code>-XX:MaxRAMPercentage=75</code> instead of a fixed <code>-Xmx</code>. And a container that exits with 0 straight away is usually running its process in the background. Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
+<p>Two Java-specific ones are worth naming: exit 137 on a JVM almost always means the heap was sized from the <em>host's</em> memory instead of the container's limit. Fix it with <code>-XX:MaxRAMPercentage=75</code> instead of a fixed <code>-Xmx</code>. And a container that exits with 0 straight away is usually running its process in the background. Docker lives and dies with PID 1, so the process must stay in the foreground.</p>
 <p><strong>Signal handling:</strong> use the exec form <code>ENTRYPOINT ["java","-jar","app.jar"]</code>. The shell form makes <code>/bin/sh</code> PID 1, which does not pass on SIGTERM, so your app never gets to shut down gracefully. Instead, it is killed after the 10-second grace period.</p>`
 },
 {
@@ -202,6 +202,6 @@ docker run \\
 <pre><code># A leaked secret stays in history even if a later layer deletes it
 docker history --no-trunc myimage:tag
 docker save myimage:tag | tar -x   # anyone can unpack every layer</code></pre>
-<p><strong>You could say:</strong> "Containers keep processes apart, but they are not a security wall, because they share the host's kernel. So I use several layers of defence: a small image that does not run as root, dropped capabilities, a read-only file system, scanning in CI, and secrets supplied at runtime from a vault instead of built in. For code I really cannot trust, you need gVisor, Kata or a separate pool of machines, because namespaces alone are not enough."</p>`
+<p>You could say: "Containers keep processes apart, but they are not a security wall, because they share the host's kernel. So I use several layers of defence: a small image that does not run as root, dropped capabilities, a read-only file system, scanning in CI, and secrets supplied at runtime from a vault instead of built in. For code I really cannot trust, you need gVisor, Kata or a separate pool of machines, because namespaces alone are not enough."</p>`
 }
 ]);

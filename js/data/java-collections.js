@@ -45,7 +45,7 @@ registerTopic("java-collections", [
 <tr><td>Memory per element</td><td>Just the reference</td><td>Node object + 2 pointers (~3× overhead)</td></tr>
 <tr><td>Cache locality</td><td>Excellent (contiguous)</td><td>Poor (pointer chasing)</td></tr>
 </table>
-<p><strong>The honest answer:</strong> almost never. Even for adding at the front, <code>ArrayDeque</code> beats <code>LinkedList</code>, because it uses the CPU cache well and does not create an object for every node. <code>LinkedList</code>'s only real use is when you already hold a <code>ListIterator</code> at the right spot and are doing lots of inserts and removals there. Even then, measure.</p>
+<p>Honestly, almost never. Even for adding at the front, <code>ArrayDeque</code> beats <code>LinkedList</code>, because it uses the CPU cache well and does not create an object for every node. <code>LinkedList</code>'s only real use is when you already hold a <code>ListIterator</code> at the right spot and are doing lots of inserts and removals there. Even then, measure.</p>
 <p>A growth detail worth knowing: <code>ArrayList</code> grows by <strong>1.5×</strong> (<code>oldCapacity + (oldCapacity &gt;&gt; 1)</code>), copying with <code>Arrays.copyOf</code>. If you know how many items there will be, set the size up front with <code>new ArrayList&lt;&gt;(expectedSize)</code>.</p>`
 },
 {
@@ -93,7 +93,7 @@ map.put(key, "value");
 key.add("b");                    // hashCode changed!
 System.out.println(map.get(key));  // null — but it IS in the map
 System.out.println(map.size());    // 1</code></pre>
-<p><strong>The rule:</strong> hash map keys must not change, or at least the fields used by <code>hashCode</code>/<code>equals</code> must never change. That is why <code>String</code>, boxed primitives and records make good keys.</p>`
+<p>The rule is that hash map keys must not change, or at least the fields used by <code>hashCode</code>/<code>equals</code> must never change. That is why <code>String</code>, boxed primitives and records make good keys.</p>`
 },
 {
   q: "HashMap vs Hashtable vs ConcurrentHashMap",
@@ -199,7 +199,7 @@ if (!map.containsKey(k)) map.put(k, expensive());
 // CORRECT — atomic
 map.computeIfAbsent(k, key -&gt; expensive());
 map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
-<blockquote><p><strong>A warning:</strong> the function you pass to <code>computeIfAbsent</code> runs while the bucket lock is held. Do not do I/O, call another map operation, or block inside it. That causes real deadlocks in production.</p></blockquote>`
+<blockquote><p>A warning: the function you pass to <code>computeIfAbsent</code> runs while the bucket lock is held. Do not do I/O, call another map operation, or block inside it. That causes real deadlocks in production.</p></blockquote>`
 },
 {
   q: "What is CopyOnWriteArrayList and when is it the right choice?",
@@ -210,7 +210,7 @@ map.merge(word, 1, Integer::sum);   // atomic word count</code></pre>
 <li><strong>Writes:</strong> an O(n) copy, which is painful if it happens often.</li>
 <li><strong>Iterators:</strong> a snapshot of the array from when the iterator was created. They never throw <code>ConcurrentModificationException</code>, never see later writes, and do not support <code>iterator.remove()</code>.</li>
 </ul>
-<p><strong>A good fit when:</strong> a small collection that rarely changes is read constantly by many threads, like event listener lists, configuration or route tables, feature-flag lists, and cached allow-lists. <strong>A bad fit when:</strong> the list is large, or writes are more than occasional.</p>
+<p>It is a good fit when a small collection that rarely changes is read constantly by many threads, like event listener lists, configuration or route tables, feature-flag lists, and cached allow-lists. <strong>A bad fit when:</strong> the list is large, or writes are more than occasional.</p>
 <p><code>CopyOnWriteArraySet</code> is the same idea for sets.</p>`
 },
 {
@@ -392,7 +392,7 @@ rates.descendingMap();</code></pre>
   level: "advanced", tags: ["streams", "internals"],
   a: `<p><code>Spliterator</code> ("splittable iterator", Java 8) is the source behind streams. As well as <code>tryAdvance</code> (one item at a time), it offers <code>trySplit()</code>, which hands back a second Spliterator for part of the data, so the fork/join pool can work on the halves in parallel.</p>
 <p>It also reports <strong>characteristics</strong> (<code>SIZED</code>, <code>ORDERED</code>, <code>DISTINCT</code>, <code>SORTED</code>, <code>IMMUTABLE</code>, <code>NONNULL</code>, <code>CONCURRENT</code>) that the stream pipeline uses to speed things up, for example skipping a <code>distinct()</code> on a source that is already <code>DISTINCT</code>, or making the output array exactly the right size.</p>
-<p><strong>Why it matters in practice:</strong> how well a source splits decides how much faster parallel gets. <code>ArrayList</code> and arrays split perfectly in half (O(1), SIZED). <code>LinkedList</code> and <code>Stream.iterate</code> split badly or not at all, so <code>.parallelStream()</code> on them is usually slower than sequential. That is the answer to "why did my parallel stream get slower?"</p>`
+<p>It matters in practice because how well a source splits decides how much faster parallel gets. <code>ArrayList</code> and arrays split perfectly in half (O(1), SIZED). <code>LinkedList</code> and <code>Stream.iterate</code> split badly or not at all, so <code>.parallelStream()</code> on them is usually slower than sequential. That is the answer to "why did my parallel stream get slower?"</p>`
 },
 {
   q: "You need to count word frequencies in a 10 GB file. Which collections and approach?",

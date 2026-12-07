@@ -66,8 +66,8 @@ async function processLargeList(items) {
 }
 // setTimeout, not a promise — only a macrotask boundary lets the browser paint.
 // Modern alternative: await scheduler.yield()</code></pre>
-<p><strong>Why this matters beyond trivia:</strong> "JavaScript runs on one thread, so a long function blocks drawing the page, handling input and everything else. The event loop is what lets JavaScript wait on I/O without threads. Knowing that microtasks run <em>before</em> the next paint explains why promise chains feel instant, and why one that never ends freezes the tab."</p>
-<p><strong>The Node.js extra, if asked:</strong> Node's loop has phases: timers, pending callbacks, poll, check (<code>setImmediate</code>) and close. <code>process.nextTick</code> runs before <em>all</em> promise microtasks. So whether <code>setTimeout(fn, 0)</code> or <code>setImmediate(fn)</code> runs first is unpredictable at the top level, but inside an I/O callback <code>setImmediate</code> always wins.</p>`
+<p>This matters beyond trivia: "JavaScript runs on one thread, so a long function blocks drawing the page, handling input and everything else. The event loop is what lets JavaScript wait on I/O without threads. Knowing that microtasks run <em>before</em> the next paint explains why promise chains feel instant, and why one that never ends freezes the tab."</p>
+<p>If asked about Node.js: Node's loop has phases: timers, pending callbacks, poll, check (<code>setImmediate</code>) and close. <code>process.nextTick</code> runs before <em>all</em> promise microtasks. So whether <code>setTimeout(fn, 0)</code> or <code>setImmediate(fn)</code> runs first is unpredictable at the top level, but inside an I/O callback <code>setImmediate</code> always wins.</p>`
 },
 {
   q: "Explain closures, this binding, and prototypal inheritance",
@@ -157,6 +157,6 @@ d.hasOwnProperty('name');                                 // true  — own prope
 <tr><td>Debounce and throttle</td><td>The timer id lives in the closure</td></tr>
 <tr><td>React hooks</td><td>Every hook is a closure over the component's render, which is exactly why stale-closure bugs happen</td></tr>
 </table>
-<p><strong>A memory-leak warning worth adding:</strong> a closure keeps its <em>whole</em> surrounding scope alive, not just the variables it uses. A callback that uses one field of a huge object can keep the entire object in memory, which is a real cause of leaks in event listeners that live a long time.</p>`
+<p>Add a memory-leak warning: a closure keeps its <em>whole</em> surrounding scope alive, not just the variables it uses. A callback that uses one field of a huge object can keep the entire object in memory, which is a real cause of leaks in event listeners that live a long time.</p>`
 }
 ]);

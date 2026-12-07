@@ -226,6 +226,6 @@ plus2.compose(times3).apply(1);   // (1 * 3) + 2 = 5    that first, then this</c
 </table>
 <pre><code>// Predicate.not reads well with method references (Java 11+)
 lines.stream().filter(Predicate.not(String::isBlank)).toList();</code></pre>
-<p><strong>Why an interviewer asks this:</strong> it separates people who use lambdas as shorter anonymous classes from people who treat behaviour as data. The rule list above is the Strategy pattern without any classes at all, and it is how validation libraries and Spring's own condition matching are built.</p>`
+<p>An interviewer asks this because it separates people who use lambdas as shorter anonymous classes from people who treat behaviour as data. The rule list above is the Strategy pattern without any classes at all, and it is how validation libraries and Spring's own condition matching are built.</p>`
 }
 ]);

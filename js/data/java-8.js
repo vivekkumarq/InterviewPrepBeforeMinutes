@@ -31,7 +31,7 @@ interface Validator&lt;T&gt; {
 Validator&lt;String&gt; notBlank = s -&gt; s != null &amp;&amp; !s.isBlank();
 Validator&lt;String&gt; maxLen   = s -&gt; s.length() &lt;= 50;
 Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
-<p><strong>An important detail:</strong> a lambda is <em>not</em> an anonymous inner class. It compiles to an <code>invokedynamic</code> instruction, which <code>LambdaMetafactory</code> links up the first time it runs. There is no extra <code>.class</code> file for each lambda, and <code>this</code> inside a lambda means the <em>surrounding</em> object, not the lambda itself.</p>
+<p>One detail is important: a lambda is <em>not</em> an anonymous inner class. It compiles to an <code>invokedynamic</code> instruction, which <code>LambdaMetafactory</code> links up the first time it runs. There is no extra <code>.class</code> file for each lambda, and <code>this</code> inside a lambda means the <em>surrounding</em> object, not the lambda itself.</p>
 <p><code>public abstract</code> methods that re-declare <code>Object</code> methods (like <code>equals</code>) do not count towards the one-method rule. That is how <code>Comparator</code> stays a functional interface.</p>`
 },
 {
@@ -62,7 +62,7 @@ Validator&lt;String&gt; rule = notBlank.and(maxLen);</code></pre>
 <tr><td>Mutation</td><td>Add/remove allowed</td><td>Source must not be modified during the pipeline</td></tr>
 <tr><td>Iteration</td><td>External (you write the loop)</td><td>Internal (the library loops)</td></tr>
 </table>
-<p><strong>The parts of a pipeline:</strong> a source, then zero or more <em>intermediate</em> operations (lazy, and they return a Stream), then one <em>terminal</em> operation (which starts the work).</p>
+<p>A pipeline has three parts: a source, then zero or more <em>intermediate</em> operations (lazy, and they return a Stream), then one <em>terminal</em> operation (which starts the work).</p>
 <pre><code>List&lt;String&gt; names = employees.stream()          // source
     .filter(e -&gt; e.salary().compareTo(LIMIT) &gt; 0) // intermediate — lazy
     .map(Employee::name)                          // intermediate — lazy
@@ -139,7 +139,7 @@ Map&lt;String, BigDecimal&gt; totals = orders.stream()
 
 // summary statistics in one pass
 IntSummaryStatistics stats = emps.stream().mapToInt(Employee::age).summaryStatistics();</code></pre>
-<p><strong>Two facts they check:</strong> <code>toMap</code> throws on duplicate keys unless you pass a merge function. And it returns a <code>HashMap</code>, so any order you carefully built earlier is lost. Pass <code>LinkedHashMap::new</code> as the fourth argument to keep it.</p>`
+<p>They check two facts: <code>toMap</code> throws on duplicate keys unless you pass a merge function. And it returns a <code>HashMap</code>, so any order you carefully built earlier is lost. Pass <code>LinkedHashMap::new</code> as the fourth argument to keep it.</p>`
 },
 {
   q: "What is Optional and how should it be used properly?",
@@ -309,7 +309,7 @@ new Random().ints(10, 0, 100);</code></pre>
 {
   q: "What are default and static methods on interfaces, and why were they added?",
   level: "beginner", tags: ["interfaces"],
-  a: `<p><strong>Why:</strong> backward compatibility. Java 8 needed to add <code>stream()</code>, <code>forEach()</code> and <code>removeIf()</code> to <code>Collection</code>. Adding an abstract method would have broken every implementation ever written. A <code>default</code> method comes with a body, so existing classes keep compiling.</p>
+  a: `<p>The reason is backward compatibility. Java 8 needed to add <code>stream()</code>, <code>forEach()</code> and <code>removeIf()</code> to <code>Collection</code>. Adding an abstract method would have broken every implementation ever written. A <code>default</code> method comes with a body, so existing classes keep compiling.</p>
 <pre><code>public interface Auditable {
     Instant createdAt();
 
@@ -325,7 +325,7 @@ new Random().ints(10, 0, 100);</code></pre>
 <li><code>static</code> interface methods are <strong>not</strong> inherited. You call them on the interface itself. They are good for factories and helpers (<code>Comparator.comparing</code>, <code>Predicate.not</code>).</li>
 <li><code>private</code> methods (Java 9) let several default methods share code without making it public.</li>
 </ul>
-<p><strong>A warning to give:</strong> default methods are for growing an API, not for turning interfaces into abstract classes. They still cannot hold state, and overusing them brings back the diamond problem.</p>`
+<p>Give one warning: default methods are for growing an API, not for turning interfaces into abstract classes. They still cannot hold state, and overusing them brings back the diamond problem.</p>`
 },
 {
   q: "What arrived in Java 9 through 21 that you actually use?",
@@ -390,8 +390,8 @@ Collectors.teeing(minBy(cmp), maxBy(cmp), Range::new);   // Java 12, two collect
     }
     public static CreateOrderRequest from(Order o) { ... }   // static factory
 }</code></pre>
-<p><strong>Where they fit:</strong> request and response DTOs, projections from Spring Data queries, value objects (<code>Money</code>, <code>Address</code>), events published to Kafka, and configuration through <code>@ConfigurationProperties</code> (constructor binding works straight away).</p>
-<p><strong>Where they do not fit:</strong> JPA entities. Hibernate needs a no-argument constructor, fields that can change, and classes that are not final so it can make proxies, so a record cannot be an <code>@Entity</code>. It is excellent, though, as the target of a DTO projection in a JPQL <code>select new</code>.</p>`
+<p>They fit well for request and response DTOs, projections from Spring Data queries, value objects (<code>Money</code>, <code>Address</code>), events published to Kafka, and configuration through <code>@ConfigurationProperties</code> (constructor binding works straight away).</p>
+<p>They do not fit JPA entities. Hibernate needs a no-argument constructor, fields that can change, and classes that are not final so it can make proxies, so a record cannot be an <code>@Entity</code>. It is excellent, though, as the target of a DTO projection in a JPQL <code>select new</code>.</p>`
 },
 {
   q: "Explain lazy evaluation in streams with an example that proves it",

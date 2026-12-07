@@ -21,7 +21,7 @@ appendTopic("hr", [
 <tr><td>Be consistent with what is written down</td><td>Anything that contradicts your CV or LinkedIn</td></tr>
 </table>
 <p><strong>Never lie about dates, titles or reasons.</strong> Background checks and references are routine. A mismatch is much worse than the original fact, and it is usually enough to withdraw an offer, even after you have started.</p>
-<p><strong>A helpful way to see it:</strong> a gap is only a problem if you treat it as one. Interviewers follow your tone. Say it as an ordinary part of your career history, then move the conversation on yourself with "since then I have been working on…". Most of the time, the follow-up question never comes.</p>`
+<p>It helps to see it this way: a gap is only a problem if you treat it as one. Interviewers follow your tone. Say it as an ordinary part of your career history, then move the conversation on yourself with "since then I have been working on…". Most of the time, the follow-up question never comes.</p>`
 },
 {
   q: "How do you answer 'what is your weakness' and 'why should we hire you'?",
@@ -65,6 +65,6 @@ appendTopic("hr", [
 <tr><td>"What motivates you?"</td><td>Tie it to work they actually have</td></tr>
 <tr><td>"Do you have questions?"</td><td><strong>Always yes.</strong> Have four ready.</td></tr>
 </table>
-<p><strong>The closing move that costs nothing:</strong> if something in the conversation really appealed to you, say so at the end. "The way you described the migration is the kind of work I want to be doing" is honest, easy to remember, and the last thing they hear.</p>`
+<p>One closing move costs nothing: if something in the conversation really appealed to you, say so at the end. "The way you described the migration is the kind of work I want to be doing" is honest, easy to remember, and the last thing they hear.</p>`
 }
 ]);

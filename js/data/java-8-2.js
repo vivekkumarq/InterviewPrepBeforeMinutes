@@ -12,7 +12,7 @@ Arrays.stream(nums);         // IntStream — 3 elements  ✔
 Stream.of(nums);             // Stream&lt;int[]&gt; — ONE element, the array itself!  ✘
 
 Arrays.stream(arr, 1, 3);    // range: only "b","c" — Stream.of cannot do this</code></pre>
-<p><strong>The trap:</strong> <code>Stream.of</code> with a primitive array gives you a stream of <em>one</em> item (the array itself), because varargs cannot spread an <code>int[]</code> out into <code>Integer</code> arguments. With an object array it works, because <code>String[]</code> matches <code>T...</code>. Always use <code>Arrays.stream</code> for arrays: it is clear, and it supports ranges.</p>
+<p>Watch out for one trap: <code>Stream.of</code> with a primitive array gives you a stream of <em>one</em> item (the array itself), because varargs cannot spread an <code>int[]</code> out into <code>Integer</code> arguments. With an object array it works, because <code>String[]</code> matches <code>T...</code>. Always use <code>Arrays.stream</code> for arrays: it is clear, and it supports ranges.</p>
 <pre><code>// Primitive streams avoid boxing entirely
 IntStream.of(1, 2, 3).sum();                  // int, no Integer allocation
 list.stream().mapToInt(Order::quantity).sum();
@@ -95,7 +95,7 @@ Map&lt;String, Map&lt;String, List&lt;Employee&gt;&gt;&gt; byDeptThenCity = emps
 // 6. Statistics in one pass
 Map&lt;String, IntSummaryStatistics&gt; ageStats = emps.stream().collect(
     groupingBy(Employee::dept, summarizingInt(Employee::age)));</code></pre>
-<p><strong>The way to think about it:</strong> <code>groupingBy</code> takes a classifier and a <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every combination above is just a different downstream, and downstreams can be nested as deep as you like. That is how you get multi-level totals without writing a single loop.</p>`
+<p>Think of it like this: <code>groupingBy</code> takes a classifier and a <em>downstream collector</em> that decides what happens to each group. The default downstream is <code>toList()</code>. Once you see it that way, every combination above is just a different downstream, and downstreams can be nested as deep as you like. That is how you get multi-level totals without writing a single loop.</p>`
 },
 {
   q: "What is the difference between Optional.map and Optional.flatMap?",
@@ -124,7 +124,7 @@ String cityName = repo.findById(id)
         .filter(c -&gt; !c.isBlank())
         .orElse("UNKNOWN");</code></pre>
 <p>If the mapping function returns <code>Optional&lt;X&gt;</code>, use <code>flatMap</code>. If it returns <code>X</code>, use <code>map</code>.</p>
-<p><strong>Worth pointing out the bigger pattern:</strong> this is the same difference as <code>Stream.map</code> versus <code>Stream.flatMap</code>, and <code>CompletableFuture.thenApply</code> versus <code>thenCompose</code>. All three are one pattern: <code>flatMap</code> merges two nested containers into one. Saying that shows you understand the idea, not just three separate API rules.</p>
+<p>It is worth pointing out the bigger pattern: this is the same difference as <code>Stream.map</code> versus <code>Stream.flatMap</code>, and <code>CompletableFuture.thenApply</code> versus <code>thenCompose</code>. All three are one pattern: <code>flatMap</code> merges two nested containers into one. Saying that shows you understand the idea, not just three separate API rules.</p>
 <p>Other useful methods: <code>or(Supplier&lt;Optional&gt;)</code> for a fallback Optional (Java 9), <code>stream()</code> to turn it into a stream of zero or one items, and <code>ifPresentOrElse</code>.</p>`
 },
 {
@@ -150,8 +150,8 @@ int total = intStream.sum();                          // no equivalent on Stream
 OptionalDouble avg = intStream.average();
 IntSummaryStatistics st = intStream.summaryStatistics();   // count, sum, min, max, average
 int max = intStream.max().orElse(0);                  // OptionalInt, not Optional&lt;Integer&gt;</code></pre>
-<p><strong>When it really matters:</strong> large collections, tight loops, and anything on a busy request path. It can be several times faster and create far less garbage. For a list of 20 items it makes no difference, and readability should win.</p>
-<p><strong>Two gotchas:</strong> <code>IntStream.average()</code> returns <code>OptionalDouble</code>, not <code>Optional&lt;Double&gt;</code>: a different type with the same idea. And there is no <code>CharStream</code>. <code>"abc".chars()</code> gives an <code>IntStream</code>, so you need <code>mapToObj(c -&gt; (char) c)</code> to get characters back.</p>`
+<p>It really matters for large collections, tight loops, and anything on a busy request path. It can be several times faster and create far less garbage. For a list of 20 items it makes no difference, and readability should win.</p>
+<p>Two gotchas: <code>IntStream.average()</code> returns <code>OptionalDouble</code>, not <code>Optional&lt;Double&gt;</code>: a different type with the same idea. And there is no <code>CharStream</code>. <code>"abc".chars()</code> gives an <code>IntStream</code>, so you need <code>mapToObj(c -&gt; (char) c)</code> to get characters back.</p>`
 },
 {
   q: "How does Stream.sorted() behave and what is a stable sort here?",
@@ -166,7 +166,7 @@ stream.sorted(comparing(Employee::dept).thenComparing(Employee::name));
 list.stream().sorted(comparing(Employee::name))       // secondary key FIRST
              .sorted(comparing(Employee::dept))       // primary key LAST
              .toList();</code></pre>
-<p><strong>Why the two-pass version works:</strong> <code>sorted()</code> is <strong>stable</strong> (equal items keep their order relative to each other), so sorting by name and then by department leaves the names in order inside each department. It is slower than one combined comparator, but the property is worth knowing.</p>
+<p>The two-pass version works because <code>sorted()</code> is <strong>stable</strong> (equal items keep their order relative to each other), so sorting by name and then by department leaves the names in order inside each department. It is slower than one combined comparator, but the property is worth knowing.</p>
 <p><strong>Things about <code>sorted()</code> that affect performance:</strong></p>
 <ul>
 <li>It is a <strong>stateful intermediate operation</strong>: it has to hold the whole stream before passing anything on, so it breaks laziness and never finishes on an infinite stream.</li>
@@ -242,7 +242,7 @@ List&lt;Order&gt; results = CompletableFuture.allOf(futures.toArray(CompletableF
         .thenApply(v -&gt; futures.stream().map(CompletableFuture::join).toList())
         .join();</code></pre>
 <p><strong>Details that matter:</strong> <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code> because the futures may have different types. You join each one afterwards, which is safe because they have all finished. If <em>any</em> of them fails, <code>allOf</code> fails too, so add <code>exceptionally</code>, or use <code>handle</code> on each future, if you want the results that did succeed.</p>
-<p><strong>The production rule:</strong> always pass your own executor, and always set a timeout. The default is the common ForkJoinPool, with cores − 1 threads, so one blocking call there slows down every parallel stream in the JVM. And a future with no timeout can hang a request thread forever.</p>`
+<p>The production rule is to always pass your own executor, and always set a timeout. The default is the common ForkJoinPool, with cores − 1 threads, so one blocking call there slows down every parallel stream in the JVM. And a future with no timeout can hang a request thread forever.</p>`
 },
 {
   q: "What are the Java 8 date/time formatting and parsing APIs?",
@@ -271,7 +271,7 @@ catch (DateTimeParseException e) { throw new BadRequestException("invalid date: 
 <tr><td><code>HH</code></td><td>Hour 0–23</td><td>Using <code>hh</code> (1–12) without <code>a</code> for AM/PM</td></tr>
 </table>
 <p><strong>The <code>YYYY-MM-dd</code> bug is a real production classic:</strong> on 31 December 2026 it can print 2027, because ISO week-based years can start before the calendar year does. It passes every test written in June.</p>
-<p><strong>Rules for services:</strong> store and send UTC <code>Instant</code>s in ISO-8601. Only convert to a time zone for display. And never store a <code>LocalDateTime</code> for an event that happened at a specific moment: it has no time zone, so it is ambiguous around daylight-saving changes.</p>`
+<p>For services, the rules are to store and send UTC <code>Instant</code>s in ISO-8601. Only convert to a time zone for display. And never store a <code>LocalDateTime</code> for an event that happened at a specific moment: it has no time zone, so it is ambiguous around daylight-saving changes.</p>`
 },
 {
   q: "How do you convert between collections, arrays and streams?",
@@ -331,6 +331,6 @@ orders.stream().peek(o -&gt; o.setStatus(PROCESSED)).toList();
 // ✔ Make the intent explicit
 orders.forEach(o -&gt; o.setStatus(PROCESSED));                 // side effect: use forEach
 List&lt;Order&gt; updated = orders.stream().map(Order::processed).toList();  // or map immutably</code></pre>
-<p><strong>You could say:</strong> "<code>peek</code> is a debugging aid, and the specification does not promise it will run. I use it for a while when investigating a pipeline, and I never leave it in code that relies on it running."</p>`
+<p>You could say: "<code>peek</code> is a debugging aid, and the specification does not promise it will run. I use it for a while when investigating a pipeline, and I never leave it in code that relies on it running."</p>`
 }
 ]);

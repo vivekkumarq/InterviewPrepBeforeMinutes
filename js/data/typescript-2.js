@@ -32,8 +32,8 @@ type Getters&lt;T&gt; = {
 };
 type OrderGetters = Getters&lt;{ id: string; total: number }&gt;;
 // { getId: () =&gt; string; getTotal: () =&gt; number }</code></pre>
-<p><strong>Where this is really useful, and not just clever:</strong> building types from other types instead of copying them. An API client can work out its response types from a map of routes. A form library can get field names from a schema. An event emitter can type its listeners from a map of events. Each time, the compiler catches a mismatch that would otherwise be a runtime bug.</p>
-<p><strong>A word of caution:</strong> deeply nested conditional types produce error messages that are truly unreadable, and they slow the compiler down noticeably on big codebases. I keep fancy type tricks to shared library code where they really pay off, and write plain, obvious types in application code. The next developer has to maintain it.</p>`
+<p>This is really useful, and not just clever, for building types from other types instead of copying them. An API client can work out its response types from a map of routes. A form library can get field names from a schema. An event emitter can type its listeners from a map of events. Each time, the compiler catches a mismatch that would otherwise be a runtime bug.</p>
+<p>A word of caution: deeply nested conditional types produce error messages that are truly unreadable, and they slow the compiler down noticeably on big codebases. I keep fancy type tricks to shared library code where they really pay off, and write plain, obvious types in application code. The next developer has to maintain it.</p>`
 },
 {
   q: "How do you type an API client and handle unknown data safely?",
@@ -107,7 +107,7 @@ function label(s: Status): string {
 
 // never as a return type — the function never completes normally
 function fail(msg: string): never { throw new Error(msg); }</code></pre>
-<p><strong>The practical rule:</strong> use <code>unknown</code> instead of <code>any</code> wherever a function accepts data that could be anything: a caught error (<code>catch (e: unknown)</code> is the default under <code>useUnknownInCatchVariables</code>), a JSON payload, or a callback from a third-party library. It costs one narrowing check and removes a whole kind of runtime failure.</p>
+<p>The practical rule is to use <code>unknown</code> instead of <code>any</code> wherever a function accepts data that could be anything: a caught error (<code>catch (e: unknown)</code> is the default under <code>useUnknownInCatchVariables</code>), a JSON payload, or a callback from a third-party library. It costs one narrowing check and removes a whole kind of runtime failure.</p>
 <p><strong>The <code>never</code> exhaustiveness trick deserves a mention:</strong> it turns "someone added an enum value and forgot to handle it" from a production bug into a compile error, in every switch across the codebase. That one pattern is reason enough to use discriminated unions.</p>`
 },
 {
@@ -125,7 +125,7 @@ const { heavyChart } = await import('./charts');  // code splitting
 
 // CommonJS — DYNAMIC, resolved at runtime
 const { formatMoney } = require('./money');       // cannot be statically analysed</code></pre>
-<p><strong>Why it matters that one is fixed and the other is not:</strong> ES module imports are worked out at <em>build</em> time, so a bundler can draw an exact map of what depends on what and drop code that nothing imports. This is called <strong>tree-shaking</strong>. A CommonJS <code>require</code> can be called inside an if statement with a path built at runtime, so the bundler has to keep everything.</p>
+<p>It matters that one is fixed and the other is not: ES module imports are worked out at <em>build</em> time, so a bundler can draw an exact map of what depends on what and drop code that nothing imports. This is called <strong>tree-shaking</strong>. A CommonJS <code>require</code> can be called inside an if statement with a path built at runtime, so the bundler has to keep everything.</p>
 <pre><code>// ✘ imports the entire library — often hundreds of kilobytes
 import _ from 'lodash';
 import * as dateFns from 'date-fns';
@@ -139,7 +139,7 @@ import { format } from 'date-fns';</code></pre>
 <li><strong>CommonJS dependencies</strong>: one CJS package in the mix can drag in everything.</li>
 <li><strong>Namespace imports</strong> and barrel files that re-export everything (an <code>index.ts</code> re-exporting 200 modules) often defeat it.</li>
 </ul>
-<p><strong>How to deal with it in practice:</strong> look inside the bundle (<code>source-map-explorer</code>, <code>vite-bundle-visualizer</code>, webpack-bundle-analyzer), find the biggest pieces, and check whether each one is imported correctly and really needed. The usual culprits are moment.js, a whole icon set, and a chart library imported at the top level instead of loaded when needed.</p>`
+<p>To deal with it in practice, look inside the bundle (<code>source-map-explorer</code>, <code>vite-bundle-visualizer</code>, webpack-bundle-analyzer), find the biggest pieces, and check whether each one is imported correctly and really needed. The usual culprits are moment.js, a whole icon set, and a chart library imported at the top level instead of loaded when needed.</p>`
 },
 {
   q: "What is the prototype chain and how does class inheritance work in JavaScript?",
@@ -205,7 +205,7 @@ const metadata = new WeakMap();
 metadata.set(domNode, { clicks: 0 });
 // When domNode is removed and unreferenced, the entry disappears automatically.
 // Ideal for attaching data to objects you do not own.</code></pre>
-<p><strong>How to find a leak in practice:</strong> open Chrome DevTools → Memory. Take a heap snapshot, repeat the suspect action (navigate away and back several times), take another snapshot, and use the <strong>Comparison</strong> view to see what grew. Detached DOM nodes are listed by name. The memory timeline in the Performance panel shows whether the sawtooth drops back to the same level each time. A level that keeps rising is the sign of a leak.</p>
+<p>To find a leak in practice, open Chrome DevTools → Memory. Take a heap snapshot, repeat the suspect action (navigate away and back several times), take another snapshot, and use the <strong>Comparison</strong> view to see what grew. Detached DOM nodes are listed by name. The memory timeline in the Performance panel shows whether the sawtooth drops back to the same level each time. A level that keeps rising is the sign of a leak.</p>
 <p><strong>The most common cause in single-page apps</strong> is a subscription or listener added when a component appears and never removed, so every navigation leaves one more copy of the component alive. That is exactly why <code>useEffect</code> returns a cleanup function, and why Angular has <code>takeUntilDestroyed</code>.</p>`
 }
 ]);

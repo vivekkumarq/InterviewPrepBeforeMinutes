@@ -101,7 +101,7 @@ for await (const order of fetchAllPages('/api/orders')) {
   await process(order);               // backpressure: the next page waits for this
   if (someCondition) break;           // stops fetching immediately
 }</code></pre>
-<p><strong>Why this matters:</strong> the simple alternative fetches every page into an array first. That means memory with no limit, a long wait before anything happens, and no way to stop early. An async generator streams the data instead, with built-in <strong>backpressure</strong>: the producer cannot get ahead of the consumer, because it only moves on when <code>next()</code> is called.</p>
+<p>This matters because the simple alternative fetches every page into an array first. That means memory with no limit, a long wait before anything happens, and no way to stop early. An async generator streams the data instead, with built-in <strong>backpressure</strong>: the producer cannot get ahead of the consumer, because it only moves on when <code>next()</code> is called.</p>
 <pre><code>// Streams API — the same idea at the platform level
 const response = await fetch('/api/large-export');
 const reader = response.body!
@@ -113,8 +113,8 @@ while (true) {
   if (done) break;
   processChunk(value);                // process as it arrives, constant memory
 }</code></pre>
-<p><strong>Where you meet this in practice:</strong> walking through a paginated API, reading a large file in Node without loading it all into memory, reading a stream of server-sent events, and handling a language model's stream of tokens. It is also how <code>ReadableStream</code> and Node's stream module handle backpressure behind the scenes.</p>
-<p><strong>A useful detail:</strong> generators are also how <code>redux-saga</code> works. It yields descriptions of effects that a runtime then carries out, which means async flows can be tested step by step without waiting. And <code>Symbol.asyncIterator</code> is what lets any object work with <code>for await...of</code>, so you can make your own paginated client loopable.</p>`
+<p>You meet this in practice when walking through a paginated API, reading a large file in Node without loading it all into memory, reading a stream of server-sent events, and handling a language model's stream of tokens. It is also how <code>ReadableStream</code> and Node's stream module handle backpressure behind the scenes.</p>
+<p>A useful detail: generators are also how <code>redux-saga</code> works. It yields descriptions of effects that a runtime then carries out, which means async flows can be tested step by step without waiting. And <code>Symbol.asyncIterator</code> is what lets any object work with <code>for await...of</code>, so you can make your own paginated client loopable.</p>`
 },
 {
   q: "What are the TypeScript compiler options that matter and how do you configure a project?",
@@ -157,7 +157,7 @@ while (true) {
 <li><strong><code>noUncheckedIndexedAccess</code></strong>: without it, <code>arr[10]</code> has type <code>T</code> even when the array only has three items, so TypeScript happily lets you use <code>undefined</code>. Turning it on catches a really common runtime error, at the cost of a few more checks.</li>
 <li><strong><code>skipLibCheck</code></strong>: checking the types of every <code>.d.ts</code> file in <code>node_modules</code> is slow, and it reports errors in code you cannot fix. Almost every real project turns it on.</li>
 </ul>
-<p><strong>Points worth making about the build:</strong> <code>tsc</code> both checks types <em>and</em> compiles, but modern toolchains split those jobs. esbuild or swc turns TypeScript into JavaScript (fast, with no type checking), while <code>tsc --noEmit</code> checks types alongside it or in CI. That is why <code>isolatedModules</code> matters: tools that compile one file at a time cannot see other files, so some things have to be written out explicitly.</p>
+<p>A few points about the build: <code>tsc</code> both checks types <em>and</em> compiles, but modern toolchains split those jobs. esbuild or swc turns TypeScript into JavaScript (fast, with no type checking), while <code>tsc --noEmit</code> checks types alongside it or in CI. That is why <code>isolatedModules</code> matters: tools that compile one file at a time cannot see other files, so some things have to be written out explicitly.</p>
 <p><strong>For a monorepo</strong>, mention project references (<code>composite: true</code>), so packages build step by step and rely on each other's declaration files instead of checking each other's source again.</p>`
 }
 ]);

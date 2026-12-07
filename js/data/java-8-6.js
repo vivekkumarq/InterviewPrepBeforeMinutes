@@ -87,6 +87,6 @@ List&lt;String&gt; first3 = hugeList.stream()
 
 // anyMatch / allMatch / noneMatch all short-circuit — prefer them to
 // filter(...).count() &gt; 0, which processes everything.</code></pre>
-<p><strong>You could say:</strong> "Streams are about readability first. I use them when the pipeline shows what I mean better than a loop, and I go back to a loop in really busy code where the profiler says it matters. A stream creates a pipeline on every call, and a <code>for</code> over an <code>int[]</code> does not. What I never do is guess: the difference only shows up when you measure."</p>`
+<p>You could say: "Streams are about readability first. I use them when the pipeline shows what I mean better than a loop, and I go back to a loop in really busy code where the profiler says it matters. A stream creates a pipeline on every call, and a <code>for</code> over an <code>int[]</code> does not. What I never do is guess: the difference only shows up when you measure."</p>`
 }
 ]);

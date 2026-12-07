@@ -39,7 +39,7 @@ EnumSet&lt;Status&gt; closed = EnumSet.complementOf(open);    // set algebra, on
 <tr><td><code>Collections.unmodifiableList(x)</code></td><td>A <strong>view</strong>, not a copy. The underlying list can still change beneath it</td></tr>
 <tr><td><code>Arrays.asList(x)</code></td><td>Fixed size but <em>mutable</em>, and writes through to the array</td></tr>
 </table>
-<p><strong>You could say:</strong> "<code>HashMap</code> and <code>ArrayList</code> are right most of the time, and I would not swap them without a reason. But when the key is an enum, <code>EnumMap</code> is better in every way (smaller, faster and ordered), so there is no trade-off to weigh. Knowing the few cases like that is worth more than fine-tuning the common ones."</p>`
+<p>You could say: "<code>HashMap</code> and <code>ArrayList</code> are right most of the time, and I would not swap them without a reason. But when the key is an enum, <code>EnumMap</code> is better in every way (smaller, faster and ordered), so there is no trade-off to weigh. Knowing the few cases like that is worth more than fine-tuning the common ones."</p>`
 },
 {
   q: "When would you choose an array over a collection, and what are the gotchas?",
@@ -80,6 +80,6 @@ Arrays.toString(a);          // "[1, 2, 3]"; plain toString gives [I@1b6d3586
 
 int[] grown = Arrays.copyOf(a, 5);
 System.arraycopy(src, 0, dst, 0, len);   // fastest — a JIT intrinsic</code></pre>
-<p><strong>The performance case:</strong> <code>int[]</code> stores values side by side with no object headers, so a million ints take about 4 MB, compared with roughly 20 MB for a <code>List&lt;Integer&gt;</code>, and the compact layout works far better with the CPU cache. That is why coding-interview problems and busy number-crunching loops use arrays, while application code uses collections.</p>`
+<p>The performance case is that <code>int[]</code> stores values side by side with no object headers, so a million ints take about 4 MB, compared with roughly 20 MB for a <code>List&lt;Integer&gt;</code>, and the compact layout works far better with the CPU cache. That is why coding-interview problems and busy number-crunching loops use arrays, while application code uses collections.</p>`
 }
 ]);

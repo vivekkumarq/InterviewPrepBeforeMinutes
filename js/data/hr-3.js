@@ -3,7 +3,7 @@ appendTopic("hr", [
   q: "Tell me about a time you disagreed with your manager or tech lead",
   level: "beginner", hot: true, tags: ["behavioural", "conflict"],
   companies: ["Amazon", "TCS", "Infosys", "Wipro", "Accenture", "Optum", "Deloitte"],
-  a: `<p><strong>What is really being tested:</strong> can you disagree without becoming difficult, and can you fully support a decision that went against you? Interviewers are looking out for two kinds of problem: the person who never pushes back, and the person who cannot let go.</p>
+  a: `<p>What is really being tested is this: can you disagree without becoming difficult, and can you fully support a decision that went against you? Interviewers are looking out for two kinds of problem: the person who never pushes back, and the person who cannot let go.</p>
 <table>
 <tr><th>STAR</th><th>What to put there</th></tr>
 <tr><td><strong>Situation</strong></td><td>The technical decision and why it mattered. One or two sentences</td></tr>
@@ -16,7 +16,7 @@ appendTopic("hr", [
 <p>Instead of arguing in the design meeting, I spent an afternoon writing up the exact failure cases (what happens if our write succeeds and theirs times out), and I built a small proof of concept that used their webhook plus a reconciliation job instead.</p>
 <p>I took it to him one-on-one and put it as 'here is a case I think we should handle either way', not as 'your design is wrong'. He agreed on the reconciliation part, but kept the local table for query speed, which was a fair point I hadn't given enough weight.</p>
 <p>We shipped the mix of both. The reconciliation job caught about a dozen mismatches in the first month, so my worry was real. But so was his performance point, and the combination was better than either of our original ideas."</p></blockquote>
-<p><strong>Why this works:</strong> the disagreement is about the technology, not the person. The action is evidence and a prototype, not an opinion. It was raised in private. And the ending admits the other person was partly right. That last part is what makes it believable.</p>
+<p>This works because the disagreement is about the technology, not the person. The action is evidence and a prototype, not an opinion. It was raised in private. And the ending admits the other person was partly right. That last part is what makes it believable.</p>
 <p><strong>What to avoid:</strong></p>
 <ul>
 <li>"I've never disagreed with a manager": it sounds either passive or dishonest.</li>
@@ -49,7 +49,7 @@ appendTopic("hr", [
 <li><strong>A really toxic workplace</strong>: keep it general: "The team had a lot of people leaving, and I want more stability." Do not go into detail. The interviewer cannot check your side, and detail sounds like a grudge.</li>
 <li><strong>A short time in a job</strong>: bring it up before they ask: "It was shorter than I planned, because the role turned out to be quite different from what was described. I'm being more careful about that this time, which is why I'm asking detailed questions today."</li>
 </ul>
-<p><strong>The tone matters more than the words:</strong> talk about your current employer the way you would want them to talk about you. Interviewers keep saying that speaking badly of a previous employer is one of the fastest ways to lose an otherwise strong candidate.</p>`
+<p>Tone matters more than the words: talk about your current employer the way you would want them to talk about you. Interviewers keep saying that speaking badly of a previous employer is one of the fastest ways to lose an otherwise strong candidate.</p>`
 },
 {
   q: "How do you handle a production incident, and can you walk me through one?",
@@ -65,7 +65,7 @@ appendTopic("hr", [
 <tr><td><strong>Fix and verify</strong></td><td>Confirm recovery with the same metric that alerted, not by feel.</td></tr>
 <tr><td><strong>Post-mortem</strong></td><td>Blameless, with action items that have owners and dates.</td></tr>
 </table>
-<p><strong>The single most important thing to say:</strong> <em>stop the damage before you look for the cause.</em> Many candidates describe debugging for an hour while the system is down. The right instinct is to roll back first. You can find the root cause once the service is healthy again.</p>
+<p>The single most important thing to say is <em>stop the damage before you look for the cause.</em> Many candidates describe debugging for an hour while the system is down. The right instinct is to roll back first. You can find the root cause once the service is healthy again.</p>
 <p><strong>A model answer:</strong></p>
 <blockquote><p>"We got paged at about 9pm for a spike in 5xx errors on the orders API: the error rate went from almost zero to about 15%.</p>
 <p>The first thing I checked was whether anything had shipped. There had been a deploy 40 minutes earlier, so I rolled it back instead of trying to understand the failure first. The error rate was back to normal within about four minutes, and I posted that in the incident channel so support knew customers were fine.</p>
@@ -79,7 +79,7 @@ appendTopic("hr", [
   level: "beginner", tags: ["behavioural", "common"],
   companies: ["TCS", "Infosys", "Wipro", "Cognizant", "Accenture", "Capgemini", "Amazon", "Optum"],
   a: `<p><strong>What they are really asking</strong> is three things at once. Do your ambitions fit this role? Will you stay long enough to be worth hiring? And have you thought about your career at all?</p>
-<p><strong>The structure that works:</strong> a clear direction, not a job title with a date attached.</p>
+<p>Aim for a clear direction, not a job title with a date attached.</p>
 <blockquote><p>"In the near term I want to go deeper technically. I've been building backend services, and I want to get to where I'm designing systems end to end, not building a design someone else made. In practice that means owning a service, its data model, and how it runs in production.</p>
 <p>Over about five years, I'd like to be the person a team comes to about the architecture of an area: someone who can weigh trade-offs and mentor engineers who are earlier in their careers. I've enjoyed the mentoring I've done so far, so I'd want more of it.</p>
 <p>Honestly, I'm not sure yet whether that turns into a staff engineer path or, later, management. I'd rather work that out by doing the work than commit to a title now. What I am sure about is that I want to keep the technical depth either way, which is part of why this role appealed to me, since it involves [specific thing from the job description]."</p></blockquote>

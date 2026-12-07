@@ -159,7 +159,7 @@ docker compose down -v            # ...and delete the data too</code></pre>
 <tr><td>Code changes do not appear</td><td>Forgot <code>--build</code>; Compose reused the old image</td></tr>
 <tr><td>Database changes from init scripts did not run</td><td>Init scripts only run when the data volume is empty. <code>down -v</code> and start again</td></tr>
 </table>
-<p><strong>Worth mentioning:</strong> for integration tests, Testcontainers starts the same images from your test code. And Spring Boot 3.1+ can read a <code>compose.yaml</code> and start it automatically when you run the app in development (<code>spring-boot-docker-compose</code>).</p>`
+<p>It is worth mentioning that for integration tests, Testcontainers starts the same images from your test code. And Spring Boot 3.1+ can read a <code>compose.yaml</code> and start it automatically when you run the app in development (<code>spring-boot-docker-compose</code>).</p>`
 },
 {
   q: "The image works on your laptop but fails on the server with 'exec format error'. Explain multi-architecture images",
@@ -201,11 +201,11 @@ docker buildx imagetools inspect registry.example.com/shop-api:1.4.2
     tags: ghcr.io/acme/shop-api:\${{ github.sha }}
     cache-from: type=gha
     cache-to: type=gha,mode=max</code></pre>
-<p><strong>Why Java images are the easy case:</strong> your jar is bytecode and runs on any processor. Only the base image (the JRE and the OS) has to match, and official images such as <code>eclipse-temurin</code> already publish both. The risk is native pieces: a JNI library, a <code>RUN</code> step that downloads an <code>x86_64</code> program, or a GraalVM native image, which is compiled machine code and has to be built for each processor type.</p>
+<p>Java images are the easy case, because your jar is bytecode and runs on any processor. Only the base image (the JRE and the OS) has to match, and official images such as <code>eclipse-temurin</code> already publish both. The risk is native pieces: a JNI library, a <code>RUN</code> step that downloads an <code>x86_64</code> program, or a GraalVM native image, which is compiled machine code and has to be built for each processor type.</p>
 <pre><code># Quick checks
 docker image inspect shop-api:1.0 --format '{{.Architecture}}'   # arm64 or amd64?
 uname -m                                                           # what is this machine?
 docker run --platform linux/amd64 shop-api:1.0     # force one (emulated on a Mac)</code></pre>
-<p><strong>Why bother with ARM at all:</strong> ARM servers such as AWS Graviton are usually noticeably cheaper for the same work, often saving a double-digit percentage on compute. Multi-architecture images let you move workloads over without rebuilding anything.</p>`
+<p>Why bother with ARM at all? Because ARM servers such as AWS Graviton are usually noticeably cheaper for the same work, often saving a double-digit percentage on compute. Multi-architecture images let you move workloads over without rebuilding anything.</p>`
 }
 ]);

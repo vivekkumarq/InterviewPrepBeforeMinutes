@@ -100,6 +100,6 @@ cosign sign --key cosign.key myapp:1.0       # and verify it at admission
 
 # The SBOM is what lets you answer "are we affected?" in minutes rather than
 # days the next time something like Log4Shell happens.</code></pre>
-<p><strong>A good way to put it:</strong> "A container keeps things apart, but it is not a security wall. It shares the host's kernel, so a hole in the kernel affects everything on that machine. That is why I use several layers: not running as root, a small base image, dropped capabilities and a read-only file system. If you really need stronger isolation, that means a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
+<p>You could put it like this: "A container keeps things apart, but it is not a security wall. It shares the host's kernel, so a hole in the kernel affects everything on that machine. That is why I use several layers: not running as root, a small base image, dropped capabilities and a read-only file system. If you really need stronger isolation, that means a VM, gVisor or Kata Containers, not a better Dockerfile."</p>`
 }
 ]);

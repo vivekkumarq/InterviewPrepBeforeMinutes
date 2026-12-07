@@ -17,7 +17,7 @@ FROM eclipse-temurin:\${JAVA_VERSION}-jre-alpine
 ARG GIT_SHA                       # passed with --build-arg GIT_SHA=abc123
 LABEL org.opencontainers.image.revision=\${GIT_SHA}
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0"</code></pre>
-<p><strong>The security point that matters:</strong> <strong>neither <code>ARG</code> nor <code>ENV</code> is safe for secrets.</strong> Both are recorded in the image history and can be seen with <code>docker history</code>, even if you delete the value in a later layer. Use BuildKit secret mounts instead:</p>
+<p>The security point that matters is this: <strong>neither <code>ARG</code> nor <code>ENV</code> is safe for secrets.</strong> Both are recorded in the image history and can be seen with <code>docker history</code>, even if you delete the value in a later layer. Use BuildKit secret mounts instead:</p>
 <pre><code># syntax=docker/dockerfile:1
 RUN --mount=type=secret,id=npmrc \\
     npm ci --userconfig /run/secrets/npmrc
@@ -47,7 +47,7 @@ custom jlink runtime        ~90 MB    (only the JDK modules you actually use)</c
 <li><strong>Spring Boot layered jars</strong>: dependencies, loader and your own classes go in separate layers, so a code change only pushes a few megabytes instead of the whole fat jar.</li>
 <li><strong>GraalVM native image</strong>: an image of about 60–100 MB with no JVM at all, if the trade-offs suit you.</li>
 </ol>
-<p><strong>Why size matters for more than looks:</strong> download time directly affects how fast autoscaling and rolling deploys happen on every machine. Registry storage and sending data between regions cost real money. And most importantly, <strong>fewer packages means fewer CVEs</strong>. A distroless image has no shell, no package manager and no curl, so many attack techniques simply have nothing to work with.</p>
+<p>Size matters for more than looks: download time directly affects how fast autoscaling and rolling deploys happen on every machine. Registry storage and sending data between regions cost real money. And most importantly, <strong>fewer packages means fewer CVEs</strong>. A distroless image has no shell, no package manager and no curl, so many attack techniques simply have nothing to work with.</p>
 <p>Use <code>docker history</code> to see which layer is big, or <strong>dive</strong> for a layer-by-layer breakdown of what actually ended up in the image.</p>`
 },
 {
@@ -88,7 +88,7 @@ tcpdump -i any port 5432 -A</code></pre>
 cat /sys/fs/cgroup/memory.max
 cat /sys/fs/cgroup/cpu.max
 docker stats                       # live usage</code></pre>
-<p><strong>How the JVM behaves:</strong> since 8u191, the JVM knows when it is in a container. <code>UseContainerSupport</code> is on by default, so it reads the cgroup limit instead of the host's total memory. Before that, a 512 MB container would get a heap of several gigabytes and be killed for running out of memory, with no Java error at all.</p>
+<p>The JVM behaves well here: since 8u191, the JVM knows when it is in a container. <code>UseContainerSupport</code> is on by default, so it reads the cgroup limit instead of the host's total memory. Before that, a 512 MB container would get a heap of several gigabytes and be killed for running out of memory, with no Java error at all.</p>
 <pre><code># Correct configuration — percentage-based so one image works at any limit
 -XX:MaxRAMPercentage=75.0
 -XX:MaxMetaspaceSize=256m
@@ -121,10 +121,10 @@ docker logs -f --tail 100 api</code></pre>
 ENTRYPOINT java -jar app.jar               ✘ shell form — /bin/sh is PID 1 and does NOT
                                              forward signals; the JVM never shuts down
                                              gracefully and is SIGKILLed after the grace period</code></pre>
-<p><strong>The shutdown sequence:</strong> Docker or Kubernetes sends <code>SIGTERM</code>, waits for <code>terminationGracePeriodSeconds</code> (30 by default), then sends <code>SIGKILL</code>. Your app must use that time to stop taking new work and finish the requests it is already handling.</p>
+<p>The shutdown goes like this: Docker or Kubernetes sends <code>SIGTERM</code>, waits for <code>terminationGracePeriodSeconds</code> (30 by default), then sends <code>SIGKILL</code>. Your app must use that time to stop taking new work and finish the requests it is already handling.</p>
 <pre><code>server.shutdown: graceful
 spring.lifecycle.timeout-per-shutdown-phase: 25s     # shorter than the grace period</code></pre>
-<p><strong>Two more points worth raising:</strong> if your entrypoint is a shell script, make the last line <code>exec java -jar app.jar</code>, so the JVM <em>replaces</em> the shell and becomes PID 1. And a process running as PID 1 does not clean up finished child processes (zombies). Use <code>--init</code> (or <code>tini</code>) if your container starts subprocesses, or the process table slowly fills up.</p>`
+<p>Two more points are worth raising. First, if your entrypoint is a shell script, make the last line <code>exec java -jar app.jar</code>, so the JVM <em>replaces</em> the shell and becomes PID 1. And a process running as PID 1 does not clean up finished child processes (zombies). Use <code>--init</code> (or <code>tini</code>) if your container starts subprocesses, or the process table slowly fills up.</p>`
 },
 {
   q: "What are Docker build caching strategies for CI?",
@@ -149,7 +149,7 @@ COPY pom.xml .
 RUN --mount=type=cache,target=/root/.m2 mvn dependency:go-offline -B
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn package -DskipTests -B</code></pre>
-<p><strong>Why cache mounts beat the old trick:</strong> the classic approach copies <code>pom.xml</code> first so the dependency layer gets cached. That still works, but any change to <code>pom.xml</code> throws away the whole download. A cache mount keeps the <code>~/.m2</code> folder between builds, so adding one dependency downloads just that one. The cache is also not part of the final image, so it does not make it bigger.</p>
+<p>Cache mounts beat the old trick, because the classic approach copies <code>pom.xml</code> first so the dependency layer gets cached. That still works, but any change to <code>pom.xml</code> throws away the whole download. A cache mount keeps the <code>~/.m2</code> folder between builds, so adding one dependency downloads just that one. The cache is also not part of the final image, so it does not make it bigger.</p>
 <p><strong>Other CI-specific practices:</strong></p>
 <ul>
 <li><code>mode=max</code> caches the stages in between too, not just the final one, which matters with multi-stage builds.</li>

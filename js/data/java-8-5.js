@@ -120,7 +120,7 @@ List&lt;User&gt; found = ids.stream().map(repo::findById).flatMap(Optional::stre
 <tr><td>To make "may be missing" visible in the signature</td><td>For collections: return an empty list, not <code>Optional&lt;List&gt;</code></td></tr>
 <tr><td>—</td><td>To wrap something that is never null</td></tr>
 </table>
-<p><strong>You could say:</strong> "<code>Optional</code> is a way of documenting things in the type system, not a null-safety mechanism. It tells the caller 'this can really be missing, so handle it', and stops them calling <code>.getName()</code> on a null. It does not replace checking input, and it should not appear in every method signature: a <code>List&lt;T&gt;</code> that comes back empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
+<p>You could say: "<code>Optional</code> is a way of documenting things in the type system, not a null-safety mechanism. It tells the caller 'this can really be missing, so handle it', and stops them calling <code>.getName()</code> on a null. It does not replace checking input, and it should not appear in every method signature: a <code>List&lt;T&gt;</code> that comes back empty is still better than <code>Optional&lt;List&lt;T&gt;&gt;</code>."</p>`
 },
 {
   q: "When should you use a parallel stream, and when does it make things worse?",
@@ -180,7 +180,7 @@ pool.shutdown();
   <text class="dg-s" x="16" y="138">an ArrayList splits by index in O(1); a LinkedList must be walked, so parallelism buys nothing</text>
 </svg>
 </figure>
-<p><strong>A good way to put it:</strong> "Parallel streams are a specialist tool, not a free speed-up. I use them for large, CPU-heavy work with no side effects on a source that splits well, and I <em>measure</em>, because below about ten thousand items the coordination cost usually makes them slower. For work that waits on I/O, I use an executor with its own pool, or virtual threads on Java 21, so I never compete for the common ForkJoinPool."</p>`
+<p>You could put it like this: "Parallel streams are a specialist tool, not a free speed-up. I use them for large, CPU-heavy work with no side effects on a source that splits well, and I <em>measure</em>, because below about ten thousand items the coordination cost usually makes them slower. For work that waits on I/O, I use an executor with its own pool, or virtual threads on Java 21, so I never compete for the common ForkJoinPool."</p>`
 },
 {
   q: "What are records, sealed classes and pattern matching, and when do you use them?",
@@ -248,6 +248,6 @@ if (obj instanceof String s &amp;&amp; s.length() &gt; 5) { use(s); }   // no ca
 //   and mutable fields), though they are excellent as JPA PROJECTIONS
 // - shallow immutability: a record holding a List can still have that list mutated,
 //   so defensive-copy in the compact constructor if it matters</code></pre>
-<p><strong>Where these pay off together:</strong> modelling a result as a sealed set of records gives you an algebraic data type. The compiler makes sure every piece of code that uses it handles every case, and adding a new case causes build errors in exactly the places that need updating. That is real safety, not just nicer syntax, and it is the strongest argument for these features.</p>`
+<p>These pay off together: modelling a result as a sealed set of records gives you an algebraic data type. The compiler makes sure every piece of code that uses it handles every case, and adding a new case causes build errors in exactly the places that need updating. That is real safety, not just nicer syntax, and it is the strongest argument for these features.</p>`
 }
 ]);

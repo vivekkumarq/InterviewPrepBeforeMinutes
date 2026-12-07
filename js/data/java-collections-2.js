@@ -12,7 +12,7 @@ public boolean add(E e) {
 }
 public boolean contains(Object o) { return map.containsKey(o); }</code></pre>
 <p>So uniqueness comes entirely from how <code>HashMap</code> keys work: hash the item, find the bucket, then compare with <code>equals()</code> inside that bucket. A duplicate means "same bucket <em>and</em> <code>equals</code> returns true".</p>
-<p><strong>The consequence interviewers dig into:</strong> a class with a broken or missing <code>hashCode()</code> will happily let duplicates into a <code>HashSet</code>, because two equal objects land in different buckets and are never compared:</p>
+<p>Interviewers dig into the consequence: a class with a broken or missing <code>hashCode()</code> will happily let duplicates into a <code>HashSet</code>, because two equal objects land in different buckets and are never compared:</p>
 <pre><code>class Point { int x, y;
     @Override public boolean equals(Object o) { ... }   // hashCode NOT overridden
 }
@@ -34,7 +34,7 @@ System.out.println(set.size());     // 2 — both "unique"</code></pre>
     // moves to index i + oldCapacity
 }</code></pre>
 <p><strong>Costs worth mentioning:</strong> a resize is O(n) and creates a new array. That means a latency spike on a busy path, and briefly double the memory. Set the size up front when you know how many items there will be (<code>HashMap.newHashMap(n)</code> in Java 19+).</p>
-<p><strong>The right conclusion:</strong> Java 8 made the failure less disastrous, but <code>HashMap</code> is still <em>not</em> thread-safe. Writes from several threads can still lose entries and corrupt the map. Use <code>ConcurrentHashMap</code>.</p>`
+<p>The right conclusion is that Java 8 made the failure less disastrous, but <code>HashMap</code> is still <em>not</em> thread-safe. Writes from several threads can still lose entries and corrupt the map. Use <code>ConcurrentHashMap</code>.</p>`
 },
 {
   q: "How do you iterate and remove safely from a collection?",
@@ -62,7 +62,7 @@ map.entrySet().removeIf(e -&gt; e.getValue() == null);
 map.values().removeIf(Objects::isNull);
 Iterator&lt;Map.Entry&lt;K,V&gt;&gt; mi = map.entrySet().iterator();
 while (mi.hasNext()) { var e = mi.next(); if (test(e)) mi.remove(); }</code></pre>
-<p><strong>Two traps worth naming:</strong> a loop going forward by index skips items, because removing index <code>i</code> shifts everything left while <code>i</code> still goes up. And the lists from <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code> may not allow changes, or may have a fixed size, so <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
+<p>Name two traps. First, a loop going forward by index skips items, because removing index <code>i</code> shifts everything left while <code>i</code> still goes up. And the lists from <code>List.of(...)</code>, <code>Arrays.asList(...)</code> and <code>Collectors.toList()</code> may not allow changes, or may have a fixed size, so <code>removeIf</code> on them throws <code>UnsupportedOperationException</code>.</p>
 <p>Note that <code>ArrayList.removeIf</code> is also faster than calling <code>remove()</code> again and again: it closes all the gaps in one pass, instead of an O(n) shift for each removal.</p>`
 },
 {
@@ -89,7 +89,7 @@ d.offerFirst(x); d.offerLast(x); d.pollFirst(); d.pollLast(); d.peekFirst(); d.p
 <li><strong><code>Stack</code></strong>: old, synchronised, and extends <code>Vector</code>. Avoid it.</li>
 <li><strong>Blocking versions</strong>: <code>ArrayBlockingQueue</code> and <code>LinkedBlockingDeque</code>, for producer/consumer setups.</li>
 </ul>
-<p><strong>A practical tip:</strong> in a real codebase, prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code>. The next reader cannot mistake what you meant.</p>`
+<p>A practical tip: in a real codebase, prefer the explicit <code>offerLast</code>/<code>pollFirst</code> style over <code>push</code>/<code>pop</code> on a <code>Deque</code>. The next reader cannot mistake what you meant.</p>`
 },
 {
   q: "How do you choose the right collection for a given problem?",
@@ -113,8 +113,8 @@ d.offerFirst(x); d.offerLast(x); d.pollFirst(); d.pollLast(); d.peekFirst(); d.p
 <li><strong>Always need the smallest or largest?</strong> <code>PriorityQueue</code>.</li>
 <li><strong>Never changes after it is built?</strong> <code>List.of</code> / <code>Map.of</code> / <code>Set.of</code>.</li>
 </ol>
-<p><strong>Then ask the sizing questions:</strong> how many items, how many reads compared with writes, and is it shared between threads? Those three usually settle any remaining doubt.</p>
-<p><strong>The default answer if you are unsure:</strong> <code>ArrayList</code> and <code>HashMap</code>. They are right most of the time, and picking something unusual without a measured reason is a warning sign in itself.</p>`
+<p>Then ask the sizing questions: how many items, how many reads compared with writes, and is it shared between threads? Those three usually settle any remaining doubt.</p>
+<p>If you are unsure, default to <code>ArrayList</code> and <code>HashMap</code>. They are right most of the time, and picking something unusual without a measured reason is a warning sign in itself.</p>`
 },
 {
   q: "What is the Iterator design pattern and how do you write a custom Iterable?",
@@ -151,7 +151,7 @@ public class PagedResults&lt;T&gt; implements Iterable&lt;T&gt; {
         };
     }
 }</code></pre>
-<p><strong>Why this matters in practice:</strong> the caller writes an ordinary loop, while pages are only fetched as they are needed. There is no need to load a million rows into memory. The same idea is behind <code>Files.lines()</code> and <code>Stream</code>.</p>
+<p>This matters in practice because the caller writes an ordinary loop, while pages are only fetched as they are needed. There is no need to load a million rows into memory. The same idea is behind <code>Files.lines()</code> and <code>Stream</code>.</p>
 <p>For streams, implement <code>Spliterator</code> instead (or wrap it with <code>StreamSupport.stream(spliterator, false)</code>), so the source can also be split up for parallel processing.</p>`
 },
 {
@@ -172,7 +172,7 @@ return new ArrayList&lt;&gt;();            // only if the CALLER is expected to 
 <tr><td>Allocation</td><td>None: shared singleton</td><td>None: shared singleton</td><td>New object each call</td></tr>
 <tr><td>Nulls allowed</td><td>No</td><td>N/A</td><td>Yes</td></tr>
 </table>
-<p><strong>Why "never return null" is worth saying firmly:</strong> it removes a whole family of NullPointerExceptions at the source. The caller can write <code>for (Order o : findOrders(id))</code> or <code>findOrders(id).stream()</code> with no check at all. It is one of the most valuable habits in Java, and it costs nothing.</p>
+<p>"Never return null" is worth saying firmly, because it removes a whole family of NullPointerExceptions at the source. The caller can write <code>for (Order o : findOrders(id))</code> or <code>findOrders(id).stream()</code> with no check at all. It is one of the most valuable habits in Java, and it costs nothing.</p>
 <p>The same goes for method parameters: prefer an empty collection over a null argument, and check with <code>Objects.requireNonNull</code> at the edge. For a single value that may be missing, return <code>Optional&lt;T&gt;</code>. For a collection, return an empty one, never <code>Optional&lt;List&lt;T&gt;&gt;</code>.</p>`
 },
 {
@@ -204,7 +204,7 @@ Comparator.comparing(Employee::name).reversed();   // only the name</code></pre>
 map.entrySet().stream().sorted(Map.Entry.comparingByValue().reversed())
 // ✔
 map.entrySet().stream().sorted(Map.Entry.&lt;String,Integer&gt;comparingByValue().reversed())</code></pre>
-<p><strong>A reminder about the contract:</strong> a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code>. This is most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
+<p>Remember the contract: a comparator must be transitive and consistent, or <code>Arrays.sort</code> throws <code>IllegalArgumentException: Comparison method violates its general contract!</code>. This is most often caused by <code>return a.score &gt; b.score ? 1 : -1</code>, which never returns 0 for equal values. Use <code>Integer.compare</code>/<code>Double.compare</code> instead of subtraction, which also avoids overflow.</p>`
 },
 {
   q: "What are the collection view methods and how do they behave?",
@@ -226,7 +226,7 @@ List&lt;Integer&gt; fixed = Arrays.asList(1,2,3);
 fixed.set(0, 9);                // ✔ writes through to the backing array
 fixed.add(4);                   // ✘ UnsupportedOperationException — fixed size</code></pre>
 <p><strong>Views to know:</strong> <code>keySet()</code>, <code>values()</code>, <code>entrySet()</code>, <code>subList()</code>, <code>Arrays.asList()</code>, <code>Collections.unmodifiableXxx()</code>, <code>TreeMap.headMap/tailMap/subMap</code>, and <code>descendingMap()</code>.</p>
-<p><strong>The dangerous behaviour:</strong> a <code>subList</code> view becomes <em>undefined</em> if the list behind it changes structure in any other way. You get a <code>ConcurrentModificationException</code> the next time you use it. And <code>unmodifiableList(x)</code> only blocks changes <em>through the view</em>. Whoever holds <code>x</code> can still change it, so it is not a defensive copy. Use <code>List.copyOf(x)</code> when you need a real snapshot.</p>
+<p>This behaviour is dangerous: a <code>subList</code> view becomes <em>undefined</em> if the list behind it changes structure in any other way. You get a <code>ConcurrentModificationException</code> the next time you use it. And <code>unmodifiableList(x)</code> only blocks changes <em>through the view</em>. Whoever holds <code>x</code> can still change it, so it is not a defensive copy. Use <code>List.copyOf(x)</code> when you need a real snapshot.</p>
 <p>The benefit is real, though: views avoid copying, so <code>map.values().removeIf(...)</code> and <code>list.subList(a,b).clear()</code> are efficient ways to do things.</p>`
 },
 {
@@ -249,7 +249,7 @@ map.firstEntry();
 map.lastEntry();
 map.putFirst("k", 1);
 map.reversed();             // reversed view of the map</code></pre>
-<p><strong>Why it is a real improvement:</strong> it fixes a long-standing inconsistency in the framework, makes "first" and "last" work the same way on every ordered type, and <code>reversed()</code> is a view, not an O(n) copy. Mentioning it shows you keep up with the language instead of stopping at Java 8.</p>`
+<p>It is a real improvement because it fixes a long-standing inconsistency in the framework, makes "first" and "last" work the same way on every ordered type, and <code>reversed()</code> is a view, not an O(n) copy. Mentioning it shows you keep up with the language instead of stopping at Java 8.</p>`
 },
 {
   q: "How do you make a defensive copy correctly?",
@@ -268,12 +268,12 @@ map.reversed();             // reversed view of the map</code></pre>
     public List&lt;LineItem&gt; items() { return items; }               // already immutable
     public Date placedAt() { return new Date(placedAt.getTime()); } // COPY OUT
 }</code></pre>
-<p><strong>The subtle rule:</strong> copy <em>before</em> you check. If you check the caller's object and then store a reference to it, a careless or malicious caller can change it between the check and the use. That is a "time of check, time of use" bug.</p>
+<p>There is a subtle rule: copy <em>before</em> you check. If you check the caller's object and then store a reference to it, a careless or malicious caller can change it between the check and the use. That is a "time of check, time of use" bug.</p>
 <pre><code>// ✘ Broken: the copy is not deep enough
 this.items = List.copyOf(items);   // list is immutable, but LineItem objects are shared
 // If LineItem is mutable, callers can still change quantities.
 // Make LineItem immutable (a record) rather than deep-copying every element.</code></pre>
-<p><strong>When you can skip it:</strong> if the items themselves cannot change (<code>String</code>, boxed primitives, records of unchangeable values, <code>LocalDate</code>), a shallow copy of the collection is enough. That is a strong argument for making value types immutable: it makes defensive copying cheap and shallow everywhere else.</p>`
+<p>You can skip it if the items themselves cannot change (<code>String</code>, boxed primitives, records of unchangeable values, <code>LocalDate</code>), a shallow copy of the collection is enough. That is a strong argument for making value types immutable: it makes defensive copying cheap and shallow everywhere else.</p>`
 },
 {
   q: "How would you implement a thread-safe bounded cache with expiry from scratch?",
@@ -309,6 +309,6 @@ this.items = List.copyOf(items);   // list is immutable, but LineItem objects ar
 <li><strong>Limiting size</strong>: this sketch needs an eviction policy. LRU needs to know the order of access, which <code>ConcurrentHashMap</code> does not track, so you would add a <code>ConcurrentLinkedDeque</code> or use sampling when the size gets too big.</li>
 <li><strong>Expiry</strong>: check on read, plus a regular clean-up, otherwise entries that expired but are never read again leak.</li>
 </ul>
-<p><strong>Then say the important part:</strong> "In production I would use <strong>Caffeine</strong> instead of this. It gives W-TinyLFU eviction, refresh after write, async loading and statistics, all of which I would otherwise have to build myself and probably get wrong."</p>`
+<p>Then say the important part: "In production I would use <strong>Caffeine</strong> instead of this. It gives W-TinyLFU eviction, refresh after write, async loading and statistics, all of which I would otherwise have to build myself and probably get wrong."</p>`
 }
 ]);
