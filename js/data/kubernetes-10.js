@@ -16,7 +16,7 @@ registerFlows("kubernetes", {
  "steps": [
   {
    "t": "Say what you want",
-   "s": "You apply a Deployment that says *I want 3 copies of this image*. You don't say how or where.",
+   "s": "You apply a Deployment that says *I want 3 copies of this image running*. You do not say which machines to use or how to start them. You only describe the result you want.",
    "go": [
     [
      "you>api: replicas: 3"
@@ -29,7 +29,7 @@ registerFlows("kubernetes", {
   },
   {
    "t": "Kubernetes makes it so",
-   "s": "The scheduler picks nodes with room and starts three pods.",
+   "s": "The scheduler finds nodes with enough free CPU and memory and starts three pods. Each pod runs one copy of your container.",
    "go": [
     [
      "api>p1: start",
@@ -44,7 +44,7 @@ registerFlows("kubernetes", {
   {
    "t": "A pod dies",
    "tag": "problem",
-   "s": "The node running pod 2 crashes. Now only two pods are running.",
+   "s": "The node running pod 2 crashes, and now only two pods are running. Nobody has been paged yet, and nobody needs to be.",
    "down": "p2",
    "m": {
     "Running": "!2"
@@ -53,7 +53,7 @@ registerFlows("kubernetes", {
   {
    "t": "The loop notices",
    "tag": "fix",
-   "s": "A controller keeps comparing *desired* with *actual*. 3 wanted, 2 running, so it starts a replacement on a healthy node.",
+   "s": "A controller is constantly comparing what you asked for with what is actually running. 3 wanted, 2 running, so it starts a replacement pod on a healthy node. This loop is the core idea behind Kubernetes.",
    "go": [
     [
      "api>p2: start new pod"
@@ -67,7 +67,7 @@ registerFlows("kubernetes", {
   {
    "t": "Rolling update",
    "tag": "result",
-   "s": "Change the image tag and Kubernetes replaces pods one at a time, waiting for each new one to pass its readiness check. No downtime.",
+   "s": "Change the image tag and Kubernetes replaces pods one at a time. It waits for each new pod to pass its readiness check before removing an old one, so users never see downtime.",
    "go": [
     [
      "api>p1: v2",

@@ -12,12 +12,12 @@ registerFlows("spring-boot", {
  "steps": [
   {
    "t": "Add spring-boot-starter-web",
-   "s": "You add one dependency. It pulls in Spring MVC, Jackson for JSON and an embedded Tomcat, in versions that are known to work together.",
+   "s": "You add one dependency, `spring-boot-starter-web`. It pulls in Spring MVC, Jackson for JSON and an embedded Tomcat, all in versions that are known to work together. You no longer pick each version by hand.",
    "add": "pom"
   },
   {
    "t": "Boot looks around",
-   "s": "On startup, Boot checks what's on the classpath and what you've already configured.",
+   "s": "On startup, Spring Boot looks at what is on the classpath and at what you have already configured yourself. Those two facts decide everything it does next.",
    "go": [
     [
      "pom>boot: jars on classpath"
@@ -27,7 +27,7 @@ registerFlows("spring-boot", {
   {
    "t": "Auto-config fills the gaps",
    "tag": "idea",
-   "s": "Tomcat is on the classpath and you haven't defined a server, so Boot sets one up for you. Each auto-config is a rule like that: *if this class exists and you haven't made one, make a default*.",
+   "s": "Tomcat is on the classpath and you have not defined a server, so Boot creates one on port 8080. Every auto-configuration is a rule like this: *if this class exists and you have not made one yourself, make a sensible default*.",
    "go": [
     [
      "boot>auto: conditions"
@@ -39,7 +39,7 @@ registerFlows("spring-boot", {
   },
   {
    "t": "You override it",
-   "s": "If you define your own bean, say a custom `ObjectMapper`, Boot backs off and uses yours. Defaults never fight you.",
+   "s": "If you define your own bean, such as a custom `ObjectMapper`, Boot backs off and uses yours. Defaults fill the gaps, they never override you.",
    "go": [
     [
      "you>auto: my ObjectMapper"
@@ -52,7 +52,7 @@ registerFlows("spring-boot", {
   {
    "t": "Run a single jar",
    "tag": "result",
-   "s": "You get one runnable jar with the server inside. `java -jar app.jar` and it's serving on port 8080.",
+   "s": "You get one runnable jar with the server inside. Run `java -jar app.jar` and it is serving on port 8080. If you want to know why something was or was not configured, start with `--debug` to see the report.",
    "hot": "tomcat",
    "k": "Run with --debug to see which auto-configs matched and which didn't."
   }

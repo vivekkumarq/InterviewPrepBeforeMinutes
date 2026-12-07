@@ -11,7 +11,7 @@ registerFlows("typescript", {
  "steps": [
   {
    "t": "Call with the wrong shape",
-   "s": "You call `greet(user.nmae)` with a typo. In plain JavaScript this runs and quietly prints *Hello undefined*.",
+   "s": "You call `greet(user.nmae)` with a typo in the property name. Plain JavaScript runs it anyway and quietly prints *Hello undefined*. Nobody notices until a user does.",
    "add": "dev",
    "note": {
     "dev": "user.nmae"
@@ -19,7 +19,7 @@ registerFlows("typescript", {
   },
   {
    "t": "The compiler checks",
-   "s": "TypeScript knows `User` has `name`, not `nmae`, and stops you in the editor.",
+   "s": "TypeScript knows that `User` has `name`, not `nmae`, and shows the error in your editor as you type. The bug is caught before the code ever runs.",
    "go": [
     [
      "dev>tsc: compile"
@@ -33,7 +33,7 @@ registerFlows("typescript", {
   {
    "t": "Fix and compile",
    "tag": "fix",
-   "s": "You fix the typo. tsc checks again and outputs plain JavaScript.",
+   "s": "You fix the typo. The compiler, tsc, checks the code again and produces plain JavaScript files, with all the type annotations removed.",
    "go": [
     [
      "dev>tsc: compile"
@@ -46,7 +46,7 @@ registerFlows("typescript", {
   {
    "t": "Types disappear at runtime",
    "tag": "idea",
-   "s": "The browser only runs the JavaScript. Types are gone by then, so data from an API still needs checking at runtime.",
+   "s": "The browser only ever runs the JavaScript, and the types are gone by then. So data that arrives from an API at runtime is not checked by TypeScript. Validate it yourself, for example with a schema library.",
    "go": [
     [
      "js>br: run"

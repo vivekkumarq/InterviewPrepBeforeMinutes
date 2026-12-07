@@ -12,7 +12,7 @@ registerFlows("spring-security", {
  "steps": [
   {
    "t": "Request comes in",
-   "s": "The mobile app calls `GET /orders` with a token in the Authorization header. Before your controller sees it, it passes through a chain of security filters.",
+   "s": "The mobile app calls `GET /orders` with a token in the Authorization header. Before your controller sees the request, it passes through a chain of security filters, each with one job.",
    "go": [
     [
      "u>f: GET /orders + JWT"
@@ -21,7 +21,7 @@ registerFlows("spring-security", {
   },
   {
    "t": "Who are you?",
-   "s": "One filter reads the JWT, checks its signature and expiry, and works out the user. That's **authentication**.",
+   "s": "One filter reads the JWT, checks its signature and expiry, and works out who the user is. Answering \"who are you?\" is **authentication**.",
    "go": [
     [
      "f>auth: verify token"
@@ -36,7 +36,7 @@ registerFlows("spring-security", {
   },
   {
    "t": "Are you allowed?",
-   "s": "Next, Spring checks the rules: does Riya have the role this URL needs? That's **authorisation**.",
+   "s": "Next, Spring checks the access rules: does Riya have the role this URL needs? Answering \"are you allowed?\" is **authorisation**. If both checks pass, the request reaches the controller.",
    "go": [
     [
      "f>ctl: allowed"
@@ -49,7 +49,7 @@ registerFlows("spring-security", {
   {
    "t": "Bad token",
    "tag": "problem",
-   "s": "If the token is missing or expired, the chain stops early with **401 Unauthorized**. The controller never runs.",
+   "s": "If the token is missing or expired, the chain stops early with **401 Unauthorized**. The controller never runs, so your business code never has to check tokens itself.",
    "go": [
     [
      "u>f: expired JWT"
@@ -62,7 +62,7 @@ registerFlows("spring-security", {
   {
    "t": "Wrong role",
    "tag": "problem",
-   "s": "If the token is fine but Riya isn't an admin and calls an admin URL, she gets **403 Forbidden**: we know who you are, you just can't do this.",
+   "s": "If the token is valid but Riya calls an admin-only URL, she gets **403 Forbidden**. The server knows who she is, she just is not allowed to do this. 401 means \"we don't know you\", 403 means \"we do, and the answer is no\".",
    "go": [
     [
      "u>f: DELETE /users/7"

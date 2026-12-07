@@ -11,13 +11,13 @@ registerFlows("testing", {
  "steps": [
   {
    "t": "The thing you want to test",
-   "s": "OrderService calls a payment client that talks to a real bank. You want to test your logic, not the bank.",
+   "s": "OrderService calls a payment client, which talks to a real bank. You want to test your own logic, not the bank. Real bank calls are slow, cost money, and fail for reasons that have nothing to do with your code.",
    "add": "svc real svc-real"
   },
   {
    "t": "Swap in a mock",
    "tag": "idea",
-   "s": "In the test, give OrderService a **mock** PaymentClient instead. A mock is a stand-in that returns whatever you tell it to.",
+   "s": "In the test, give OrderService a **mock** PaymentClient instead of the real one. A mock is a stand-in that returns whatever you tell it to and records how it was called.",
    "cut": "svc-real",
    "hide": "real",
    "add": "mock svc-mock",
@@ -27,7 +27,7 @@ registerFlows("testing", {
   },
   {
    "t": "Arrange, act",
-   "s": "Call `placeOrder()`. The service calls the mock, the mock says OK, no network, no bank.",
+   "s": "Call `placeOrder()`. The service calls the mock, the mock answers OK, and no network or bank is involved. The test checks your logic in isolation.",
    "go": [
     [
      "t>svc: placeOrder()"
@@ -43,7 +43,7 @@ registerFlows("testing", {
   {
    "t": "Test the failure too",
    "tag": "problem",
-   "s": "Now make the mock say *declined*. Does the order end up FAILED and not PAID? This is hard to test with a real bank and easy with a mock.",
+   "s": "Now tell the mock to answer *declined*. Does the order end up FAILED and not PAID? A real bank will not decline on demand, so this path is hard to test without a mock and easy with one.",
    "go": [
     [
      "svc>mock: charge(499)"
@@ -59,7 +59,7 @@ registerFlows("testing", {
   {
    "t": "Assert",
    "tag": "result",
-   "s": "Check the result: the order status, and that `charge` was called exactly once. The test runs in milliseconds.",
+   "s": "Assert the result: the order status, and that `charge` was called exactly once. The whole test runs in milliseconds. Mock what is slow or outside your control, but never the class you are testing.",
    "go": [
     [
      "svc>t: FAILED"

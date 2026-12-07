@@ -12,7 +12,7 @@ registerFlows("react", {
  "steps": [
   {
    "t": "Click",
-   "s": "The user clicks a like button. The handler calls `setLikes(likes + 1)`.",
+   "s": "The user clicks a like button, and the handler calls `setLikes(likes + 1)`. The screen does not change instantly. React schedules a re-render.",
    "go": [
     [
      "u>st: setLikes(11)"
@@ -21,7 +21,7 @@ registerFlows("react", {
   },
   {
    "t": "React re-runs the component",
-   "s": "State changed, so React calls your component function again and gets a new description of the UI.",
+   "s": "State changed, so React calls your component function again. It returns a new description of the UI, called the virtual tree. Nothing in the real page has been touched yet.",
    "go": [
     [
      "st>vd: render()"
@@ -31,7 +31,7 @@ registerFlows("react", {
   {
    "t": "Compare old and new",
    "tag": "idea",
-   "s": "React compares the new tree with the previous one. This is **reconciliation**. Only the like count is different.",
+   "s": "React compares the new tree with the previous one. This step is **reconciliation**. Here the only difference is the like count.",
    "go": [
     [
      "vd>diff: compare"
@@ -43,7 +43,7 @@ registerFlows("react", {
   },
   {
    "t": "Touch only that text",
-   "s": "React updates that one text node in the real DOM. Everything else stays as it was.",
+   "s": "React updates that one text node in the real DOM. Everything else on the page stays exactly as it was. Touching the real DOM is the slow part, so React does as little of it as possible.",
    "go": [
     [
      "diff>dom: 10 → 11"
@@ -53,7 +53,7 @@ registerFlows("react", {
   {
    "t": "Keys in lists",
    "tag": "result",
-   "s": "In lists, give each item a stable `key` such as its id. Without it React can mix up rows when items are added or removed.",
+   "s": "In lists, give each item a stable `key`, such as its id. React uses keys to match old rows with new ones. With array indexes as keys, adding or removing an item can make React reuse the wrong row and mix up its state.",
    "k": "State changes trigger a render, the diff finds what changed, and only that part of the DOM is touched."
   }
  ]

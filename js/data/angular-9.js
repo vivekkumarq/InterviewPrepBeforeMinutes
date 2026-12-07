@@ -12,7 +12,7 @@ registerFlows("angular", {
  "steps": [
   {
    "t": "User clicks Add",
-   "s": "The user clicks *Add to cart*. Angular runs your click handler.",
+   "s": "The user clicks *Add to cart*, and Angular runs your click handler. Nothing on screen has changed yet. Angular now has to work out which parts of the page need updating.",
    "go": [
     [
      "u>zone: click"
@@ -21,7 +21,7 @@ registerFlows("angular", {
   },
   {
    "t": "Update the state",
-   "s": "The handler sets a signal: `count.set(count() + 1)`. Signals know exactly which templates read them.",
+   "s": "The handler updates a signal with `count.set(count() + 1)`. A signal remembers which templates read it. So Angular already knows exactly who cares about this change, without searching for it.",
    "go": [
     [
      "zone>sig: count + 1"
@@ -31,7 +31,7 @@ registerFlows("angular", {
   {
    "t": "Only what changed re-renders",
    "tag": "idea",
-   "s": "Angular updates the template that reads `count`. Components that don't use it aren't touched.",
+   "s": "Angular re-renders only the template that reads `count`, which here is the cart badge. Components that never read `count` are not touched at all. On a big page, that is the difference between updating one thing and checking hundreds.",
    "go": [
     [
      "sig>view: re-render badge"
@@ -44,7 +44,7 @@ registerFlows("angular", {
   {
    "t": "The old way checked everything",
    "tag": "problem",
-   "s": "With default change detection and Zone.js, every event made Angular check the whole component tree, which gets slow on big pages.",
+   "s": "With default change detection and Zone.js, any event made Angular check the whole component tree from the top. It could not know what changed, so it looked everywhere. On pages with long lists this is a common cause of lag.",
    "go": [
     [
      "zone>cmp: check all"
@@ -57,7 +57,7 @@ registerFlows("angular", {
   {
    "t": "What to do",
    "tag": "result",
-   "s": "Use signals and `OnPush` components so Angular only checks what actually changed.",
+   "s": "Use signals for state, and mark components `OnPush` so Angular only checks them when their inputs or signals change. New apps can go further and drop Zone.js entirely. The result is less work per click and smoother scrolling.",
    "hot": "sig",
    "k": "Less checking means smoother pages, especially with long lists."
   }

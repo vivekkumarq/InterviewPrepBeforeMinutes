@@ -14,7 +14,7 @@ registerFlows("graphql", {
  "steps": [
   {
    "t": "Ask for exactly what you need",
-   "s": "The app sends one query: the last 10 posts, each with its author's name. No over-fetching, no second request.",
+   "s": "The app sends one query asking for the last 10 posts, each with its author's name. It gets exactly those fields and nothing more, in a single request. A REST app might need one call for posts and more for authors.",
    "go": [
     [
      "app>gql: posts { title author { name } }"
@@ -23,7 +23,7 @@ registerFlows("graphql", {
   },
   {
    "t": "Resolvers run per field",
-   "s": "The server fetches the 10 posts, then runs the `author` resolver for each post.",
+   "s": "On the server, each field has a resolver. The server fetches the 10 posts, then runs the `author` resolver once for each post. Resolvers run independently and do not know about each other.",
    "go": [
     [
      "gql>db: 10 posts"
@@ -36,7 +36,7 @@ registerFlows("graphql", {
   {
    "t": "Ten author lookups",
    "tag": "problem",
-   "s": "Done naively, that's one database call per post: 1 + 10 queries. With 100 posts it's 101.",
+   "s": "Done naively, each `author` resolver makes its own database call. That is 1 query for the posts plus 10 for authors, which is the N+1 problem. With 100 posts it becomes 101 queries for one screen.",
    "go": [
     [
      "gql>db: author 1",
@@ -51,7 +51,7 @@ registerFlows("graphql", {
   {
    "t": "Batch with DataLoader",
    "tag": "fix",
-   "s": "A **DataLoader** collects all the author ids asked for in this tick and loads them in one call: `WHERE id IN (...)`.",
+   "s": "A **DataLoader** collects all the author ids requested in the same tick, then loads them together with one `WHERE id IN (...)` query. It also caches within the request, so the same author is never fetched twice.",
    "go": [
     [
      "gql>dl: ids 1..10"
@@ -70,7 +70,7 @@ registerFlows("graphql", {
   {
    "t": "Back to the app",
    "tag": "result",
-   "s": "The app gets one JSON response shaped exactly like its query.",
+   "s": "The server assembles the results and returns one JSON response, shaped exactly like the query. The app got what it asked for, and the database answered two queries instead of eleven.",
    "go": [
     [
      "dl>gql: authors"

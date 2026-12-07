@@ -14,12 +14,12 @@ registerFlows("coding-basics", {
  "steps": [
   {
    "t": "The word",
-   "s": "Check whether `raar` reads the same both ways. No need to build a reversed copy.",
+   "s": "You want to know whether `raar` reads the same forwards and backwards. You could build a reversed copy and compare, but that costs extra memory. Two pointers can check it in place.",
    "add": "a b c d"
   },
   {
    "t": "Compare the ends",
-   "s": "Put one finger on the first letter and one on the last. Both are `r`, so far so good.",
+   "s": "Put one finger on the first letter and one on the last. Both are `r`, so this pair matches. If the outer letters did not match, you could stop immediately.",
    "go": [
     [
      "a>d: r == r?"
@@ -36,7 +36,7 @@ registerFlows("coding-basics", {
   },
   {
    "t": "Move inward",
-   "s": "Move both fingers one step toward the middle and compare again: `a` and `a`.",
+   "s": "Move both fingers one step towards the middle and compare again: `a` and `a`. Each step checks one more pair from the outside in.",
    "go": [
     [
      "b>c: a == a?"
@@ -54,7 +54,7 @@ registerFlows("coding-basics", {
   {
    "t": "Fingers meet",
    "tag": "result",
-   "s": "The fingers have crossed, and every pair matched, so it's a palindrome. You only looked at half the word.",
+   "s": "The fingers have met in the middle and every pair matched, so it is a palindrome. You only looked at each letter once and used no extra memory. That is O(n) time and O(1) space.",
    "m": {
     "Checks": "+2"
    },
@@ -63,7 +63,7 @@ registerFlows("coding-basics", {
   {
    "t": "One mismatch is enough",
    "tag": "problem",
-   "s": "For `raxr`, the second pair is `a` and `x`. Stop right there and return false. No need to look further.",
+   "s": "For `raxr`, the second pair is `a` and `x`. They differ, so you return false straight away. One mismatch is enough proof, and there is no reason to check the rest.",
    "go": [
     [
      "b>c!: a ≠ x"

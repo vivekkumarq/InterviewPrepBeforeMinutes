@@ -11,12 +11,12 @@ registerFlows("hr", {
  "steps": [
   {
    "t": "Situation",
-   "s": "Set the scene in a sentence or two: *Our order API slowed to 4 seconds during a sale.* Keep it short.",
+   "s": "Set the scene in one or two sentences: *Our order API slowed to 4 seconds during a sale.* Give only the context the listener needs. Long backstories eat the time you need for the important part.",
    "add": "s"
   },
   {
    "t": "Task",
-   "s": "Say what was yours to solve: *I owned the API and had to bring it under 500 ms before the next sale.*",
+   "s": "Say what was yours to solve: *I owned the API and had to get it under 500 ms before the next sale.* This shows your responsibility and gives the story a clear goal.",
    "go": [
     [
      "s>t"
@@ -26,7 +26,7 @@ registerFlows("hr", {
   {
    "t": "Action",
    "tag": "idea",
-   "s": "This is the longest part. What did **you** do? *I profiled it, found an N+1 query, batched it and added a cache.* Say *I*, not *we*.",
+   "s": "This is the longest part, so say what **you** actually did: *I profiled it, found an N+1 query, batched it and added a cache.* Say \"I\", not \"we\". The interviewer is assessing you, not your team.",
    "go": [
     [
      "t>a"
@@ -38,7 +38,7 @@ registerFlows("hr", {
   },
   {
    "t": "Result",
-   "s": "End with a number: *p95 dropped to 300 ms and the next sale had zero timeouts.*",
+   "s": "End with a result you can measure: *p95 dropped to 300 ms, and the next sale had zero timeouts.* A number makes the story believable and shows you checked that the fix worked.",
    "go": [
     [
      "a>r"
@@ -51,7 +51,7 @@ registerFlows("hr", {
   {
    "t": "What it shows",
    "tag": "result",
-   "s": "Two minutes, a clear story and a real outcome. Keep three or four of these ready for failure, conflict, ownership and learning.",
+   "s": "The whole answer takes about two minutes and tells a clear story with a real outcome. Prepare three or four of these in advance, covering a failure, a conflict, ownership and something you learned.",
    "k": "If you can't name what you did and what changed, pick another story."
   }
  ]

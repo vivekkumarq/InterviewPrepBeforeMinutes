@@ -64,9 +64,11 @@
     const span = (k) => { const v = list.map((n) => n[k]); return [Math.min(...v), Math.max(...v)]; };
     const [x0, x1] = span('x'), [y0, y1] = span('y');
     const flat = y1 - y0 < 30;
+    // Only ever spread nodes out (to a margin that keeps badges inside the stage), never squeeze them together.
+    const X0 = Math.min(x0, 3), X1 = Math.max(x1, 97), Y0 = Math.min(y0, 14), Y1 = Math.max(y1, 92);
     list.forEach((n) => {
-      n.x = x1 - x0 < 1 ? 50 : 3 + ((n.x - x0) / (x1 - x0)) * 94;
-      n.y = flat ? 50 + (n.y - (y0 + y1) / 2) * 1.6 : 14 + ((n.y - y0) / (y1 - y0)) * 78;
+      n.x = x1 - x0 < 1 ? 50 : X0 + ((n.x - x0) / (x1 - x0)) * (X1 - X0);
+      n.y = flat ? 50 + (n.y - (y0 + y1) / 2) * 1.6 : Y0 + ((n.y - y0) / (y1 - y0)) * (Y1 - Y0);
     });
     return flat;
   }

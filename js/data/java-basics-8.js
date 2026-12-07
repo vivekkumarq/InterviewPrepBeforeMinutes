@@ -15,7 +15,7 @@ registerFlows("java-basics", {
  "steps": [
   {
    "t": "You write Hello.java",
-   "s": "You type a class with a `main` method and save it as Hello.java. Right now it's just text. No computer can run it yet.",
+   "s": "You type a class with a `main` method and save it as Hello.java. Right now it is just a text file. No processor can run it, because processors only understand machine code.",
    "add": "dev",
    "note": {
     "dev": "Hello.java"
@@ -23,7 +23,7 @@ registerFlows("java-basics", {
   },
   {
    "t": "javac compiles it",
-   "s": "javac reads your code, checks it for mistakes like a wrong type or a missing bracket, and turns it into **bytecode**. Bytecode isn't for Windows or Linux. It's for the JVM.",
+   "s": "javac reads your code and checks it for mistakes, such as a wrong type or a missing bracket. Then it turns it into **bytecode**. Bytecode is not for Windows or Linux. It is written for the JVM.",
    "go": [
     [
      "dev>javac: Hello.java"
@@ -36,7 +36,7 @@ registerFlows("java-basics", {
   {
    "t": "A typo stops it here",
    "tag": "problem",
-   "s": "Forget a semicolon and javac refuses, pointing at the line. No .class file is made, so a compile error can never reach a user.",
+   "s": "Forget a semicolon and javac refuses to continue, pointing at the line. No .class file is produced, so this kind of error can never reach a user. Compile errors are the cheapest bugs you will ever fix.",
    "go": [
     [
      "dev>javac: Hello.java"
@@ -49,7 +49,7 @@ registerFlows("java-basics", {
   },
   {
    "t": "java Hello starts the JVM",
-   "s": "Running `java Hello` starts the JVM. It finds Hello.class, loads it into memory and checks the bytecode is safe before running a single line.",
+   "s": "Running `java Hello` starts the JVM. It finds Hello.class, loads it into memory and verifies the bytecode is safe, for example that it does not jump into the middle of an instruction. Only then does `main` run.",
    "go": [
     [
      "cls>jvm: load + verify"
@@ -62,7 +62,7 @@ registerFlows("java-basics", {
   {
    "t": "The JIT warms up",
    "tag": "idea",
-   "s": "At first the JVM interprets bytecode line by line. Code that runs a lot gets compiled into real machine code by the **JIT** compiler. That's why a Java service gets faster after a few minutes.",
+   "s": "At first the JVM interprets bytecode one instruction at a time. Methods that run often are spotted and compiled into real machine code by the **JIT** compiler. That is why a Java service gets faster during its first few minutes.",
    "go": [
     [
      "jvm>cpu: machine code"
@@ -78,7 +78,7 @@ registerFlows("java-basics", {
   {
    "t": "Same file, any machine",
    "tag": "result",
-   "s": "Copy the same Hello.class to a Linux server or a Mac and it runs as is, because each machine has its own JVM. That's what people mean by *write once, run anywhere*.",
+   "s": "Copy the same Hello.class to a Linux server or a Mac and it runs unchanged, because each machine has its own JVM that understands bytecode. That is what *write once, run anywhere* means.",
    "hot": "cls jvm"
   }
  ]
